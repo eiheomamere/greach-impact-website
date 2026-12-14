@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Python for Beginners – Greach Impact Academy</title>
+  <meta name="description" content="Learn Python programming from scratch for data analytics and automation with Greach Impact. Master variables, loops, functions, Pandas, NumPy, and real-world projects." />
+  <link rel="icon" href="images/Greach Impact Logo (2).jpg" type="image/jpeg" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Outfit:wght@600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/greach-theme.css" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; color: #0f172a; background: #ffffff; line-height: 1.7; }
+    h1, h2, h3, h4 { font-family: 'Outfit', 'Plus Jakarta Sans', sans-serif; }
+    .container { max-width: 1180px; margin: 0 auto; padding: 0 20px; }
+    header { background: #0A0A5E; padding: 14px 0; position: sticky; top: 0; z-index: 1000; }
+    .header-flex { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+    .logo { display: flex; align-items: center; gap: 10px; color: #fff; text-decoration: none; font-size: 1.45rem; font-weight: 800; }
+    .logo img { height: 42px; border-radius: 6px; }
+    .logo .teal { color: #64C7D4; }
+    nav { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    nav a { color: #fff; text-decoration: none; font-weight: 600; font-size: 0.9rem; padding: 5px 11px; }
+    nav a:hover, nav a.active-link { color: #64C7D4; }
+    .course-hero { background: linear-gradient(135deg, #071925 0%, #0A0A5E 55%, #0f766e 100%); color: white; padding: 72px 0 60px; text-align: center; }
+    .course-hero .badge { display: inline-block; background: #0d9488; color: #fff; padding: 6px 18px; border-radius: 50px; font-size: 0.78rem; font-weight: 800; text-transform: uppercase; margin-bottom: 14px; }
+    .course-hero h1 { font-size: clamp(2rem, 4.5vw, 3.2rem); margin-bottom: 14px; }
+    .course-hero h1 span { color: #64C7D4; }
+    .course-hero p { max-width: 700px; margin: 0 auto 24px; color: #e2e8f0; font-size: 1.05rem; }
+    .price-tag { display: inline-flex; align-items: center; gap: 12px; background: #ffffff; color: #0A0A5E; padding: 10px 24px; border-radius: 50px; margin-bottom: 24px; flex-wrap: wrap; justify-content: center; }
+    .hero-buttons { display: flex; justify-content: center; gap: 14px; flex-wrap: wrap; }
+    .btn-primary { display: inline-flex; align-items: center; gap: 8px; background: #64C7D4; color: #0A0A5E; padding: 14px 32px; border-radius: 50px; font-weight: 800; text-decoration: none; }
+    .details-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; padding: 50px 0; }
+    .detail-card { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 14px; padding: 24px; text-align: center; }
+    .detail-card i { font-size: 1.8rem; color: #0d9488; margin-bottom: 10px; }
+    .detail-card h4 { font-size: 0.9rem; color: #64748b; text-transform: uppercase; margin-bottom: 6px; }
+    .curriculum { padding: 64px 0; background: #f8fafc; }
+    .section-title { text-align: center; font-size: clamp(1.7rem, 3vw, 2.3rem); margin-bottom: 10px; }
+    .section-title span { color: #0e9aa7; }
+    .section-sub { text-align: center; color: #475569; max-width: 680px; margin: 0 auto 36px; }
+    .curriculum-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 22px; }
+    .week-card { background: #fff; border: 1px solid #e2e8f0; border-top: 4px solid #0d9488; border-radius: 14px; padding: 24px; }
+    .week-card h4 { font-size: 1.05rem; color: #0A0A5E; margin-bottom: 12px; }
+    .week-card ul { list-style: none; display: flex; flex-direction: column; gap: 8px; font-size: 0.9rem; color: #334155; }
+    .week-card i { color: #0d9488; margin-right: 6px; }
+    .cta-banner { background: linear-gradient(135deg, #071925 0%, #0A0A5E 55%, #0f766e 100%); color: white; text-align: center; padding: 60px 20px; }
+    footer { background: #0A0A5E; color: #94a3b8; text-align: center; padding: 34px 20px; border-top: 1px solid rgba(255,255,255,0.08); }
+    footer a { color: #64C7D4; text-decoration: none; }
+  </style>
+</head>
+<body>
+  <div class="sticky-banner">
+    <div class="banner-flex" style="max-width:1200px; margin:0 auto; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+      <span>
+        <i class="fas fa-fire" style="margin-right:8px;"></i>
+        <strong>Python for Beginners</strong>
+        <span style="opacity:0.9; margin:0 8px;">|</span>
+        <span style="opacity:0.95;">Loading schedule...</span>
+      </span>
+      <div style="display:flex; gap:12px; align-items:center; flex-wrap:wrap;">
+        <span class="banner-countdown">⏰ <span id="bannerCountdown">loading...</span></span>
+        <a href="registration.html?course=python"><i class="fas fa-arrow-right"></i> Register Now</a>
+      </div>
+    </div>
+  </div>
+
+  <header>
+    <div class="container header-flex">
+      <a href="index.html" class="logo">
+        <img src="images/Greach Impact Logo (2).jpg" alt="Greach Impact Logo" decoding="async" />
+        <span>Greach<span class="teal">Impact</span></span>
+      </a>
+      <nav>
+        <a href="index.html">Home</a>
+        <a href="training.html" class="active-link">Training</a>
+        <a href="portfolio.html">Portfolio</a>
+        <a href="blog.html">Blog</a>
+        <a href="classroom/Python_Master_Course_Hub.html" style="background:#0d9488; color:white !important; padding:6px 16px; border-radius:50px; font-weight:700;"><i class="fab fa-python"></i> Enter Studio</a>
+      </nav>
+    </div>
+  </header>
+
+  <section class="course-hero">
+    <div class="container">
+      <span class="badge"><i class="fab fa-python"></i> New Course · Enrolling Now</span>
+      <h1>Python for <span>Beginners</span></h1>
+      <p>Learn Python programming from absolute scratch — no prior coding experience needed. Master syntax, loops, functions, Pandas data analysis, visualization, and real Excel/CSV automation.</p>
+      <div class="price-tag">
+        <del style="color:#94a3b8; font-size:1.15rem; text-decoration:line-through;">₦25,000</del>
+        <span style="color:#0A0A5E; font-weight:900; font-size:2.1rem;">₦5,000</span>
+        <span class="early" style="background:rgba(14,154,167,0.12); color:#0e9aa7; font-size:0.85rem; padding:4px 14px; border-radius:50px; font-weight:700;">80% OFF · Special Offer</span>
+      </div>
+      <div class="hero-buttons">
+        <a href="registration.html?course=python" class="btn-primary btn-enroll"><i class="fas fa-user-plus"></i> Register Now – ₦5,000</a>
+        <a href="#curriculum" class="btn-primary" style="background:transparent; color:white; border:2px solid #64C7D4;"><i class="fas fa-arrow-down"></i> View Curriculum</a>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="container">
+      <div class="details-grid">
+        <div class="detail-card"><i class="fas fa-calendar-alt"></i><h4>Start Date</h4><p><strong>Jan 16 – Feb 14, 2027</strong></p></div>
+        <div class="detail-card"><i class="fas fa-clock"></i><h4>Schedule</h4><p><strong>Saturdays &amp; Sundays</strong><br>05:00 PM WAT – 07:00 PM WAT</p></div>
+        <div class="detail-card"><i class="fas fa-terminal"></i><h4>Coding Lab</h4><p><strong>In-Browser Python Lab</strong><br>24 Lessons + Starter Pack</p></div>
+        <div class="detail-card"><i class="fas fa-certificate"></i><h4>Certification</h4><p><strong>Verified Certificate</strong><br>Portfolio Capstone Included</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="curriculum" id="curriculum">
+    <div class="container">
+      <h2 class="section-title">4-Week <span>Curriculum</span></h2>
+      <p class="section-sub">Go from writing your first line of code to automating business reports and analyzing datasets with Pandas.</p>
+      <div class="curriculum-grid">
+        <div class="week-card">
+          <h4>🐍 Week 1: Python Foundations</h4>
+          <ul>
+            <li><i class="fas fa-check-circle"></i> Setup, Syntax, Variables &amp; Data Types</li>
+            <li><i class="fas fa-check-circle"></i> String Cleaning &amp; Modern f-Strings</li>
+            <li><i class="fas fa-check-circle"></i> Operators, KPI Math &amp; Logic</li>
+            <li><i class="fas fa-check-circle"></i> Mini Project: Profit Margin Calculator</li>
+          </ul>
+        </div>
+        <div class="week-card">
+          <h4>🔁 Week 2: Loops, Lists &amp; Functions</h4>
+          <ul>
+            <li><i class="fas fa-check-circle"></i> Conditionals (`if / elif / else`)</li>
+            <li><i class="fas fa-check-circle"></i> `for` / `while` Loops &amp; Comprehensions</li>
+            <li><i class="fas fa-check-circle"></i> Lists, Dictionaries, Sets &amp; Tuples</li>
+            <li><i class="fas fa-check-circle"></i> Reusable Functions &amp; Error Handling</li>
+          </ul>
+        </div>
+        <div class="week-card">
+          <h4>📊 Week 3: NumPy &amp; Pandas Data Analysis</h4>
+          <ul>
+            <li><i class="fas fa-check-circle"></i> Loading Excel &amp; CSV into DataFrames</li>
+            <li><i class="fas fa-check-circle"></i> Cleaning Duplicates &amp; Missing Values</li>
+            <li><i class="fas fa-check-circle"></i> Filtering, Sorting &amp; GroupBy KPIs</li>
+            <li><i class="fas fa-check-circle"></i> Merging Tables Like SQL Joins</li>
+          </ul>
+        </div>
+        <div class="week-card">
+          <h4>🚀 Week 4: Visualization &amp; Automation</h4>
+          <ul>
+            <li><i class="fas fa-check-circle"></i> Charts with Matplotlib &amp; Seaborn</li>
+            <li><i class="fas fa-check-circle"></i> Auto-Exporting Clean Excel Reports</li>
+            <li><i class="fas fa-check-circle"></i> End-to-End Automated Sales Pipeline</li>
+            <li><i class="fas fa-check-circle"></i> Capstone Review &amp; Certification</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="cta-banner">
+    <div class="container">
+      <h2 style="font-size:clamp(1.7rem,3vw,2.3rem); margin-bottom:10px;">Ready to Write Your First Data Automation Script?</h2>
+      <p style="color:#e2e8f0; max-width:600px; margin:0 auto 24px;">Join the Founding Cohort of Python for Beginners — live Zoom coaching, in-browser coding lab, and verified certificate.</p>
+      <a href="registration.html?course=python" class="btn-primary btn-enroll"><i class="fas fa-user-plus"></i> Register Now – ₦5,000</a>
+    </div>
+  </section>
+
+  <footer>
+    <p>&copy; 2026 <a href="index.html">Greach Impact Academy</a> — Data. Training. Community.</p>
+  </footer>
+  <script src="js/greach-db.js"></script>
+  <script src="js/greach-sync.js"></script>
+</body>
+</html>

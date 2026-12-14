@@ -175,10 +175,21 @@
         .why-item h4 { font-size: 1.1rem; color: var(--text); margin-bottom: 8px; }
         .why-item p { font-size: 0.92rem; opacity: 0.7; color: var(--text); }
 
-        .stats { padding: 60px 0; background: var(--navy); color: white; }
-        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 30px; text-align: center; }
-        .stat-item .number { font-size: clamp(2.5rem, 4vw, 3.5rem); font-weight: 900; color: var(--teal); line-height: 1.1; }
-        .stat-item .label { font-size: 1rem; opacity: 0.8; margin-top: 5px; }
+        .stats { padding: 72px 0; background: linear-gradient(135deg, #070B2D 0%, var(--navy) 55%, #0D2B4E 100%); color: white; position: relative; overflow: hidden; }
+        .stats-header { text-align: center; max-width: 680px; margin: 0 auto 38px; }
+        .stats-pill { display: inline-flex; align-items: center; gap: 7px; background: rgba(100, 199, 212, 0.14); border: 1px solid rgba(100, 199, 212, 0.35); color: #64C7D4; padding: 5px 15px; border-radius: 50px; font-size: 0.76rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 12px; }
+        .stats-header h2 { font-size: clamp(1.7rem, 3vw, 2.3rem); font-weight: 800; color: #ffffff; margin-bottom: 8px; }
+        .stats-header h2 span { color: var(--teal); }
+        .stats-header p { color: rgba(226, 232, 240, 0.8); font-size: 0.96rem; margin: 0; }
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 20px; text-align: center; }
+        .stat-item { background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(100, 199, 212, 0.22); border-radius: 16px; padding: 24px 16px; transition: transform 0.25s ease, border-color 0.25s ease, background 0.25s ease; }
+        .stat-item:hover { transform: translateY(-4px); border-color: rgba(100, 199, 212, 0.6); background: rgba(255, 255, 255, 0.08); }
+        .stat-item .stat-icon { width: 42px; height: 42px; margin: 0 auto 12px; border-radius: 12px; background: rgba(100, 199, 212, 0.14); color: #64C7D4; display: flex; align-items: center; justify-content: center; font-size: 1.15rem; }
+        .stat-item .number { font-size: clamp(2rem, 3.4vw, 2.75rem); font-weight: 900; color: #ffffff; line-height: 1.1; }
+        .stat-item .label { font-size: 0.9rem; font-weight: 700; color: #E2E8F0; margin-top: 8px; }
+        .stat-item .sub-note { font-size: 0.74rem; color: rgba(203, 213, 225, 0.72); margin-top: 4px; }
+        .stat-meter { height: 6px; width: 100%; background: rgba(255, 255, 255, 0.12); border-radius: 50px; overflow: hidden; margin-top: 10px; }
+        .stat-meter-fill { height: 100%; width: 96%; border-radius: 50px; background: linear-gradient(90deg, #10B981, #64C7D4); transition: width 0.6s ease; }
 
         .testimonials { padding: 80px 0; background: var(--card-bg); }
         .testimonial-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 30px; }
@@ -380,9 +391,9 @@
         <div class="banner-flex">
             <span>
                 <i class="fas fa-fire" style="margin-right: 8px;"></i>
-                <strong>🔥 Excel Beginners – Batch 2</strong>
+                <strong>🔥 Excel for Beginners</strong>
                 <span style="opacity: 0.9; margin: 0 8px;">|</span>
-                <span style="opacity: 0.95;">Starts July 24</span>
+                <span style="opacity: 0.95;">Loading schedule...</span>
             </span>
             <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
                 <span style="background: rgba(255,255,255,0.2); padding: 3px 12px; border-radius: 50px; font-size: 0.7rem; letter-spacing: 1px;">
@@ -427,7 +438,7 @@
     <section class="hero" id="heroSection">
         <div class="container">
             <h1>Learn Data Skills That Help You <span class="highlight">Get Hired</span>, Grow Your Career & Make Better Decisions</h1>
-            <p class="subtitle">Practical, hands-on training in Excel, Power BI, and SQL. Learn from industry professionals with live Zoom classes, certificates, and career support.</p>
+            <p class="subtitle">Practical, hands-on training in Excel, Power BI, SQL, Statistics, and Python. Learn from industry professionals with live Zoom classes, certificates, and career support.</p>
             <div class="trust-badge">
                 <span><i class="fas fa-check-circle"></i> 4 Weeks Live Training</span>
                 <span><i class="fas fa-check-circle"></i> Certificate Included</span>
@@ -571,6 +582,50 @@
                     </div>
                 </div>
 
+                <!-- Course 6: Statistics for Data Analysts -->
+                <div class="course-card">
+                    <div class="course-header" style="border-bottom: 4px solid #7C3AED;">
+                        <span class="badge enrolling" style="background: #7C3AED;">New Course!</span>
+                        <i class="fas fa-square-root-alt" style="color: #A78BFA;"></i>
+                        <h3>Statistics for Data Analysts</h3>
+                        <div class="level">Beginner – Intermediate</div>
+                    </div>
+                    <div class="course-body">
+                        <p>Master descriptive stats, probability, hypothesis testing, A/B testing, and regression for real business analytics. <strong>Starts Jan 14</strong></p>
+                        <div class="course-meta">
+                            <span><i class="fas fa-calendar-alt"></i> 4 Weeks</span>
+                            <span><i class="fas fa-video"></i> Thu & Fri</span>
+                        </div>
+                        <div class="course-price">
+                            <del style="color:#94a3b8; font-size:1rem; text-decoration:line-through;">₦25,000</del> <span style="color:#107c41; font-weight:800; font-size:1.5rem;">₦5,000</span> <span style="background:#ea580c; color:white; font-size:0.7rem; font-weight:800; padding:2px 8px; border-radius:20px; vertical-align:middle;">80% OFF</span>
+                            <span class="early-price" style="color:#107c41; font-weight:700;">Special Price: ₦5,000</span>
+                        </div>
+                        <a href="statistics-data-analysts.html" class="btn-primary" style="background: #7C3AED; color: #ffffff;"><i class="fas fa-arrow-right"></i> Learn More</a>
+                    </div>
+                </div>
+
+                <!-- Course 7: Python for Beginners -->
+                <div class="course-card">
+                    <div class="course-header" style="border-bottom: 4px solid #0284C7;">
+                        <span class="badge enrolling" style="background: #0284C7;">New Course!</span>
+                        <i class="fab fa-python" style="color: #38BDF8;"></i>
+                        <h3>Python for Beginners</h3>
+                        <div class="level">Absolute Beginner</div>
+                    </div>
+                    <div class="course-body">
+                        <p>Write clean Python code from scratch. Learn variables, loops, functions, Pandas, and data automation scripts. <strong>Starts Jan 16</strong></p>
+                        <div class="course-meta">
+                            <span><i class="fas fa-calendar-alt"></i> 4 Weeks</span>
+                            <span><i class="fas fa-video"></i> Sat & Sun</span>
+                        </div>
+                        <div class="course-price">
+                            <del style="color:#94a3b8; font-size:1rem; text-decoration:line-through;">₦25,000</del> <span style="color:#107c41; font-weight:800; font-size:1.5rem;">₦5,000</span> <span style="background:#ea580c; color:white; font-size:0.7rem; font-weight:800; padding:2px 8px; border-radius:20px; vertical-align:middle;">80% OFF</span>
+                            <span class="early-price" style="color:#107c41; font-weight:700;">Special Price: ₦5,000</span>
+                        </div>
+                        <a href="python-beginners.html" class="btn-primary" style="background: #0284C7; color: #ffffff;"><i class="fas fa-arrow-right"></i> Learn More</a>
+                    </div>
+                </div>
+
             </div>
             <div style="text-align: center; margin-top: 40px;">
                 <a href="training.html" class="btn-primary" style="background: var(--teal); color: var(--navy);">
@@ -661,24 +716,49 @@
     </section>
 
     <!-- ===== STATISTICS ===== -->
-    <section class="stats">
+    <section class="stats" id="statistics">
         <div class="container">
+            <div class="stats-header">
+                <span class="stats-pill"><i class="fas fa-chart-bar"></i> Impact By The Numbers</span>
+                <h2>Real Growth, <span>Measurable Results</span></h2>
+                <p>Live academy performance metrics synchronized directly from our Greach Impact training records.</p>
+            </div>
             <div class="stats-grid">
                 <div class="stat-item">
-                    <div class="number" data-target="150">0</div>
+                    <div class="stat-icon"><i class="fas fa-user-graduate"></i></div>
+                    <div class="number" data-impact-stat="studentsTrained">150+</div>
                     <div class="label">Students Trained</div>
+                    <div class="sub-note">Across live cohorts</div>
                 </div>
                 <div class="stat-item">
-                    <div class="number" data-target="1200">0</div>
+                    <div class="stat-icon"><i class="fas fa-clock"></i></div>
+                    <div class="number" data-impact-stat="trainingHours">1,200+</div>
                     <div class="label">Training Hours</div>
+                    <div class="sub-note">Hands-on lab sessions</div>
                 </div>
                 <div class="stat-item">
-                    <div class="number" data-target="85">0</div>
+                    <div class="stat-icon"><i class="fas fa-award"></i></div>
+                    <div class="number" data-impact-stat="certificatesAwarded">85+</div>
                     <div class="label">Certificates Awarded</div>
+                    <div class="sub-note">Publicly verifiable IDs</div>
                 </div>
                 <div class="stat-item">
-                    <div class="number" data-target="5">0</div>
-                    <div class="label">Courses Offered</div>
+                    <div class="stat-icon"><i class="fas fa-chalkboard-teacher"></i></div>
+                    <div class="number" data-impact-stat="coursesOffered">8</div>
+                    <div class="label">Courses &amp; Studios</div>
+                    <div class="sub-note">Excel · SQL · Power BI · Stats · Python</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-icon"><i class="fas fa-check-double"></i></div>
+                    <div class="number" data-impact-stat="completionRate">96%</div>
+                    <div class="label">Satisfaction Rate</div>
+                    <div class="stat-meter"><div class="stat-meter-fill" data-impact-bar="completionRate" style="width:96%;"></div></div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-icon"><i class="fas fa-star"></i></div>
+                    <div class="number" data-impact-stat="avgRating">4.9/5</div>
+                    <div class="label">Graduate Rating</div>
+                    <div class="sub-note">Verified alumni reviews</div>
                 </div>
             </div>
         </div>
@@ -740,7 +820,7 @@
                 <div class="focus-card">
                     <i class="fas fa-chart-line"></i>
                     <h3>Data Analytics & Training</h3>
-                    <p>Hands-on training in Microsoft Excel, Power BI, and SQL — so you can track and understand your own data with confidence.</p>
+                    <p>Hands-on training in Microsoft Excel, Power BI, SQL, Statistics, and Python — so you can track and understand your own data with confidence.</p>
                 </div>
                 <div class="focus-card">
                     <i class="fas fa-users"></i>
@@ -906,6 +986,8 @@
                         <p><strong>Excel Advanced</strong> – Starts Aug 28</p>
                         <p><strong>Power BI</strong> – Starts November 17 (Wed & Thu)</p>
                         <p><strong>SQL</strong> – Starts Sept 14 (Mon & Tue)</p>
+                        <p><strong>Statistics for Data Analysts</strong> – Starts Jan 14 (Thu & Fri) ✨</p>
+                        <p><strong>Python for Beginners</strong> – Starts Jan 16 (Sat & Sun) ✨</p>
                         <p style="font-size: 0.85rem; opacity: 0.7; margin-top: 5px;">Early bird pricing available</p>
                     </div>
                     <!-- ===== WHATSAPP CONTACT BOX ===== -->
@@ -940,6 +1022,8 @@
                             <option value="excel-advanced">Excel Advanced Course</option>
                             <option value="power-bi">Power BI for Beginners – Starts November 17</option>
                             <option value="sql">SQL for Beginners – Starts Sept 14</option>
+                            <option value="statistics">Statistics for Data Analysts – Starts Jan 14 ✨</option>
+                            <option value="python">Python for Beginners – Starts Jan 16 ✨</option>
                             <option value="consulting">Consulting & Advisory Services</option>
                             <option value="community">Community Development Partnership</option>
                             <option value="partnership">General Partnership Inquiry</option>
@@ -1089,9 +1173,10 @@
 
         // Statistics Counter Animation
         function animateStats() {
-            const statNumbers = document.querySelectorAll('.stat-item .number');
+            const statNumbers = document.querySelectorAll('.stat-item .number[data-target]');
             statNumbers.forEach(stat => {
-                const target = parseInt(stat.getAttribute('data-target'));
+                const target = parseInt(stat.getAttribute('data-target'), 10);
+                if (!Number.isFinite(target)) return;
                 const duration = 2000;
                 const step = Math.max(1, Math.floor(target / 60));
                 let current = 0;

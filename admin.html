@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
@@ -700,6 +700,12 @@
           <a href="classroom/PowerBI_Master_Course_Hub.html?admin=true" target="_blank" onclick="return enterAdminHub('classroom/PowerBI_Master_Course_Hub.html?admin=true', event)" class="admin-drop-link" style="display:flex; align-items:center; gap:10px; padding:0.6rem 0.75rem; border-radius:8px; text-decoration:none; color:#b45309; font-weight:700; font-size:0.85rem;">
             <i class="fas fa-chart-pie" style="color:#d97706; width:16px;"></i> Power BI Business Intelligence
           </a>
+          <a href="classroom/Statistics_Master_Course_Hub.html?admin=true" target="_blank" onclick="return enterAdminHub('classroom/Statistics_Master_Course_Hub.html?admin=true', event)" class="admin-drop-link" style="display:flex; align-items:center; gap:10px; padding:0.6rem 0.75rem; border-radius:8px; text-decoration:none; color:#6d28d9; font-weight:700; font-size:0.85rem;">
+            <i class="fas fa-square-root-alt" style="color:#7c3aed; width:16px;"></i> Statistics for Data Analysts Studio
+          </a>
+          <a href="classroom/Python_Master_Course_Hub.html?admin=true" target="_blank" onclick="return enterAdminHub('classroom/Python_Master_Course_Hub.html?admin=true', event)" class="admin-drop-link" style="display:flex; align-items:center; gap:10px; padding:0.6rem 0.75rem; border-radius:8px; text-decoration:none; color:#0369a1; font-weight:700; font-size:0.85rem;">
+            <i class="fab fa-python" style="color:#0284c7; width:16px;"></i> Python for Beginners Studio
+          </a>
           <div style="border-top:1px solid #f1f5f9; margin:4px 0;"></div>
           <a href="classroom/Excel_Master_Course_Hub.html?track=all&admin=true" target="_blank" onclick="return enterAdminHub('classroom/Excel_Master_Course_Hub.html?track=all&admin=true', event)" class="admin-drop-link" style="display:flex; align-items:center; gap:10px; padding:0.6rem 0.75rem; border-radius:8px; text-decoration:none; color:#0A0A5E; font-weight:800; font-size:0.85rem; background:#f8fafc;">
             <i class="fas fa-crown" style="color:#facc15; width:16px;"></i> Complete Analytics Suite (VIP)
@@ -748,6 +754,7 @@
       <button class="tab-btn" onclick="switchAdminTab('certificates')"><i class="fas fa-certificate" style="color:#d97706;"></i> Certificates</button>
       <button class="tab-btn" onclick="switchAdminTab('admins')"><i class="fas fa-user-shield" style="color:#0284c7;"></i> Sub-Admins</button>
       <button class="tab-btn" onclick="switchAdminTab('brevo')"><i class="fas fa-paper-plane" style="color:#0d9488;"></i> Brevo &amp; Emails</button>
+      <button class="tab-btn" onclick="switchAdminTab('analytics')"><i class="fas fa-chart-line" style="color:#4f46e5;"></i> Website Statistics</button>
     </div>
   
     <section id="tabStudents" class="admin-card">
@@ -1239,6 +1246,158 @@
       </div>
     </section>
 
+    <!-- ========================================== -->
+    <!-- TAB: WEBSITE STATISTICS & IMPACT MANAGER   -->
+    <!-- ========================================== -->
+    <section id="tabAnalytics" class="admin-card" style="display:none;">
+      <div class="card-head">
+        <div>
+          <h2><i class="fas fa-chart-line" style="color:#4f46e5;"></i> Website Statistics &amp; Public Impact Manager</h2>
+          <p style="color:var(--text-muted); font-size:0.85rem; margin-top:0.2rem;">
+            Track live website visits, popular pages, device types, and Enroll/WhatsApp clicks — and edit the public Impact Statistics displayed on your Homepage &amp; Training page.
+          </p>
+        </div>
+        <div style="display:flex; gap:0.6rem; flex-wrap:wrap;">
+          <button class="btn-primary" onclick="renderWebsiteAnalyticsTab()"><i class="fas fa-sync-alt"></i> Refresh Stats</button>
+          <button class="btn-action" style="color:#dc2626;" onclick="handleResetSiteAnalytics()"><i class="fas fa-trash-alt"></i> Reset Traffic</button>
+        </div>
+      </div>
+
+      <!-- 4 Traffic KPI Cards -->
+      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(195px, 1fr)); gap:14px; margin-bottom:1.5rem;">
+        <div style="background:#f8fafc; border:1.5px solid #e2e8f0; border-top:4px solid #4f46e5; border-radius:12px; padding:1rem;">
+          <div style="font-size:0.74rem; font-weight:800; color:#64748b; text-transform:uppercase;">Total Page Views</div>
+          <div id="statSitePageViews" style="font-size:1.85rem; font-weight:900; color:#0A0A5E; margin-top:4px;">0</div>
+          <div id="statSiteTodayViews" style="font-size:0.76rem; color:#059669; font-weight:700; margin-top:2px;">0 views today</div>
+        </div>
+        <div style="background:#f8fafc; border:1.5px solid #e2e8f0; border-top:4px solid #0284c7; border-radius:12px; padding:1rem;">
+          <div style="font-size:0.74rem; font-weight:800; color:#64748b; text-transform:uppercase;">Unique Visitors</div>
+          <div id="statSiteUniqueVisitors" style="font-size:1.85rem; font-weight:900; color:#0284c7; margin-top:4px;">0</div>
+          <div style="font-size:0.76rem; color:#64748b; margin-top:2px;">Anonymous browser IDs</div>
+        </div>
+        <div style="background:#f8fafc; border:1.5px solid #e2e8f0; border-top:4px solid #10b981; border-radius:12px; padding:1rem;">
+          <div style="font-size:0.74rem; font-weight:800; color:#64748b; text-transform:uppercase;">Conversion Clicks</div>
+          <div id="statSiteConversions" style="font-size:1.85rem; font-weight:900; color:#059669; margin-top:4px;">0</div>
+          <div id="statSiteConvSub" style="font-size:0.76rem; color:#475569; margin-top:2px;">Enroll · WhatsApp · Classroom</div>
+        </div>
+        <div style="background:#f8fafc; border:1.5px solid #e2e8f0; border-top:4px solid #f59e0b; border-radius:12px; padding:1rem;">
+          <div style="font-size:0.74rem; font-weight:800; color:#64748b; text-transform:uppercase;">Top Visited Page</div>
+          <div id="statSiteTopPage" style="font-size:1.15rem; font-weight:800; color:#0f172a; margin-top:8px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Homepage</div>
+          <div id="statSiteTopPageSub" style="font-size:0.76rem; color:#d97706; font-weight:700; margin-top:4px;">0 views</div>
+        </div>
+      </div>
+
+      <!-- Charts Row: 7-Day Traffic + Top Pages -->
+      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(310px, 1fr)); gap:16px; margin-bottom:1.5rem;">
+        <div style="background:#ffffff; border:1.5px solid #e2e8f0; border-radius:14px; padding:1.25rem;">
+          <h3 style="font-size:0.98rem; color:var(--navy-900); margin:0 0 0.9rem; display:flex; align-items:center; gap:8px;">
+            <i class="fas fa-chart-bar" style="color:#4f46e5;"></i> 7-Day Page Views Trend
+          </h3>
+          <div id="siteTraffic7DayChart" style="display:flex; align-items:flex-end; justify-content:space-between; gap:10px; height:170px; padding:14px 10px 6px; background:#f8fafc; border-radius:10px; border:1px solid #e2e8f0;">
+            <!-- Dynamically populated -->
+          </div>
+        </div>
+
+        <div style="background:#ffffff; border:1.5px solid #e2e8f0; border-radius:14px; padding:1.25rem;">
+          <h3 style="font-size:0.98rem; color:var(--navy-900); margin:0 0 0.9rem; display:flex; align-items:center; gap:8px;">
+            <i class="fas fa-fire" style="color:#ea580c;"></i> Most Visited Pages
+          </h3>
+          <div id="siteTopPagesList" style="display:flex; flex-direction:column; gap:10px;">
+            <!-- Dynamically populated -->
+          </div>
+        </div>
+      </div>
+
+      <!-- 3-Column Breakdown: Conversions, Devices, Sources -->
+      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:16px; margin-bottom:1.75rem;">
+        <div style="background:#ffffff; border:1.5px solid #e2e8f0; border-radius:14px; padding:1.15rem;">
+          <h4 style="font-size:0.9rem; color:var(--navy-900); margin:0 0 0.75rem;"><i class="fas fa-mouse-pointer" style="color:#10b981;"></i> Conversion Clicks</h4>
+          <div id="siteConversionsBreakdown" style="display:flex; flex-direction:column; gap:8px; font-size:0.84rem;"></div>
+        </div>
+        <div style="background:#ffffff; border:1.5px solid #e2e8f0; border-radius:14px; padding:1.15rem;">
+          <h4 style="font-size:0.9rem; color:var(--navy-900); margin:0 0 0.75rem;"><i class="fas fa-mobile-alt" style="color:#0284c7;"></i> Visitor Devices</h4>
+          <div id="siteDevicesBreakdown" style="display:flex; flex-direction:column; gap:8px; font-size:0.84rem;"></div>
+        </div>
+        <div style="background:#ffffff; border:1.5px solid #e2e8f0; border-radius:14px; padding:1.15rem;">
+          <h4 style="font-size:0.9rem; color:var(--navy-900); margin:0 0 0.75rem;"><i class="fas fa-compass" style="color:#f59e0b;"></i> Traffic Sources</h4>
+          <div id="siteSourcesBreakdown" style="display:flex; flex-direction:column; gap:8px; font-size:0.84rem;"></div>
+        </div>
+      </div>
+
+      <!-- Editable Public Impact Statistics Manager -->
+      <div style="background:linear-gradient(135deg, #f8fafc 0%, #eff6ff 100%); border:1.5px solid #bfdbfe; border-radius:14px; padding:1.4rem; margin-bottom:1.75rem;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:1rem;">
+          <div>
+            <h3 style="font-size:1.05rem; color:var(--navy-900); margin:0; display:flex; align-items:center; gap:8px;">
+              <i class="fas fa-trophy" style="color:#d97706;"></i> Public Website Impact Statistics Editor
+            </h3>
+            <p style="font-size:0.8rem; color:#475569; margin:4px 0 0;">
+              Update the live achievement numbers shown on <strong>index.html</strong> and <strong>training.html</strong>. Changes sync immediately.
+            </p>
+          </div>
+          <span id="impactStatsLastSaved" style="font-size:0.75rem; color:#0369a1; font-weight:700; background:#e0f2fe; padding:4px 10px; border-radius:20px;">Live Synced</span>
+        </div>
+
+        <form id="impactStatsEditorForm" onsubmit="handleSaveImpactStats(event)">
+          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(175px, 1fr)); gap:12px; margin-bottom:1rem;">
+            <div class="form-group" style="margin:0;">
+              <label style="font-size:0.78rem; font-weight:700;">Students Trained (+)</label>
+              <input type="number" id="impStudentsTrained" class="form-control" min="0" required />
+            </div>
+            <div class="form-group" style="margin:0;">
+              <label style="font-size:0.78rem; font-weight:700;">Training Hours (+)</label>
+              <input type="number" id="impTrainingHours" class="form-control" min="0" required />
+            </div>
+            <div class="form-group" style="margin:0;">
+              <label style="font-size:0.78rem; font-weight:700;">Certificates Awarded (+)</label>
+              <input type="number" id="impCertificatesAwarded" class="form-control" min="0" required />
+            </div>
+            <div class="form-group" style="margin:0;">
+              <label style="font-size:0.78rem; font-weight:700;">Courses &amp; Studios</label>
+              <input type="number" id="impCoursesOffered" class="form-control" min="1" required />
+            </div>
+            <div class="form-group" style="margin:0;">
+              <label style="font-size:0.78rem; font-weight:700;">Satisfaction Rate (%)</label>
+              <input type="number" id="impCompletionRate" class="form-control" min="1" max="100" required />
+            </div>
+            <div class="form-group" style="margin:0;">
+              <label style="font-size:0.78rem; font-weight:700;">Graduate Rating (out of 5)</label>
+              <input type="text" id="impAvgRating" class="form-control" placeholder="e.g. 4.9" required />
+            </div>
+          </div>
+          <div style="display:flex; justify-content:flex-end; gap:10px; flex-wrap:wrap;">
+            <button type="button" class="btn-action" onclick="handleResetImpactStats()"><i class="fas fa-undo"></i> Restore Defaults</button>
+            <button type="submit" class="btn-primary" style="background:#107C41; border-color:#107C41; font-weight:700;">
+              <i class="fas fa-save"></i> Save &amp; Update Public Website Stats
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Live Recent Visits Table -->
+      <div>
+        <h3 style="font-size:0.98rem; color:var(--navy-900); margin:0 0 0.75rem; display:flex; align-items:center; gap:8px;">
+          <i class="fas fa-history" style="color:#0284c7;"></i> Recent Website Visits Log
+        </h3>
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Time</th>
+                <th>Page Visited</th>
+                <th>Device</th>
+                <th>Traffic Source</th>
+                <th>Visitor ID</th>
+              </tr>
+            </thead>
+            <tbody id="siteRecentVisitsTableBody">
+              <!-- Dynamically populated -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
   </main>
 
   <!-- ========================================== -->
@@ -1346,6 +1505,8 @@
             <option value="Complete Analytics Suite (Excel + SQL + Power BI)|10000">Complete Analytics Suite (₦10,000)</option>
             <option value="Power BI for Business Intelligence|22500">Power BI for Business Intelligence (₦22,500)</option>
             <option value="Executive Interactive Dashboard Design|40000">Executive Interactive Dashboard Design (₦40,000)</option>
+            <option value="Statistics for Data Analysts|5000">Statistics for Data Analysts (₦5,000)</option>
+            <option value="Python for Beginners|5000">Python for Beginners (₦5,000)</option>
           </select>
         </div>
         <div class="form-group">
@@ -1397,6 +1558,8 @@
             <option value="Excel Dashboard for Beginners">Excel Dashboard for Beginners</option>
             <option value="SQL for Data Analytics & Databases">SQL for Data Analytics & Databases</option>
             <option value="Power BI for Business Intelligence">Power BI for Business Intelligence</option>
+            <option value="Statistics for Data Analysts">Statistics for Data Analysts</option>
+            <option value="Python for Beginners">Python for Beginners</option>
             <option value="Complete Analytics Suite">Complete Analytics Suite</option>
           </select>
         </div>
@@ -1478,6 +1641,8 @@
             <option value="Complete Data Analytics Suite">Complete Data Analytics Suite (All Modules)</option>
             <option value="Power BI for Beginners">Power BI for Beginners</option>
             <option value="SQL for Data Analytics">SQL for Data Analytics</option>
+            <option value="Statistics for Data Analysts">Statistics for Data Analysts</option>
+            <option value="Python for Beginners">Python for Beginners</option>
           </select>
         </div>
 
@@ -1579,6 +1744,8 @@
             <option value="Executive Interactive Dashboard Design">Executive Interactive Dashboard Design</option>
             <option value="SQL for Beginners & Analytics">SQL for Beginners & Analytics</option>
             <option value="Power BI for Beginners">Power BI for Beginners</option>
+            <option value="Statistics for Data Analysts">Statistics for Data Analysts</option>
+            <option value="Python for Beginners">Python for Beginners</option>
             <option value="Complete Analytics Suite (Excel + SQL + Power BI)">Complete Analytics Suite (All Classes)</option>
           </select>
         </div>
@@ -1634,6 +1801,8 @@
             <select id="blogPostCategory" class="form-control" required>
               <option value="Excel & Data">Excel & Data</option>
               <option value="Power BI">Power BI</option>
+              <option value="Statistics">Statistics</option>
+              <option value="Python">Python</option>
               <option value="Data Analytics">Data Analytics</option>
               <option value="Community Development">Community Development</option>
               <option value="Data Analyst Career">Data Analyst Career</option>
@@ -2047,7 +2216,7 @@
         entityId = `PAS-SESS-${rand4}`;
         if (!code) code = `LIVE-SESS-${rand4}`;
       } else {
-        const prefix = course.includes('Beginner') ? 'BEG' : (course.includes('Advanced') ? 'ADV' : (course.includes('Dashboard') ? 'DASH' : (course.includes('SQL') ? 'SQL' : (course.includes('Power') ? 'PBI' : 'SUI'))));
+        const prefix = course.includes('Stat') ? 'STA' : (course.includes('Python') ? 'PYT' : (course.includes('Dashboard') ? 'DASH' : (course.includes('SQL') ? 'SQL' : (course.includes('Power') ? 'PBI' : (course.includes('Advanced') ? 'ADV' : (course.includes('Beginner') ? 'BEG' : 'SUI'))))));
         entityId = `COD-${prefix}-${rand4}`;
         if (!code) code = `GRC-${prefix}-${rand4}`;
       }
@@ -2334,7 +2503,7 @@
 
         // 1. Sync Prices (Correctly maps canonical course keys from GreachDB)
         const pricesObj = window.GreachDB.getPrices ? window.GreachDB.getPrices() : {};
-        const canonicalKeys = ['excel_beginners', 'excel_advanced', 'excel_dashboard', 'sql', 'power_bi', 'complete_course'];
+        const canonicalKeys = ['excel_beginners', 'excel_advanced', 'excel_dashboard', 'sql', 'power_bi', 'statistics', 'python', 'complete_course'];
         const priceRows = canonicalKeys.filter(k => pricesObj[k]).map(k => {
           const item = pricesObj[k];
           const discountPct = Math.round((1 - (Number(item.current) / Number(item.regular || 10000))) * 100);
@@ -3030,7 +3199,7 @@
       if (m) m.style.display = 'none';
     });
 
-    // Streamlined 8-Tab Switching Map (100% Working, Server-Backed)
+    // Streamlined Tab Switching Map (Server-Backed + Website Statistics)
     const ADMIN_TAB_MAP = {
       students: 'tabStudents',
       orders: 'tabOrders',
@@ -3039,7 +3208,8 @@
       schedules: 'tabSchedules',
       certificates: 'tabCertificates',
       admins: 'tabAdmins',
-      brevo: 'tabBrevo'
+      brevo: 'tabBrevo',
+      analytics: 'tabAnalytics'
     };
 
     function switchAdminTab(tabKey) {
@@ -3078,6 +3248,8 @@
         if (typeof renderSubAdminsTable === 'function') renderSubAdminsTable();
       } else if (tabKey === 'brevo') {
         if (typeof loadBrevoHub === 'function') loadBrevoHub(false);
+      } else if (tabKey === 'analytics') {
+        if (typeof renderWebsiteAnalyticsTab === 'function') renderWebsiteAnalyticsTab();
       }
     }
 
@@ -3801,14 +3973,16 @@ greachimpact@gmail.com`;
       alert('Email content copied to clipboard!');
     }
 
-    // 8. Course Pricing Management (Deduplicated Canonical 6 Courses & Supabase Direct Sync)
+    // 8. Course Pricing Management (Deduplicated Canonical 8 Courses & Supabase Direct Sync)
     const CANONICAL_COURSES = [
       { key: 'excel_beginners', id: 'CRS-EXC-BEG', label: 'Microsoft Excel for Beginners', icon: 'fa-file-excel', color: '#107C41' },
       { key: 'excel_advanced', id: 'CRS-EXC-ADV', label: 'Microsoft Excel Advanced & Analytics', icon: 'fa-chart-line', color: '#0284c7' },
       { key: 'excel_dashboard', id: 'CRS-EXC-DASH', label: 'Excel Dashboard for Beginners', icon: 'fa-tachometer-alt', color: '#8b5cf6' },
       { key: 'sql', id: 'CRS-SQL-BEG', label: 'SQL for Beginners', icon: 'fa-database', color: '#ea580c' },
       { key: 'power_bi', id: 'CRS-PBI-BEG', label: 'Power BI for Beginners', icon: 'fa-chart-pie', color: '#f59e0b' },
-      { key: 'complete_course', id: 'CRS-DAT-SUITE', label: 'Complete Analytics Suite (Excel + SQL + Power BI)', icon: 'fa-layer-group', color: '#0A0A5E' }
+      { key: 'statistics', id: 'CRS-STA-BEG', label: 'Statistics for Data Analysts', icon: 'fa-square-root-alt', color: '#7c3aed' },
+      { key: 'python', id: 'CRS-PYT-BEG', label: 'Python for Beginners', icon: 'fa-code', color: '#0284c7' },
+      { key: 'complete_course', id: 'CRS-DAT-SUITE', label: 'Complete Analytics Suite (All Tracks)', icon: 'fa-layer-group', color: '#0A0A5E' }
     ];
 
     let adminLiveRates = { GBP: 0.000557, USD: 0.000743, EUR: 0.000667, provider: 'ExchangeRate-API', timestamp: new Date().toISOString() };
@@ -4800,7 +4974,11 @@ greachimpact@gmail.com`;
       // Auto-detect course when typing in label
       lblInput.oninput = function() {
         const val = (lblInput.value || '').toLowerCase();
-        if (val.includes('power') || val.includes('pbi')) {
+        if (val.includes('stat')) {
+          courseSelect.value = 'Statistics for Data Analysts';
+        } else if (val.includes('pyth')) {
+          courseSelect.value = 'Python for Beginners';
+        } else if (val.includes('power') || val.includes('pbi')) {
           courseSelect.value = 'Power BI for Beginners';
         } else if (val.includes('sql')) {
           courseSelect.value = 'SQL for Beginners & Analytics';
@@ -5559,6 +5737,182 @@ greachimpact@gmail.com`;
       } finally {
         if (btn) setButtonLoading(btn, false);
       }
+    }
+
+    // ==============================================================
+    // WEBSITE STATISTICS & PUBLIC IMPACT EDITOR CONTROLLER
+    // ==============================================================
+    function renderWebsiteAnalyticsTab() {
+      if (!window.GreachDB || !window.GreachDB.getSiteAnalyticsSummary) return;
+      const summary = window.GreachDB.getSiteAnalyticsSummary();
+
+      // 1. KPI Cards
+      const elViews = document.getElementById('statSitePageViews');
+      const elToday = document.getElementById('statSiteTodayViews');
+      const elUnique = document.getElementById('statSiteUniqueVisitors');
+      const elConv = document.getElementById('statSiteConversions');
+      const elConvSub = document.getElementById('statSiteConvSub');
+      const elTop = document.getElementById('statSiteTopPage');
+      const elTopSub = document.getElementById('statSiteTopPageSub');
+
+      if (elViews) elViews.textContent = summary.totalPageViews.toLocaleString();
+      if (elToday) elToday.textContent = `${summary.todayViews.toLocaleString()} views today`;
+      if (elUnique) elUnique.textContent = summary.uniqueVisitors.toLocaleString();
+      if (elConv) elConv.textContent = summary.totalConversions.toLocaleString();
+      if (elConvSub) elConvSub.textContent = `Enroll: ${summary.conversions.enroll} · WhatsApp: ${summary.conversions.whatsapp} · Classroom: ${summary.conversions.classroom}`;
+      if (elTop) elTop.textContent = summary.topPage ? summary.topPage.label : 'Homepage';
+      if (elTopSub) elTopSub.textContent = `${(summary.topPage ? summary.topPage.views : 0).toLocaleString()} views (${summary.topPage ? summary.topPage.pct : 0}%)`;
+
+      // 2. 7-Day Traffic Bar Chart
+      const chartEl = document.getElementById('siteTraffic7DayChart');
+      if (chartEl) {
+        const maxDay = Math.max(...summary.last7Days.map(d => d.views), 1);
+        chartEl.innerHTML = summary.last7Days.map(d => {
+          const pct = Math.max(8, Math.round((d.views / maxDay) * 100));
+          return `
+            <div style="flex:1; display:flex; flex-direction:column; align-items:center; height:100%; justify-content:flex-end; gap:6px;" title="${escapeHtml(d.label)}: ${d.views} views">
+              <span style="font-size:0.74rem; font-weight:800; color:#0A0A5E;">${d.views}</span>
+              <div style="width:100%; max-width:38px; height:${pct}%; min-height:8px; border-radius:8px 8px 3px 3px; background:linear-gradient(180deg, #4f46e5 0%, #0E9AA7 100%); transition:height 0.4s ease;"></div>
+              <span style="font-size:0.72rem; font-weight:700; color:#64748b;">${escapeHtml(d.shortLabel)}</span>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // 3. Top Visited Pages
+      const pagesEl = document.getElementById('siteTopPagesList');
+      if (pagesEl) {
+        if (!summary.topPages.length) {
+          pagesEl.innerHTML = '<div style="color:#94a3b8; font-size:0.84rem; text-align:center; padding:1.5rem;">No page visits recorded yet. Open your Homepage or Training page to start collecting live traffic data.</div>';
+        } else {
+          pagesEl.innerHTML = summary.topPages.slice(0, 6).map(p => `
+            <div>
+              <div style="display:flex; justify-content:space-between; font-size:0.82rem; font-weight:700; color:#0f172a; margin-bottom:4px;">
+                <span>${escapeHtml(p.label)} <span style="font-weight:500; color:#94a3b8; font-size:0.74rem;">(${escapeHtml(p.page)})</span></span>
+                <span style="color:#4f46e5;">${p.views.toLocaleString()} (${p.pct}%)</span>
+              </div>
+              <div style="height:8px; background:#e2e8f0; border-radius:50px; overflow:hidden;">
+                <div style="height:100%; width:${Math.max(4, p.pct)}%; background:linear-gradient(90deg, #0A0A5E, #0E9AA7); border-radius:50px;"></div>
+              </div>
+            </div>
+          `).join('');
+        }
+      }
+
+      // 4. Conversion Clicks Breakdown
+      const convEl = document.getElementById('siteConversionsBreakdown');
+      if (convEl) {
+        const items = [
+          { label: 'Register / Enroll Clicks', val: summary.conversions.enroll, color: '#10b981', icon: 'fa-user-plus' },
+          { label: 'WhatsApp Clicks', val: summary.conversions.whatsapp, color: '#25D366', icon: 'fab fa-whatsapp' },
+          { label: 'Classroom Launches', val: summary.conversions.classroom, color: '#0284c7', icon: 'fa-graduation-cap' }
+        ];
+        convEl.innerHTML = items.map(it => `
+          <div style="display:flex; justify-content:space-between; align-items:center; padding:7px 10px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px;">
+            <span style="font-weight:600; color:#334155;"><i class="${it.icon.includes('fab') ? it.icon : 'fas ' + it.icon}" style="color:${it.color}; width:18px;"></i> ${it.label}</span>
+            <strong style="color:#0A0A5E; font-size:0.95rem;">${it.val.toLocaleString()}</strong>
+          </div>
+        `).join('');
+      }
+
+      // 5. Device Breakdown
+      const devEl = document.getElementById('siteDevicesBreakdown');
+      if (devEl) {
+        devEl.innerHTML = summary.devices.map(d => `
+          <div>
+            <div style="display:flex; justify-content:space-between; font-size:0.8rem; font-weight:700; color:#334155; margin-bottom:3px;">
+              <span>${escapeHtml(d.name)}</span>
+              <span>${d.count} (${d.pct}%)</span>
+            </div>
+            <div style="height:7px; background:#e2e8f0; border-radius:50px; overflow:hidden;">
+              <div style="height:100%; width:${d.pct}%; background:#0284c7; border-radius:50px;"></div>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      // 6. Sources Breakdown
+      const srcEl = document.getElementById('siteSourcesBreakdown');
+      if (srcEl) {
+        if (!summary.sources.length) {
+          srcEl.innerHTML = '<div style="color:#94a3b8; font-size:0.8rem;">No traffic sources yet.</div>';
+        } else {
+          srcEl.innerHTML = summary.sources.slice(0, 5).map(s => `
+            <div style="display:flex; justify-content:space-between; align-items:center; padding:6px 10px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; font-size:0.8rem;">
+              <span style="font-weight:600; color:#334155;">${escapeHtml(s.name)}</span>
+              <strong style="color:#d97706;">${s.count} (${s.pct}%)</strong>
+            </div>
+          `).join('');
+        }
+      }
+
+      // 7. Populate Public Impact Statistics Form
+      const impact = window.GreachDB.getImpactStats();
+      const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
+      setVal('impStudentsTrained', impact.studentsTrained);
+      setVal('impTrainingHours', impact.trainingHours);
+      setVal('impCertificatesAwarded', impact.certificatesAwarded);
+      setVal('impCoursesOffered', impact.coursesOffered);
+      setVal('impCompletionRate', impact.completionRate);
+      setVal('impAvgRating', impact.avgRating);
+      const lastSavedEl = document.getElementById('impactStatsLastSaved');
+      if (lastSavedEl && impact.updatedAt) {
+        lastSavedEl.textContent = `Updated: ${new Date(impact.updatedAt).toLocaleString()}`;
+      }
+
+      // 8. Recent Visits Table
+      const tbody = document.getElementById('siteRecentVisitsTableBody');
+      if (tbody) {
+        if (!summary.recentVisits.length) {
+          tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; padding:2rem; color:#94a3b8;">No website visits logged yet. Browse index.html or training.html and click Refresh Stats.</td></tr>';
+        } else {
+          tbody.innerHTML = summary.recentVisits.slice(0, 20).map(v => `
+            <tr>
+              <td style="font-size:0.8rem; color:#64748b; white-space:nowrap;">${new Date(v.timestamp).toLocaleString()}</td>
+              <td><strong style="color:var(--navy-900);">${escapeHtml(v.page)}</strong></td>
+              <td><span class="badge-status" style="background:#e0f2fe; color:#0369a1;">${escapeHtml(v.device)}</span></td>
+              <td style="font-size:0.82rem; color:#475569;">${escapeHtml(v.source)}</td>
+              <td><code style="font-size:0.75rem; background:#f1f5f9; padding:2px 6px; border-radius:4px;">${escapeHtml(v.visitorId)}</code></td>
+            </tr>
+          `).join('');
+        }
+      }
+    }
+
+    function handleSaveImpactStats(e) {
+      if (e) e.preventDefault();
+      if (!window.GreachDB || !window.GreachDB.updateImpactStats) return;
+      const adminUser = currentAdminSession ? currentAdminSession.username : 'Greachimpact';
+      const res = window.GreachDB.updateImpactStats({
+        studentsTrained: document.getElementById('impStudentsTrained').value,
+        trainingHours: document.getElementById('impTrainingHours').value,
+        certificatesAwarded: document.getElementById('impCertificatesAwarded').value,
+        coursesOffered: document.getElementById('impCoursesOffered').value,
+        completionRate: document.getElementById('impCompletionRate').value,
+        avgRating: document.getElementById('impAvgRating').value
+      }, adminUser);
+
+      if (res && res.success) {
+        showToast('Public Statistics Updated!', 'Your Homepage & Training page Impact Statistics now display the new numbers.', 'success');
+        renderWebsiteAnalyticsTab();
+      }
+    }
+
+    function handleResetImpactStats() {
+      if (!confirm('Restore public website impact statistics to default values?')) return;
+      const defaults = window.GreachDB.getDefaultImpactStats();
+      const adminUser = currentAdminSession ? currentAdminSession.username : 'Greachimpact';
+      window.GreachDB.updateImpactStats(defaults, adminUser);
+      showToast('Statistics Restored', 'Public impact statistics restored to defaults.', 'info');
+      renderWebsiteAnalyticsTab();
+    }
+
+    function handleResetSiteAnalytics() {
+      if (!confirm('Reset all website visitor traffic counters and visit logs to zero?')) return;
+      const adminUser = currentAdminSession ? currentAdminSession.username : 'Greachimpact';
+      window.GreachDB.resetSiteAnalytics(adminUser);
+      showToast('Traffic Analytics Reset', 'Visitor counters and logs have been cleared.', 'warning');
+      renderWebsiteAnalyticsTab();
     }
 
 </script>

@@ -4,6 +4,13 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Course Hub &amp; Launchpad · Microsoft Excel Masterclass</title>
+  <script>
+    if (window.location.pathname === '/classroom') {
+      var classroomBase = document.createElement('base');
+      classroomBase.setAttribute('href', window.location.origin + '/classroom/');
+      document.head.appendChild(classroomBase);
+    }
+  </script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
   <style>
     :root {
@@ -416,9 +423,9 @@
     
     #idxSwitcherMenu.active { display: block !important; }
   </style>
-  <script src="js/greach-sync.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="dns-prefetch" href="https://cdnjs.cloudflare.com">
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800;900&family=Outfit:wght@500;600;700;800;900&display=swap" rel="stylesheet">
 
 <style id="greach-brand-font-rules">
@@ -477,6 +484,12 @@
         <button type="submit" class="gate-submit-btn" style="width:100%; background:linear-gradient(135deg, #107c41, #0b5e31); color:white; padding:0.85rem; border-radius:10px; font-weight:800; font-size:1rem; border:none; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:0.5rem; box-shadow:0 4px 12px rgba(16,124,65,0.25);">
           <span>Enter Classroom</span> <i class="fas fa-arrow-right"></i>
         </button>
+
+        <div style="margin-top:1rem; text-align:center;">
+          <button type="button" onclick="autoFillInstructorKeyClassroom()" style="background:#fef3c7; border:1.5px solid #fde68a; color:#92400e; padding:0.6rem 0.9rem; border-radius:10px; font-size:0.84rem; font-weight:800; cursor:pointer; width:100%; display:flex; align-items:center; justify-content:center; gap:0.5rem;">
+            👑 Admin / Lead Instructor Access (Password Required) &rarr;
+          </button>
+        </div>
       </form>
 
       <!-- Form 2: Email & Password (Alternative Flow) -->
@@ -508,26 +521,36 @@
         </button>
       </form>
 
-      <!-- Form 3: Instructor & Admin Sign-in Form (Passwordless Entry) -->
+      <!-- Form 3: Instructor & Super Admin Sign-in Form (Universal Password Required) -->
       <form id="instructorGateForm" onsubmit="handleInstructorLogin(event)" style="display: none;">
-        <div style="background:#f0fdf4; border:1.5px solid #86efac; border-radius:10px; padding:0.9rem 1rem; margin-bottom:1rem; text-align:left; color:#14532d; font-size:0.84rem;">
-          <strong><i class="fas fa-crown" style="color:#d97706;"></i> Admin &amp; Instructor Direct Entry:</strong><br>
-          Administrators and Lead Instructors do not need a password to enter the classroom. Click below for instant access to all 6 classrooms.
+        <div style="background:#eff6ff; border:1.5px solid #93c5fd; border-radius:10px; padding:0.9rem 1rem; margin-bottom:1rem; text-align:left; color:#1e40af; font-size:0.84rem;">
+          <strong><i class="fas fa-crown" style="color:#d97706;"></i> Super Admin &amp; Instructor Verification:</strong><br>
+          Super Admin access strictly requires the universal master password.
         </div>
         <div style="margin-bottom: 0.9rem; text-align: left;">
           <label style="display: block; font-size: 0.82rem; font-weight: 700; color: #334155; margin-bottom: 0.35rem;">
-            Admin / Instructor Name (Optional)
+            Admin Username or Email:
           </label>
-          <input type="text" id="gateInstructorEmail" value="Greachimpact" placeholder="Greachimpact" style="width: 100%; padding: 0.75rem 1rem; border: 1.5px solid #cbd5e1; border-radius: 10px; font-size: 0.95rem; outline: none;" />
-          <input type="hidden" id="gateInstructorPasscode" value="" />
+          <input type="text" id="gateInstructorEmail" value="Greachimpact" placeholder="Greachimpact" style="width: 100%; padding: 0.75rem 1rem; border: 1.5px solid #cbd5e1; border-radius: 10px; font-size: 0.95rem; outline: none;" required />
+        </div>
+        <div style="margin-bottom: 1.1rem; text-align: left;">
+          <label style="display: block; font-size: 0.82rem; font-weight: 700; color: #334155; margin-bottom: 0.35rem;">
+            Universal Super Admin Password:
+          </label>
+          <div style="position: relative;">
+            <input type="password" id="gateInstructorPasscode" placeholder="Enter universal master password..." style="width: 100%; padding: 0.75rem 2.8rem 0.75rem 1rem; border: 1.5px solid #cbd5e1; border-radius: 10px; font-size: 0.95rem; outline: none; box-sizing: border-box;" required />
+            <button type="button" onclick="toggleClassroomPassword('gateInstructorPasscode', this)" style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); background: none; border: none; color: #64748b; cursor: pointer; font-size: 1rem; padding: 4px;" title="Show/Hide Password">
+              <i class="fas fa-eye"></i>
+            </button>
+          </div>
         </div>
 
         <div class="gate-error-msg" id="gateInstErrorBox" style="display:none; background:#fef2f2; border-left:4px solid #ef4444; color:#991b1b; padding:0.65rem 0.85rem; border-radius:6px; font-size:0.82rem; margin-bottom:1rem; text-align:left;">
-          <i class="fas fa-exclamation-circle"></i> <span id="gateInstErrorText">Invalid instructor credentials.</span>
+          <i class="fas fa-exclamation-circle"></i> <span id="gateInstErrorText">Invalid Super Admin credentials.</span>
         </div>
 
-        <button type="submit" class="gate-submit-btn" style="width:100%; background:linear-gradient(135deg, #107c41, #065f46); color:white; padding:0.9rem; border-radius:10px; font-weight:800; font-size:1rem; border:none; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:0.5rem;">
-          <i class="fas fa-crown"></i> <span>Enter Classroom as Admin (No Password)</span>
+        <button type="submit" class="gate-submit-btn" style="width:100%; background:linear-gradient(135deg, #0A0A5E, #112641); color:white; padding:0.9rem; border-radius:10px; font-weight:800; font-size:1rem; border:none; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:0.5rem;">
+          <i class="fas fa-shield-alt"></i> <span>Authenticate as Super Admin</span>
         </button>
 
         <div style="margin-top:0.85rem; text-align:center;">
@@ -542,8 +565,8 @@
         <a href="mailto:greachimpact@gmail.com" style="color: #64748b; text-decoration: none;">
           Need help? Contact support
         </a>
-        <button type="button" id="linkInstructorToggle" onclick="handleInstructorLogin()" style="background:#fef3c7; border:1px solid #fde68a; color:#92400e; padding:0.35rem 0.75rem; border-radius:8px; font-weight:800; font-size:0.78rem; cursor:pointer;">
-          👑 Admin / Instructor Instant Enter &rarr;
+        <button type="button" id="linkInstructorToggle" onclick="autoFillInstructorKeyClassroom()" style="background:#fef3c7; border:1px solid #fde68a; color:#92400e; padding:0.35rem 0.75rem; border-radius:8px; font-weight:800; font-size:0.78rem; cursor:pointer;">
+          👑 Super Admin Access (Password) &rarr;
         </button>
       </div>
     </div>
@@ -580,6 +603,12 @@
           </a>
           <a href="PowerBI_Master_Course_Hub.html" style="display:flex; align-items:center; gap:0.6rem; padding:0.55rem 0.8rem; border-radius:6px; text-decoration:none; color:#b45309; font-weight:600; font-size:0.82rem;">
             <i class="fas fa-chart-pie" style="color:#f59e0b;"></i> Power BI Business Intelligence
+          </a>
+          <a href="Statistics_Master_Course_Hub.html" style="display:flex; align-items:center; gap:0.6rem; padding:0.55rem 0.8rem; border-radius:6px; text-decoration:none; color:#6d28d9; font-weight:600; font-size:0.82rem;">
+            <i class="fas fa-chart-area" style="color:#7c3aed;"></i> Statistics for Data Analysts
+          </a>
+          <a href="Python_Master_Course_Hub.html" style="display:flex; align-items:center; gap:0.6rem; padding:0.55rem 0.8rem; border-radius:6px; text-decoration:none; color:#0f766e; font-weight:600; font-size:0.82rem;">
+            <i class="fab fa-python" style="color:#0d9488;"></i> Python for Beginners
           </a>
         </div>
       </div>
@@ -634,8 +663,8 @@
       </div>
     </div>
 
-    <!-- All 6 Dedicated Greach Academy Course Classrooms Grid -->
-    <h2 class="section-title"><i class="fas fa-chalkboard-teacher" style="color:#0284c7;"></i> Greach Academy Dedicated Course Classrooms (6 Live Studios)</h2>
+    <!-- All 8 Dedicated Greach Academy Course Classrooms Grid -->
+    <h2 class="section-title"><i class="fas fa-chalkboard-teacher" style="color:#0284c7;"></i> Greach Academy Dedicated Course Classrooms (8 Live Studios)</h2>
     <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(280px, 1fr)); gap:1.4rem; margin-bottom:2.5rem;">
       <!-- Classroom 1: Excel Beginners -->
       <div class="dl-card" id="cardExcelBeg">
@@ -712,7 +741,37 @@
         </a>
       </div>
 
-      <!-- Classroom 6: Complete Analytics Suite (All-Access VIP) -->
+      <!-- Classroom 6: Statistics for Data Analysts -->
+      <div class="dl-card" id="cardStats">
+        <div>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.8rem;">
+            <div class="dl-icon" style="color:#7c3aed; margin-bottom:0;"><i class="fas fa-chart-area"></i></div>
+            <span id="badgeStats" style="font-size:0.74rem; font-weight:800; padding:0.2rem 0.65rem; border-radius:20px; background:#ede9fe; color:#5b21b6;">🟢 Class ON</span>
+          </div>
+          <h3 style="color:#0f172a;">Statistics for Data Analysts</h3>
+          <p>24 modular lessons, interactive statistical calculator &amp; distribution lab, hypothesis testing, A/B tests, and regression.</p>
+        </div>
+        <a id="cardBtnStats" href="Statistics_Master_Course_Hub.html" class="btn-action" style="background:#7c3aed; color:white; width:100%; justify-content:center;">
+          <i class="fas fa-chart-area"></i> Enter Statistics Studio
+        </a>
+      </div>
+
+      <!-- Classroom 7: Python for Beginners -->
+      <div class="dl-card" id="cardPython">
+        <div>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.8rem;">
+            <div class="dl-icon" style="color:#0d9488; margin-bottom:0;"><i class="fab fa-python"></i></div>
+            <span id="badgePython" style="font-size:0.74rem; font-weight:800; padding:0.2rem 0.65rem; border-radius:20px; background:#ccfbf1; color:#0f766e;">🟢 Class ON</span>
+          </div>
+          <h3 style="color:#0f172a;">Python for Beginners</h3>
+          <p>24 modular lessons, interactive in-browser Python playground, variables, loops, functions, Pandas &amp; automation capstone.</p>
+        </div>
+        <a id="cardBtnPython" href="Python_Master_Course_Hub.html" class="btn-action" style="background:#0d9488; color:white; width:100%; justify-content:center;">
+          <i class="fab fa-python"></i> Enter Python Studio
+        </a>
+      </div>
+
+      <!-- Classroom 8: Complete Analytics Suite (All-Access VIP) -->
       <div class="dl-card" id="cardComplete">
         <div>
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.8rem;">
@@ -720,7 +779,7 @@
             <span id="badgeComplete" style="font-size:0.74rem; font-weight:800; padding:0.2rem 0.65rem; border-radius:20px; background:#e0e7ff; color:#1e1b4b;">🟢 Class ON</span>
           </div>
           <h3 style="color:#0f172a;">Complete Analytics Suite (VIP)</h3>
-          <p>All-inclusive 154-lesson master suite: Excel Beginners, Excel Advanced, Executive Dashboards, SQL &amp; Power BI.</p>
+          <p>All-inclusive 202-lesson master suite: Excel, Dashboards, SQL, Power BI, Statistics for Data Analysts &amp; Python.</p>
         </div>
         <a id="cardBtnComplete" href="Excel_Master_Course_Hub.html?track=all" class="btn-action" style="background:#0A0A5E; color:white; width:100%; justify-content:center;">
           <i class="fas fa-crown"></i> Enter Complete Suite
@@ -1131,64 +1190,113 @@
     }
     window.checkAccessSecurity = checkAccessSecurity;
 
+    // Fast 1-Click Instructor Access Switcher
+    window.autoFillInstructorKeyClassroom = function() {
+      switchGateTab('instructor');
+      const p = document.getElementById('gateInstructorPasscode');
+      if (p) p.focus();
+    };
+
     // Update All 6 Classroom Cards & Hero Launch Buttons
     function updateClassroomPortalUI(session) {
       if (!window.GreachDB) return;
-      const myKey = session ? window.GreachDB.normalizeCourseKey(session.courseKey || session.course) : 'excel_beginners';
-      const targetUrl = window.GreachDB.getCourseClassroomUrl ? window.GreachDB.getCourseClassroomUrl(myKey) : 'Excel_Master_Course_Hub.html';
-
-      const launchBtn = document.getElementById('btnLaunchMyClassroom');
-      if (launchBtn) launchBtn.setAttribute('href', targetUrl);
-
-      const studioBtn = document.getElementById('btnLaunchLiveStudio');
-      if (studioBtn) {
-        studioBtn.setAttribute('href', targetUrl.includes('?') ? `${targetUrl}&mode=live` : `${targetUrl}?mode=live`);
-      }
+      const isLead = !!(session && session.serverVerifiedAdmin === true);
 
       const tagEl = document.getElementById('enrolledCourseTag');
-      if (tagEl && session && session.course) tagEl.textContent = session.course;
-
       const headEl = document.getElementById('enrolledStudentHeading');
-      if (headEl && session && session.name) headEl.textContent = `Welcome, ${session.name}!`;
+      const launchBtn = document.getElementById('btnLaunchMyClassroom');
+      const studioBtn = document.getElementById('btnLaunchLiveStudio');
 
-      // Update live ON / STOPPED status badges across all 6 classroom cards
+      if (isLead) {
+        if (headEl) headEl.innerHTML = '👑 Welcome, Lead Instructor (Super Admin)!';
+        if (tagEl) tagEl.textContent = 'Universal Admin Clearance (All 4 Classrooms)';
+        if (launchBtn) {
+          launchBtn.setAttribute('href', 'Excel_Master_Course_Hub.html');
+          launchBtn.innerHTML = '<i class="fas fa-crown"></i> Enter Excel Masterclass (Admin)';
+        }
+        if (studioBtn) {
+          studioBtn.setAttribute('href', 'Excel_Dashboard_Hub.html');
+          studioBtn.innerHTML = '<i class="fas fa-tachometer-alt"></i> Enter Dashboard Studio (Admin)';
+        }
+      } else {
+        const myKey = session ? window.GreachDB.normalizeCourseKey(session.courseKey || session.course) : 'excel_beginners';
+        const targetUrl = window.GreachDB.getCourseClassroomUrl ? window.GreachDB.getCourseClassroomUrl(myKey) : 'Excel_Master_Course_Hub.html';
+        if (launchBtn) launchBtn.setAttribute('href', targetUrl);
+        if (studioBtn) {
+          studioBtn.setAttribute('href', targetUrl.includes('?') ? `${targetUrl}&mode=live` : `${targetUrl}?mode=live`);
+        }
+        if (tagEl && session && session.course) tagEl.textContent = session.course;
+        if (headEl && session && session.name) headEl.textContent = `Welcome, ${session.name}!`;
+      }
+
+      // Update live ON / STOPPED status badges & buttons across all 8 classroom cards
       const badgeMap = [
-        { key: 'excel_beginners', badgeId: 'badgeExcelBeg', cardId: 'cardExcelBeg' },
-        { key: 'excel_advanced', badgeId: 'badgeExcelAdv', cardId: 'cardExcelAdv' },
-        { key: 'excel_dashboard', badgeId: 'badgeDashboard', cardId: 'cardDashboard' },
-        { key: 'sql_beginners', badgeId: 'badgeSql', cardId: 'cardSql' },
-        { key: 'power_bi', badgeId: 'badgePbi', cardId: 'cardPbi' },
-        { key: 'complete_package', badgeId: 'badgeComplete', cardId: 'cardComplete' }
+        { key: 'excel_beginners', badgeId: 'badgeExcelBeg', cardId: 'cardExcelBeg', btnId: 'cardBtnExcelBeg', defaultUrl: 'Excel_Master_Course_Hub.html?track=beginners' },
+        { key: 'excel_advanced', badgeId: 'badgeExcelAdv', cardId: 'cardExcelAdv', btnId: 'cardBtnExcelAdv', defaultUrl: 'Excel_Master_Course_Hub.html?track=advanced' },
+        { key: 'excel_dashboard', badgeId: 'badgeDashboard', cardId: 'cardDashboard', btnId: 'cardBtnDashboard', defaultUrl: 'Excel_Dashboard_Hub.html' },
+        { key: 'sql_beginners', badgeId: 'badgeSql', cardId: 'cardSql', btnId: 'cardBtnSql', defaultUrl: 'SQL_Master_Course_Hub.html' },
+        { key: 'power_bi', badgeId: 'badgePbi', cardId: 'cardPbi', btnId: 'cardBtnPbi', defaultUrl: 'PowerBI_Master_Course_Hub.html' },
+        { key: 'statistics', badgeId: 'badgeStats', cardId: 'cardStats', btnId: 'cardBtnStats', defaultUrl: 'Statistics_Master_Course_Hub.html' },
+        { key: 'python', badgeId: 'badgePython', cardId: 'cardPython', btnId: 'cardBtnPython', defaultUrl: 'Python_Master_Course_Hub.html' },
+        { key: 'complete_package', badgeId: 'badgeComplete', cardId: 'cardComplete', btnId: 'cardBtnComplete', defaultUrl: 'Excel_Master_Course_Hub.html?track=all' }
       ];
 
       badgeMap.forEach(item => {
         const badgeEl = document.getElementById(item.badgeId);
         const cardEl = document.getElementById(item.cardId);
+        const btnEl = document.getElementById(item.btnId);
         const isLive = window.GreachDB.isClassroomOpen ? window.GreachDB.isClassroomOpen(item.key) : true;
         const canAccess = session ? window.GreachDB.canAccessCourse(session, item.key).allowed : true;
 
-        if (badgeEl) {
-          if (!isLive) {
-            badgeEl.textContent = '🔴 Stopped by Admin';
-            badgeEl.style.background = '#fee2e2';
-            badgeEl.style.color = '#991b1b';
-          } else if (myKey === item.key) {
-            badgeEl.textContent = '🟢 Enrolled • Class ON';
+        if (isLead) {
+          if (badgeEl) {
+            badgeEl.textContent = '👑 Admin Clearance (Full Access)';
             badgeEl.style.background = '#dcfce7';
             badgeEl.style.color = '#15803d';
-          } else if (canAccess) {
-            badgeEl.textContent = '🟢 Class ON • Unlocked';
-            badgeEl.style.background = '#dcfce7';
-            badgeEl.style.color = '#15803d';
-          } else {
-            badgeEl.textContent = '🔒 Requires Upgrade';
-            badgeEl.style.background = '#f1f5f9';
-            badgeEl.style.color = '#64748b';
+            badgeEl.style.border = '1px solid #86efac';
           }
-        }
-        if (cardEl && myKey === item.key) {
-          cardEl.style.border = '2px solid #10b981';
-          cardEl.style.boxShadow = '0 10px 25px rgba(16,185,129,0.15)';
+          if (btnEl) {
+            btnEl.setAttribute('href', item.defaultUrl);
+            btnEl.innerHTML = '<i class="fas fa-crown"></i> Enter as Admin &rarr;';
+            btnEl.style.background = '#0A0A5E';
+            btnEl.style.color = '#ffffff';
+            btnEl.style.borderColor = '#0A0A5E';
+            btnEl.style.pointerEvents = 'auto';
+            btnEl.style.opacity = '1';
+            btnEl.onclick = function() {
+              if (window.GreachDB && window.GreachDB.activateAdminClassroomSession) {
+                window.GreachDB.activateAdminClassroomSession('Greachimpact');
+              }
+            };
+          }
+          if (cardEl) {
+            cardEl.style.border = '2px solid #cbd5e1';
+            cardEl.style.boxShadow = '0 4px 15px rgba(10,10,94,0.08)';
+          }
+        } else {
+          if (badgeEl) {
+            if (!isLive) {
+              badgeEl.textContent = '🔴 Stopped by Admin';
+              badgeEl.style.background = '#fee2e2';
+              badgeEl.style.color = '#991b1b';
+            } else if (session && session.courseKey === item.key) {
+              badgeEl.textContent = '🟢 Enrolled • Class ON';
+              badgeEl.style.background = '#dcfce7';
+              badgeEl.style.color = '#15803d';
+            } else if (canAccess) {
+              badgeEl.textContent = '🟢 Class ON • Unlocked';
+              badgeEl.style.background = '#dcfce7';
+              badgeEl.style.color = '#15803d';
+            } else {
+              badgeEl.textContent = '🔒 Requires Upgrade';
+              badgeEl.style.background = '#f1f5f9';
+              badgeEl.style.color = '#64748b';
+            }
+          }
+          if (cardEl && session && session.courseKey === item.key) {
+            cardEl.style.border = '2px solid #10b981';
+            cardEl.style.boxShadow = '0 10px 25px rgba(16,185,129,0.15)';
+          }
         }
       });
     }
@@ -1251,19 +1359,28 @@
         const courseName = s.course || 'Microsoft Excel for Beginners';
         const courseKey = window.GreachDB ? window.GreachDB.normalizeCourseKey(s.courseKey || s.course) : 'excel_beginners';
 
-        // Check if Superuser has stopped this classroom (unless user is Instructor/Super Admin)
-        if (!verifyRes.isInstructor && window.GreachDB && window.GreachDB.isClassroomOpen && !window.GreachDB.isClassroomOpen(courseKey)) {
+        const isSessionPass = !!(verifyRes.isSessionPass || code.toUpperCase().startsWith('LIVE-') || code.toUpperCase().startsWith('PAS-'));
+
+        // Check if Classroom is in scheduled hours or forced ON (unless user is Instructor/Super Admin or holds an active Live Session Pass)
+        if (!verifyRes.isInstructor && !isSessionPass && window.GreachDB && window.GreachDB.isClassroomOpen && !window.GreachDB.isClassroomOpen(courseKey)) {
           if (errBox && errText) {
             errBox.style.background = '#fef2f2';
             errBox.style.color = '#991b1b';
             errBox.style.borderLeftColor = '#ef4444';
-            errText.innerHTML = `<strong><i class="fas fa-pause-circle"></i> Classroom Paused by Admin:</strong> The <strong>${escapeHtml(courseName)}</strong> classroom is currently stopped by the Super Administrator. Please wait for the instructor to start the class.`;
+            const sched = window.GreachDB.isClassroomInScheduledHours ? window.GreachDB.isClassroomInScheduledHours(courseKey) : null;
+            errText.innerHTML = `<strong><i class="fas fa-pause-circle"></i> Classroom Currently Offline:</strong> The <strong>${escapeHtml(courseName)}</strong> live classroom is not active at this time.<br><br><span style="font-size:0.8rem; color:#475569;"><strong>Scheduled Live Hours:</strong> ${sched ? sched.scheduleText : 'Scheduled sessions'}<br>(Current WAT Time: ${sched ? sched.currentWATTime + ', ' + sched.currentWATDay : ''})</span><br><br><span style="font-size:0.75rem; color:#64748b;">The classroom will automatically turn ON when the live class begins.</span>`;
           }
           return;
         }
 
+        const isInstructor = false;
+
         const session = {
-          role: 'student',
+          role: isInstructor ? 'instructor' : 'student',
+          isInstructor: isInstructor,
+          isAdmin: isInstructor,
+          isSuperAdmin: isInstructor,
+          isSessionPass: isSessionPass,
           id: s.id,
           name: s.name,
           email: s.email,
@@ -1276,8 +1393,15 @@
         };
         localStorage.setItem(ACTIVE_SESSION_KEY, JSON.stringify(session));
         localStorage.setItem('greach_student_session', JSON.stringify(session));
-        localStorage.removeItem(INSTRUCTOR_LOGIN_KEY);
-        localStorage.removeItem('greach_instructor_login');
+        if (isInstructor) {
+          localStorage.setItem(INSTRUCTOR_LOGIN_KEY, 'true');
+          localStorage.setItem('greach_instructor_login', 'true');
+          localStorage.setItem('excel_instructor_session_active_v1', 'true');
+        } else {
+          localStorage.removeItem(INSTRUCTOR_LOGIN_KEY);
+          localStorage.removeItem('greach_instructor_login');
+          localStorage.removeItem('excel_instructor_session_active_v1');
+        }
 
         if (window.GreachDB && window.GreachDB.recordStudentLogin) {
           window.GreachDB.recordStudentLogin(s, { classroomKey: courseKey });
@@ -1304,8 +1428,19 @@
           }).catch(() => {});
         } catch(e) {}
 
-        if (errBox) errBox.style.display = 'none';
+        const rawTargetUrl = window.GreachDB && window.GreachDB.getCourseClassroomUrl ? window.GreachDB.getCourseClassroomUrl(courseKey) : 'Excel_Master_Course_Hub.html';
+        const targetUrl = new URL(rawTargetUrl, window.location.origin + '/classroom/').href;
+        if (errBox && errText) {
+          errBox.style.display = 'block';
+          errBox.style.background = '#dcfce7';
+          errBox.style.color = '#15803d';
+          errBox.style.borderLeftColor = '#22c55e';
+          errText.innerHTML = `<strong><i class="fas fa-check-circle"></i> Access Verified!</strong> Launching <strong>${escapeHtml(courseName)}</strong> Classroom Hub...`;
+        }
         checkAccessSecurity();
+        setTimeout(() => {
+          window.location.href = targetUrl;
+        }, 550);
         return;
       } else if (verifyRes && verifyRes.isPendingPayment) {
         if (errBox && errText) {
@@ -1348,17 +1483,22 @@
     window.handleInstructorLogin = async function(e) {
       if (e) e.preventDefault();
       const errBox = document.getElementById('gateInstErrorBox');
+      const errText = document.getElementById('gateInstErrorText');
+
       const verifiedAdmin = window.GreachDB && window.GreachDB.getVerifiedAdminClassroomSession
         ? await window.GreachDB.getVerifiedAdminClassroomSession()
         : null;
       if (!verifiedAdmin) {
-        const errText = document.getElementById('gateInstErrorText');
-        if (errText) errText.textContent = 'Access denied. Sign in through the Admin Console and complete TOTP MFA.';
-        if (errBox) errBox.style.display = 'block';
+        if (errBox && errText) {
+          errText.textContent = '❌ Access Denied: Administrator clearance required. Sign in via Admin Console.';
+          errBox.style.display = 'block';
+        } else {
+          alert('Access Denied: Administrator clearance required.');
+        }
         return;
       }
       if (errBox) errBox.style.display = 'none';
-      checkAccessSecurity();
+      await checkAccessSecurity();
     };
     window.handleStartInstructorLogin = window.handleInstructorLogin;
 

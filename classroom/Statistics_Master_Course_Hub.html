@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Statistics for Data Analysts Studio · Greach Impact Academy</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Outfit:wght@600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
+  <script src="js/greach-db.js"></script>
+  <script src="js/greach-sync.js"></script>
+  <style>
+    :root {
+      --primary: #0A0A5E;
+      --accent: #7c3aed;
+      --accent-dark: #5b21b6;
+      --accent-light: #ede9fe;
+      --teal: #0e9aa7;
+      --dark: #0f172a;
+      --surface: #f8fafc;
+      --border: #e2e8f0;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; background: var(--surface); color: #1e293b; min-height: 100vh; display: flex; flex-direction: column; }
+    h1, h2, h3, h4 { font-family: 'Outfit', 'Plus Jakarta Sans', sans-serif; }
+
+    .topbar { background: linear-gradient(135deg, #070B2D 0%, #0A0A5E 55%, #3b0764 100%); color: white; padding: 0.75rem 1.4rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; position: sticky; top: 0; z-index: 100; box-shadow: 0 4px 18px rgba(10,10,94,0.28); }
+    .brand { display: flex; align-items: center; gap: 0.75rem; text-decoration: none; color: white; }
+    .brand-icon { width: 40px; height: 40px; border-radius: 10px; background: linear-gradient(135deg, #8b5cf6, #6d28d9); display: flex; align-items: center; justify-content: center; font-size: 1.25rem; box-shadow: 0 4px 12px rgba(124,58,237,0.4); }
+    .brand h1 { font-size: 1.05rem; letter-spacing: 0.02em; }
+    .brand p { font-size: 0.72rem; color: #cbd5e1; }
+    .top-actions { display: flex; align-items: center; gap: 0.55rem; flex-wrap: wrap; }
+    .top-btn { background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.22); color: white; padding: 0.45rem 0.85rem; border-radius: 8px; font-size: 0.8rem; font-weight: 700; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; transition: background 0.2s; }
+    .top-btn:hover { background: rgba(255,255,255,0.22); }
+    .top-btn.live { background: #dc2626; border-color: #f87171; }
+    .top-btn.accent { background: var(--accent); border-color: #a78bfa; }
+
+    .switcher-wrap { position: relative; }
+    .switcher-menu { position: absolute; top: calc(100% + 6px); left: 0; width: 270px; background: white; border-radius: 12px; box-shadow: 0 12px 30px rgba(0,0,0,0.22); border: 1px solid var(--border); padding: 0.5rem; display: none; z-index: 500; }
+    .switcher-menu.active { display: block; }
+    .switcher-menu a { display: flex; align-items: center; gap: 8px; padding: 0.52rem 0.75rem; border-radius: 8px; text-decoration: none; font-size: 0.82rem; font-weight: 600; color: #0f172a; }
+    .switcher-menu a:hover { background: #f1f5f9; }
+
+    .layout { display: grid; grid-template-columns: 310px 1fr; flex: 1; min-height: calc(100vh - 66px); }
+    .sidebar { background: white; border-right: 1px solid var(--border); padding: 1.2rem; overflow-y: auto; max-height: calc(100vh - 66px); position: sticky; top: 66px; }
+    .progress-box { background: #f5f3ff; border: 1px solid #ddd6fe; border-radius: 12px; padding: 0.9rem; margin-bottom: 1.2rem; }
+    .progress-bar-bg { height: 8px; background: #e2e8f0; border-radius: 20px; overflow: hidden; margin-top: 6px; }
+    .progress-bar-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #7c3aed, #0e9aa7); transition: width 0.35s ease; }
+
+    .module-group { margin-bottom: 1rem; }
+    .module-title { font-size: 0.76rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; color: var(--accent-dark); padding: 0.45rem 0.5rem; background: var(--accent-light); border-radius: 8px; margin-bottom: 0.4rem; }
+    .lesson-list { list-style: none; display: flex; flex-direction: column; gap: 4px; }
+    .lesson-item { padding: 0.55rem 0.7rem; border-radius: 8px; font-size: 0.82rem; font-weight: 600; color: #334155; cursor: pointer; display: flex; align-items: center; gap: 8px; transition: background 0.15s; }
+    .lesson-item:hover { background: #f1f5f9; }
+    .lesson-item.active { background: #0A0A5E; color: white; }
+    .lesson-item.completed .check-icon { color: #10b981; }
+
+    .workspace { padding: 1.6rem 2rem 3rem; max-width: 1080px; width: 100%; margin: 0 auto; }
+    .lesson-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; flex-wrap: wrap; margin-bottom: 1.4rem; }
+    .module-tag { display: inline-block; background: var(--accent-light); color: var(--accent-dark); font-size: 0.72rem; font-weight: 800; padding: 4px 10px; border-radius: 20px; text-transform: uppercase; margin-bottom: 0.4rem; }
+
+    /* Interactive Statistical Calculator Lab */
+    .lab-card { background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%); color: white; border-radius: 16px; padding: 1.4rem; margin-bottom: 1.5rem; box-shadow: 0 12px 30px rgba(15,23,42,0.18); border: 1px solid rgba(167,139,250,0.3); }
+    .lab-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 0.8rem; flex-wrap: wrap; margin-bottom: 0.9rem; }
+    .lab-input { width: 100%; background: rgba(255,255,255,0.08); border: 1.5px solid rgba(167,139,250,0.4); color: white; padding: 0.7rem 0.9rem; border-radius: 10px; font-family: 'JetBrains Mono', monospace; font-size: 0.9rem; margin-bottom: 0.9rem; }
+    .stats-kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; margin-bottom: 1rem; }
+    .stats-kpi { background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.12); border-radius: 10px; padding: 0.7rem; text-align: center; }
+    .stats-kpi small { display: block; font-size: 0.68rem; color: #c4b5fd; text-transform: uppercase; font-weight: 700; }
+    .stats-kpi strong { font-family: 'JetBrains Mono', monospace; font-size: 1.15rem; color: #ffffff; }
+    .hist-wrap { display: flex; align-items: flex-end; gap: 8px; height: 110px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.1); border-radius: 10px; padding: 12px 12px 6px; }
+    .hist-col { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; gap: 4px; }
+    .hist-bar { width: 100%; max-width: 48px; background: linear-gradient(180deg, #a78bfa 0%, #7c3aed 100%); border-radius: 6px 6px 2px 2px; min-height: 6px; transition: height 0.3s ease; }
+
+    .lesson-card { background: white; border: 1px solid var(--border); border-radius: 16px; padding: 1.6rem; box-shadow: 0 4px 14px rgba(0,0,0,0.04); }
+    .lesson-card h3 { color: var(--primary); font-size: 1.1rem; margin-bottom: 0.6rem; display: flex; align-items: center; gap: 8px; }
+    .lesson-card p { color: #334155; line-height: 1.7; font-size: 0.94rem; }
+    .formula-box { background: #0f172a; color: #c4b5fd; border-radius: 10px; padding: 1rem 1.2rem; font-family: 'JetBrains Mono', monospace; font-size: 0.88rem; margin: 1rem 0; overflow-x: auto; position: relative; }
+    .quiz-box { background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 1.2rem; margin-top: 1.4rem; }
+    .quiz-option { padding: 0.65rem 0.9rem; background: white; border: 1.5px solid #e2e8f0; border-radius: 8px; margin-bottom: 0.5rem; cursor: pointer; font-size: 0.88rem; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+    .quiz-option:hover { border-color: var(--accent); background: #f5f3ff; }
+    .quiz-option.correct { border-color: #10b981; background: #ecfdf5; color: #065f46; }
+    .quiz-option.wrong { border-color: #ef4444; background: #fef2f2; color: #991b1b; }
+
+    .modal-overlay { position: fixed; inset: 0; background: rgba(15,23,42,0.78); backdrop-filter: blur(5px); display: none; align-items: center; justify-content: center; z-index: 9999; padding: 1rem; }
+    .modal-overlay.active { display: flex; }
+    .modal-card { background: white; border-radius: 16px; max-width: 520px; width: 100%; padding: 1.8rem; position: relative; box-shadow: 0 24px 60px rgba(0,0,0,0.35); }
+    .modal-close { position: absolute; top: 14px; right: 16px; background: none; border: none; font-size: 1.4rem; cursor: pointer; color: #64748b; }
+
+    @media (max-width: 900px) {
+      .layout { grid-template-columns: 1fr; }
+      .sidebar { position: static; max-height: none; border-right: none; border-bottom: 1px solid var(--border); }
+      .workspace { padding: 1.2rem; }
+    }
+  </style>
+</head>
+<body>
+  <!-- TOP NAVIGATION BAR -->
+  <header class="topbar">
+    <a href="index.html" class="brand">
+      <div class="brand-icon"><i class="fas fa-chart-area"></i></div>
+      <div>
+        <h1>STATISTICS FOR DATA ANALYSTS</h1>
+        <p>Greach Impact Academy &bull; Interactive Statistical Lab &amp; Studio</p>
+      </div>
+    </a>
+
+    <div class="top-actions">
+      <div class="switcher-wrap">
+        <button type="button" class="top-btn" onclick="toggleSwitcher(event)">
+          <i class="fas fa-th-large" style="color:#64c7d4;"></i> All Classrooms <i class="fas fa-chevron-down" style="font-size:0.7rem;"></i>
+        </button>
+        <div id="switcherMenu" class="switcher-menu">
+          <div style="font-size:0.7rem; font-weight:800; color:#94a3b8; text-transform:uppercase; padding:0.35rem 0.7rem;">Greach Classrooms (8)</div>
+          <a href="index.html"><i class="fas fa-home" style="color:#0A0A5E;"></i> Classroom Portal Home</a>
+          <a href="Excel_Master_Course_Hub.html?track=beginners"><i class="fas fa-file-excel" style="color:#107c41;"></i> Excel for Beginners</a>
+          <a href="Excel_Master_Course_Hub.html?track=advanced"><i class="fas fa-chart-line" style="color:#0284c7;"></i> Excel Advanced &amp; Analytics</a>
+          <a href="Excel_Dashboard_Hub.html"><i class="fas fa-tachometer-alt" style="color:#4f46e5;"></i> Executive Dashboard Studio</a>
+          <a href="SQL_Master_Course_Hub.html"><i class="fas fa-database" style="color:#ea580c;"></i> SQL Analytics Studio</a>
+          <a href="PowerBI_Master_Course_Hub.html"><i class="fas fa-chart-pie" style="color:#d97706;"></i> Power BI Studio</a>
+          <a href="Statistics_Master_Course_Hub.html" style="background:#f5f3ff; color:#5b21b6;"><i class="fas fa-chart-area" style="color:#7c3aed;"></i> Statistics for Data Analysts (Active)</a>
+          <a href="Python_Master_Course_Hub.html"><i class="fas fa-code" style="color:#0d9488;"></i> Python for Beginners</a>
+        </div>
+      </div>
+      <button type="button" class="top-btn live" onclick="document.getElementById('liveStudioModal').classList.add('active')"><i class="fas fa-satellite-dish"></i> Live Studio</button>
+      <button type="button" class="top-btn accent" onclick="document.getElementById('downloadsModal').classList.add('active')"><i class="fas fa-download"></i> Resources</button>
+      <a href="../admin.html" class="top-btn" style="border-color:#f59e0b; color:#fde68a;"><i class="fas fa-crown"></i> Admin</a>
+      <span id="studentDisplayName" style="background:rgba(255,255,255,0.14); padding:0.4rem 0.85rem; border-radius:20px; font-size:0.78rem; font-weight:700;">👤 Verifying...</span>
+      <button type="button" onclick="logoutClassroom()" title="Log Out" style="background:none; border:none; color:#fca5a5; cursor:pointer; font-size:0.95rem;"><i class="fas fa-sign-out-alt"></i></button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <!-- SIDEBAR CURRICULUM -->
+    <aside class="sidebar">
+      <div class="progress-box">
+        <div style="display:flex; justify-content:space-between; font-size:0.8rem; font-weight:800; color:#5b21b6;">
+          <span><i class="fas fa-trophy"></i> Course Progress</span>
+          <span id="progressPercent">0%</span>
+        </div>
+        <div class="progress-bar-bg"><div id="progressBarFill" class="progress-bar-fill"></div></div>
+      </div>
+      <div id="curriculumModuleList"></div>
+    </aside>
+
+    <!-- MAIN STUDIO WORKSPACE -->
+    <main class="workspace">
+      <div class="lesson-header">
+        <div>
+          <span class="module-tag" id="lessonModuleTag">MODULE 1 • FOUNDATIONS</span>
+          <h2 id="lessonTitle" style="font-size:1.65rem; color:#0A0A5E;">1. Why Statistics Powers Data Analytics</h2>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" onclick="prevLesson()" style="padding:0.55rem 0.9rem; border-radius:8px; border:1px solid #cbd5e1; background:white; font-weight:700; cursor:pointer;"><i class="fas fa-arrow-left"></i> Prev</button>
+          <button type="button" id="btnCompleteLesson" onclick="toggleCompleteCurrentLesson()" style="padding:0.55rem 1rem; border-radius:8px; border:none; background:#10b981; color:white; font-weight:700; cursor:pointer;"><i class="fas fa-check"></i> Mark Complete</button>
+          <button type="button" onclick="nextLesson()" style="padding:0.55rem 0.9rem; border-radius:8px; border:none; background:#0A0A5E; color:white; font-weight:700; cursor:pointer;">Next <i class="fas fa-arrow-right"></i></button>
+        </div>
+      </div>
+
+      <!-- INTERACTIVE STATISTICAL CALCULATOR & DISTRIBUTION LAB -->
+      <section class="lab-card">
+        <div class="lab-toolbar">
+          <div>
+            <h3 style="font-size:1.08rem; color:#ffffff; display:flex; align-items:center; gap:8px;"><i class="fas fa-calculator" style="color:#a78bfa;"></i> Live Statistical Analysis &amp; Distribution Lab</h3>
+            <p style="font-size:0.78rem; color:#cbd5e1;">Enter any comma-separated dataset or choose a sample business dataset to compute live metrics and distribution bars.</p>
+          </div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button type="button" onclick="loadDatasetPreset('sales')" style="background:#7c3aed; color:white; border:none; padding:0.4rem 0.75rem; border-radius:6px; font-size:0.74rem; font-weight:700; cursor:pointer;">Sales Revenue (₦k)</button>
+            <button type="button" onclick="loadDatasetPreset('scores')" style="background:#0284c7; color:white; border:none; padding:0.4rem 0.75rem; border-radius:6px; font-size:0.74rem; font-weight:700; cursor:pointer;">Exam Scores</button>
+            <button type="button" onclick="loadDatasetPreset('abtest')" style="background:#059669; color:white; border:none; padding:0.4rem 0.75rem; border-radius:6px; font-size:0.74rem; font-weight:700; cursor:pointer;">A/B Conversion %</button>
+          </div>
+        </div>
+        <input id="statsDataInput" class="lab-input" value="42, 48, 51, 55, 55, 60, 62, 65, 68, 72, 75, 81, 88, 94" oninput="runStatsCalculator()" placeholder="Enter numbers separated by commas, e.g. 12, 18, 22, 25, 30..." />
+        <div class="stats-kpi-grid">
+          <div class="stats-kpi"><small>Count (n)</small><strong id="kpiCount">14</strong></div>
+          <div class="stats-kpi"><small>Mean (x̄)</small><strong id="kpiMean">65.57</strong></div>
+          <div class="stats-kpi"><small>Median</small><strong id="kpiMedian">63.50</strong></div>
+          <div class="stats-kpi"><small>Mode</small><strong id="kpiMode">55</strong></div>
+          <div class="stats-kpi"><small>Std Dev (s)</small><strong id="kpiStd">15.52</strong></div>
+          <div class="stats-kpi"><small>IQR (Q3−Q1)</small><strong id="kpiIqr">21.50</strong></div>
+        </div>
+        <div id="statsHistogram" class="hist-wrap"></div>
+      </section>
+
+      <!-- LESSON CONTENT CARD -->
+      <article class="lesson-card" id="lessonContentCard"></article>
+    </main>
+  </div>
+
+  <!-- LIVE STUDIO MODAL -->
+  <div class="modal-overlay" id="liveStudioModal">
+    <div class="modal-card" style="max-width:580px;">
+      <button class="modal-close" onclick="document.getElementById('liveStudioModal').classList.remove('active')">&times;</button>
+      <h3 style="color:#0A0A5E; margin-bottom:0.6rem;"><i class="fas fa-satellite-dish" style="color:#ef4444;"></i> Statistics Live Broadcast &amp; Screen Recorder</h3>
+      <p style="font-size:0.86rem; color:#64748b; margin-bottom:1.1rem;">Record live hypothesis testing walkthroughs, dataset demos, and instructor Q&amp;A sessions directly in your browser.</p>
+      <div style="background:#0f172a; color:white; padding:1.2rem; border-radius:12px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+        <div>
+          <strong style="font-size:0.95rem;">In-Browser HD Recorder</strong>
+          <div id="recorderStatusPill" style="font-size:0.75rem; color:#94a3b8; margin-top:2px;">Status: Ready</div>
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button id="btnStartRecord" onclick="startRecording()" style="background:#ef4444; color:white; border:none; padding:0.55rem 1rem; border-radius:8px; font-weight:700; cursor:pointer;"><i class="fas fa-circle"></i> Start</button>
+          <button id="btnStopRecord" onclick="stopRecording()" disabled style="background:#475569; color:#cbd5e1; border:none; padding:0.55rem 1rem; border-radius:8px; font-weight:700; cursor:not-allowed;"><i class="fas fa-stop"></i> Stop &amp; Save</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DOWNLOADS MODAL -->
+  <div class="modal-overlay" id="downloadsModal">
+    <div class="modal-card">
+      <button class="modal-close" onclick="document.getElementById('downloadsModal').classList.remove('active')">&times;</button>
+      <h3 style="color:#0A0A5E; margin-bottom:0.6rem;"><i class="fas fa-download" style="color:#7c3aed;"></i> Statistics Student Resource Pack</h3>
+      <p style="font-size:0.84rem; color:#64748b; margin-bottom:1rem;">Download your practice CSV dataset and Statistics Formula Cheat Sheet.</p>
+      <div style="display:flex; flex-direction:column; gap:10px;">
+        <div style="border:1px solid #e2e8f0; border-radius:10px; padding:0.9rem; display:flex; justify-content:space-between; align-items:center;">
+          <div>
+            <strong style="font-size:0.88rem;">Greach_Retail_Analytics_Dataset.csv</strong>
+            <div style="font-size:0.74rem; color:#64748b;">Sample transactions dataset for descriptive &amp; regression labs</div>
+          </div>
+          <button onclick="downloadStatsCsv()" style="background:#7c3aed; color:white; border:none; padding:0.45rem 0.85rem; border-radius:6px; font-weight:700; font-size:0.78rem; cursor:pointer;">Download</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECURITY GATE MODAL -->
+  <div class="modal-overlay" id="securityGateModal">
+    <div class="modal-card" style="text-align:center;">
+      <div style="width:58px; height:58px; background:#ede9fe; color:#7c3aed; border-radius:50%; display:flex; align-items:center; justify-content:center; margin:0 auto 1rem; font-size:1.5rem;">
+        <i class="fas fa-lock"></i>
+      </div>
+      <h2 style="font-size:1.3rem; color:#0f172a; margin-bottom:0.5rem;">Statistics Studio Authentication</h2>
+      <p id="gateMessageText" style="color:#64748b; font-size:0.86rem; line-height:1.5; margin-bottom:1.2rem;">
+        This classroom is reserved for students enrolled in <strong>Statistics for Data Analysts</strong> or the <strong>Complete Analytics Suite</strong>.
+      </p>
+      <div style="margin-bottom:1rem; text-align:left;">
+        <label style="display:block; font-size:0.8rem; font-weight:700; color:#334155; margin-bottom:0.35rem;">Enter Your Access Code:</label>
+        <input type="text" id="gateStatsAccessCode" placeholder="e.g. GRC-STA-4821" style="width:100%; padding:0.78rem; border:1.5px solid #cbd5e1; border-radius:8px; font-size:0.96rem; font-weight:700; text-transform:uppercase;" />
+      </div>
+      <button onclick="verifyStatsCode()" style="width:100%; background:#7c3aed; color:white; padding:0.8rem; border:none; border-radius:8px; font-weight:800; font-size:0.92rem; cursor:pointer; margin-bottom:0.6rem;">
+        Verify Code &amp; Unlock Statistics Studio
+      </button>
+      <button type="button" onclick="enterStatsAsAdmin()" style="width:100%; background:#fef3c7; border:1.5px solid #fde68a; color:#92400e; padding:0.65rem; border-radius:8px; font-weight:800; font-size:0.84rem; cursor:pointer; margin-bottom:0.9rem;">
+        👑 Enter as Admin / Instructor (No Password Needed) &rarr;
+      </button>
+      <div style="display:flex; justify-content:space-between; font-size:0.8rem;">
+        <a href="index.html" style="color:#0284c7; font-weight:700; text-decoration:none;">&larr; Classroom Portal Home</a>
+        <a href="../registration.html?course=statistics" style="color:#7c3aed; font-weight:700; text-decoration:none;">Enroll Now &rarr;</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const CURRICULUM = [
+      {
+        module: 'Module 1: Statistical Thinking & Data Types',
+        tag: 'MODULE 1 • FOUNDATIONS',
+        lessons: [
+          { id: 'STA_1', title: '1. Why Statistics Powers Data Analytics', concept: 'Statistics turns raw business records into defensible decisions. Learn the difference between Descriptive Statistics (summarizing what happened) and Inferential Statistics (predicting or testing hypotheses on populations from samples).', formula: 'Population (N) -> Random Sample (n) -> Statistical Inference -> Business Decision', quiz: { q: 'Which branch of statistics draws conclusions about a large population using a smaller sample?', options: ['Inferential Statistics', 'Descriptive Formatting', 'Data Entry', 'Pivot Tables'], correctIndex: 0, explanation: 'Inferential statistics uses sample evidence to generalize about a wider population.' } },
+          { id: 'STA_2', title: '2. Scales of Measurement (NOIR)', concept: 'Identify Nominal (categories like Lagos/Abuja), Ordinal (ranked ratings), Interval (temperature), and Ratio (revenue, age) variables so you pick the right chart and statistical test every time.', formula: 'Nominal -> Ordinal -> Interval -> Ratio (True Zero)', quiz: { q: 'Customer revenue in Naira (₦) is an example of which measurement scale?', options: ['Ratio Scale', 'Nominal Scale', 'Ordinal Scale', 'Binary Scale'], correctIndex: 0, explanation: 'Revenue has a meaningful true zero and equal intervals, making it a Ratio variable.' } },
+          { id: 'STA_3', title: '3. Population vs. Sample & Bias Prevention', concept: 'Recognize selection bias, survivorship bias, and sampling error before running any analysis. Clean sampling design beats big messy data.', formula: 'Sampling Error = Sample Statistic (x̄) − Population Parameter (μ)', quiz: { q: 'Surveying only customers who left 5-star reviews introduces what issue?', options: ['Selection Bias', 'Normal Distribution', 'Zero Variance', 'Randomization'], correctIndex: 0, explanation: 'Only sampling one subgroup skews results and creates selection bias.' } },
+          { id: 'STA_4', title: '4. Exploratory Data Analysis (EDA) Workflow', concept: 'Follow a repeatable 4-step EDA checklist: inspect shape & types, detect missing values, spot outliers, and visualize distributions before modeling.', formula: 'EDA = Inspect -> Clean Missing -> Check Outliers -> Visualize Distributions', quiz: { q: 'When should Exploratory Data Analysis (EDA) be performed?', options: ['Before building predictive models or running hypothesis tests', 'Only after publishing the report', 'Never on clean data', 'Only on text files'], correctIndex: 0, explanation: 'EDA uncovers anomalies, skewness, and data quality issues before formal modeling.' } }
+        ]
+      },
+      {
+        module: 'Module 2: Descriptive Statistics & Dispersion',
+        tag: 'MODULE 2 • DESCRIPTIVE STATS',
+        lessons: [
+          { id: 'STA_5', title: '5. Mean, Median & Mode in Real Business Data', concept: 'Use the Mean for symmetric data and the Median when extreme outliers (like executive salaries or whale orders) distort the average.', formula: 'Mean (x̄) = Σx / n   |   Median = Middle value of sorted dataset', quiz: { q: 'Which measure of central tendency is most resistant to extreme outliers?', options: ['Median', 'Mean', 'Range', 'Sum'], correctIndex: 0, explanation: 'The median depends on position rather than extreme values, making it outlier-resistant.' } },
+          { id: 'STA_6', title: '6. Variance & Standard Deviation Explained', concept: 'Standard deviation measures how tightly data clusters around the mean. Low SD means consistent performance; high SD signals volatility or risk.', formula: 'Sample Variance (s²) = Σ(x − x̄)² / (n − 1)   |   Std Dev (s) = √s²', quiz: { q: 'Why do we divide by (n − 1) for sample variance instead of n?', options: ['Bessel correction to produce an unbiased estimate of population variance', 'To make numbers smaller', 'Because Excel requires it', 'To remove negative numbers'], correctIndex: 0, explanation: 'Dividing by n − 1 corrects underestimation when estimating variance from a sample.' } },
+          { id: 'STA_7', title: '7. Quartiles, Percentiles & Boxplots (IQR)', concept: 'Detect outliers mathematically using the Interquartile Range (IQR = Q3 − Q1). Values below Q1 − 1.5×IQR or above Q3 + 1.5×IQR are flagged as outliers.', formula: 'IQR = Q3 − Q1   |   Upper Fence = Q3 + 1.5 × IQR', quiz: { q: 'The Interquartile Range (IQR) covers the middle what percentage of a dataset?', options: ['Middle 50%', 'Middle 10%', 'Top 25%', 'All 100%'], correctIndex: 0, explanation: 'IQR spans from the 25th percentile (Q1) to the 75th percentile (Q3) — the middle 50%.' } },
+          { id: 'STA_8', title: '8. Skewness & Kurtosis Diagnostics', concept: 'Right-skewed distributions (e.g., income, order values) have Mean > Median. Recognizing skew guides whether to apply log transforms or non-parametric tests.', formula: 'Right Skew: Mean > Median > Mode   |   Left Skew: Mean < Median < Mode', quiz: { q: 'In a strongly right-skewed income distribution, which is typically larger?', options: ['Mean is greater than Median', 'Median is greater than Mean', 'Mode is largest', 'All are zero'], correctIndex: 0, explanation: 'High-value outliers pull the mean rightward above the median.' } }
+        ]
+      },
+      {
+        module: 'Module 3: Probability & Statistical Distributions',
+        tag: 'MODULE 3 • PROBABILITY',
+        lessons: [
+          { id: 'STA_9', title: '9. Probability Rules & Conditional Probability', concept: 'Calculate joint and conditional probabilities P(A|B) to analyze customer churn, conversion funnels, and risk likelihoods.', formula: 'P(A | B) = P(A ∩ B) / P(B)', quiz: { q: 'What does P(Buy | Clicked Ad) represent?', options: ['Probability a user buys given they clicked the ad', 'Total ad spend', 'Number of impressions', 'Average order value'], correctIndex: 0, explanation: 'P(A|B) is the conditional probability of event A occurring given event B occurred.' } },
+          { id: 'STA_10', title: '10. The Normal Distribution & 68-95-99.7 Rule', concept: 'In a bell-shaped Normal distribution, 68% of observations lie within ±1σ, 95% within ±2σ, and 99.7% within ±3σ of the mean.', formula: 'Empirical Rule: μ ± 1σ (68%) | μ ± 2σ (95%) | μ ± 3σ (99.7%)', quiz: { q: 'Roughly what percentage of values fall within ±2 standard deviations of the mean in a normal distribution?', options: ['95%', '50%', '68%', '25%'], correctIndex: 0, explanation: 'The empirical rule states approximately 95% of normal data lies within ±2σ.' } },
+          { id: 'STA_11', title: '11. Z-Scores & Standardization', concept: 'Convert values from completely different scales into standard deviation units using Z-scores so you can compare apples to oranges fairly.', formula: 'Z = (x − μ) / σ', quiz: { q: 'A Z-score of +2.0 means the observation is:', options: ['2 standard deviations above the mean', '2% below average', 'Equal to the mean', 'An invalid number'], correctIndex: 0, explanation: 'Z-scores measure distance from the mean in units of standard deviation.' } },
+          { id: 'STA_12', title: '12. Binomial & Poisson Business Distributions', concept: 'Use Binomial for pass/fail conversion counts and Poisson for arrival rates (support tickets per hour, website visits per minute).', formula: 'Binomial: n trials, probability p   |   Poisson: rate λ per interval', quiz: { q: 'Which distribution best models the number of customer support calls arriving per hour?', options: ['Poisson Distribution', 'Uniform Distribution', 'Log-Normal', 'Beta Distribution'], correctIndex: 0, explanation: 'Poisson models counts of independent events occurring at a constant average rate λ.' } }
+        ]
+      },
+      {
+        module: 'Module 4: Sampling, CLT & Confidence Intervals',
+        tag: 'MODULE 4 • INFERENCE',
+        lessons: [
+          { id: 'STA_13', title: '13. Central Limit Theorem (CLT)', concept: 'Even if raw data is skewed, the distribution of sample means approaches a Normal distribution as sample size increases (typically n ≥ 30).', formula: 'Standard Error (SE) = s / √n', quiz: { q: 'What happens to Standard Error as your sample size n increases?', options: ['It decreases (estimates become more precise)', 'It increases', 'It stays constant', 'It becomes negative'], correctIndex: 0, explanation: 'Because SE = s / √n, larger samples reduce variability of the sample mean.' } },
+          { id: 'STA_14', title: '14. Building 95% Confidence Intervals', concept: 'Instead of reporting one fragile point estimate, present a 95% Confidence Interval (e.g., ₦4,200 ± ₦180) so leadership understands precision.', formula: '95% CI = x̄ ± 1.96 × (s / √n)', quiz: { q: 'A wider confidence interval indicates:', options: ['More uncertainty or higher confidence level', 'Higher precision', 'Zero variance', 'Smaller standard deviation'], correctIndex: 0, explanation: 'Wider intervals reflect greater uncertainty or a stricter confidence level like 99%.' } },
+          { id: 'STA_15', title: '15. Calculating Required Sample Size', concept: 'Determine how many users or records you need before launching a survey or A/B test so your study has sufficient statistical power.', formula: 'n = (Z² × p × (1 − p)) / E²', quiz: { q: 'To cut your margin of error in half, how much larger must your sample size be?', options: ['4 times larger', '2 times larger', 'Half as large', 'Same size'], correctIndex: 0, explanation: 'Because E is squared in the denominator, halving E requires 4× the sample size.' } },
+          { id: 'STA_16', title: '16. Margin of Error & Executive Reporting', concept: 'Translate statistical intervals into crystal-clear business sentences without intimidating non-technical stakeholders.', formula: '"We are 95% confident average conversion lies between 4.1% and 4.9%."', quiz: { q: 'Which phrasing is clearest for an executive slide?', options: ['"True conversion is estimated between 4.1% and 4.9% (95% confidence)"', '"Reject H0 at alpha 0.05 with df=212"', '"SD=0.0041"', '"t=2.41"'], correctIndex: 0, explanation: 'Clear business impact language makes statistical insight actionable.' } }
+        ]
+      },
+      {
+        module: 'Module 5: Hypothesis Testing & A/B Experiments',
+        tag: 'MODULE 5 • HYPOTHESIS TESTING',
+        lessons: [
+          { id: 'STA_17', title: '17. Null vs. Alternative Hypotheses & p-Values', concept: 'Formulate H0 (no effect) vs H1 (real effect). If p-value < α (commonly 0.05), evidence is statistically significant enough to reject H0.', formula: 'If p-value < 0.05 -> Reject H0 (Statistically Significant)', quiz: { q: 'With significance level α = 0.05, a p-value of 0.012 means:', options: ['Reject the Null Hypothesis (statistically significant)', 'Fail to reject H0', 'The test failed', '0.012% conversion'], correctIndex: 0, explanation: '0.012 < 0.05 indicates strong evidence against the null hypothesis.' } },
+          { id: 'STA_18', title: '18. Type I vs. Type II Errors & Statistical Power', concept: 'Balance False Positives (Type I, α) against False Negatives (Type II, β). In medical or fraud models, error costs differ dramatically.', formula: 'Statistical Power = 1 − β (commonly targeted at 80%)', quiz: { q: 'Declaring a marketing campaign successful when it actually had no real effect is a:', options: ['Type I Error (False Positive)', 'Type II Error (False Negative)', 'Zero Error', 'Sampling Bias'], correctIndex: 0, explanation: 'Rejecting a true null hypothesis is a Type I (false positive) error.' } },
+          { id: 'STA_19', title: '19. t-Tests, Chi-Square & ANOVA Selection Guide', concept: 'Pick the exact test: Two-Sample t-test (2 group means), ANOVA (3+ group means), Chi-Square (categorical independence).', formula: '2 Means -> t-test  |  3+ Means -> ANOVA  |  Categories -> Chi-Square', quiz: { q: 'Which test compares average monthly sales across 4 different Nigerian regions?', options: ['One-Way ANOVA', 'Chi-Square Test', 'Single Proportion Z-Test', 'Correlation only'], correctIndex: 0, explanation: 'ANOVA tests whether means differ across three or more groups.' } },
+          { id: 'STA_20', title: '20. Real-World Website A/B Testing', concept: 'Design clean landing page A/B tests comparing Control vs Variant conversion rates, checking both statistical significance and practical business lift.', formula: 'Lift % = ((Variant_Rate − Control_Rate) / Control_Rate) × 100', quiz: { q: 'Why should you avoid stopping an A/B test early the first day p < 0.05?', options: ['Peeking inflates false positive rates', 'It saves too much time', 'The browser crashes', 'Means become zero'], correctIndex: 0, explanation: 'Repeatedly peeking and stopping early dramatically increases Type I errors.' } }
+        ]
+      },
+      {
+        module: 'Module 6: Correlation, Regression & Capstone',
+        tag: 'MODULE 6 • REGRESSION & CAPSTONE',
+        lessons: [
+          { id: 'STA_21', title: '21. Pearson Correlation vs. Causation', concept: 'Correlation r ranges from −1 to +1. Remember: strong correlation never proves causation on its own — check for confounding variables!', formula: 'r ∈ [−1, +1]   |   R² = Proportion of variance explained', quiz: { q: 'A correlation coefficient of r = −0.88 indicates:', options: ['Strong negative linear relationship', 'Weak relationship', 'No relationship', 'Causation proven'], correctIndex: 0, explanation: 'Values close to −1 indicate a strong inverse linear relationship.' } },
+          { id: 'STA_22', title: '22. Simple Linear Regression Forecasting', concept: 'Predict continuous outcomes like revenue from ad spend using Y = β0 + β1X + ε, and interpret the slope and R² clearly.', formula: 'Ŷ = β0 (Intercept) + β1 (Slope) × X', quiz: { q: 'In Revenue = 50,000 + 4.5 × AdSpend, what does 4.5 represent?', options: ['Expected increase in Revenue per ₦1 increase in AdSpend', 'Fixed baseline cost', 'Total profit', 'Error term'], correctIndex: 0, explanation: 'The slope β1 measures expected change in Y for each 1-unit increase in X.' } },
+          { id: 'STA_23', title: '23. Multiple Regression & Checking Assumptions', concept: 'Combine multiple business drivers simultaneously while checking linearity, residual normality, and multicollinearity (VIF).', formula: 'Ŷ = β0 + β1X1 + β2X2 + ... + βkXk', quiz: { q: 'High correlation between two predictor variables in multiple regression is called:', options: ['Multicollinearity', 'Skewness', 'Standard Error', 'ANOVA'], correctIndex: 0, explanation: 'Multicollinearity occurs when independent predictors are strongly correlated with each other.' } },
+          { id: 'STA_24', title: '24. Capstone Project: End-to-End Statistical Audit', concept: 'Analyze the Greach Retail dataset: summarize descriptive metrics, run a regional ANOVA test, build a revenue regression forecast, and deliver an executive brief.', formula: 'Capstone: EDA -> Hypothesis Test -> Regression Forecast -> Executive Summary', quiz: { q: 'What completes your Statistics for Data Analysts certification?', options: ['Submitting your statistical audit report & verified insights', 'Closing the tab', 'Skipping hypothesis tests', 'Deleting outliers blindly'], correctIndex: 0, explanation: 'Completing the end-to-end statistical audit earns your verified Greach Impact certificate.' } }
+        ]
+      }
+    ];
+
+    let currentModuleIdx = 0, currentLessonIdx = 0;
+    let completedLessons = JSON.parse(localStorage.getItem('greach_stats_completed_lessons') || '[]');
+
+    window.addEventListener('DOMContentLoaded', () => {
+      checkStatsAccessAuth();
+      renderCurriculumSidebar();
+      loadLesson(0, 0);
+      runStatsCalculator();
+      initPresenceHeartbeat();
+    });
+
+    function loadDatasetPreset(type) {
+      const inp = document.getElementById('statsDataInput');
+      if (!inp) return;
+      if (type === 'sales') inp.value = '120, 135, 140, 145, 150, 150, 165, 180, 195, 210, 225, 240';
+      if (type === 'scores') inp.value = '58, 64, 68, 72, 74, 76, 78, 80, 82, 85, 88, 92, 95';
+      if (type === 'abtest') inp.value = '2.4, 2.8, 3.1, 3.3, 3.5, 3.5, 3.9, 4.1, 4.4, 4.8';
+      runStatsCalculator();
+    }
+
+    function runStatsCalculator() {
+      const raw = (document.getElementById('statsDataInput')?.value || '').trim();
+      const nums = raw.split(/[,\s]+/).map(Number).filter(n => Number.isFinite(n)).sort((a, b) => a - b);
+      if (!nums.length) return;
+
+      const n = nums.length;
+      const mean = nums.reduce((a, b) => a + b, 0) / n;
+      const median = n % 2 === 1 ? nums[(n - 1) / 2] : (nums[n / 2 - 1] + nums[n / 2]) / 2;
+      const freq = {};
+      nums.forEach(x => { freq[x] = (freq[x] || 0) + 1; });
+      const maxF = Math.max(...Object.values(freq));
+      const modes = Object.keys(freq).filter(k => freq[k] === maxF);
+      const modeStr = maxF > 1 ? modes.slice(0, 2).join(', ') : 'None';
+      const variance = n > 1 ? nums.reduce((acc, x) => acc + Math.pow(x - mean, 2), 0) / (n - 1) : 0;
+      const std = Math.sqrt(variance);
+      const q1 = nums[Math.floor((n - 1) * 0.25)];
+      const q3 = nums[Math.floor((n - 1) * 0.75)];
+      const iqr = q3 - q1;
+
+      document.getElementById('kpiCount').textContent = n;
+      document.getElementById('kpiMean').textContent = mean.toFixed(2);
+      document.getElementById('kpiMedian').textContent = median.toFixed(2);
+      document.getElementById('kpiMode').textContent = modeStr;
+      document.getElementById('kpiStd').textContent = std.toFixed(2);
+      document.getElementById('kpiIqr').textContent = iqr.toFixed(2);
+
+      // Histogram (5 bins)
+      const hist = document.getElementById('statsHistogram');
+      const minV = nums[0], maxV = nums[n - 1];
+      const binCount = 5;
+      const step = maxV > minV ? (maxV - minV) / binCount : 1;
+      const bins = Array.from({ length: binCount }, (_, i) => ({
+        label: `${(minV + i * step).toFixed(0)}–${(minV + (i + 1) * step).toFixed(0)}`,
+        count: 0
+      }));
+      nums.forEach(v => {
+        let idx = Math.floor((v - minV) / step);
+        if (idx >= binCount) idx = binCount - 1;
+        if (idx < 0) idx = 0;
+        bins[idx].count++;
+      });
+      const maxC = Math.max(...bins.map(b => b.count), 1);
+      hist.innerHTML = bins.map(b => {
+        const h = Math.max(8, Math.round((b.count / maxC) * 100));
+        return `<div class="hist-col"><span style="font-size:0.7rem; color:#e9d5ff; font-weight:700;">${b.count}</span><div class="hist-bar" style="height:${h}%;"></div><span style="font-size:0.66rem; color:#94a3b8;">${b.label}</span></div>`;
+      }).join('');
+    }
+
+    function enterStatsAsAdmin() {
+      const session = { role: 'instructor', id: 'INST-ADMIN', name: 'Super Admin Greachimpact', email: 'greachimpact@gmail.com', course: 'Complete Analytics Suite', courseKey: 'complete_package', verified: true, isAdmin: true, isSuperAdmin: true, loginTime: new Date().toISOString() };
+      localStorage.setItem('excel_instructor_session_active_v1', 'true');
+      localStorage.setItem('greach_instructor_login', 'true');
+      localStorage.setItem('greach_active_user_session_v2', JSON.stringify(session));
+      localStorage.setItem('greach_student_session', JSON.stringify(session));
+      document.getElementById('securityGateModal').classList.remove('active');
+      checkStatsAccessAuth();
+    }
+
+    function checkStatsAccessAuth() {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('admin') !== null || params.get('instructor') === 'true') {
+        enterStatsAsAdmin();
+        return;
+      }
+      const session = JSON.parse(localStorage.getItem('greach_student_session') || localStorage.getItem('greach_active_user_session_v2') || 'null');
+      const isLead = localStorage.getItem('greach_instructor_login') === 'true' || localStorage.getItem('excel_instructor_session_active_v1') === 'true' || !!localStorage.getItem('greach_admin_auth_v2');
+      const pill = document.getElementById('studentDisplayName');
+
+      if (isLead || (session && (session.role === 'instructor' || session.isSuperAdmin))) {
+        document.getElementById('securityGateModal').classList.remove('active');
+        if (pill) pill.innerHTML = '👑 <strong>Lead Instructor</strong>';
+        return;
+      }
+      if (!session || !session.verified) {
+        showGateModal('Please enter your unique access code to unlock the <strong>Statistics for Data Analysts</strong> Studio.');
+        return;
+      }
+      if (window.GreachDB && window.GreachDB.canAccessCourse) {
+        const access = window.GreachDB.canAccessCourse(session, 'statistics');
+        if (!access.allowed) {
+          showGateModal(`Your pass is registered for <strong>"${session.course}"</strong>.<br><br>This studio is dedicated to <strong>Statistics for Data Analysts</strong> or the Complete Analytics Suite.`);
+          return;
+        }
+      }
+      if (pill) pill.innerHTML = `🎓 <strong>${session.name || 'Verified Student'}</strong>`;
+    }
+
+    function showGateModal(msg) {
+      const t = document.getElementById('gateMessageText');
+      if (t) t.innerHTML = msg;
+      document.getElementById('securityGateModal').classList.add('active');
+    }
+
+    async function verifyStatsCode() {
+      const code = (document.getElementById('gateStatsAccessCode')?.value || '').trim();
+      if (!code) return alert('Please enter an access code.');
+      if (['greachimpact', 'admin', 'instructor'].includes(code.toLowerCase())) {
+        enterStatsAsAdmin();
+        return;
+      }
+      if (window.GreachLoader) window.GreachLoader.show('Verifying Statistics Studio Access...');
+      try {
+        if (window.GreachDB && window.GreachDB.verifyAccessCodeAny) {
+          const res = await window.GreachDB.verifyAccessCodeAny(code);
+          if (res && res.valid) {
+            const s = res.student || {};
+            const session = { role: res.isInstructor ? 'instructor' : 'student', id: s.id || 'STU-STA-VERIFIED', name: s.name || 'Verified Student', email: s.email || '', course: s.course || 'Statistics for Data Analysts', courseKey: window.GreachDB.normalizeCourseKey(s.courseKey || s.course || 'statistics'), cohort: s.cohort || 'Batch 1', verified: true, loginTime: new Date().toISOString() };
+            localStorage.setItem('greach_student_session', JSON.stringify(session));
+            localStorage.setItem('greach_active_user_session_v2', JSON.stringify(session));
+            if (window.GreachDB.recordStudentLogin) window.GreachDB.recordStudentLogin(session, { classroomKey: 'statistics' });
+            document.getElementById('securityGateModal').classList.remove('active');
+            checkStatsAccessAuth();
+            return;
+          }
+        }
+      } finally {
+        if (window.GreachLoader) window.GreachLoader.hide();
+      }
+      alert('Invalid or inactive access code for Statistics for Data Analysts.');
+    }
+
+    function initPresenceHeartbeat() {
+      const tick = () => {
+        const session = JSON.parse(localStorage.getItem('greach_student_session') || localStorage.getItem('greach_active_user_session_v2') || '{}');
+        if (window.GreachDB && session && session.id && window.GreachDB.updateStudentHeartbeat) {
+          window.GreachDB.updateStudentHeartbeat(session.id, { ...session, classroomKey: 'statistics', course: 'Statistics for Data Analysts' });
+        }
+      };
+      tick();
+      setInterval(tick, 10000);
+    }
+
+    function renderCurriculumSidebar() {
+      const container = document.getElementById('curriculumModuleList');
+      container.innerHTML = '';
+      let total = 0;
+      CURRICULUM.forEach((m, mIdx) => {
+        const g = document.createElement('div');
+        g.className = 'module-group';
+        g.innerHTML = `<div class="module-title">${m.module}</div>`;
+        const ul = document.createElement('ul');
+        ul.className = 'lesson-list';
+        m.lessons.forEach((l, lIdx) => {
+          total++;
+          const done = completedLessons.includes(l.id);
+          const li = document.createElement('li');
+          li.className = `lesson-item ${done ? 'completed' : ''} ${mIdx === currentModuleIdx && lIdx === currentLessonIdx ? 'active' : ''}`;
+          li.innerHTML = `<i class="fas ${done ? 'fa-check-circle' : 'fa-circle'} check-icon"></i><span>${l.title}</span>`;
+          li.onclick = () => loadLesson(mIdx, lIdx);
+          ul.appendChild(li);
+        });
+        g.appendChild(ul);
+        container.appendChild(g);
+      });
+      const pct = Math.round((completedLessons.length / Math.max(1, total)) * 100);
+      document.getElementById('progressPercent').textContent = pct + '%';
+      document.getElementById('progressBarFill').style.width = pct + '%';
+    }
+
+    function loadLesson(mIdx, lIdx) {
+      currentModuleIdx = mIdx;
+      currentLessonIdx = lIdx;
+      const mod = CURRICULUM[mIdx];
+      const lesson = mod.lessons[lIdx];
+      document.getElementById('lessonModuleTag').textContent = mod.tag;
+      document.getElementById('lessonTitle').textContent = lesson.title;
+      const done = completedLessons.includes(lesson.id);
+      document.getElementById('btnCompleteLesson').innerHTML = done ? '<i class="fas fa-check-double"></i> Completed' : '<i class="fas fa-check"></i> Mark Complete';
+      renderCurriculumSidebar();
+      document.getElementById('lessonContentCard').innerHTML = `
+        <h3><i class="fas fa-lightbulb" style="color:#7c3aed;"></i> Core Statistical Concept</h3>
+        <p>${lesson.concept}</p>
+        <h3 style="margin-top:1.3rem;"><i class="fas fa-square-root-alt" style="color:#7c3aed;"></i> Formula &amp; Analytical Framework</h3>
+        <div class="formula-box">${lesson.formula}</div>
+        <div class="quiz-box">
+          <div style="font-weight:800; color:#5b21b6; margin-bottom:0.6rem;"><i class="fas fa-question-circle"></i> Quick Knowledge Check</div>
+          <p style="font-weight:700; margin-bottom:0.75rem;">${lesson.quiz.q}</p>
+          <div>${lesson.quiz.options.map((opt, i) => `<div class="quiz-option" onclick="checkQuiz(${i}, ${lesson.quiz.correctIndex}, '${lesson.quiz.explanation.replace(/'/g, "\\'")}', this)"><i class="far fa-circle"></i><span>${opt}</span></div>`).join('')}</div>
+          <div id="quizFeedbackBox" style="margin-top:0.6rem; font-size:0.86rem; font-weight:600; display:none;"></div>
+        </div>
+      `;
+    }
+
+    function checkQuiz(sel, cor, exp, el) {
+      el.parentElement.querySelectorAll('.quiz-option').forEach(o => o.classList.remove('correct', 'wrong'));
+      const fb = document.getElementById('quizFeedbackBox');
+      fb.style.display = 'block';
+      if (sel === cor) { el.classList.add('correct'); fb.style.color = '#065f46'; fb.innerHTML = '✅ Correct! ' + exp; }
+      else { el.classList.add('wrong'); fb.style.color = '#991b1b'; fb.innerHTML = '❌ Try again: ' + exp; }
+    }
+
+    function toggleCompleteCurrentLesson() {
+      const id = CURRICULUM[currentModuleIdx].lessons[currentLessonIdx].id;
+      const idx = completedLessons.indexOf(id);
+      if (idx > -1) completedLessons.splice(idx, 1); else completedLessons.push(id);
+      localStorage.setItem('greach_stats_completed_lessons', JSON.stringify(completedLessons));
+      loadLesson(currentModuleIdx, currentLessonIdx);
+    }
+    function prevLesson() {
+      if (currentLessonIdx > 0) loadLesson(currentModuleIdx, currentLessonIdx - 1);
+      else if (currentModuleIdx > 0) loadLesson(currentModuleIdx - 1, CURRICULUM[currentModuleIdx - 1].lessons.length - 1);
+    }
+    function nextLesson() {
+      if (currentLessonIdx < CURRICULUM[currentModuleIdx].lessons.length - 1) loadLesson(currentModuleIdx, currentLessonIdx + 1);
+      else if (currentModuleIdx < CURRICULUM.length - 1) loadLesson(currentModuleIdx + 1, 0);
+    }
+
+    let mediaRecorder = null, recordedChunks = [];
+    async function startRecording() {
+      try {
+        const stream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: true });
+        recordedChunks = [];
+        mediaRecorder = new MediaRecorder(stream, { mimeType: 'video/webm' });
+        mediaRecorder.ondataavailable = e => { if (e.data.size > 0) recordedChunks.push(e.data); };
+        mediaRecorder.onstop = () => {
+          const a = document.createElement('a');
+          a.href = URL.createObjectURL(new Blob(recordedChunks, { type: 'video/webm' }));
+          a.download = `Greach_Statistics_Session_${new Date().toISOString().slice(0,10)}.webm`;
+          a.click();
+          document.getElementById('recorderStatusPill').textContent = 'Status: Saved to Downloads';
+        };
+        mediaRecorder.start();
+        document.getElementById('btnStartRecord').disabled = true;
+        document.getElementById('btnStopRecord').disabled = false;
+        document.getElementById('btnStopRecord').style.background = '#10b981';
+        document.getElementById('btnStopRecord').style.cursor = 'pointer';
+        document.getElementById('recorderStatusPill').textContent = '🔴 Recording Live...';
+      } catch (err) { alert('Screen recording permission denied.'); }
+    }
+    function stopRecording() {
+      if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+        mediaRecorder.stop();
+        document.getElementById('btnStartRecord').disabled = false;
+        document.getElementById('btnStopRecord').disabled = true;
+      }
+    }
+    function downloadStatsCsv() {
+      const csv = 'Order_ID,Region,Channel,Revenue_NGN,Margin_Pct\n101,Lagos,Online,145000,42\n102,Abuja,Retail,120000,38\n103,Enugu,Direct,165000,45\n104,Lagos,Direct,210000,48\n105,Port Harcourt,Online,180000,41\n';
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
+      a.download = 'Greach_Retail_Analytics_Dataset.csv';
+      a.click();
+    }
+    function toggleSwitcher(e) { e.stopPropagation(); document.getElementById('switcherMenu').classList.toggle('active'); }
+    window.addEventListener('click', () => { const m = document.getElementById('switcherMenu'); if (m) m.classList.remove('active'); });
+    function logoutClassroom() { if (confirm('Log out of Statistics Studio?')) { localStorage.removeItem('greach_student_session'); window.location.href = 'index.html'; } }
+  </script>
+</body>
+</html>

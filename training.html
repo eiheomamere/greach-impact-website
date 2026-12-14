@@ -793,7 +793,9 @@
         {"@type":"ListItem","position":2,"name":"Excel Dashboard for Beginners","url":"https://greachimpact.vercel.app/excel-dashboard-beginners.html"},
         {"@type":"ListItem","position":3,"name":"Excel Advanced","url":"https://greachimpact.vercel.app/excel-advanced.html"},
         {"@type":"ListItem","position":4,"name":"Power BI for Beginners","url":"https://greachimpact.vercel.app/power-bi-beginners.html"},
-        {"@type":"ListItem","position":5,"name":"SQL for Beginners","url":"https://greachimpact.vercel.app/sql-beginners.html"}
+        {"@type":"ListItem","position":5,"name":"SQL for Beginners","url":"https://greachimpact.vercel.app/sql-beginners.html"},
+        {"@type":"ListItem","position":6,"name":"Statistics for Data Analysts","url":"https://greachimpact.vercel.app/statistics-data-analysts.html"},
+        {"@type":"ListItem","position":7,"name":"Python for Beginners","url":"https://greachimpact.vercel.app/python-beginners.html"}
       ]
     }
     </script>
@@ -811,6 +813,726 @@
 </style>
 
   <link rel="stylesheet" href="css/greach-theme.css" />
+  <style id="greach-html-advert-styles">
+    /* ===== CATCHY PURE HTML STUDIO ADVERT SHOWCASE ===== */
+    .hero-carousel {
+      max-width: 960px !important;
+      margin: 0 auto !important;
+      border-radius: 24px !important;
+      overflow: hidden !important;
+      background: #050821 !important;
+      border: 2px solid rgba(100, 199, 212, 0.42) !important;
+      box-shadow:
+        0 28px 70px rgba(5, 8, 33, 0.42),
+        0 0 0 1px rgba(255, 255, 255, 0.08) inset !important;
+      position: relative;
+      cursor: pointer;
+    }
+    .hero-carousel::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, #10B981, #64C7D4, #F59E0B, #38BDF8, #10B981);
+      background-size: 200% 100%;
+      animation: giRibbonShift 6s linear infinite;
+      z-index: 6;
+    }
+    .hero-carousel .slide {
+      min-width: 100%;
+      padding: 0 !important;
+      display: block !important;
+      position: relative;
+    }
+    .gi-advert-card {
+      position: relative;
+      width: 100%;
+      min-height: 410px;
+      padding: 38px 58px 34px;
+      display: grid;
+      grid-template-columns: 1.28fr 0.92fr;
+      gap: 30px;
+      align-items: center;
+      text-align: left;
+      color: #ffffff;
+      overflow: hidden;
+      isolation: isolate;
+    }
+    /* Crisp micro-grid texture */
+    .gi-advert-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(255,255,255,0.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.035) 1px, transparent 1px);
+      background-size: 30px 30px;
+      pointer-events: none;
+      z-index: -2;
+    }
+    /* Ambient spotlight glow */
+    .gi-advert-card::after {
+      content: '';
+      position: absolute;
+      width: 460px;
+      height: 460px;
+      border-radius: 50%;
+      top: -170px;
+      right: -110px;
+      background: radial-gradient(circle, rgba(100, 199, 212, 0.34) 0%, rgba(16, 185, 129, 0.14) 42%, transparent 72%);
+      pointer-events: none;
+      z-index: -1;
+      animation: giOrbPulse 7s ease-in-out infinite;
+    }
+    .gi-adv-glow-bottom {
+      position: absolute;
+      width: 340px;
+      height: 340px;
+      border-radius: 50%;
+      bottom: -160px;
+      left: -80px;
+      background: radial-gradient(circle, rgba(245, 158, 11, 0.22) 0%, transparent 70%);
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    .gi-adv-excel-beg {
+      background: linear-gradient(135deg, #043927 0%, #065F46 32%, #092B46 72%, #070B2A 100%);
+    }
+    .gi-adv-excel-dash {
+      background: linear-gradient(135deg, #08084D 0%, #1E1B78 44%, #1A1652 75%, #2D1B09 100%);
+    }
+    .gi-adv-excel-adv {
+      background: linear-gradient(135deg, #051636 0%, #0C4A6E 45%, #0A2E5C 78%, #07122B 100%);
+    }
+    .gi-adv-powerbi {
+      background: linear-gradient(135deg, #0F172A 0%, #1E293B 42%, #452906 82%, #1C1305 100%);
+    }
+    .gi-adv-sql {
+      background: linear-gradient(135deg, #090D1F 0%, #1E1B4B 44%, #0E3A4A 82%, #061A26 100%);
+    }
+    .gi-adv-statistics {
+      background: linear-gradient(135deg, #1E103C 0%, #3B1278 44%, #1A1044 80%, #090720 100%);
+    }
+    .gi-adv-python {
+      background: linear-gradient(135deg, #061A2E 0%, #0B4068 42%, #083344 78%, #041322 100%);
+    }
+
+    .gi-adv-top-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .gi-adv-live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: rgba(16, 185, 129, 0.2);
+      border: 1px solid rgba(52, 211, 153, 0.55);
+      color: #A7F3D0;
+      padding: 4px 12px;
+      border-radius: 50px;
+      font-size: 0.7rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+    .gi-adv-live-pill .live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #34D399;
+      box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.75);
+      animation: giLivePing 1.8s ease-out infinite;
+    }
+    .gi-adv-live-pill.gold {
+      background: rgba(245, 158, 11, 0.22);
+      border-color: rgba(251, 191, 36, 0.6);
+      color: #FDE68A;
+    }
+    .gi-adv-live-pill.gold .live-dot { background: #FBBF24; }
+    .gi-adv-live-pill.cyan {
+      background: rgba(56, 189, 248, 0.2);
+      border-color: rgba(125, 211, 252, 0.55);
+      color: #BAE6FD;
+    }
+    .gi-adv-live-pill.cyan .live-dot { background: #38BDF8; }
+    .gi-adv-live-pill.violet {
+      background: rgba(167, 139, 250, 0.22);
+      border-color: rgba(196, 181, 253, 0.6);
+      color: #EDE9FE;
+    }
+    .gi-adv-live-pill.violet .live-dot { background: #C4B5FD; }
+
+    .gi-adv-cohort-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(255, 255, 255, 0.11);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #F1F5F9;
+      padding: 4px 12px;
+      border-radius: 50px;
+      font-size: 0.71rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+    }
+
+    .gi-adv-eyebrow {
+      font-size: 0.76rem;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #6EE7B7;
+      margin-bottom: 4px;
+    }
+    .gi-adv-eyebrow.gold { color: #FCD34D; }
+    .gi-adv-eyebrow.cyan { color: #7DD3FC; }
+
+    .gi-adv-headline {
+      font-family: 'Outfit', 'Plus Jakarta Sans', sans-serif !important;
+      font-size: clamp(1.85rem, 3.6vw, 2.85rem);
+      font-weight: 900;
+      line-height: 1.03;
+      letter-spacing: -0.025em;
+      margin: 0 0 12px;
+      color: #ffffff;
+      text-shadow: 0 6px 24px rgba(0, 0, 0, 0.28);
+    }
+    .gi-adv-grad-text {
+      background: linear-gradient(90deg, #FFFFFF 0%, #6EE7B7 55%, #64C7D4 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .gi-adv-grad-text.gold {
+      background: linear-gradient(90deg, #FFFFFF 0%, #FDE68A 50%, #F59E0B 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .gi-adv-grad-text.cyan {
+      background: linear-gradient(90deg, #FFFFFF 0%, #7DD3FC 50%, #64C7D4 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .gi-adv-highlight-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 8px;
+      padding: 6px 18px;
+      border-radius: 12px;
+      background: linear-gradient(90deg, #10B981 0%, #059669 100%);
+      color: #ffffff;
+      font-size: clamp(1rem, 1.9vw, 1.32rem);
+      font-weight: 900;
+      letter-spacing: 0.05em;
+      box-shadow: 0 10px 26px rgba(16, 185, 129, 0.42);
+      border: 1px solid rgba(167, 243, 208, 0.35);
+    }
+    .gi-adv-highlight-pill.gold {
+      background: linear-gradient(90deg, #FBBF24 0%, #EA580C 100%);
+      color: #0F172A;
+      box-shadow: 0 10px 26px rgba(245, 158, 11, 0.38);
+      border-color: rgba(254, 243, 199, 0.45);
+    }
+    .gi-adv-highlight-pill.cyan {
+      background: linear-gradient(90deg, #38BDF8 0%, #0E9AA7 100%);
+      color: #04132E;
+      box-shadow: 0 10px 26px rgba(56, 189, 248, 0.36);
+      border-color: rgba(186, 230, 253, 0.45);
+    }
+
+    .gi-adv-tagline {
+      font-size: 0.94rem;
+      line-height: 1.55;
+      color: rgba(241, 245, 249, 0.92);
+      margin: 0 0 14px;
+      max-width: 470px;
+    }
+    .gi-adv-proof-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .gi-adv-proof-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.73rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #E2E8F0;
+    }
+    .gi-adv-proof-chip i { color: #34D399; }
+    .gi-adv-proof-chip.gold i { color: #FBBF24; }
+    .gi-adv-proof-chip.cyan i { color: #38BDF8; }
+
+    .gi-adv-schedule-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 16px;
+      background: rgba(5, 10, 30, 0.45);
+      border: 1px solid rgba(100, 199, 212, 0.32);
+      border-left: 4px solid #64C7D4;
+      border-radius: 12px;
+      padding: 9px 14px;
+      margin-bottom: 18px;
+      font-size: 0.81rem;
+      font-weight: 600;
+      color: #F8FAFC;
+    }
+    .gi-adv-schedule-strip span {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .gi-adv-schedule-strip i {
+      color: #64C7D4;
+    }
+
+    .gi-adv-footer {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+    .gi-adv-price-card {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      padding: 8px 14px;
+      border-radius: 14px;
+      flex-wrap: wrap;
+    }
+    .gi-adv-price-old {
+      font-size: 0.88rem;
+      color: rgba(203, 213, 225, 0.72);
+      text-decoration: line-through;
+    }
+    .gi-adv-price-now {
+      font-family: 'Outfit', sans-serif !important;
+      font-size: 1.72rem;
+      font-weight: 900;
+      color: #ffffff;
+      line-height: 1;
+    }
+    .gi-adv-disc-badge {
+      background: linear-gradient(90deg, #FBBF24, #F59E0B);
+      color: #0F172A;
+      font-size: 0.69rem;
+      font-weight: 900;
+      padding: 3px 9px;
+      border-radius: 50px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    .gi-adv-cta-btn {
+      position: relative;
+      overflow: hidden;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: linear-gradient(90deg, #FFFFFF 0%, #E0F7FA 100%);
+      color: #0A0A5E !important;
+      padding: 12px 26px;
+      border-radius: 50px;
+      font-weight: 900;
+      font-size: 0.9rem;
+      text-decoration: none;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.34);
+      transition: transform 0.22s ease, box-shadow 0.22s ease;
+    }
+    .gi-adv-cta-btn::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -80%;
+      width: 55%;
+      height: 100%;
+      background: linear-gradient(110deg, transparent 0%, rgba(255,255,255,0.8) 50%, transparent 100%);
+      transform: skewX(-20deg);
+      animation: giCtaSheen 3.4s ease-in-out infinite;
+    }
+    .gi-adv-cta-btn:hover {
+      transform: translateY(-2px) scale(1.03);
+      box-shadow: 0 14px 32px rgba(100, 199, 212, 0.45);
+    }
+
+    /* Right-side 3D-feel Studio Visual Showcase */
+    .gi-adv-visual-wrap {
+      position: relative;
+    }
+    .gi-adv-float-badge {
+      position: absolute;
+      top: -14px;
+      right: 12px;
+      z-index: 3;
+      background: linear-gradient(90deg, #F59E0B, #EA580C);
+      color: #ffffff;
+      font-size: 0.72rem;
+      font-weight: 900;
+      padding: 6px 13px;
+      border-radius: 50px;
+      box-shadow: 0 10px 24px rgba(234, 88, 12, 0.45);
+      letter-spacing: 0.03em;
+      animation: giFloatBadge 3.8s ease-in-out infinite;
+    }
+    .gi-adv-float-badge.emerald {
+      background: linear-gradient(90deg, #10B981, #059669);
+      box-shadow: 0 10px 24px rgba(16, 185, 129, 0.45);
+    }
+    .gi-adv-float-badge.cyan {
+      background: linear-gradient(90deg, #0284C7, #0E9AA7);
+      box-shadow: 0 10px 24px rgba(2, 132, 199, 0.45);
+    }
+    .gi-adv-visual {
+      background: linear-gradient(160deg, rgba(10, 20, 48, 0.84) 0%, rgba(5, 12, 30, 0.92) 100%);
+      border: 1.5px solid rgba(100, 199, 212, 0.32);
+      border-radius: 18px;
+      padding: 18px;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 22px 48px rgba(0, 0, 0, 0.4);
+      transform: perspective(900px) rotateY(-4deg);
+      transition: transform 0.35s ease;
+    }
+    .gi-advert-card:hover .gi-adv-visual {
+      transform: perspective(900px) rotateY(0deg) translateY(-3px);
+    }
+    .gi-adv-win-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 10px;
+      margin-bottom: 11px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      font-size: 0.72rem;
+      color: #94A3B8;
+      font-weight: 700;
+    }
+    .gi-adv-dots {
+      display: flex;
+      gap: 5px;
+    }
+    .gi-adv-dots span {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+    }
+    .gi-adv-fx-bar {
+      background: rgba(16, 185, 129, 0.1);
+      border: 1px solid rgba(52, 211, 153, 0.35);
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-family: Consolas, Monaco, monospace;
+      font-size: 0.73rem;
+      color: #6EE7B7;
+      margin-bottom: 12px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .gi-adv-mini-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      margin-bottom: 12px;
+      font-size: 0.67rem;
+      font-family: Consolas, Monaco, monospace;
+    }
+    .gi-adv-mini-grid div {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 4px 6px;
+      border-radius: 4px;
+      color: #CBD5E1;
+    }
+    .gi-adv-mini-grid .hdr {
+      background: rgba(16, 185, 129, 0.22);
+      color: #A7F3D0;
+      font-weight: 800;
+    }
+    .gi-adv-mini-grid .val-hi {
+      color: #34D399;
+      font-weight: 800;
+    }
+    .gi-adv-chart-row {
+      display: grid;
+      grid-template-columns: 1.25fr 0.85fr;
+      gap: 10px;
+      align-items: end;
+    }
+    .gi-adv-bars {
+      display: flex;
+      align-items: flex-end;
+      gap: 8px;
+      height: 102px;
+      padding: 10px 10px 6px;
+      background: rgba(255, 255, 255, 0.04);
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.07);
+    }
+    .gi-adv-bars .bar {
+      flex: 1;
+      border-radius: 6px 6px 2px 2px;
+      background: linear-gradient(180deg, #34D399 0%, #059669 100%);
+      transform-origin: bottom;
+      animation: giBarBreath 3.6s ease-in-out infinite;
+    }
+    .gi-adv-bars .bar:nth-child(2) { animation-delay: 0.25s; }
+    .gi-adv-bars .bar:nth-child(3) { animation-delay: 0.5s; }
+    .gi-adv-bars .bar:nth-child(4) { animation-delay: 0.75s; }
+    .gi-adv-bars .bar:nth-child(5) { animation-delay: 1s; }
+    .gi-adv-bars .bar.teal {
+      background: linear-gradient(180deg, #64C7D4 0%, #0284C7 100%);
+    }
+    .gi-adv-bars .bar.gold {
+      background: linear-gradient(180deg, #FBBF24 0%, #D97706 100%);
+    }
+    .gi-adv-donut-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      border-radius: 10px;
+      padding: 8px;
+      height: 102px;
+    }
+    .gi-adv-donut {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background: conic-gradient(#10B981 0% 52%, #64C7D4 52% 80%, #F59E0B 80% 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 5px;
+      box-shadow: 0 0 18px rgba(16, 185, 129, 0.35);
+    }
+    .gi-adv-donut-inner {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: #07132B;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.7rem;
+      font-weight: 900;
+      color: #ffffff;
+    }
+    .gi-adv-perks-mini {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 12px;
+    }
+    .gi-adv-perks-mini span {
+      font-size: 0.69rem;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.08);
+      color: #E2E8F0;
+    }
+    .gi-adv-slicers {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .gi-adv-slicers span {
+      flex: 1;
+      text-align: center;
+      font-size: 0.68rem;
+      font-weight: 800;
+      padding: 4px 0;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.07);
+      color: #94A3B8;
+    }
+    .gi-adv-slicers span.on {
+      background: #F59E0B;
+      color: #0F172A;
+    }
+    .gi-adv-kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .gi-adv-kpi-tile {
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 10px;
+      padding: 9px 10px;
+    }
+    .gi-adv-kpi-tile small {
+      display: block;
+      font-size: 0.63rem;
+      text-transform: uppercase;
+      color: #94A3B8;
+      letter-spacing: 0.05em;
+    }
+    .gi-adv-kpi-tile strong {
+      font-family: 'Outfit', sans-serif !important;
+      font-size: 1.15rem;
+      color: #ffffff;
+    }
+    .gi-adv-code-block {
+      background: rgba(2, 6, 23, 0.9);
+      border: 1px solid rgba(100, 199, 212, 0.3);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-family: Consolas, Monaco, monospace;
+      font-size: 0.75rem;
+      line-height: 1.62;
+      color: #E2E8F0;
+    }
+    .gi-adv-code-block .kw { color: #38BDF8; font-weight: 700; }
+    .gi-adv-code-block .fn { color: #FBBF24; }
+    .gi-adv-code-block .str { color: #34D399; }
+    .gi-adv-sql-status {
+      margin-top: 8px;
+      padding: 5px 10px;
+      border-radius: 6px;
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(52, 211, 153, 0.35);
+      color: #6EE7B7;
+      font-size: 0.7rem;
+      font-family: Consolas, Monaco, monospace;
+      font-weight: 700;
+    }
+
+    /* Carousel Navigation & Bottom Track Tabs */
+    .hero-carousel .carousel-nav-zone {
+      width: 52px !important;
+      opacity: 0.85 !important;
+      background: transparent !important;
+    }
+    .hero-carousel .carousel-nav-zone i {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.95rem !important;
+      color: #ffffff !important;
+    }
+    .hero-carousel .carousel-nav-zone:hover i {
+      background: #64C7D4;
+      color: #0A0A5E !important;
+      transform: scale(1.1);
+    }
+    .hero-carousel .carousel-indicators {
+      background: #050821;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 12px 16px !important;
+      gap: 8px !important;
+      flex-wrap: wrap;
+    }
+    .hero-carousel .carousel-indicators .dot {
+      width: auto !important;
+      height: auto !important;
+      padding: 5px 13px !important;
+      border-radius: 50px !important;
+      background: rgba(255, 255, 255, 0.08) !important;
+      border: 1px solid rgba(255, 255, 255, 0.14) !important;
+      color: #CBD5E1 !important;
+      font-size: 0.73rem !important;
+      font-weight: 700 !important;
+      transition: background 0.25s ease, color 0.25s ease, border-color 0.25s ease !important;
+    }
+    .hero-carousel .carousel-indicators .dot:hover {
+      background: rgba(255, 255, 255, 0.18) !important;
+      color: #ffffff !important;
+    }
+    .hero-carousel .carousel-indicators .dot.active {
+      background: linear-gradient(90deg, #10B981, #0E9AA7) !important;
+      border-color: rgba(167, 243, 208, 0.5) !important;
+      color: #ffffff !important;
+      transform: none !important;
+      box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35);
+    }
+    .hero-carousel .carousel-pause-badge {
+      top: 14px !important;
+      right: 16px !important;
+      font-size: 0.72rem !important;
+      padding: 4px 12px !important;
+      background: rgba(5, 8, 33, 0.82) !important;
+      border: 1px solid rgba(100, 199, 212, 0.4);
+    }
+
+    @keyframes giRibbonShift {
+      0% { background-position: 0% 50%; }
+      100% { background-position: 200% 50%; }
+    }
+    @keyframes giOrbPulse {
+      0%, 100% { transform: scale(1); opacity: 0.85; }
+      50% { transform: scale(1.12); opacity: 1; }
+    }
+    @keyframes giLivePing {
+      0% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.8); }
+      70% { box-shadow: 0 0 0 8px rgba(52, 211, 153, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0); }
+    }
+    @keyframes giCtaSheen {
+      0%, 65% { left: -80%; }
+      100% { left: 135%; }
+    }
+    @keyframes giFloatBadge {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-5px); }
+    }
+    @keyframes giBarBreath {
+      0%, 100% { transform: scaleY(1); }
+      50% { transform: scaleY(0.86); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .hero-carousel::before,
+      .gi-advert-card::after,
+      .gi-adv-live-pill .live-dot,
+      .gi-adv-cta-btn::after,
+      .gi-adv-float-badge,
+      .gi-adv-bars .bar {
+        animation: none !important;
+      }
+      .gi-adv-visual { transform: none !important; }
+    }
+    @media (max-width: 768px) {
+      .gi-advert-card {
+        grid-template-columns: 1fr;
+        padding: 26px 20px 24px;
+        gap: 22px;
+        min-height: auto;
+      }
+      .gi-adv-visual { transform: none; }
+      .hero-carousel .carousel-nav-zone { width: 38px !important; }
+      .gi-adv-price-now { font-size: 1.45rem; }
+      .hero-carousel .carousel-indicators .dot {
+        padding: 4px 10px !important;
+        font-size: 0.68rem !important;
+      }
+    }
+  </style>
 </head>
 <body>
 
@@ -819,9 +1541,9 @@
         <div class="banner-flex">
             <span>
                 <i class="fas fa-fire" style="margin-right: 8px;"></i>
-                <strong>🔥 New Courses Starting Soon!</strong>
+                <strong>🔥 Upcoming Course Schedule</strong>
                 <span style="opacity: 0.9; margin: 0 8px;">|</span>
-                <span style="opacity: 0.95;">Excel Dashboard: Sep 28 | Power BI: Sep 2 | SQL: Sep 14</span>
+                <span style="opacity: 0.95;">Loading live schedule...</span>
             </span>
             <div style="display: flex; gap: 12px; align-items: center; flex-wrap: wrap;">
                 <span class="banner-countdown">
@@ -872,74 +1594,556 @@
                 </a>
             </div>
 
-            <!-- ===== CAROUSEL / ADVERT SLIDESHOW ===== -->
+            <!-- ===== CAROUSEL / HTML ADVERT SLIDESHOW ===== -->
             <div class="hero-carousel" id="heroCarousel">
                 <div class="carousel-pause-badge">⏸️ Paused</div>
 
-                <div class="carousel-nav-zone left" id="navLeft">
+                <div class="carousel-nav-zone left" id="navLeft" aria-label="Previous advert">
                     <i class="fas fa-chevron-left"></i>
                 </div>
-                <div class="carousel-nav-zone right" id="navRight">
+                <div class="carousel-nav-zone right" id="navRight" aria-label="Next advert">
                     <i class="fas fa-chevron-right"></i>
                 </div>
 
                 <div class="slide-track" id="slideTrack">
-                    <div class="slide" data-slide="0" data-link="excel-beginners.html">
-                        <img src="images/classroom-1.jpg" alt="Greach Impact Training Session" loading="lazy" / decoding="async">
-                        <div class="slide-overlay">
-                            <h4>📚 Live Training Sessions</h4>
-                            <p>Hands-on practical learning with industry professionals</p>
+                    <!-- HTML ADVERT 1: FLAGSHIP LEARN EXCEL IN 4 WEEKS -->
+                    <div class="slide" data-slide="0" data-link="excel-beginners.html" data-advert-course="excel_beginners">
+                        <div class="gi-advert-card gi-adv-excel-beg">
+                            <div class="gi-adv-glow-bottom" aria-hidden="true"></div>
+                            <div>
+                                <div class="gi-adv-top-row">
+                                    <span class="gi-adv-live-pill"><span class="live-dot"></span> Enrolling Now</span>
+                                    <span class="gi-adv-cohort-pill"><i class="fas fa-graduation-cap" style="color:#64C7D4;"></i> <span data-advert-cohort>Batch 2: 2026 Cohort</span></span>
+                                </div>
+                                <div class="gi-adv-eyebrow">Greach Impact Flagship Masterclass</div>
+                                <h2 class="gi-adv-headline">
+                                    GO FROM ZERO TO<br>
+                                    <span class="gi-adv-grad-text">EXCEL PRO</span><br>
+                                    <span class="gi-adv-highlight-pill"><i class="fas fa-bolt"></i> IN JUST 4 WEEKS</span>
+                                </h2>
+                                <p class="gi-adv-tagline">
+                                    Stop guessing formulas. Turn any messy spreadsheet into clear, career-boosting insights — even if you've never touched Excel before.
+                                </p>
+                                <div class="gi-adv-proof-row">
+                                    <span class="gi-adv-proof-chip"><i class="fas fa-check-circle"></i> Zero Experience Needed</span>
+                                    <span class="gi-adv-proof-chip"><i class="fas fa-video"></i> Live Zoom + Replays</span>
+                                    <span class="gi-adv-proof-chip"><i class="fas fa-award"></i> Verified Certificate</span>
+                                </div>
+                                <div class="gi-adv-schedule-strip">
+                                    <span><i class="fas fa-calendar-check"></i> <strong data-advert-date>Starts Nov 14, 2026</strong></span>
+                                    <span><i class="fas fa-clock"></i> <span data-advert-days>Saturdays &amp; Sundays · 10:00 AM WAT</span></span>
+                                </div>
+                                <div class="gi-adv-footer">
+                                    <div class="gi-adv-price-card">
+                                        <span class="gi-adv-price-old" data-advert-regular>₦15,000</span>
+                                        <span class="gi-adv-price-now" data-advert-price>₦3,000</span>
+                                        <span class="gi-adv-disc-badge" data-advert-discount>80% OFF</span>
+                                    </div>
+                                    <a href="excel-beginners.html" class="gi-adv-cta-btn">Claim Your Spot <i class="fas fa-arrow-right"></i></a>
+                                </div>
+                            </div>
+
+                            <div class="gi-adv-visual-wrap" aria-hidden="true">
+                                <span class="gi-adv-float-badge emerald"><i class="fas fa-fire"></i> 16 Guided Workbooks</span>
+                                <div class="gi-adv-visual">
+                                    <div class="gi-adv-win-bar">
+                                        <div class="gi-adv-dots">
+                                            <span style="background:#EF4444;"></span>
+                                            <span style="background:#F59E0B;"></span>
+                                            <span style="background:#10B981;"></span>
+                                        </div>
+                                        <span>Greach_Excel_Mastery.xlsx</span>
+                                    </div>
+                                    <div class="gi-adv-fx-bar">fx &nbsp;=SUMIFS(Sales, Region, "Nigeria", Status, "Paid")</div>
+                                    <div class="gi-adv-mini-grid">
+                                        <div class="hdr">Region</div>
+                                        <div class="hdr">Q4 Sales</div>
+                                        <div class="hdr">Growth</div>
+                                        <div>Lagos</div>
+                                        <div>₦18.4M</div>
+                                        <div class="val-hi">+42% ↑</div>
+                                        <div>Abuja</div>
+                                        <div>₦12.9M</div>
+                                        <div class="val-hi">+31% ↑</div>
+                                    </div>
+                                    <div class="gi-adv-chart-row">
+                                        <div class="gi-adv-bars">
+                                            <div class="bar" style="height:40%;"></div>
+                                            <div class="bar teal" style="height:62%;"></div>
+                                            <div class="bar" style="height:54%;"></div>
+                                            <div class="bar teal" style="height:82%;"></div>
+                                            <div class="bar" style="height:98%;"></div>
+                                        </div>
+                                        <div class="gi-adv-donut-box">
+                                            <div class="gi-adv-donut">
+                                                <div class="gi-adv-donut-inner">4 Wks</div>
+                                            </div>
+                                            <span style="font-size:0.68rem; color:#CBD5E1; font-weight:700;">100% Hands-On</span>
+                                        </div>
+                                    </div>
+                                    <div class="gi-adv-perks-mini">
+                                        <span><i class="fas fa-star" style="color:#FBBF24;"></i> Beginner Friendly</span>
+                                        <span><i class="fas fa-infinity" style="color:#64C7D4;"></i> Lifetime Access</span>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                     </div>
 
-                    <div class="slide" data-slide="1" data-link="excel-dashboard-beginners.html">
-                        <img src="images/Classroom-2.jpg" alt="Greach Impact Students Learning" loading="lazy" / decoding="async">
-                        <div class="slide-overlay">
-                            <h4>👥 Collaborative Learning</h4>
-                            <p>Learn alongside peers in an interactive environment</p>
+                    <!-- HTML ADVERT 2: EXECUTIVE EXCEL DASHBOARD -->
+                    <div class="slide" data-slide="1" data-link="excel-dashboard-beginners.html" data-advert-course="excel_dashboard">
+                        <div class="gi-advert-card gi-adv-excel-dash">
+                            <div class="gi-adv-glow-bottom" aria-hidden="true"></div>
+                            <div>
+                                <div class="gi-adv-top-row">
+                                    <span class="gi-adv-live-pill gold"><span class="live-dot"></span> Executive Favorite</span>
+                                    <span class="gi-adv-cohort-pill"><i class="fas fa-crown" style="color:#FBBF24;"></i> <span data-advert-cohort>Executive Cohort 2026</span></span>
+                                </div>
+                                <div class="gi-adv-eyebrow gold">Boardroom Reporting Mastery</div>
+                                <h2 class="gi-adv-headline">
+                                    BUILD STUNNING<br>
+                                    <span class="gi-adv-grad-text gold">EXCEL DASHBOARDS</span><br>
+                                    <span class="gi-adv-highlight-pill gold"><i class="fas fa-wand-magic-sparkles"></i> THAT GET YOU NOTICED</span>
+                                </h2>
+                                <p class="gi-adv-tagline">
+                                    Turn boring rows of numbers into interactive, click-to-filter executive scorecards managers and clients love — no prior dashboard skill required.
+                                </p>
+                                <div class="gi-adv-proof-row">
+                                    <span class="gi-adv-proof-chip gold"><i class="fas fa-sliders-h"></i> Interactive Slicers</span>
+                                    <span class="gi-adv-proof-chip gold"><i class="fas fa-chart-pie"></i> Boss-Ready Templates</span>
+                                    <span class="gi-adv-proof-chip gold"><i class="fas fa-award"></i> Certificate</span>
+                                </div>
+                                <div class="gi-adv-schedule-strip" style="border-left-color:#F59E0B;">
+                                    <span><i class="fas fa-calendar-check" style="color:#FBBF24;"></i> <strong data-advert-date>Starts Nov 21, 2026</strong></span>
+                                    <span><i class="fas fa-clock" style="color:#FBBF24;"></i> <span data-advert-days>Saturdays · 11:00 AM WAT</span></span>
+                                </div>
+                                <div class="gi-adv-footer">
+                                    <div class="gi-adv-price-card">
+                                        <span class="gi-adv-price-old" data-advert-regular>₦10,000</span>
+                                        <span class="gi-adv-price-now" data-advert-price>₦4,000</span>
+                                        <span class="gi-adv-disc-badge" data-advert-discount>60% OFF</span>
+                                    </div>
+                                    <a href="excel-dashboard-beginners.html" class="gi-adv-cta-btn">Reserve Seat <i class="fas fa-arrow-right"></i></a>
+                                </div>
+                            </div>
+
+                            <div class="gi-adv-visual-wrap" aria-hidden="true">
+                                <span class="gi-adv-float-badge"><i class="fas fa-star"></i> Executive Templates</span>
+                                <div class="gi-adv-visual">
+                                    <div class="gi-adv-win-bar">
+                                        <div class="gi-adv-dots">
+                                            <span style="background:#F59E0B;"></span>
+                                            <span style="background:#64C7D4;"></span>
+                                            <span style="background:#818CF8;"></span>
+                                        </div>
+                                        <span>Executive_KPI_Scorecard.xlsx</span>
+                                    </div>
+                                    <div class="gi-adv-slicers">
+                                        <span>Q1</span><span>Q2</span><span>Q3</span><span class="on">Q4 LIVE</span>
+                                    </div>
+                                    <div class="gi-adv-kpi-grid">
+                                        <div class="gi-adv-kpi-tile">
+                                            <small>Total Revenue</small>
+                                            <strong style="color:#6EE7B7;">₦42.8M</strong>
+                                        </div>
+                                        <div class="gi-adv-kpi-tile">
+                                            <small>YoY Growth</small>
+                                            <strong style="color:#FDE68A;">+34.2% ↑</strong>
+                                        </div>
+                                    </div>
+                                    <div class="gi-adv-bars" style="height:88px;">
+                                        <div class="bar gold" style="height:52%;"></div>
+                                        <div class="bar teal" style="height:74%;"></div>
+                                        <div class="bar gold" style="height:68%;"></div>
+                                        <div class="bar teal" style="height:90%;"></div>
+                                        <div class="bar gold" style="height:100%;"></div>
+                                    </div>
+                                    <div class="gi-adv-perks-mini">
+                                        <span><i class="fas fa-bolt" style="color:#FBBF24;"></i> 5-Sec Glance Rule</span>
+                                        <span><i class="fas fa-table" style="color:#64C7D4;"></i> Dynamic Pivots</span>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                     </div>
 
-                    <div class="slide" data-slide="2" data-link="excel-advanced.html">
-                        <img src="images/Classroom-3.jpg" alt="Greach Impact Instructor Teaching" loading="lazy" / decoding="async">
-                        <div class="slide-overlay">
-                            <h4>🎯 Expert Instruction</h4>
-                            <p>Learn from professionals with real-world experience</p>
+                    <!-- HTML ADVERT 3: EXCEL ADVANCED & AUTOMATION -->
+                    <div class="slide" data-slide="2" data-link="excel-advanced.html" data-advert-course="excel_advanced">
+                        <div class="gi-advert-card gi-adv-excel-adv">
+                            <div class="gi-adv-glow-bottom" aria-hidden="true"></div>
+                            <div>
+                                <div class="gi-adv-top-row">
+                                    <span class="gi-adv-live-pill cyan"><span class="live-dot"></span> Career Accelerator</span>
+                                    <span class="gi-adv-cohort-pill"><i class="fas fa-rocket" style="color:#38BDF8;"></i> <span data-advert-cohort>Batch 2: 2026 Cohort</span></span>
+                                </div>
+                                <div class="gi-adv-eyebrow cyan">Intermediate to Pro Analyst</div>
+                                <h2 class="gi-adv-headline">
+                                    AUTOMATE HOURS<br>
+                                    <span class="gi-adv-grad-text cyan">OF EXCEL WORK</span><br>
+                                    <span class="gi-adv-highlight-pill cyan"><i class="fas fa-bolt"></i> IN MINUTES</span>
+                                </h2>
+                                <p class="gi-adv-tagline">
+                                    Master XLOOKUP, Power Query, PivotTables &amp; financial modeling — finish Friday's 5-hour manual report in under 10 minutes.
+                                </p>
+                                <div class="gi-adv-proof-row">
+                                    <span class="gi-adv-proof-chip cyan"><i class="fas fa-code"></i> XLOOKUP &amp; INDEX</span>
+                                    <span class="gi-adv-proof-chip cyan"><i class="fas fa-sync-alt"></i> Power Query ETL</span>
+                                    <span class="gi-adv-proof-chip cyan"><i class="fas fa-cogs"></i> Macros &amp; Models</span>
+                                </div>
+                                <div class="gi-adv-schedule-strip">
+                                    <span><i class="fas fa-calendar-check"></i> <strong data-advert-date>Starts Nov 14, 2026</strong></span>
+                                    <span><i class="fas fa-clock"></i> <span data-advert-days>Saturdays &amp; Sundays · 02:00 PM WAT</span></span>
+                                </div>
+                                <div class="gi-adv-footer">
+                                    <div class="gi-adv-price-card">
+                                        <span class="gi-adv-price-old" data-advert-regular>₦20,000</span>
+                                        <span class="gi-adv-price-now" data-advert-price>₦4,000</span>
+                                        <span class="gi-adv-disc-badge" data-advert-discount>80% OFF</span>
+                                    </div>
+                                    <a href="excel-advanced.html" class="gi-adv-cta-btn">Upgrade Your Skills <i class="fas fa-arrow-right"></i></a>
+                                </div>
+                            </div>
+
+                            <div class="gi-adv-visual-wrap" aria-hidden="true">
+                                <span class="gi-adv-float-badge cyan"><i class="fas fa-tachometer-alt"></i> 10x Faster Workflow</span>
+                                <div class="gi-adv-visual">
+                                    <div class="gi-adv-win-bar">
+                                        <div class="gi-adv-dots">
+                                            <span style="background:#38BDF8;"></span>
+                                            <span style="background:#34D399;"></span>
+                                            <span style="background:#818CF8;"></span>
+                                        </div>
+                                        <span>Automated_Pipeline.xlsm</span>
+                                    </div>
+                                    <div class="gi-adv-fx-bar" style="color:#7DD3FC; border-color:rgba(56,189,248,0.4);">=XLOOKUP(A2, MasterDB[ID], MasterDB[Margin])</div>
+                                    <div class="gi-adv-kpi-grid">
+                                        <div class="gi-adv-kpi-tile">
+                                            <small>Report Time</small>
+                                            <strong style="color:#38BDF8;">5 hrs → 8 min</strong>
+                                        </div>
+                                        <div class="gi-adv-kpi-tile">
+                                            <small>Capstone</small>
+                                            <strong style="color:#6EE7B7;">Portfolio Ready</strong>
+                                        </div>
+                                    </div>
+                                    <div class="gi-adv-bars" style="height:76px;">
+                                        <div class="bar teal" style="height:44%;"></div>
+                                        <div class="bar teal" style="height:68%;"></div>
+                                        <div class="bar" style="height:82%;"></div>
+                                        <div class="bar teal" style="height:98%;"></div>
+                                    </div>
+                                    <div class="gi-adv-perks-mini">
+                                        <span><i class="fas fa-bolt" style="color:#38BDF8;"></i> Auto-Refresh</span>
+                                        <span><i class="fas fa-award" style="color:#FBBF24;"></i> Pro Certificate</span>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                     </div>
 
-                    <div class="slide" data-slide="3" data-link="excel-dashboard-beginners.html">
-                        <img src="images/Excel Dashboard flyer.jpg" alt="Excel Dashboard for Beginners - Enroll Now" loading="lazy" / decoding="async">
-                        <div class="slide-overlay" style="border-left-color: #F59E0B;">
-                            <h4>⭐ NEW: Excel Dashboard for Beginners</h4>
-                            <p>Starts November 21 – Special Offer: ₦4,000</p>
+                    <!-- HTML ADVERT 4: POWER BI FOR BUSINESS INTELLIGENCE -->
+                    <div class="slide" data-slide="3" data-link="power-bi-beginners.html" data-advert-course="power_bi">
+                        <div class="gi-advert-card gi-adv-powerbi">
+                            <div class="gi-adv-glow-bottom" aria-hidden="true"></div>
+                            <div>
+                                <div class="gi-adv-top-row">
+                                    <span class="gi-adv-live-pill gold"><span class="live-dot"></span> High-Demand Skill</span>
+                                    <span class="gi-adv-cohort-pill"><i class="fas fa-chart-bar" style="color:#FBBF24;"></i> <span data-advert-cohort>Batch 2: 2026 Cohort</span></span>
+                                </div>
+                                <div class="gi-adv-eyebrow gold">Enterprise Business Intelligence</div>
+                                <h2 class="gi-adv-headline">
+                                    MASTER POWER BI<br>
+                                    <span class="gi-adv-grad-text gold">&amp; DAX ANALYTICS</span><br>
+                                    <span class="gi-adv-highlight-pill gold"><i class="fas fa-briefcase"></i> GET HIRED FASTER</span>
+                                </h2>
+                                <p class="gi-adv-tagline">
+                                    Design interactive enterprise BI reports, Star Schema models &amp; DAX measures that make your Data Analyst portfolio stand out immediately.
+                                </p>
+                                <div class="gi-adv-proof-row">
+                                    <span class="gi-adv-proof-chip gold"><i class="fas fa-project-diagram"></i> Star Schema</span>
+                                    <span class="gi-adv-proof-chip gold"><i class="fas fa-calculator"></i> DAX Mastery</span>
+                                    <span class="gi-adv-proof-chip gold"><i class="fas fa-cloud-upload-alt"></i> Live Publishing</span>
+                                </div>
+                                <div class="gi-adv-schedule-strip" style="border-left-color:#F59E0B;">
+                                    <span><i class="fas fa-calendar-check" style="color:#FBBF24;"></i> <strong data-advert-date>Starts Nov 17, 2026</strong></span>
+                                    <span><i class="fas fa-clock" style="color:#FBBF24;"></i> <span data-advert-days>Tuesdays &amp; Thursdays · 07:00 PM WAT</span></span>
+                                </div>
+                                <div class="gi-adv-footer">
+                                    <div class="gi-adv-price-card">
+                                        <span class="gi-adv-price-old" data-advert-regular>₦10,000</span>
+                                        <span class="gi-adv-price-now" data-advert-price>₦5,000</span>
+                                        <span class="gi-adv-disc-badge" data-advert-discount>50% OFF</span>
+                                    </div>
+                                    <a href="power-bi-beginners.html" class="gi-adv-cta-btn">Start Power BI <i class="fas fa-arrow-right"></i></a>
+                                </div>
+                            </div>
+
+                            <div class="gi-adv-visual-wrap" aria-hidden="true">
+                                <span class="gi-adv-float-badge"><i class="fas fa-briefcase"></i> Job-Ready Portfolio</span>
+                                <div class="gi-adv-visual">
+                                    <div class="gi-adv-win-bar">
+                                        <div class="gi-adv-dots">
+                                            <span style="background:#FBBF24;"></span>
+                                            <span style="background:#F59E0B;"></span>
+                                            <span style="background:#34D399;"></span>
+                                        </div>
+                                        <span>Greach_Executive_BI.pbix</span>
+                                    </div>
+                                    <div class="gi-adv-code-block" style="margin-bottom:10px;">
+                                        <span class="fn">Revenue YTD</span> = <span class="kw">TOTALYTD</span>(<br>
+                                        &nbsp;&nbsp;[Total Revenue], Dim_Date[Date]<br>
+                                        )
+                                    </div>
+                                    <div class="gi-adv-bars" style="height:84px;">
+                                        <div class="bar gold" style="height:48%;"></div>
+                                        <div class="bar gold" style="height:72%;"></div>
+                                        <div class="bar teal" style="height:86%;"></div>
+                                        <div class="bar gold" style="height:100%;"></div>
+                                    </div>
+                                    <div class="gi-adv-perks-mini">
+                                        <span><i class="fas fa-chart-line" style="color:#FBBF24;"></i> Interactive BI</span>
+                                        <span><i class="fas fa-award" style="color:#64C7D4;"></i> Verified Cert</span>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                     </div>
 
-                    <div class="slide" data-slide="4" data-link="power-bi-beginners.html">
-                        <img src="images/Power BI batch 1 Flyer.jpg" alt="Power BI for Beginners - Enroll Now" loading="lazy" / decoding="async">
-                        <div class="slide-overlay" style="border-left-color: #F2C811;">
-                            <h4>📊 Power BI for Beginners</h4>
-                            <p>Starts November 17 – Special Offer: ₦5,000</p>
+                    <!-- HTML ADVERT 5: SQL FOR DATA ANALYTICS -->
+                    <div class="slide" data-slide="4" data-link="sql-beginners.html" data-advert-course="sql">
+                        <div class="gi-advert-card gi-adv-sql">
+                            <div class="gi-adv-glow-bottom" aria-hidden="true"></div>
+                            <div>
+                                <div class="gi-adv-top-row">
+                                    <span class="gi-adv-live-pill cyan"><span class="live-dot"></span> Tech Essential</span>
+                                    <span class="gi-adv-cohort-pill"><i class="fas fa-database" style="color:#64C7D4;"></i> <span data-advert-cohort>Batch 2: 2026 Cohort</span></span>
+                                </div>
+                                <div class="gi-adv-eyebrow cyan">Database &amp; Query Mastery</div>
+                                <h2 class="gi-adv-headline">
+                                    SPEAK THE LANGUAGE<br>
+                                    <span class="gi-adv-grad-text cyan">OF BIG DATA</span><br>
+                                    <span class="gi-adv-highlight-pill cyan"><i class="fas fa-terminal"></i> MASTER SQL</span>
+                                </h2>
+                                <p class="gi-adv-tagline">
+                                    Extract answers from millions of rows in seconds — master SELECT, JOINs, GROUP BY &amp; real relational database analytics from scratch.
+                                </p>
+                                <div class="gi-adv-proof-row">
+                                    <span class="gi-adv-proof-chip cyan"><i class="fas fa-terminal"></i> Live SQL Runner</span>
+                                    <span class="gi-adv-proof-chip cyan"><i class="fas fa-database"></i> Real Schemas</span>
+                                    <span class="gi-adv-proof-chip cyan"><i class="fas fa-award"></i> Verified Cert</span>
+                                </div>
+                                <div class="gi-adv-schedule-strip">
+                                    <span><i class="fas fa-calendar-check"></i> <strong data-advert-date>Starts Nov 16, 2026</strong></span>
+                                    <span><i class="fas fa-clock"></i> <span data-advert-days>Mondays &amp; Wednesdays · 07:00 PM WAT</span></span>
+                                </div>
+                                <div class="gi-adv-footer">
+                                    <div class="gi-adv-price-card">
+                                        <span class="gi-adv-price-old" data-advert-regular>₦25,000</span>
+                                        <span class="gi-adv-price-now" data-advert-price>₦5,000</span>
+                                        <span class="gi-adv-disc-badge" data-advert-discount>80% OFF</span>
+                                    </div>
+                                    <a href="sql-beginners.html" class="gi-adv-cta-btn">Start SQL Track <i class="fas fa-arrow-right"></i></a>
+                                </div>
+                            </div>
+
+                            <div class="gi-adv-visual-wrap" aria-hidden="true">
+                                <span class="gi-adv-float-badge emerald"><i class="fas fa-check-circle"></i> Live In-Browser Lab</span>
+                                <div class="gi-adv-visual">
+                                    <div class="gi-adv-win-bar">
+                                        <div class="gi-adv-dots">
+                                            <span style="background:#34D399;"></span>
+                                            <span style="background:#38BDF8;"></span>
+                                            <span style="background:#A78BFA;"></span>
+                                        </div>
+                                        <span>greach_analytics_lab.sql</span>
+                                    </div>
+                                    <div class="gi-adv-code-block">
+                                        <span class="kw">SELECT</span> course, <span class="fn">COUNT</span>(*) <span class="kw">AS</span> analysts<br>
+                                        <span class="kw">FROM</span> greach_graduates<br>
+                                        <span class="kw">WHERE</span> skill_level = <span class="str">'Job-Ready'</span><br>
+                                        <span class="kw">GROUP BY</span> course <span class="kw">ORDER BY</span> analysts <span class="kw">DESC</span>;
+                                    </div>
+                                    <div class="gi-adv-sql-status">
+                                        ✓ Query executed in 12ms · 150+ Analysts Certified
+                                    </div>
+                                    <div class="gi-adv-perks-mini" style="margin-top:12px;">
+                                        <span><i class="fas fa-code" style="color:#38BDF8;"></i> JOINs &amp; CTEs</span>
+                                        <span><i class="fas fa-table" style="color:#34D399;"></i> PostgreSQL Ready</span>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                     </div>
 
-                    <div class="slide" data-slide="5" data-link="excel-advanced.html">
-                        <img src="images/Excel Advance flyer.jpg" alt="Excel Advanced - Enroll Now" loading="lazy" / decoding="async">
-                        <div class="slide-overlay" style="border-left-color: #EF4444;">
-                            <h4>🚀 Excel Advanced</h4>
-                            <p>Starts November 14 – Special Offer: ₦4,000</p>
+                    <!-- HTML ADVERT 6: STATISTICS FOR DATA ANALYSTS -->
+                    <div class="slide" data-slide="5" data-link="statistics-data-analysts.html" data-advert-course="statistics">
+                        <div class="gi-advert-card gi-adv-statistics">
+                            <div class="gi-adv-glow-bottom" aria-hidden="true"></div>
+                            <div>
+                                <div class="gi-adv-top-row">
+                                    <span class="gi-adv-live-pill violet"><span class="live-dot"></span> New Studio Open</span>
+                                    <span class="gi-adv-cohort-pill"><i class="fas fa-square-root-alt" style="color:#C4B5FD;"></i> <span data-advert-cohort>Batch 1: Founding Cohort</span></span>
+                                </div>
+                                <div class="gi-adv-eyebrow gold">Applied Analytical Rigor</div>
+                                <h2 class="gi-adv-headline">
+                                    PROVE EVERY INSIGHT<br>
+                                    <span class="gi-adv-grad-text gold">WITH STATISTICS</span><br>
+                                    <span class="gi-adv-highlight-pill gold"><i class="fas fa-flask"></i> A/B &amp; REGRESSION</span>
+                                </h2>
+                                <p class="gi-adv-tagline">
+                                    Master descriptive statistics, probability, confidence intervals, hypothesis testing &amp; linear regression in our interactive Stats Studio.
+                                </p>
+                                <div class="gi-adv-proof-row">
+                                    <span class="gi-adv-proof-chip gold"><i class="fas fa-calculator"></i> Live Stats Lab</span>
+                                    <span class="gi-adv-proof-chip gold"><i class="fas fa-chart-area"></i> A/B Testing</span>
+                                    <span class="gi-adv-proof-chip gold"><i class="fas fa-award"></i> Verified Cert</span>
+                                </div>
+                                <div class="gi-adv-schedule-strip">
+                                    <span><i class="fas fa-calendar-check"></i> <strong data-advert-date>Starts Jan 14, 2027</strong></span>
+                                    <span><i class="fas fa-clock"></i> <span data-advert-days>Thursdays &amp; Fridays · 07:00 PM WAT</span></span>
+                                </div>
+                                <div class="gi-adv-footer">
+                                    <div class="gi-adv-price-card">
+                                        <span class="gi-adv-price-old" data-advert-regular>₦25,000</span>
+                                        <span class="gi-adv-price-now" data-advert-price>₦5,000</span>
+                                        <span class="gi-adv-disc-badge" data-advert-discount>80% OFF</span>
+                                    </div>
+                                    <a href="statistics-data-analysts.html" class="gi-adv-cta-btn">Explore Statistics <i class="fas fa-arrow-right"></i></a>
+                                </div>
+                            </div>
+
+                            <div class="gi-adv-visual-wrap" aria-hidden="true">
+                                <span class="gi-adv-float-badge gold"><i class="fas fa-chart-area"></i> Live Stats Calculator</span>
+                                <div class="gi-adv-visual">
+                                    <div class="gi-adv-win-bar">
+                                        <div class="gi-adv-dots">
+                                            <span style="background:#A78BFA;"></span>
+                                            <span style="background:#FBBF24;"></span>
+                                            <span style="background:#34D399;"></span>
+                                        </div>
+                                        <span>ab_experiment_results.stat</span>
+                                    </div>
+                                    <div class="gi-adv-code-block">
+                                        <span class="kw">Mean</span> = <span class="fn">78.4%</span> &nbsp;|&nbsp; <span class="kw">SD</span> = <span class="fn">4.12</span><br>
+                                        <span class="kw">t-stat</span> = <span class="fn">3.48</span> &nbsp;|&nbsp; <span class="kw">p-value</span> = <span class="str">0.0014</span><br>
+                                        <span class="kw">95% CI</span> = [<span class="fn">+4.2%</span>, <span class="fn">+11.8%</span>]<br>
+                                        <span class="kw">Decision</span>: <span class="str">Statistically Significant ✓</span>
+                                    </div>
+                                    <div class="gi-adv-sql-status" style="color:#DDD6FE; background:rgba(124,58,237,0.22); border-color:rgba(167,139,250,0.4);">
+                                        ✓ Reject H₀ at α = 0.05 · R² = 0.89 Regression Fit
+                                    </div>
+                                    <div class="gi-adv-perks-mini" style="margin-top:12px;">
+                                        <span><i class="fas fa-flask" style="color:#C4B5FD;"></i> Hypothesis Tests</span>
+                                        <span><i class="fas fa-chart-line" style="color:#FBBF24;"></i> Regression &amp; KPIs</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- HTML ADVERT 7: PYTHON FOR BEGINNERS -->
+                    <div class="slide" data-slide="6" data-link="python-beginners.html" data-advert-course="python">
+                        <div class="gi-advert-card gi-adv-python">
+                            <div class="gi-adv-glow-bottom" aria-hidden="true"></div>
+                            <div>
+                                <div class="gi-adv-top-row">
+                                    <span class="gi-adv-live-pill cyan"><span class="live-dot"></span> New Studio Open</span>
+                                    <span class="gi-adv-cohort-pill"><i class="fab fa-python" style="color:#38BDF8;"></i> <span data-advert-cohort>Batch 1: Founding Cohort</span></span>
+                                </div>
+                                <div class="gi-adv-eyebrow cyan">Zero-to-Coder Track</div>
+                                <h2 class="gi-adv-headline">
+                                    WRITE YOUR FIRST<br>
+                                    <span class="gi-adv-grad-text cyan">PYTHON PIPELINE</span><br>
+                                    <span class="gi-adv-highlight-pill cyan"><i class="fab fa-python"></i> IN 4 WEEKS</span>
+                                </h2>
+                                <p class="gi-adv-tagline">
+                                    Zero coding background needed — master Python syntax, functions, file automation, and Pandas data analysis in our live studio lab.
+                                </p>
+                                <div class="gi-adv-proof-row">
+                                    <span class="gi-adv-proof-chip cyan"><i class="fas fa-terminal"></i> Interactive Python Lab</span>
+                                    <span class="gi-adv-proof-chip cyan"><i class="fas fa-table"></i> Pandas &amp; CSVs</span>
+                                    <span class="gi-adv-proof-chip cyan"><i class="fas fa-award"></i> Verified Cert</span>
+                                </div>
+                                <div class="gi-adv-schedule-strip">
+                                    <span><i class="fas fa-calendar-check"></i> <strong data-advert-date>Starts Jan 16, 2027</strong></span>
+                                    <span><i class="fas fa-clock"></i> <span data-advert-days>Saturdays &amp; Sundays · 05:00 PM WAT</span></span>
+                                </div>
+                                <div class="gi-adv-footer">
+                                    <div class="gi-adv-price-card">
+                                        <span class="gi-adv-price-old" data-advert-regular>₦25,000</span>
+                                        <span class="gi-adv-price-now" data-advert-price>₦5,000</span>
+                                        <span class="gi-adv-disc-badge" data-advert-discount>80% OFF</span>
+                                    </div>
+                                    <a href="python-beginners.html" class="gi-adv-cta-btn">Start Python Track <i class="fas fa-arrow-right"></i></a>
+                                </div>
+                            </div>
+
+                            <div class="gi-adv-visual-wrap" aria-hidden="true">
+                                <span class="gi-adv-float-badge emerald"><i class="fab fa-python"></i> Live Python Runner</span>
+                                <div class="gi-adv-visual">
+                                    <div class="gi-adv-win-bar">
+                                        <div class="gi-adv-dots">
+                                            <span style="background:#38BDF8;"></span>
+                                            <span style="background:#FACC15;"></span>
+                                            <span style="background:#34D399;"></span>
+                                        </div>
+                                        <span>greach_sales_pipeline.py</span>
+                                    </div>
+                                    <div class="gi-adv-code-block">
+                                        <span class="kw">import</span> pandas <span class="kw">as</span> pd<br>
+                                        df = pd.<span class="fn">read_csv</span>(<span class="str">"monthly_sales.csv"</span>)<br>
+                                        top = df.<span class="fn">groupby</span>(<span class="str">"region"</span>)[<span class="str">"revenue"</span>].<span class="fn">sum</span>()<br>
+                                        <span class="fn">print</span>(<span class="str">f"Top Region: ₦{top.max():,.0f}"</span>)
+                                    </div>
+                                    <div class="gi-adv-sql-status">
+                                        ✓ Output: Top Region: ₦4,850,000 · Automated in 0.04s
+                                    </div>
+                                    <div class="gi-adv-perks-mini" style="margin-top:12px;">
+                                        <span><i class="fas fa-terminal" style="color:#38BDF8;"></i> Core Python</span>
+                                        <span><i class="fas fa-table" style="color:#FACC15;"></i> Pandas &amp; Automation</span>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
 
                 <div class="carousel-indicators" id="indicators">
-                    <button class="dot active" data-index="0" aria-label="Slide 1"></button>
-                    <button class="dot" data-index="1" aria-label="Slide 2"></button>
-                    <button class="dot" data-index="2" aria-label="Slide 3"></button>
-                    <button class="dot" data-index="3" aria-label="Slide 4"></button>
-                    <button class="dot" data-index="4" aria-label="Slide 5"></button>
-                    <button class="dot" data-index="5" aria-label="Slide 6"></button>
+                    <button class="dot active" data-index="0" aria-label="Excel Beginners Advert">🔥 Excel (4 Wks)</button>
+                    <button class="dot" data-index="1" aria-label="Excel Dashboard Advert">⭐ Dashboards</button>
+                    <button class="dot" data-index="2" aria-label="Excel Advanced Advert">🚀 Excel Advanced</button>
+                    <button class="dot" data-index="3" aria-label="Power BI Advert">📊 Power BI</button>
+                    <button class="dot" data-index="4" aria-label="SQL Analytics Advert">💾 SQL Analytics</button>
+                    <button class="dot" data-index="5" aria-label="Statistics for Data Analysts Advert">📈 Statistics</button>
+                    <button class="dot" data-index="6" aria-label="Python for Beginners Advert">🐍 Python</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== LIVE ACADEMY STATISTICS STRIP ===== -->
+    <section class="gi-training-stats-strip" style="background:linear-gradient(135deg, #070B2D 0%, #0A0A5E 100%); color:#ffffff; padding:34px 0; border-top:1px solid rgba(100,199,212,0.2); border-bottom:1px solid rgba(100,199,212,0.2);">
+        <div class="container">
+            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:16px; text-align:center;">
+                <div style="background:rgba(255,255,255,0.05); border:1px solid rgba(100,199,212,0.22); border-radius:14px; padding:16px 12px;">
+                    <div style="font-family:'Outfit',sans-serif; font-size:1.85rem; font-weight:900; color:#64C7D4; line-height:1.1;" data-impact-stat="studentsTrained">150+</div>
+                    <div style="font-size:0.8rem; font-weight:700; color:#E2E8F0; margin-top:4px;">Students Trained</div>
+                </div>
+                <div style="background:rgba(255,255,255,0.05); border:1px solid rgba(100,199,212,0.22); border-radius:14px; padding:16px 12px;">
+                    <div style="font-family:'Outfit',sans-serif; font-size:1.85rem; font-weight:900; color:#64C7D4; line-height:1.1;" data-impact-stat="trainingHours">1,200+</div>
+                    <div style="font-size:0.8rem; font-weight:700; color:#E2E8F0; margin-top:4px;">Training Hours</div>
+                </div>
+                <div style="background:rgba(255,255,255,0.05); border:1px solid rgba(100,199,212,0.22); border-radius:14px; padding:16px 12px;">
+                    <div style="font-family:'Outfit',sans-serif; font-size:1.85rem; font-weight:900; color:#64C7D4; line-height:1.1;" data-impact-stat="certificatesAwarded">85+</div>
+                    <div style="font-size:0.8rem; font-weight:700; color:#E2E8F0; margin-top:4px;">Certificates Issued</div>
+                </div>
+                <div style="background:rgba(255,255,255,0.05); border:1px solid rgba(100,199,212,0.22); border-radius:14px; padding:16px 12px;">
+                    <div style="font-family:'Outfit',sans-serif; font-size:1.85rem; font-weight:900; color:#34D399; line-height:1.1;" data-impact-stat="completionRate">96%</div>
+                    <div style="font-size:0.8rem; font-weight:700; color:#E2E8F0; margin-top:4px;">Satisfaction Rate</div>
+                </div>
+                <div style="background:rgba(255,255,255,0.05); border:1px solid rgba(100,199,212,0.22); border-radius:14px; padding:16px 12px;">
+                    <div style="font-family:'Outfit',sans-serif; font-size:1.85rem; font-weight:900; color:#FBBF24; line-height:1.1;" data-impact-stat="avgRating">4.9/5</div>
+                    <div style="font-size:0.8rem; font-weight:700; color:#E2E8F0; margin-top:4px;">Graduate Rating</div>
                 </div>
             </div>
         </div>
@@ -1114,6 +2318,54 @@
                     </div>
                 </div>
 
+                <!-- ===== STATISTICS FOR DATA ANALYSTS ===== -->
+                <div class="program-card" id="statistics-data-analysts">
+                    <div class="program-header" style="border-bottom: 4px solid #7C3AED;">
+                        <span class="status-badge enrolling" style="background: #7C3AED;">New Course!</span>
+                        <i class="fas fa-square-root-alt" style="color: #A78BFA;"></i>
+                        <h3>Statistics for Data Analysts</h3>
+                        <div class="level">Beginner – Intermediate</div>
+                    </div>
+                    <div class="program-body">
+                        <p>Build rock-solid analytical confidence. Master descriptive statistics, distributions, confidence intervals, hypothesis testing, A/B experiments, and regression.</p>
+                        <div class="program-meta">
+                            <span><i class="fas fa-calendar-alt"></i> Jan 14 – Feb 12, 2027</span>
+                            <span><i class="fas fa-clock"></i> 7:00 – 9:00pm WAT</span>
+                            <span><i class="fas fa-calendar-check"></i> 4 Weeks</span>
+                            <span><i class="fas fa-video"></i> Thu & Fri</span>
+                        </div>
+                        <div class="price-section">
+                            <div class="price-full"><del style="color:#94a3b8; text-decoration:line-through;">₦25,000</del> <span style="color:#107c41; font-weight:800; font-size:1.4rem;">₦5,000</span> <span style="background:#ea580c; color:white; font-size:0.72rem; padding:2px 8px; border-radius:20px;">80% OFF</span></div>
+                            <div class="price-early" style="color:#107c41; font-weight:700;">Discount Offer: ₦5,000</div>
+                        </div>
+                        <a href="statistics-data-analysts.html" class="btn-primary" style="background: #7C3AED; color: #ffffff;"><i class="fas fa-arrow-right"></i> Learn More</a>
+                    </div>
+                </div>
+
+                <!-- ===== PYTHON FOR BEGINNERS ===== -->
+                <div class="program-card" id="python-beginners">
+                    <div class="program-header" style="border-bottom: 4px solid #0284C7;">
+                        <span class="status-badge enrolling" style="background: #0284C7;">New Course!</span>
+                        <i class="fab fa-python" style="color: #38BDF8;"></i>
+                        <h3>Python for Beginners</h3>
+                        <div class="level">Absolute Beginner</div>
+                    </div>
+                    <div class="program-body">
+                        <p>Start coding in Python with zero prior experience. Master syntax, lists, dictionaries, functions, Pandas data cleaning, and workflow automation.</p>
+                        <div class="program-meta">
+                            <span><i class="fas fa-calendar-alt"></i> Jan 16 – Feb 14, 2027</span>
+                            <span><i class="fas fa-clock"></i> 5:00 – 7:00pm WAT</span>
+                            <span><i class="fas fa-calendar-check"></i> 4 Weeks</span>
+                            <span><i class="fas fa-video"></i> Sat & Sun</span>
+                        </div>
+                        <div class="price-section">
+                            <div class="price-full"><del style="color:#94a3b8; text-decoration:line-through;">₦25,000</del> <span style="color:#107c41; font-weight:800; font-size:1.4rem;">₦5,000</span> <span style="background:#ea580c; color:white; font-size:0.72rem; padding:2px 8px; border-radius:20px;">80% OFF</span></div>
+                            <div class="price-early" style="color:#107c41; font-weight:700;">Discount Offer: ₦5,000</div>
+                        </div>
+                        <a href="python-beginners.html" class="btn-primary" style="background: #0284C7; color: #ffffff;"><i class="fas fa-arrow-right"></i> Learn More</a>
+                    </div>
+                </div>
+
                 <!-- ===== EXCEL COMPLETE PACKAGE ===== -->
                 <div class="program-card" id="excel-complete">
                     <div class="program-header">
@@ -1200,7 +2452,7 @@
                         <i class="fas fa-chevron-down"></i>
                     </div>
                     <div class="faq-answer">
-                        Yes! Our Excel Beginners, Excel Dashboard for Beginners, Power BI for Beginners, and SQL for Beginners courses are designed for beginners. The Excel Advanced course is for those with some Excel experience.
+                        Yes! Our Excel Beginners, Excel Dashboard for Beginners, Power BI for Beginners, SQL for Beginners, Statistics for Data Analysts, and Python for Beginners courses are designed for beginners. The Excel Advanced course is for those with some Excel experience.
                     </div>
                 </div>
                 <div class="faq-item">
@@ -1232,6 +2484,8 @@
                         <strong>If you know Excel basics</strong> → Choose Excel Advanced.<br>
                         <strong>For data visualization</strong> → Choose Power BI for Beginners.<br>
                         <strong>For working with databases</strong> → Choose SQL for Beginners.<br>
+                        <strong>For analytical thinking, A/B testing &amp; regression</strong> → Choose Statistics for Data Analysts.<br>
+                        <strong>For coding &amp; data automation</strong> → Choose Python for Beginners.<br>
                         <strong>For a complete journey</strong> → Choose the Excel Complete Package.
                     </div>
                 </div>
@@ -1274,6 +2528,8 @@
                     <option value="Excel Advanced">Excel Advanced – Starts Aug 28 (Fri & Sat)</option>
                     <option value="Power BI for Beginners">Power BI for Beginners – Starts Sep 2 (Wed & Thu)</option>
                     <option value="SQL for Beginners">SQL for Beginners – Starts Sep 14 (Mon & Tue)</option>
+                    <option value="Statistics for Data Analysts">Statistics for Data Analysts – Starts Jan 14 (Thu & Fri) ✨</option>
+                    <option value="Python for Beginners">Python for Beginners – Starts Jan 16 (Sat & Sun) ✨</option>
                     <option value="Excel Complete Package">Excel Complete Package – Coming Soon</option>
                     <option value="Group Training">Group Training</option>
                     <option value="Corporate Training">Corporate Training</option>

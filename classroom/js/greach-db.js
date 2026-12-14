@@ -86,22 +86,54 @@
       allowedModulesText: 'Power BI Business Intelligence & Reporting Portal (All 6 Modules)',
       badge: 'Power BI Specialist'
     },
+    statistics: {
+      key: 'statistics',
+      label: 'Statistics for Data Analysts',
+      hubUrl: 'Statistics_Master_Course_Hub.html',
+      allowedSections: [0, 1, 2, 3, 4, 5],
+      allowedModulesText: 'Statistics for Data Analysts Studio (All 6 Modules & Live Calculator Lab)',
+      badge: 'Statistics Specialist'
+    },
+    statistics_data_analyst: {
+      key: 'statistics',
+      label: 'Statistics for Data Analysts',
+      hubUrl: 'Statistics_Master_Course_Hub.html',
+      allowedSections: [0, 1, 2, 3, 4, 5],
+      allowedModulesText: 'Statistics for Data Analysts Studio (All 6 Modules & Live Calculator Lab)',
+      badge: 'Statistics Specialist'
+    },
+    python: {
+      key: 'python',
+      label: 'Python for Beginners',
+      hubUrl: 'Python_Master_Course_Hub.html',
+      allowedSections: [0, 1, 2, 3, 4, 5],
+      allowedModulesText: 'Python for Beginners Analytics Studio (All 6 Modules & Live Code Lab)',
+      badge: 'Python Specialist'
+    },
+    python_beginners: {
+      key: 'python',
+      label: 'Python for Beginners',
+      hubUrl: 'Python_Master_Course_Hub.html',
+      allowedSections: [0, 1, 2, 3, 4, 5],
+      allowedModulesText: 'Python for Beginners Analytics Studio (All 6 Modules & Live Code Lab)',
+      badge: 'Python Specialist'
+    },
     complete_package: {
       key: 'complete_package',
-      label: 'Complete Analytics Suite (Excel + SQL + Power BI)',
+      label: 'Complete Analytics Suite (Excel + SQL + Power BI + Statistics + Python)',
       hubUrl: 'Excel_Master_Course_Hub.html?track=all',
       allowedSections: [0, 1, 2, 3, 4, 5], // Full All-Inclusive Access
-      allowedModulesText: 'Full Suite VIP: Excel (64 Lessons) + SQL Hub + Power BI Hub + Dashboard Studio',
+      allowedModulesText: 'Full Suite VIP: Excel (64 Lessons) + SQL + Power BI + Statistics + Python + Dashboard Studio',
       minSlide: 0,
       maxSlide: 63,
       badge: 'Full Suite VIP'
     },
     complete_course: {
       key: 'complete_package',
-      label: 'Complete Analytics Suite (Excel + SQL + Power BI)',
+      label: 'Complete Analytics Suite (Excel + SQL + Power BI + Statistics + Python)',
       hubUrl: 'Excel_Master_Course_Hub.html?track=all',
       allowedSections: [0, 1, 2, 3, 4, 5],
-      allowedModulesText: 'Full Suite VIP: Excel (64 Lessons) + SQL Hub + Power BI Hub + Dashboard Studio',
+      allowedModulesText: 'Full Suite VIP: Excel (64 Lessons) + SQL + Power BI + Statistics + Python + Dashboard Studio',
       minSlide: 0,
       maxSlide: 63,
       badge: 'Full Suite VIP'
@@ -164,6 +196,28 @@
       endTime: '09:00 PM WAT',
       mode: 'Evening Bootcamp'
     },
+    statistics: {
+      courseKey: 'statistics',
+      label: 'Statistics for Data Analysts',
+      cohort: 'Batch 1: Founding Cohort',
+      startDate: '2027-01-14',
+      endDate: '2027-02-12',
+      days: 'Thursdays & Fridays',
+      startTime: '07:00 PM WAT',
+      endTime: '09:00 PM WAT',
+      mode: 'Live Interactive Studio + Statistical Lab'
+    },
+    python: {
+      courseKey: 'python',
+      label: 'Python for Beginners',
+      cohort: 'Batch 1: Founding Cohort',
+      startDate: '2027-01-16',
+      endDate: '2027-02-14',
+      days: 'Saturdays & Sundays',
+      startTime: '05:00 PM WAT',
+      endTime: '07:00 PM WAT',
+      mode: 'Live Interactive Coding Studio + Projects'
+    },
     complete_course: {
       courseKey: 'complete_course',
       label: 'Excel Complete Package',
@@ -184,7 +238,9 @@
     excel_dashboard: { current: 4000, regular: 10000, discount: '60% OFF', label: 'Excel Dashboard for Beginners' },
     sql: { current: 5000, regular: 25000, discount: '80% OFF', label: 'SQL for Beginners' },
     power_bi: { current: 5000, regular: 10000, discount: '50% OFF', label: 'Power BI for Beginners' },
-    complete_course: { current: 10000, regular: 60000, discount: '83% OFF', label: 'Complete Analytics Suite (Excel + SQL + Power BI)' }
+    statistics: { current: 5000, regular: 25000, discount: '80% OFF', label: 'Statistics for Data Analysts' },
+    python: { current: 5000, regular: 25000, discount: '80% OFF', label: 'Python for Beginners' },
+    complete_course: { current: 10000, regular: 60000, discount: '83% OFF', label: 'Complete Analytics Suite (All Courses)' }
   };
 
   // 3. Pre-seeded Student Roster (Open Enrollment) (Upgraded with Expiry & Certificate Tracking)
@@ -1197,11 +1253,14 @@
     getPrices: function() {
       try {
         const stored = localStorage.getItem(PRICES_KEY);
-        const res = stored ? JSON.parse(stored) : JSON.parse(JSON.stringify(DEFAULT_PRICES));
+        const defaults = JSON.parse(JSON.stringify(DEFAULT_PRICES));
+        const res = stored ? Object.assign(defaults, JSON.parse(stored)) : defaults;
         // Clean canonical courses without duplicate aliases
         delete res.dashboard;
         delete res.sql_beginners;
         delete res.complete_package;
+        delete res.statistics_data_analyst;
+        delete res.python_beginners;
         return res;
       } catch(e) {
         return DEFAULT_PRICES;
@@ -1245,6 +1304,8 @@
       if (k.includes('adv')) return 'excel_advanced';
       if (k.includes('sql')) return 'sql';
       if (k.includes('power') || k.includes('bi')) return 'power_bi';
+      if (k.includes('stat')) return 'statistics';
+      if (k.includes('pyth')) return 'python';
       if (k.includes('complete') || k.includes('suite') || k.includes('package')) return 'complete_course';
       return 'excel_beginners';
     },
@@ -1335,11 +1396,14 @@
     getSchedules: function() {
       try {
         const stored = localStorage.getItem(SCHEDULES_KEY);
-        const res = stored ? JSON.parse(stored) : JSON.parse(JSON.stringify(DEFAULT_SCHEDULES));
+        const defaults = JSON.parse(JSON.stringify(DEFAULT_SCHEDULES));
+        const res = stored ? Object.assign(defaults, JSON.parse(stored)) : defaults;
         // Clean canonical schedules without duplicate aliases
         delete res.dashboard;
         delete res.sql_beginners;
         delete res.complete_package;
+        delete res.statistics_data_analyst;
+        delete res.python_beginners;
         return res;
       } catch(e) {
         return DEFAULT_SCHEDULES;
@@ -1483,6 +1547,8 @@
       if (k.includes('adv')) return 'excel_advanced';
       if (k.includes('sql')) return 'sql_beginners';
       if (k.includes('power') || k.includes('bi')) return 'power_bi';
+      if (k.includes('stat')) return 'statistics';
+      if (k.includes('pyth')) return 'python';
       return 'excel_beginners';
     },
 
@@ -1540,6 +1606,10 @@
           return 'SQL_Master_Course_Hub.html';
         case 'power_bi':
           return 'PowerBI_Master_Course_Hub.html';
+        case 'statistics':
+          return 'Statistics_Master_Course_Hub.html';
+        case 'python':
+          return 'Python_Master_Course_Hub.html';
         case 'excel_dashboard':
           return 'Excel_Dashboard_Hub.html';
         case 'excel_advanced':
@@ -1989,15 +2059,39 @@
           defaultStartOffsetMins: 27
         },
         {
+          key: 'statistics',
+          id: 'CLS-STA-BEG',
+          courseId: 'CRS-STA-BEG',
+          label: 'Statistics for Data Analysts',
+          shortLabel: 'Statistics Studio',
+          hubUrl: 'Statistics_Master_Course_Hub.html',
+          icon: 'fa-chart-area',
+          color: '#7c3aed',
+          slidesCount: '24 Stats Lab Lessons',
+          defaultStartOffsetMins: 22
+        },
+        {
+          key: 'python',
+          id: 'CLS-PYT-BEG',
+          courseId: 'CRS-PYT-BEG',
+          label: 'Python for Beginners',
+          shortLabel: 'Python Coding Studio',
+          hubUrl: 'Python_Master_Course_Hub.html',
+          icon: 'fa-code',
+          color: '#0d9488',
+          slidesCount: '24 Python Lab Lessons',
+          defaultStartOffsetMins: 18
+        },
+        {
           key: 'complete_package',
           id: 'CLS-DAT-SUITE',
           courseId: 'CRS-DAT-SUITE',
-          label: 'Complete Analytics Suite (Excel + SQL + Power BI)',
+          label: 'Complete Analytics Suite (All Courses)',
           shortLabel: 'Complete Analytics Suite',
           hubUrl: 'Excel_Master_Course_Hub.html?track=all',
           icon: 'fa-layer-group',
           color: '#0A0A5E',
-          slidesCount: '154 All-Access Slides',
+          slidesCount: '202 All-Access Slides',
           defaultStartOffsetMins: 110
         }
       ];
@@ -2376,6 +2470,297 @@
 
     isAdminClassroomAuthenticated: function() {
       return false;
+    },
+
+    // ==============================================================
+    // WEBSITE VISITOR ANALYTICS & PUBLIC IMPACT STATISTICS ENGINE
+    // ==============================================================
+    getDefaultImpactStats: function() {
+      return {
+        studentsTrained: 150,
+        trainingHours: 1200,
+        certificatesAwarded: 85,
+        coursesOffered: 8,
+        completionRate: 96,
+        avgRating: '4.9',
+        updatedAt: null,
+        updatedBy: 'Greach Impact Academy'
+      };
+    },
+
+    getImpactStats: function() {
+      const defaults = this.getDefaultImpactStats();
+      try {
+        const raw = localStorage.getItem('greach_site_impact_stats_v1');
+        if (!raw) return defaults;
+        const parsed = JSON.parse(raw);
+        return Object.assign({}, defaults, parsed || {});
+      } catch (e) {
+        return defaults;
+      }
+    },
+
+    updateImpactStats: function(data, updatedBy) {
+      const current = this.getImpactStats();
+      const next = {
+        studentsTrained: Math.max(0, Number(data.studentsTrained !== undefined ? data.studentsTrained : current.studentsTrained) || 0),
+        trainingHours: Math.max(0, Number(data.trainingHours !== undefined ? data.trainingHours : current.trainingHours) || 0),
+        certificatesAwarded: Math.max(0, Number(data.certificatesAwarded !== undefined ? data.certificatesAwarded : current.certificatesAwarded) || 0),
+        coursesOffered: Math.max(1, Number(data.coursesOffered !== undefined ? data.coursesOffered : current.coursesOffered) || 1),
+        completionRate: Math.min(100, Math.max(1, Number(data.completionRate !== undefined ? data.completionRate : current.completionRate) || 96)),
+        avgRating: String(data.avgRating !== undefined && String(data.avgRating).trim() ? String(data.avgRating).trim() : current.avgRating),
+        updatedAt: new Date().toISOString(),
+        updatedBy: updatedBy || 'Super Admin'
+      };
+      try {
+        localStorage.setItem('greach_site_impact_stats_v1', JSON.stringify(next));
+      } catch (e) {}
+      if (this.logAudit) {
+        this.logAudit(
+          updatedBy || 'Super Admin',
+          'Website Impact Statistics Updated',
+          `Updated public stats: ${next.studentsTrained}+ Students, ${next.trainingHours}+ Hours, ${next.certificatesAwarded}+ Certificates, ${next.coursesOffered} Courses, ${next.completionRate}% Satisfaction, ${next.avgRating}/5 Rating`
+        );
+      }
+      if (typeof window !== 'undefined' && window.GreachSync && typeof window.GreachSync.refresh === 'function') {
+        window.GreachSync.refresh();
+      }
+      return { success: true, stats: next };
+    },
+
+    _getRawSiteAnalytics: function() {
+      const empty = {
+        totalViews: 0,
+        visitorIds: [],
+        pages: {},
+        daily: {},
+        devices: { Desktop: 0, Mobile: 0, Tablet: 0 },
+        sources: {},
+        conversions: { enroll: 0, whatsapp: 0, classroom: 0 },
+        recentVisits: [],
+        recentEvents: [],
+        lastUpdated: null
+      };
+      try {
+        const raw = localStorage.getItem('greach_site_analytics_v1');
+        if (!raw) return empty;
+        const parsed = JSON.parse(raw);
+        return Object.assign({}, empty, parsed, {
+          pages: Object.assign({}, parsed.pages || {}),
+          daily: Object.assign({}, parsed.daily || {}),
+          devices: Object.assign({ Desktop: 0, Mobile: 0, Tablet: 0 }, parsed.devices || {}),
+          sources: Object.assign({}, parsed.sources || {}),
+          conversions: Object.assign({ enroll: 0, whatsapp: 0, classroom: 0 }, parsed.conversions || {}),
+          visitorIds: Array.isArray(parsed.visitorIds) ? parsed.visitorIds : [],
+          recentVisits: Array.isArray(parsed.recentVisits) ? parsed.recentVisits : [],
+          recentEvents: Array.isArray(parsed.recentEvents) ? parsed.recentEvents : []
+        });
+      } catch (e) {
+        return empty;
+      }
+    },
+
+    _getOrCreateVisitorId: function() {
+      try {
+        let uid = localStorage.getItem('greach_visitor_uid_v1');
+        if (!uid) {
+          uid = 'VIS-' + Date.now().toString(36).toUpperCase() + '-' + Math.random().toString(36).slice(2, 6).toUpperCase();
+          localStorage.setItem('greach_visitor_uid_v1', uid);
+        }
+        return uid;
+      } catch (e) {
+        return 'VIS-ANON';
+      }
+    },
+
+    _detectDeviceType: function(ua) {
+      const s = String(ua || (typeof navigator !== 'undefined' ? navigator.userAgent : '') || '').toLowerCase();
+      if (/ipad|tablet|playbook|silk|(android(?!.*mobi))/i.test(s)) return 'Tablet';
+      if (/mobile|iphone|ipod|android|blackberry|iemobile|opera mini/i.test(s)) return 'Mobile';
+      return 'Desktop';
+    },
+
+    _detectTrafficSource: function(ref) {
+      const r = String(ref || (typeof document !== 'undefined' ? document.referrer : '') || '').toLowerCase();
+      if (!r) return 'Direct';
+      if (r.includes('whatsapp') || r.includes('wa.me')) return 'WhatsApp';
+      if (r.includes('google.')) return 'Google Search';
+      if (r.includes('linkedin.')) return 'LinkedIn';
+      if (r.includes('facebook.') || r.includes('fb.')) return 'Facebook';
+      if (r.includes('instagram.')) return 'Instagram';
+      if (typeof window !== 'undefined' && window.location && window.location.hostname && r.includes(window.location.hostname.toLowerCase())) {
+        return 'Internal Navigation';
+      }
+      return 'External Referral';
+    },
+
+    _normalizePageName: function(pathname) {
+      const raw = String(pathname || (typeof window !== 'undefined' && window.location ? window.location.pathname : '') || '/').trim();
+      const seg = raw.split('/').filter(Boolean).pop() || 'index.html';
+      return seg.toLowerCase().endsWith('.html') ? seg.toLowerCase() : (seg.toLowerCase() + '.html');
+    },
+
+    trackPageView: function(meta) {
+      const opts = meta || {};
+      const page = this._normalizePageName(opts.page);
+      if (page.includes('admin')) return null;
+
+      const store = this._getRawSiteAnalytics();
+      const visitorId = opts.visitorId || this._getOrCreateVisitorId();
+      const device = opts.device || this._detectDeviceType(opts.userAgent);
+      const source = opts.source || this._detectTrafficSource(opts.referrer);
+      const now = new Date();
+      const todayKey = now.toISOString().slice(0, 10);
+
+      store.totalViews = (Number(store.totalViews) || 0) + 1;
+      if (!store.visitorIds.includes(visitorId)) {
+        store.visitorIds.push(visitorId);
+        if (store.visitorIds.length > 5000) store.visitorIds = store.visitorIds.slice(-5000);
+      }
+      store.pages[page] = (Number(store.pages[page]) || 0) + 1;
+      store.daily[todayKey] = (Number(store.daily[todayKey]) || 0) + 1;
+      store.devices[device] = (Number(store.devices[device]) || 0) + 1;
+      store.sources[source] = (Number(store.sources[source]) || 0) + 1;
+
+      // Trim daily buckets older than 30 days
+      const dailyKeys = Object.keys(store.daily).sort();
+      if (dailyKeys.length > 30) {
+        dailyKeys.slice(0, dailyKeys.length - 30).forEach(k => delete store.daily[k]);
+      }
+
+      store.recentVisits.unshift({
+        timestamp: now.toISOString(),
+        page: page,
+        device: device,
+        source: source,
+        visitorId: visitorId
+      });
+      if (store.recentVisits.length > 50) store.recentVisits = store.recentVisits.slice(0, 50);
+      store.lastUpdated = now.toISOString();
+
+      try {
+        localStorage.setItem('greach_site_analytics_v1', JSON.stringify(store));
+      } catch (e) {}
+      return store;
+    },
+
+    trackConversionEvent: function(eventType, meta) {
+      const type = ['enroll', 'whatsapp', 'classroom'].includes(eventType) ? eventType : 'enroll';
+      const opts = meta || {};
+      const store = this._getRawSiteAnalytics();
+      const now = new Date();
+
+      store.conversions[type] = (Number(store.conversions[type]) || 0) + 1;
+      store.recentEvents.unshift({
+        timestamp: now.toISOString(),
+        type: type,
+        label: opts.label || type,
+        page: this._normalizePageName(opts.page)
+      });
+      if (store.recentEvents.length > 40) store.recentEvents = store.recentEvents.slice(0, 40);
+      store.lastUpdated = now.toISOString();
+
+      try {
+        localStorage.setItem('greach_site_analytics_v1', JSON.stringify(store));
+      } catch (e) {}
+      return store.conversions;
+    },
+
+    getSiteAnalyticsSummary: function() {
+      const store = this._getRawSiteAnalytics();
+      const totalViews = Number(store.totalViews) || 0;
+      const uniqueVisitors = store.visitorIds.length;
+      const todayKey = new Date().toISOString().slice(0, 10);
+      const todayViews = Number(store.daily[todayKey]) || 0;
+
+      // Last 7 days series
+      const last7Days = [];
+      for (let i = 6; i >= 0; i--) {
+        const d = new Date();
+        d.setDate(d.getDate() - i);
+        const key = d.toISOString().slice(0, 10);
+        const label = d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+        const shortLabel = d.toLocaleDateString('en-US', { weekday: 'short' });
+        last7Days.push({
+          date: key,
+          label: label,
+          shortLabel: shortLabel,
+          views: Number(store.daily[key]) || 0
+        });
+      }
+
+      const PAGE_LABELS = {
+        'index.html': 'Homepage',
+        'training.html': 'Training Programs',
+        'registration.html': 'Course Registration',
+        'excel-beginners.html': 'Excel for Beginners',
+        'excel-dashboard-beginners.html': 'Excel Dashboard Studio',
+        'excel-advanced.html': 'Excel Advanced',
+        'power-bi-beginners.html': 'Power BI for Beginners',
+        'sql-beginners.html': 'SQL for Beginners',
+        'statistics-data-analysts.html': 'Statistics for Data Analysts',
+        'python-beginners.html': 'Python for Beginners',
+        'blog.html': 'Academy Blog',
+        'portfolio.html': 'Student Portfolio'
+      };
+
+      const topPages = Object.entries(store.pages)
+        .map(([page, views]) => ({
+          page,
+          label: PAGE_LABELS[page] || page.replace('.html', '').replace(/-/g, ' '),
+          views: Number(views) || 0,
+          pct: totalViews > 0 ? Math.round(((Number(views) || 0) / totalViews) * 100) : 0
+        }))
+        .sort((a, b) => b.views - a.views);
+
+      const deviceTotal = Object.values(store.devices).reduce((sum, n) => sum + (Number(n) || 0), 0);
+      const devices = Object.entries(store.devices).map(([name, count]) => ({
+        name,
+        count: Number(count) || 0,
+        pct: deviceTotal > 0 ? Math.round(((Number(count) || 0) / deviceTotal) * 100) : 0
+      }));
+
+      const sourceTotal = Object.values(store.sources).reduce((sum, n) => sum + (Number(n) || 0), 0);
+      const sources = Object.entries(store.sources)
+        .map(([name, count]) => ({
+          name,
+          count: Number(count) || 0,
+          pct: sourceTotal > 0 ? Math.round(((Number(count) || 0) / sourceTotal) * 100) : 0
+        }))
+        .sort((a, b) => b.count - a.count);
+
+      const conversions = {
+        enroll: Number(store.conversions.enroll) || 0,
+        whatsapp: Number(store.conversions.whatsapp) || 0,
+        classroom: Number(store.conversions.classroom) || 0
+      };
+      const totalConversions = conversions.enroll + conversions.whatsapp + conversions.classroom;
+
+      return {
+        totalPageViews: totalViews,
+        uniqueVisitors: uniqueVisitors,
+        todayViews: todayViews,
+        totalConversions: totalConversions,
+        conversions: conversions,
+        topPage: topPages[0] || { page: 'index.html', label: 'Homepage', views: 0, pct: 0 },
+        last7Days: last7Days,
+        topPages: topPages,
+        devices: devices,
+        sources: sources,
+        recentVisits: store.recentVisits,
+        recentEvents: store.recentEvents,
+        lastUpdated: store.lastUpdated
+      };
+    },
+
+    resetSiteAnalytics: function(adminUser) {
+      try {
+        localStorage.removeItem('greach_site_analytics_v1');
+      } catch (e) {}
+      if (this.logAudit) {
+        this.logAudit(adminUser || 'Super Admin', 'Website Analytics Reset', 'Cleared local website visitor analytics counters and recent visit log.');
+      }
+      return { success: true };
     }
   };
 

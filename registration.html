@@ -615,6 +615,28 @@ footer .socials a:hover {
           </div>
         </label>
 
+        <!-- Statistics for Data Analysts -->
+        <label class="course-card-option" onclick="selectCourseCard('statistics', 5000, 25000, 'Statistics for Data Analysts')">
+          <input type="radio" name="course_pick" value="statistics">
+          <span class="course-card-tag tag-discount">✨ NEW · 80% OFF</span>
+          <div class="course-card-name">Statistics for Data Analysts</div>
+          <div class="course-card-pricing">
+            <span class="price-actual">₦5,000</span>
+            <span class="price-slashed">₦25,000</span>
+          </div>
+        </label>
+
+        <!-- Python for Beginners -->
+        <label class="course-card-option" onclick="selectCourseCard('python', 5000, 25000, 'Python for Beginners')">
+          <input type="radio" name="course_pick" value="python">
+          <span class="course-card-tag tag-discount">✨ NEW · 80% OFF</span>
+          <div class="course-card-name">Python for Beginners</div>
+          <div class="course-card-pricing">
+            <span class="price-actual">₦5,000</span>
+            <span class="price-slashed">₦25,000</span>
+          </div>
+        </label>
+
       </div>
 
       <!-- STEP 3: PAYMENT METHOD & OFFICIAL BANK ACCOUNTS -->
@@ -973,7 +995,11 @@ footer .socials a:hover {
     const paramCourse = params.get('course');
     if (paramCourse) {
       const lower = paramCourse.toLowerCase();
-      if (lower.includes('advanced')) {
+      if (lower.includes('stat')) {
+        selectCourseCard('statistics', 5000, 25000, 'Statistics for Data Analysts');
+      } else if (lower.includes('pyth')) {
+        selectCourseCard('python', 5000, 25000, 'Python for Beginners');
+      } else if (lower.includes('advanced')) {
         selectCourseCard('excel_advanced', 4000, 20000, 'Microsoft Excel Advanced & Analytics');
       } else if (lower.includes('sql')) {
         selectCourseCard('sql_beginners', 5000, 25000, 'SQL for Data Analytics & Databases');

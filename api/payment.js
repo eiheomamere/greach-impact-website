@@ -310,6 +310,10 @@ async function getMasterCoursePriceNgn(courseId, courseName) {
   const cleanName = (courseName || '').toLowerCase().trim();
   const aliases = {
     sql_beginners: ['sql_beginners', 'sql'],
+    statistics: ['statistics', 'statistics_data_analyst'],
+    statistics_data_analyst: ['statistics', 'statistics_data_analyst'],
+    python: ['python', 'python_beginners'],
+    python_beginners: ['python', 'python_beginners'],
     complete_package: ['complete_package', 'complete_course'],
     excel_dashboard: ['excel_dashboard', 'dashboard']
   };
