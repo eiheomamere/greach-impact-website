@@ -37,6 +37,18 @@
       cardId: 'power-bi'
     },
     {
+      key: 'statistics',
+      aliases: ['statistics for data analysts', 'statistics for data analyst', 'statistics', 'statistics_data_analyst'],
+      pageUrl: 'statistics-data-analysts.html',
+      cardId: 'statistics-data-analysts'
+    },
+    {
+      key: 'python',
+      aliases: ['python for beginners', 'python for data analytics', 'python', 'python_beginners'],
+      pageUrl: 'python-beginners.html',
+      cardId: 'python-beginners'
+    },
+    {
       key: 'complete_course',
       aliases: ['excel complete package', 'complete course', 'complete analytics suite', 'complete_course', 'complete_package'],
       pageUrl: '',
@@ -379,17 +391,54 @@
     window.GreachLoader = GreachLoader;
   }
 
+  function parseLocalDate(dateStr) {
+    if (!dateStr) return null;
+    const isoMatch = String(dateStr).trim().match(/^(\d{4})-(\d{2})-(\d{2})/);
+    if (isoMatch) {
+      return new Date(Number(isoMatch[1]), Number(isoMatch[2]) - 1, Number(isoMatch[3]));
+    }
+    const d = new Date(dateStr);
+    return isNaN(d.getTime()) ? null : d;
+  }
+
+  function formatShortDate(dateStr, includeYear = false) {
+    const d = parseLocalDate(dateStr);
+    if (!d) return dateStr || '';
+    const opts = includeYear
+      ? { month: 'short', day: 'numeric', year: 'numeric' }
+      : { month: 'short', day: 'numeric' };
+    return d.toLocaleDateString('en-US', opts);
+  }
+
+  function parseStartDateTimeMs(startDate, startTime) {
+    const d = parseLocalDate(startDate);
+    if (!d) return null;
+    let hours = 19, minutes = 30;
+    if (startTime) {
+      const m = String(startTime).match(/(\d{1,2})(?::(\d{2}))?\s*(AM|PM)?/i);
+      if (m) {
+        hours = parseInt(m[1], 10);
+        minutes = m[2] ? parseInt(m[2], 10) : 0;
+        const mer = (m[3] || '').toUpperCase();
+        if (mer === 'PM' && hours < 12) hours += 12;
+        if (mer === 'AM' && hours === 12) hours = 0;
+      }
+    }
+    d.setHours(hours, minutes, 0, 0);
+    return d.getTime();
+  }
+
   function formatRange(startStr, endStr) {
     if (!startStr) return '';
-    const s = new Date(startStr);
-    const e = endStr ? new Date(endStr) : null;
-    if (isNaN(s.getTime())) return startStr;
+    const s = parseLocalDate(startStr);
+    const e = endStr ? parseLocalDate(endStr) : null;
+    if (!s) return startStr;
 
     const sMonth = s.toLocaleDateString('en-US', { month: 'short' });
     const sDay = s.getDate();
     const sYear = s.getFullYear();
 
-    if (!e || isNaN(e.getTime())) return `${sMonth} ${sDay}, ${sYear}`;
+    if (!e) return `${sMonth} ${sDay}, ${sYear}`;
 
     const eMonth = e.toLocaleDateString('en-US', { month: 'short' });
     const eDay = e.getDate();
@@ -419,13 +468,18 @@
       const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZrbHR2eGhxaXpxcmJ2b2dvZHh2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTI3MjgwNzIsImV4cCI6MjEwODMwNDA3Mn0.qwinwaYPmLyGAGLm4bXq87wfbS1EtdTUiVv_dEe6xRM';
 
       let cloudPricesSynced = false;
-      // 0. Proactively hydrate live prices from Supabase Cloud PostgreSQL with non-blocking timeout
+      let cloudSchedulesSynced = false;
+      const sbHeaders = { 'apikey': SUPABASE_KEY, 'Authorization': `Bearer ${SUPABASE_KEY}` };
+
+      // 0. Proactively hydrate live prices & course schedules in parallel from Supabase Cloud
       try {
-        const prRes = await fetchWithTimeout(`${SUPABASE_URL}/rest/v1/course_prices?select=*`, {
-          headers: { 'apikey': SUPABASE_KEY, 'Authorization': `Bearer ${SUPABASE_KEY}` }
-        }, 5000);
-        if (prRes && prRes.ok) {
-          const rows = await prRes.json();
+        const [prSettled, schSettled] = await Promise.allSettled([
+          fetchWithTimeout(`${SUPABASE_URL}/rest/v1/course_prices?select=*`, { headers: sbHeaders }, 5000),
+          fetchWithTimeout(`${SUPABASE_URL}/rest/v1/course_schedules?select=*`, { headers: sbHeaders }, 5000)
+        ]);
+
+        if (prSettled.status === 'fulfilled' && prSettled.value && prSettled.value.ok) {
+          const rows = await prSettled.value.json();
           if (Array.isArray(rows) && rows.length > 0) {
             const currentPrices = (window.GreachDB && window.GreachDB.getPrices) ? window.GreachDB.getPrices() : {};
             rows.forEach(r => {
@@ -442,7 +496,6 @@
                   discount: computedPct > 0 ? `${computedPct}% OFF` : 'Special Offer'
                 };
                 currentPrices[normKey] = item;
-                // Keep aliases synchronized
                 if (normKey === 'excel_dashboard') currentPrices.dashboard = item;
                 if (normKey === 'sql') currentPrices.sql_beginners = item;
                 if (normKey === 'complete_course') currentPrices.complete_package = item;
@@ -450,8 +503,54 @@
             });
             localStorage.setItem('greach_course_prices_v2', JSON.stringify(currentPrices));
             cloudPricesSynced = true;
-            syncAll();
           }
+        }
+
+        if (schSettled.status === 'fulfilled' && schSettled.value && schSettled.value.ok) {
+          const schRows = await schSettled.value.json();
+          if (Array.isArray(schRows) && schRows.length > 0) {
+            const currentSchedules = (window.GreachDB && window.GreachDB.getSchedules) ? window.GreachDB.getSchedules() : {};
+            schRows.forEach(r => {
+              const cKey = r.course_id || r.course_key;
+              if (!cKey) return;
+              const normKey = cKey === 'dashboard' ? 'excel_dashboard' : (cKey === 'sql_beginners' ? 'sql' : (cKey === 'complete_package' ? 'complete_course' : cKey));
+              const existing = currentSchedules[normKey] || { courseKey: normKey, label: normKey };
+              let days = existing.days || 'Saturdays & Sundays';
+              let startTime = existing.startTime || '10:00 AM WAT';
+              let endTime = existing.endTime || '12:30 PM WAT';
+
+              if (r.time_slot) {
+                const parts = String(r.time_slot).split('•').map(s => s.trim());
+                if (parts.length >= 2) {
+                  days = parts[0] || days;
+                  const tParts = parts[1].split(/[–-]/).map(s => s.trim());
+                  if (tParts[0]) startTime = tParts[0];
+                  if (tParts[1]) endTime = tParts[1];
+                } else {
+                  startTime = parts[0] || startTime;
+                }
+              }
+
+              const updatedItem = Object.assign({}, existing, {
+                courseKey: normKey,
+                startDate: r.start_date || existing.startDate,
+                deliveryMode: r.is_self_paced ? 'self_paced' : (r.delivery_mode || existing.deliveryMode || 'live'),
+                days: days,
+                startTime: startTime,
+                endTime: endTime
+              });
+              currentSchedules[normKey] = updatedItem;
+              if (normKey === 'excel_dashboard') currentSchedules.dashboard = Object.assign({}, updatedItem, { courseKey: 'dashboard' });
+              if (normKey === 'sql') currentSchedules.sql_beginners = Object.assign({}, updatedItem, { courseKey: 'sql_beginners' });
+              if (normKey === 'complete_course') currentSchedules.complete_package = Object.assign({}, updatedItem, { courseKey: 'complete_package' });
+            });
+            localStorage.setItem('greach_course_schedules_v2', JSON.stringify(currentSchedules));
+            cloudSchedulesSynced = true;
+          }
+        }
+
+        if (cloudPricesSynced || cloudSchedulesSynced) {
+          syncAll();
         }
       } catch(e) {}
 
@@ -693,7 +792,288 @@ function syncAll() {
       window.selectCourseCard(selectedRegUpdate.val, selectedRegUpdate.current, selectedRegUpdate.regular, selectedRegUpdate.label);
     }
 
-    console.log('[GreachSync] Universal cards, prices, and schedules synchronized successfully.');
+    // 4. Synchronize Top Sticky Announcement Banner & Live Countdown from Course Schedule Tab
+    syncStickyBanners(schedules, currentCourseDef, currentPath);
+
+    // 5. Synchronize HTML Advert Slides (training.html hero advert showcase) from Schedule & Pricing Tabs
+    syncAdvertSlides(prices, schedules);
+
+    // 6. Synchronize Public Impact Statistics (index.html & training.html)
+    syncImpactStats();
+
+    console.log('[GreachSync] Universal cards, prices, schedules, banners, adverts, and stats synchronized successfully.');
+  }
+
+  let __bannerCountdownTimer = null;
+
+  function escapeSyncHtml(str) {
+    if (str === null || str === undefined) return '';
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function pickBannerSchedule(schedules, currentCourseDef, currentPath) {
+    if (!schedules || typeof schedules !== 'object') return null;
+    if (currentCourseDef && schedules[currentCourseDef.key]) {
+      return { key: currentCourseDef.key, sch: schedules[currentCourseDef.key], isMulti: false };
+    }
+    const isTrainingPage = currentPath === '/training' || currentPath === 'training' || currentPath.endsWith('/training');
+    if (isTrainingPage) {
+      return { key: 'training_multi', sch: schedules.excel_beginners || Object.values(schedules)[0], isMulti: true };
+    }
+    // General pages (index.html, blog.html, etc.): pull primary Excel Beginners schedule, or nearest live schedule
+    if (schedules.excel_beginners) {
+      return { key: 'excel_beginners', sch: schedules.excel_beginners, isMulti: false };
+    }
+    const firstKey = Object.keys(schedules)[0];
+    return firstKey ? { key: firstKey, sch: schedules[firstKey], isMulti: false } : null;
+  }
+
+  function syncStickyBanners(schedules, currentCourseDef, currentPath) {
+    if (typeof document === 'undefined' || !schedules) return;
+    const banners = document.querySelectorAll('.sticky-course-banner, .sticky-banner');
+    if (!banners.length) return;
+
+    const picked = pickBannerSchedule(schedules, currentCourseDef, currentPath);
+    if (!picked || !picked.sch) return;
+
+    let countdownTargetMs = null;
+    let isSelfPacedBanner = false;
+
+    banners.forEach(banner => {
+      const flexRow = banner.querySelector('.banner-flex') || banner.firstElementChild;
+      if (!flexRow) return;
+      const infoSpan = flexRow.querySelector(':scope > span');
+
+      if (picked.isMulti) {
+        const order = [
+          { key: 'excel_beginners', short: 'Excel Beginners' },
+          { key: 'excel_dashboard', short: 'Dashboard' },
+          { key: 'power_bi', short: 'Power BI' },
+          { key: 'sql', short: 'SQL' },
+          { key: 'statistics', short: 'Statistics' },
+          { key: 'python', short: 'Python' }
+        ];
+        const parts = [];
+        const nowMs = Date.now();
+        let nearestFutureMs = null;
+        let fallbackMs = null;
+
+        order.forEach(item => {
+          const s = schedules[item.key];
+          if (!s) return;
+          if (s.deliveryMode === 'self_paced') {
+            parts.push(`${item.short}: Self-Paced`);
+          } else if (s.startDate) {
+            parts.push(`${item.short}: ${formatShortDate(s.startDate)}`);
+            const ms = parseStartDateTimeMs(s.startDate, s.startTime);
+            if (ms) {
+              if (!fallbackMs || ms > fallbackMs) fallbackMs = ms;
+              if (ms > nowMs && (!nearestFutureMs || ms < nearestFutureMs)) {
+                nearestFutureMs = ms;
+              }
+            }
+          }
+        });
+
+        countdownTargetMs = nearestFutureMs || fallbackMs;
+        if (infoSpan && parts.length > 0) {
+          infoSpan.innerHTML = `
+            <i class="fas fa-fire" style="margin-right: 8px;"></i>
+            <strong>🔥 Upcoming Course Schedule</strong>
+            <span style="opacity: 0.9; margin: 0 8px;">|</span>
+            <span style="opacity: 0.95;">${escapeSyncHtml(parts.join(' | '))}</span>
+          `;
+        }
+      } else {
+        const sch = picked.sch;
+        const label = sch.label || 'Excel Beginners';
+        const cohort = sch.cohort ? ` – ${sch.cohort}` : '';
+        let detailText = 'Enrollment Open';
+
+        if (sch.deliveryMode === 'self_paced') {
+          isSelfPacedBanner = true;
+          detailText = 'Self-Paced · Start Anytime';
+        } else if (sch.startDate) {
+          detailText = `Starts ${formatShortDate(sch.startDate, true)}`;
+          if (sch.days) detailText += ` (${sch.days})`;
+          countdownTargetMs = parseStartDateTimeMs(sch.startDate, sch.startTime);
+        }
+
+        if (infoSpan) {
+          infoSpan.innerHTML = `
+            <i class="fas fa-fire" style="margin-right: 8px;"></i>
+            <strong>🔥 ${escapeSyncHtml(label + cohort)}</strong>
+            <span style="opacity: 0.9; margin: 0 8px;">|</span>
+            <span style="opacity: 0.95;">${escapeSyncHtml(detailText)}</span>
+          `;
+        }
+      }
+
+      // Take ownership of the countdown span so legacy hardcoded inline scripts cannot overwrite it
+      const legacyEl = banner.querySelector('#bannerCountdown');
+      if (legacyEl) {
+        legacyEl.removeAttribute('id');
+        legacyEl.classList.add('gi-live-countdown');
+      }
+    });
+
+    const liveCountdownEls = document.querySelectorAll('.gi-live-countdown');
+    if (__bannerCountdownTimer) {
+      clearInterval(__bannerCountdownTimer);
+      __bannerCountdownTimer = null;
+    }
+
+    if (liveCountdownEls.length > 0) {
+      const renderCountdown = () => {
+        if (isSelfPacedBanner) {
+          liveCountdownEls.forEach(el => { el.textContent = '24/7 On-Demand'; });
+          return;
+        }
+        if (!countdownTargetMs) {
+          liveCountdownEls.forEach(el => { el.textContent = 'Enrolling Now'; });
+          return;
+        }
+        const distance = countdownTargetMs - Date.now();
+        if (distance <= 0) {
+          liveCountdownEls.forEach(el => { el.textContent = 'Enrolling Now!'; });
+          return;
+        }
+        const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+        const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+        const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+        const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+        const text = `${days}d ${hours}h ${minutes}m ${seconds}s`;
+        liveCountdownEls.forEach(el => { el.textContent = text; });
+      };
+      renderCountdown();
+      __bannerCountdownTimer = setInterval(renderCountdown, 1000);
+    }
+  }
+
+  function syncAdvertSlides(prices, schedules) {
+    if (typeof document === 'undefined') return;
+    const advertSlides = document.querySelectorAll('[data-advert-course]');
+    if (!advertSlides.length) return;
+
+    advertSlides.forEach(slide => {
+      const courseKey = slide.getAttribute('data-advert-course');
+      if (!courseKey) return;
+      const pr = prices ? (prices[courseKey] || null) : null;
+      const sch = schedules ? (schedules[courseKey] || null) : null;
+
+      if (sch) {
+        const cohortEl = slide.querySelector('[data-advert-cohort]');
+        if (cohortEl && sch.cohort) cohortEl.textContent = sch.cohort;
+
+        const dateEl = slide.querySelector('[data-advert-date]');
+        if (dateEl) {
+          dateEl.textContent = sch.deliveryMode === 'self_paced'
+            ? 'Self-Paced · Start Anytime'
+            : (sch.startDate ? `Starts ${formatShortDate(sch.startDate, true)}` : '4 Weeks Live');
+        }
+
+        const rangeEl = slide.querySelector('[data-advert-range]');
+        if (rangeEl) {
+          rangeEl.textContent = sch.deliveryMode === 'self_paced'
+            ? '24/7 On-Demand Access'
+            : (sch.startDate ? formatRange(sch.startDate, sch.endDate) : '4 Weeks Intensive');
+        }
+
+        const daysEl = slide.querySelector('[data-advert-days]');
+        if (daysEl) {
+          daysEl.textContent = sch.deliveryMode === 'self_paced'
+            ? 'Recorded HD Modules + Support'
+            : `${sch.days || 'Saturdays & Sundays'} · ${sch.startTime || '10:00 AM WAT'}`;
+        }
+      }
+
+      if (pr) {
+        const priceEl = slide.querySelector('[data-advert-price]');
+        if (priceEl) priceEl.textContent = '₦' + Number(pr.current).toLocaleString();
+
+        const regEl = slide.querySelector('[data-advert-regular]');
+        if (regEl) regEl.textContent = '₦' + Number(pr.regular).toLocaleString();
+
+        const discEl = slide.querySelector('[data-advert-discount]');
+        if (discEl) discEl.textContent = pr.discount || 'Special Offer';
+      }
+    });
+  }
+
+  function syncImpactStats() {
+    if (typeof document === 'undefined') return;
+    let stats = null;
+    if (window.GreachDB && typeof window.GreachDB.getImpactStats === 'function') {
+      stats = window.GreachDB.getImpactStats();
+    } else {
+      try {
+        const raw = localStorage.getItem('greach_site_impact_stats_v1');
+        if (raw) stats = JSON.parse(raw);
+      } catch (e) {}
+    }
+    if (!stats) return;
+
+    const formatStat = (key, val) => {
+      if (key === 'studentsTrained' || key === 'trainingHours' || key === 'certificatesAwarded') {
+        return Number(val || 0).toLocaleString() + '+';
+      }
+      if (key === 'completionRate') {
+        return Math.min(100, Math.max(0, Number(val || 96))) + '%';
+      }
+      if (key === 'avgRating') {
+        return String(val || '4.9') + '/5';
+      }
+      return Number(val || 0).toLocaleString();
+    };
+
+    document.querySelectorAll('[data-impact-stat]').forEach(el => {
+      const key = el.getAttribute('data-impact-stat');
+      if (!key || stats[key] === undefined) return;
+      const numeric = parseFloat(stats[key]);
+      if (!isNaN(numeric) && el.hasAttribute('data-target')) {
+        el.setAttribute('data-target', String(Math.round(numeric)));
+      }
+      el.textContent = formatStat(key, stats[key]);
+    });
+
+    document.querySelectorAll('[data-impact-bar]').forEach(bar => {
+      const key = bar.getAttribute('data-impact-bar');
+      if (key === 'completionRate') {
+        const pct = Math.min(100, Math.max(0, Number(stats.completionRate || 96)));
+        bar.style.width = pct + '%';
+      }
+    });
+  }
+
+  function initVisitorAnalyticsTracking() {
+    if (typeof document === 'undefined' || typeof window === 'undefined' || window.__greachAnalyticsInit) return;
+    const p = (window.location && window.location.pathname || '').toLowerCase();
+    if (p.includes('admin')) return;
+    window.__greachAnalyticsInit = true;
+
+    if (window.GreachDB && typeof window.GreachDB.trackPageView === 'function') {
+      window.GreachDB.trackPageView({ page: p });
+    }
+
+    document.addEventListener('click', (e) => {
+      if (!window.GreachDB || typeof window.GreachDB.trackConversionEvent !== 'function') return;
+      const target = e.target && e.target.closest ? e.target.closest('a, button') : null;
+      if (!target) return;
+      const href = (target.getAttribute('href') || '').toLowerCase();
+      const txt = (target.textContent || '').toLowerCase();
+
+      if (href.includes('wa.me') || href.includes('whatsapp.com')) {
+        window.GreachDB.trackConversionEvent('whatsapp', { label: (target.textContent || 'WhatsApp').trim().slice(0, 40) });
+      } else if (href.includes('classroom/')) {
+        window.GreachDB.trackConversionEvent('classroom', { label: (target.textContent || 'Classroom').trim().slice(0, 40) });
+      } else if (href.includes('registration.html') || txt.includes('register') || txt.includes('enroll') || txt.includes('claim your spot') || txt.includes('reserve seat')) {
+        window.GreachDB.trackConversionEvent('enroll', { label: (target.textContent || 'Enroll CTA').trim().slice(0, 40) });
+      }
+    }, { passive: true });
   }
 
   function bindGlobalNavigationLoader() {
@@ -880,6 +1260,7 @@ function syncAll() {
       injectTypographyAndBrandColors();
       bindGlobalNavigationLoader();
       initGreachMotion();
+      initVisitorAnalyticsTracking();
       syncAll();
       if (typeof hydrateFromCloud === "function") hydrateFromCloud();
     };
@@ -887,6 +1268,13 @@ function syncAll() {
       document.addEventListener('DOMContentLoaded', bootGreachSync);
     } else {
       bootGreachSync();
+    }
+    if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+      window.addEventListener('storage', (ev) => {
+        if (ev && (ev.key === 'greach_course_schedules_v2' || ev.key === 'greach_course_prices_v2' || ev.key === 'greach_site_impact_stats_v1')) {
+          syncAll();
+        }
+      });
     }
   }
 

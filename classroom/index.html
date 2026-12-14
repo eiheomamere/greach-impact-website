@@ -604,6 +604,12 @@
           <a href="PowerBI_Master_Course_Hub.html" style="display:flex; align-items:center; gap:0.6rem; padding:0.55rem 0.8rem; border-radius:6px; text-decoration:none; color:#b45309; font-weight:600; font-size:0.82rem;">
             <i class="fas fa-chart-pie" style="color:#f59e0b;"></i> Power BI Business Intelligence
           </a>
+          <a href="Statistics_Master_Course_Hub.html" style="display:flex; align-items:center; gap:0.6rem; padding:0.55rem 0.8rem; border-radius:6px; text-decoration:none; color:#6d28d9; font-weight:600; font-size:0.82rem;">
+            <i class="fas fa-chart-area" style="color:#7c3aed;"></i> Statistics for Data Analysts
+          </a>
+          <a href="Python_Master_Course_Hub.html" style="display:flex; align-items:center; gap:0.6rem; padding:0.55rem 0.8rem; border-radius:6px; text-decoration:none; color:#0f766e; font-weight:600; font-size:0.82rem;">
+            <i class="fab fa-python" style="color:#0d9488;"></i> Python for Beginners
+          </a>
         </div>
       </div>
       <a href="../admin.html" class="nav-btn" style="background:rgba(245,158,11,0.15); border-color:#f59e0b; color:#f59e0b;">
@@ -657,8 +663,8 @@
       </div>
     </div>
 
-    <!-- All 6 Dedicated Greach Academy Course Classrooms Grid -->
-    <h2 class="section-title"><i class="fas fa-chalkboard-teacher" style="color:#0284c7;"></i> Greach Academy Dedicated Course Classrooms (6 Live Studios)</h2>
+    <!-- All 8 Dedicated Greach Academy Course Classrooms Grid -->
+    <h2 class="section-title"><i class="fas fa-chalkboard-teacher" style="color:#0284c7;"></i> Greach Academy Dedicated Course Classrooms (8 Live Studios)</h2>
     <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(280px, 1fr)); gap:1.4rem; margin-bottom:2.5rem;">
       <!-- Classroom 1: Excel Beginners -->
       <div class="dl-card" id="cardExcelBeg">
@@ -735,7 +741,37 @@
         </a>
       </div>
 
-      <!-- Classroom 6: Complete Analytics Suite (All-Access VIP) -->
+      <!-- Classroom 6: Statistics for Data Analysts -->
+      <div class="dl-card" id="cardStats">
+        <div>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.8rem;">
+            <div class="dl-icon" style="color:#7c3aed; margin-bottom:0;"><i class="fas fa-chart-area"></i></div>
+            <span id="badgeStats" style="font-size:0.74rem; font-weight:800; padding:0.2rem 0.65rem; border-radius:20px; background:#ede9fe; color:#5b21b6;">🟢 Class ON</span>
+          </div>
+          <h3 style="color:#0f172a;">Statistics for Data Analysts</h3>
+          <p>24 modular lessons, interactive statistical calculator &amp; distribution lab, hypothesis testing, A/B tests, and regression.</p>
+        </div>
+        <a id="cardBtnStats" href="Statistics_Master_Course_Hub.html" class="btn-action" style="background:#7c3aed; color:white; width:100%; justify-content:center;">
+          <i class="fas fa-chart-area"></i> Enter Statistics Studio
+        </a>
+      </div>
+
+      <!-- Classroom 7: Python for Beginners -->
+      <div class="dl-card" id="cardPython">
+        <div>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.8rem;">
+            <div class="dl-icon" style="color:#0d9488; margin-bottom:0;"><i class="fab fa-python"></i></div>
+            <span id="badgePython" style="font-size:0.74rem; font-weight:800; padding:0.2rem 0.65rem; border-radius:20px; background:#ccfbf1; color:#0f766e;">🟢 Class ON</span>
+          </div>
+          <h3 style="color:#0f172a;">Python for Beginners</h3>
+          <p>24 modular lessons, interactive in-browser Python playground, variables, loops, functions, Pandas &amp; automation capstone.</p>
+        </div>
+        <a id="cardBtnPython" href="Python_Master_Course_Hub.html" class="btn-action" style="background:#0d9488; color:white; width:100%; justify-content:center;">
+          <i class="fab fa-python"></i> Enter Python Studio
+        </a>
+      </div>
+
+      <!-- Classroom 8: Complete Analytics Suite (All-Access VIP) -->
       <div class="dl-card" id="cardComplete">
         <div>
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.8rem;">
@@ -743,7 +779,7 @@
             <span id="badgeComplete" style="font-size:0.74rem; font-weight:800; padding:0.2rem 0.65rem; border-radius:20px; background:#e0e7ff; color:#1e1b4b;">🟢 Class ON</span>
           </div>
           <h3 style="color:#0f172a;">Complete Analytics Suite (VIP)</h3>
-          <p>All-inclusive 154-lesson master suite: Excel Beginners, Excel Advanced, Executive Dashboards, SQL &amp; Power BI.</p>
+          <p>All-inclusive 202-lesson master suite: Excel, Dashboards, SQL, Power BI, Statistics for Data Analysts &amp; Python.</p>
         </div>
         <a id="cardBtnComplete" href="Excel_Master_Course_Hub.html?track=all" class="btn-action" style="background:#0A0A5E; color:white; width:100%; justify-content:center;">
           <i class="fas fa-crown"></i> Enter Complete Suite
@@ -1193,13 +1229,15 @@
         if (headEl && session && session.name) headEl.textContent = `Welcome, ${session.name}!`;
       }
 
-      // Update live ON / STOPPED status badges & buttons across all 6 classroom cards
+      // Update live ON / STOPPED status badges & buttons across all 8 classroom cards
       const badgeMap = [
         { key: 'excel_beginners', badgeId: 'badgeExcelBeg', cardId: 'cardExcelBeg', btnId: 'cardBtnExcelBeg', defaultUrl: 'Excel_Master_Course_Hub.html?track=beginners' },
         { key: 'excel_advanced', badgeId: 'badgeExcelAdv', cardId: 'cardExcelAdv', btnId: 'cardBtnExcelAdv', defaultUrl: 'Excel_Master_Course_Hub.html?track=advanced' },
         { key: 'excel_dashboard', badgeId: 'badgeDashboard', cardId: 'cardDashboard', btnId: 'cardBtnDashboard', defaultUrl: 'Excel_Dashboard_Hub.html' },
         { key: 'sql_beginners', badgeId: 'badgeSql', cardId: 'cardSql', btnId: 'cardBtnSql', defaultUrl: 'SQL_Master_Course_Hub.html' },
         { key: 'power_bi', badgeId: 'badgePbi', cardId: 'cardPbi', btnId: 'cardBtnPbi', defaultUrl: 'PowerBI_Master_Course_Hub.html' },
+        { key: 'statistics', badgeId: 'badgeStats', cardId: 'cardStats', btnId: 'cardBtnStats', defaultUrl: 'Statistics_Master_Course_Hub.html' },
+        { key: 'python', badgeId: 'badgePython', cardId: 'cardPython', btnId: 'cardBtnPython', defaultUrl: 'Python_Master_Course_Hub.html' },
         { key: 'complete_package', badgeId: 'badgeComplete', cardId: 'cardComplete', btnId: 'cardBtnComplete', defaultUrl: 'Excel_Master_Course_Hub.html?track=all' }
       ];
 

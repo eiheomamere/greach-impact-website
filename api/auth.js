@@ -299,6 +299,8 @@ const CERTIFICATE_COURSE_ALIASES = {
   excel_dashboard: ['excel_dashboard', 'dashboard'],
   sql_beginners: ['sql_beginners', 'sql'],
   power_bi: ['power_bi'],
+  statistics: ['statistics', 'statistics_data_analyst'],
+  python: ['python', 'python_beginners'],
   complete_package: ['complete_package', 'complete_course']
 };
 
