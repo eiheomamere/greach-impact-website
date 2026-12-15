@@ -41,6 +41,7 @@ classroom/GOOGLE_SHEETS_DATABASE_SETUP.md
 **/*Student_Login_Credentials*Roster*
 **/*student_login_credentials*roster*
 classroom/Excel_Masterclass_Complete_300_Student_Pack.zip
+classroom/Excel Class.html
 /api/register.js
 
 # Backups, logs, and generated data dumps
@@ -48,6 +49,7 @@ backups/
 **/backups/
 images/raw_backup/
 **/raw_backup/
+images/Power BI batch 1 Flyer.png
 *.log
 **/*.log
 *.dump

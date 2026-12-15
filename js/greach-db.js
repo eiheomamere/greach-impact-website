@@ -1811,6 +1811,32 @@
         if (found) {
           localStorage.setItem(ACTIVE_SESSIONS_KEY, JSON.stringify(activeSessions));
         }
+
+        // Cloud multi-device presence sync to Supabase via /api/site-data
+        if (typeof fetch === 'function' && typeof window !== 'undefined' && window.location && /^https?:$/i.test(window.location.protocol)) {
+          let bearer = '';
+          try {
+            bearer = sessionStorage.getItem('greach_student_token') || '';
+            if (!bearer) {
+              const adm = JSON.parse(sessionStorage.getItem('greach_admin_auth_v2') || localStorage.getItem('greach_admin_auth_v2') || 'null');
+              if (adm && adm.token) bearer = adm.token;
+            }
+          } catch (e) {}
+          if (bearer) {
+            const cKey = this.normalizeCourseKey(metadata.classroomKey || metadata.courseKey || metadata.course || 'excel_beginners');
+            fetch('/api/site-data', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${bearer}` },
+              keepalive: true,
+              body: JSON.stringify({
+                action: 'classroom_heartbeat',
+                classroomKey: cKey,
+                course: metadata.course || cKey,
+                deviceInfo: (typeof navigator !== 'undefined' && /Mobile|Android|iPhone/i.test(navigator.userAgent)) ? 'Mobile Device' : 'Desktop Browser'
+              })
+            }).catch(() => {});
+          }
+        }
       } catch(e) {}
     },
 
@@ -2311,6 +2337,25 @@
 
       localStorage.setItem(KEY, JSON.stringify(states));
 
+      // Persist classroom state to Supabase cloud via /api/site-data so all student devices enforce ON/OFF
+      try {
+        if (typeof fetch === 'function' && verifiedAdmin && verifiedAdmin.token) {
+          await fetch('/api/site-data', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': `Bearer ${verifiedAdmin.token}`
+            },
+            body: JSON.stringify({
+              classroomStates: states,
+              updatedBy: adminUser
+            })
+          });
+        }
+      } catch (cloudErr) {
+        console.warn('[GreachDB] Classroom cloud state sync warning:', cloudErr);
+      }
+
       // If classroom is set to OFF, disconnect non-admin participants
       let disconnectedCount = 0;
       if (!isLive) {
@@ -2356,6 +2401,18 @@
         states[norm].updatedBy = adminUser;
         states[norm].updatedAt = now;
         localStorage.setItem(KEY, JSON.stringify(states));
+        try {
+          if (typeof fetch === 'function' && verifiedAdmin && verifiedAdmin.token) {
+            await fetch('/api/site-data', {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${verifiedAdmin.token}`
+              },
+              body: JSON.stringify({ classroomStates: states, updatedBy: adminUser })
+            });
+          }
+        } catch (e) {}
       }
       this.logAudit(adminUser, 'Classroom Timer Reset', `Restarted live session timer for ${norm}`);
       return { success: true, classroom: this.getClassroomState(norm) };
@@ -2515,6 +2572,19 @@
       try {
         localStorage.setItem('greach_site_impact_stats_v1', JSON.stringify(next));
       } catch (e) {}
+      // Persist updated public impact stats to Supabase cloud via /api/site-data
+      try {
+        if (typeof fetch === 'function' && typeof window !== 'undefined' && window.location && /^https?:$/i.test(window.location.protocol)) {
+          const adm = JSON.parse(sessionStorage.getItem('greach_admin_auth_v2') || localStorage.getItem('greach_admin_auth_v2') || 'null');
+          if (adm && adm.token) {
+            fetch('/api/site-data', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${adm.token}` },
+              body: JSON.stringify({ impactStats: next, updatedBy: updatedBy || 'Super Admin' })
+            }).catch(() => {});
+          }
+        }
+      } catch (e) {}
       if (this.logAudit) {
         this.logAudit(
           updatedBy || 'Super Admin',
@@ -2641,6 +2711,23 @@
       try {
         localStorage.setItem('greach_site_analytics_v1', JSON.stringify(store));
       } catch (e) {}
+      // Send lightweight non-blocking cloud analytics beacon to /api/site-data
+      try {
+        if (typeof fetch === 'function' && typeof window !== 'undefined' && window.location && /^https?:$/i.test(window.location.protocol)) {
+          fetch('/api/site-data', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            keepalive: true,
+            body: JSON.stringify({
+              action: 'track_visit',
+              page: page,
+              visitorId: visitorId,
+              device: device,
+              source: source
+            })
+          }).catch(() => {});
+        }
+      } catch (e) {}
       return store;
     },
 
@@ -2663,7 +2750,85 @@
       try {
         localStorage.setItem('greach_site_analytics_v1', JSON.stringify(store));
       } catch (e) {}
+      // Send lightweight cloud conversion beacon
+      try {
+        if (typeof fetch === 'function' && typeof window !== 'undefined' && window.location && /^https?:$/i.test(window.location.protocol)) {
+          fetch('/api/site-data', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            keepalive: true,
+            body: JSON.stringify({
+              action: 'track_event',
+              page: this._normalizePageName(opts.page),
+              visitorId: this._getOrCreateVisitorId(),
+              device: this._detectDeviceType(),
+              source: this._detectTrafficSource(),
+              conversionKind: type
+            })
+          }).catch(() => {});
+        }
+      } catch (e) {}
       return store.conversions;
+    },
+
+    fetchCloudSiteAnalytics: async function() {
+      try {
+        const adm = JSON.parse(sessionStorage.getItem('greach_admin_auth_v2') || localStorage.getItem('greach_admin_auth_v2') || 'null');
+        if (!adm || !adm.token || typeof fetch !== 'function') return null;
+        const res = await fetch('/api/site-data?action=analytics_summary', {
+          headers: { 'Authorization': `Bearer ${adm.token}` }
+        });
+        if (!res.ok) return null;
+        const json = await res.json();
+        if (json && json.success && json.summary) return json;
+      } catch (e) {}
+      return null;
+    },
+
+    fetchCloudClassroomPresence: async function() {
+      try {
+        const adm = JSON.parse(sessionStorage.getItem('greach_admin_auth_v2') || localStorage.getItem('greach_admin_auth_v2') || 'null');
+        if (!adm || !adm.token || typeof fetch !== 'function') return null;
+        const res = await fetch('/api/site-data?action=classroom_presence', {
+          headers: { 'Authorization': `Bearer ${adm.token}` }
+        });
+        if (!res.ok) return null;
+        const json = await res.json();
+        if (json && json.success) {
+          if (json.classroomStates && Object.keys(json.classroomStates).length > 0) {
+            try {
+              const cur = this.getClassroomStatesRaw();
+              localStorage.setItem('greach_classroom_states_v2', JSON.stringify(Object.assign({}, cur, json.classroomStates)));
+            } catch (e) {}
+          }
+          if (Array.isArray(json.onlineSessions) && json.onlineSessions.length > 0) {
+            try {
+              const localSessions = this.getActiveStudentSessionsRaw();
+              const byId = new Map();
+              localSessions.forEach(s => byId.set(s.sessionId || s.studentId, s));
+              json.onlineSessions.forEach(r => {
+                const cKey = this.normalizeCourseKey(r.course || 'excel_beginners');
+                byId.set(r.sessionId || r.studentId, {
+                  sessionId: r.sessionId,
+                  studentId: r.studentId,
+                  name: r.studentName || r.studentId,
+                  email: r.studentEmail || '',
+                  course: r.course || cKey,
+                  courseKey: cKey,
+                  classroomKey: cKey,
+                  loginTime: r.loginTime || r.lastHeartbeat,
+                  lastHeartbeat: r.lastHeartbeat,
+                  status: 'online',
+                  device: r.deviceInfo || 'Remote Studio'
+                });
+              });
+              localStorage.setItem(ACTIVE_SESSIONS_KEY, JSON.stringify(Array.from(byId.values())));
+            } catch (e) {}
+          }
+          return json;
+        }
+      } catch (e) {}
+      return null;
     },
 
     getSiteAnalyticsSummary: function() {

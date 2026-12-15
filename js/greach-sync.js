@@ -554,6 +554,33 @@
         }
       } catch(e) {}
 
+      // Hydrate universal site config (Impact Stats, Classroom ON/OFF states, Schedules) from /api/site-data
+      try {
+        if (typeof window !== 'undefined' && window.location && /^https?:$/i.test(window.location.protocol)) {
+          const siteRes = await fetchWithTimeout('/api/site-data', {}, 3000);
+          if (siteRes && siteRes.ok) {
+            const siteJson = await siteRes.json();
+            const d = siteJson && (siteJson.data || siteJson);
+            let updatedAny = false;
+            if (d && d.impactStats && typeof d.impactStats === 'object') {
+              localStorage.setItem('greach_site_impact_stats_v1', JSON.stringify(d.impactStats));
+              updatedAny = true;
+            }
+            if (d && d.classroomStates && typeof d.classroomStates === 'object') {
+              const prevStates = JSON.parse(localStorage.getItem('greach_classroom_states_v2') || '{}');
+              localStorage.setItem('greach_classroom_states_v2', JSON.stringify(Object.assign({}, prevStates, d.classroomStates)));
+              updatedAny = true;
+            }
+            if (d && d.schedules && typeof d.schedules === 'object' && !Array.isArray(d.schedules)) {
+              const prevSch = JSON.parse(localStorage.getItem('greach_course_schedules_v2') || '{}');
+              localStorage.setItem('greach_course_schedules_v2', JSON.stringify(Object.assign({}, prevSch, d.schedules)));
+              updatedAny = true;
+            }
+            if (updatedAny) syncAll();
+          }
+        }
+      } catch (e) {}
+
       // ONLY fetch static site-data.json as a fallback if Supabase is offline AND localStorage is empty
       const hasLocalPrices = !!localStorage.getItem('greach_course_prices_v2');
       if (!cloudPricesSynced && !hasLocalPrices) {
@@ -660,14 +687,14 @@ function syncAll() {
           // Full price display
           const priceFullEl = priceBox.querySelector('.price-full');
           if (priceFullEl) {
-            priceFullEl.innerHTML = `<del style="color:#94a3b8; font-size:1rem; text-decoration:line-through;">₦${formattedReg}</del> <span style="color:#0A0A5E; font-weight:800; font-size:1.4rem;">₦${formattedCur}</span> <span class="gi-discount-pill" style="background:rgba(14,154,167,0.10); color:#0E9AA7; border:1px solid rgba(14,154,167,0.28); font-size:0.72rem; font-weight:700; padding:2px 9px; border-radius:20px;">${pr.discount}</span>`;
+            priceFullEl.innerHTML = `<del style="color:var(--gi-subtle, #94a3b8); font-size:1rem; text-decoration:line-through;">₦${formattedReg}</del> <span class="gi-price-figure" style="color:var(--gi-ink, #0A0A5E); font-weight:800; font-size:1.4rem;">₦${formattedCur}</span> <span class="gi-discount-pill" style="background:rgba(14,154,167,0.12); color:var(--gi-teal, #0E9AA7); border:1px solid rgba(14,154,167,0.32); font-size:0.72rem; font-weight:700; padding:2px 9px; border-radius:20px;">${pr.discount}</span>`;
           } else {
             // In index.html format
             priceBox.innerHTML = `
-              <del style="color:#94a3b8; font-size:1rem; text-decoration:line-through;">₦${formattedReg}</del>
-              <span style="color:#0A0A5E; font-weight:800; font-size:1.5rem;">₦${formattedCur}</span>
-              <span class="gi-discount-pill" style="background:rgba(14,154,167,0.10); color:#0E9AA7; border:1px solid rgba(14,154,167,0.28); font-size:0.7rem; font-weight:700; padding:2px 9px; border-radius:20px; vertical-align:middle;">${pr.discount}</span>
-              <span class="early-price" style="color:#0E9AA7; font-weight:700; display:block; margin-top:4px;">Special Offer: ₦${formattedCur}</span>
+              <del style="color:var(--gi-subtle, #94a3b8); font-size:1rem; text-decoration:line-through;">₦${formattedReg}</del>
+              <span class="gi-price-figure" style="color:var(--gi-ink, #0A0A5E); font-weight:800; font-size:1.5rem;">₦${formattedCur}</span>
+              <span class="gi-discount-pill" style="background:rgba(14,154,167,0.12); color:var(--gi-teal, #0E9AA7); border:1px solid rgba(14,154,167,0.32); font-size:0.7rem; font-weight:700; padding:2px 9px; border-radius:20px; vertical-align:middle;">${pr.discount}</span>
+              <span class="early-price" style="color:var(--gi-teal, #0E9AA7); font-weight:700; display:block; margin-top:4px;">Special Offer: ₦${formattedCur}</span>
             `;
           }
 
@@ -723,9 +750,9 @@ function syncAll() {
         const priceTag = document.querySelector('.course-hero .price-tag, .price-tag');
         if (priceTag) {
           priceTag.innerHTML = `
-            <del style="color:#94a3b8; font-size:1.15rem; text-decoration:line-through;">₦${formattedReg}</del>
-            <span style="color:#0A0A5E; font-weight:900; font-size:2.2rem;">₦${formattedCur}</span>
-            <span class="early gi-discount-pill" style="background:rgba(14,154,167,0.10); color:#0E9AA7; border:1px solid rgba(14,154,167,0.28); font-size:0.85rem; padding:5px 14px; border-radius:50px;">${pr.discount} · Special Offer</span>
+            <del style="color:var(--gi-subtle, #94a3b8); font-size:1.15rem; text-decoration:line-through;">₦${formattedReg}</del>
+            <span class="gi-price-figure" style="color:var(--gi-ink, #0A0A5E); font-weight:900; font-size:2.2rem;">₦${formattedCur}</span>
+            <span class="early gi-discount-pill" style="background:rgba(14,154,167,0.12); color:var(--gi-teal, #0E9AA7); border:1px solid rgba(14,154,167,0.32); font-size:0.85rem; padding:5px 14px; border-radius:50px;">${pr.discount} · Special Offer</span>
           `;
         }
 
@@ -882,8 +909,8 @@ function syncAll() {
         countdownTargetMs = nearestFutureMs || fallbackMs;
         if (infoSpan && parts.length > 0) {
           infoSpan.innerHTML = `
-            <i class="fas fa-fire" style="margin-right: 8px;"></i>
-            <strong>🔥 Upcoming Course Schedule</strong>
+            <i class="fas fa-fire" style="margin-right: 8px; color: #64C7D4;"></i>
+            <strong>Upcoming Course Schedule</strong>
             <span style="opacity: 0.9; margin: 0 8px;">|</span>
             <span style="opacity: 0.95;">${escapeSyncHtml(parts.join(' | '))}</span>
           `;
@@ -905,8 +932,8 @@ function syncAll() {
 
         if (infoSpan) {
           infoSpan.innerHTML = `
-            <i class="fas fa-fire" style="margin-right: 8px;"></i>
-            <strong>🔥 ${escapeSyncHtml(label + cohort)}</strong>
+            <i class="fas fa-fire" style="margin-right: 8px; color: #64C7D4;"></i>
+            <strong>${escapeSyncHtml(label + cohort)}</strong>
             <span style="opacity: 0.9; margin: 0 8px;">|</span>
             <span style="opacity: 0.95;">${escapeSyncHtml(detailText)}</span>
           `;

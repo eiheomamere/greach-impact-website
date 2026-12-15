@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Training Registration &amp; Checkout | Greach Impact Academy</title>
+<meta name="description" content="Register for Greach Impact Academy data analytics courses — Excel, Power BI, SQL, Statistics for Data Analysts, and Python for Beginners." />
+<link rel="canonical" href="https://greach-impact-website.vercel.app/registration.html" />
 <link rel="icon" type="image/jpeg" href="images/Greach Impact Logo (2).jpg">
 <link rel="apple-touch-icon" href="images/Greach Impact Logo (2).jpg">
 <meta name="theme-color" content="#0A0A5E">
@@ -12,7 +14,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800;900&family=Outfit:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet">
 
 <style>
 :root {
@@ -471,15 +473,16 @@ footer .socials a:hover {
   <h1>Greach Impact Training Registration</h1>
   <p>Enroll today to get your unique classroom access code, live studio links, hands-on practice workbooks, and accredited Certificate of Completion.</p>
   
-  <!-- WHATSAPP CTA -->
+  <!-- QUICK NAV & WHATSAPP CTA -->
   <div class="whatsapp-cta">
-    <a href="admin.html" style="background:#0A0A5E; color:#F59E0B; border:1.5px solid #F59E0B; text-decoration:none; padding:8px 16px; border-radius:50px; font-size:0.84rem; font-weight:700; display:inline-flex; align-items:center; gap:6px;" title="Admin Portal">
-      <i class="fas fa-user-shield"></i> Admin Portal
+    <a href="index.html" style="background:rgba(255,255,255,0.12); color:#ffffff; border:1px solid rgba(255,255,255,0.28); text-decoration:none; padding:8px 15px; border-radius:50px; font-size:0.84rem; font-weight:700; display:inline-flex; align-items:center; gap:6px;">
+      <i class="fas fa-home"></i> Home
     </a>
-    <a href="https://whatsapp.com/channel/0029Vb7lvfQ4CrflFG0Sce0F" 
-       target="_blank" rel="noopener noreferrer" 
-       class="channel">
-      <i class="fab fa-whatsapp"></i> Join Channel
+    <a href="training.html" style="background:rgba(255,255,255,0.12); color:#ffffff; border:1px solid rgba(255,255,255,0.28); text-decoration:none; padding:8px 15px; border-radius:50px; font-size:0.84rem; font-weight:700; display:inline-flex; align-items:center; gap:6px;">
+      <i class="fas fa-book-open"></i> All Courses
+    </a>
+    <a href="classroom/index.html" style="background:#0E9AA7; color:#ffffff; text-decoration:none; padding:8px 15px; border-radius:50px; font-size:0.84rem; font-weight:700; display:inline-flex; align-items:center; gap:6px;">
+      <i class="fas fa-graduation-cap"></i> Classroom
     </a>
     <a href="https://wa.me/2349072250869?text=Hello%20Greach%20Impact!%20I%20have%20a%20question%20about%20registration." 
        target="_blank" rel="noopener noreferrer" 
@@ -972,14 +975,36 @@ footer .socials a:hover {
     }
   }
 
+  function showRegToast(message, type = 'info') {
+    let stack = document.getElementById('giToastStack');
+    if (!stack) {
+      stack = document.createElement('div');
+      stack.id = 'giToastStack';
+      stack.className = 'gi-toast-stack';
+      stack.setAttribute('aria-live', 'polite');
+      document.body.appendChild(stack);
+    }
+    const toast = document.createElement('div');
+    toast.className = `gi-toast ${type}`;
+    const icon = type === 'success' ? 'fa-check-circle' : (type === 'error' ? 'fa-exclamation-circle' : 'fa-info-circle');
+    toast.innerHTML = `<i class="fas ${icon}"></i><span></span>`;
+    toast.querySelector('span').textContent = String(message || '');
+    stack.appendChild(toast);
+    setTimeout(() => {
+      toast.style.opacity = '0';
+      toast.style.transition = 'opacity 0.25s ease';
+      setTimeout(() => toast.remove(), 260);
+    }, 4200);
+  }
+
   // 4. Copy Account Number
   function copyAccountNo(textToCopy) {
     const acct = (textToCopy || '').trim();
     if (!acct) return;
     navigator.clipboard.writeText(acct).then(() => {
-      alert(`Account number (${acct}) copied to clipboard!`);
+      showRegToast(`Account number (${acct}) copied to clipboard!`, 'success');
     }).catch(() => {
-      prompt('Copy account number:', acct);
+      showRegToast(`Account number: ${acct}`, 'info');
     });
   }
 
@@ -1049,7 +1074,7 @@ footer .socials a:hover {
     const submitBtn = document.getElementById('btnSubmitOrder');
 
     if (!name || !email || !bankUsed || !transactionRef) {
-      alert('Please fill in all required fields: Name, Email, Bank Used, and Transaction Reference.');
+      showRegToast('Please fill in all required fields: Name, Email, Bank Used, and Transaction Reference.', 'error');
       return;
     }
 
@@ -1117,7 +1142,7 @@ footer .socials a:hover {
       if (window.GreachLoader) window.GreachLoader.hide();
       submitBtn.disabled = false;
       submitBtn.innerHTML = '<i class="fas fa-paper-plane"></i> Try Again';
-      alert('Submission error: ' + (err.message || 'Please check your connection and try again.'));
+      showRegToast('Submission error: ' + (err.message || 'Please check your connection and try again.'), 'error');
     }
   }
 </script>

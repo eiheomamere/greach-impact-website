@@ -66,7 +66,8 @@ function isAllowedOrigin(origin) {
       host === '127.0.0.1' ||
       host === 'greachimpact.com' ||
       host.endsWith('.greachimpact.com') ||
-      host.endsWith('.vercel.app')
+      host === 'greach-impact-website.vercel.app' ||
+      (host.startsWith('greach-impact-website-') && host.endsWith('.vercel.app'))
     );
   } catch (e) {
     return false;

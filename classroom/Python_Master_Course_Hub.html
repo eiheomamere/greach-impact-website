@@ -222,11 +222,12 @@ print("Average Sale: NGN", avg_sales)</textarea>
         <label style="display:block; font-size:0.8rem; font-weight:700; color:#334155; margin-bottom:0.35rem;">Enter Your Access Code:</label>
         <input type="text" id="gatePyAccessCode" placeholder="e.g. GRC-PYT-5190" style="width:100%; padding:0.78rem; border:1.5px solid #cbd5e1; border-radius:8px; font-size:0.96rem; font-weight:700; text-transform:uppercase;" />
       </div>
+      <div id="gateErrorMsg" role="alert" style="display:none; background:#fef2f2; border:1px solid #fecaca; color:#b91c1c; border-radius:8px; padding:0.65rem 0.85rem; font-size:0.82rem; font-weight:600; margin-bottom:0.85rem; text-align:left;"></div>
       <button onclick="verifyPyCode()" style="width:100%; background:#0d9488; color:white; padding:0.8rem; border:none; border-radius:8px; font-weight:800; font-size:0.92rem; cursor:pointer; margin-bottom:0.6rem;">
         Verify Code &amp; Unlock Python Studio
       </button>
       <button type="button" onclick="enterPyAsAdmin()" style="width:100%; background:#fef3c7; border:1.5px solid #fde68a; color:#92400e; padding:0.65rem; border-radius:8px; font-weight:800; font-size:0.84rem; cursor:pointer; margin-bottom:0.9rem;">
-        👑 Enter as Admin / Instructor (No Password Needed) &rarr;
+        👑 Enter with Active Admin Session (No Extra Password) &rarr;
       </button>
       <div style="display:flex; justify-content:space-between; font-size:0.8rem;">
         <a href="index.html" style="color:#0284c7; font-weight:700; text-decoration:none;">&larr; Classroom Portal Home</a>
@@ -385,43 +386,100 @@ print("Average Sale: NGN", avg_sales)</textarea>
       }
     }
 
-    function enterPyAsAdmin() {
-      const session = { role: 'instructor', id: 'INST-ADMIN', name: 'Super Admin Greachimpact', email: 'greachimpact@gmail.com', course: 'Complete Analytics Suite', courseKey: 'complete_package', verified: true, isAdmin: true, isSuperAdmin: true, loginTime: new Date().toISOString() };
-      localStorage.setItem('excel_instructor_session_active_v1', 'true');
-      localStorage.setItem('greach_instructor_login', 'true');
-      localStorage.setItem('greach_active_user_session_v2', JSON.stringify(session));
-      localStorage.setItem('greach_student_session', JSON.stringify(session));
-      document.getElementById('securityGateModal').classList.remove('active');
-      checkPyAccessAuth();
+    function escapeStudioHtml(str) {
+      return String(str == null ? '' : str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
     }
 
-    function checkPyAccessAuth() {
-      const params = new URLSearchParams(window.location.search);
-      if (params.get('admin') !== null || params.get('instructor') === 'true') {
-        enterPyAsAdmin();
-        return;
+    function showGateError(msg) {
+      const box = document.getElementById('gateErrorMsg');
+      if (!box) return;
+      if (!msg) {
+        box.style.display = 'none';
+        box.textContent = '';
+      } else {
+        box.textContent = msg;
+        box.style.display = 'block';
       }
-      const session = JSON.parse(localStorage.getItem('greach_student_session') || localStorage.getItem('greach_active_user_session_v2') || 'null');
-      const isLead = localStorage.getItem('greach_instructor_login') === 'true' || localStorage.getItem('excel_instructor_session_active_v1') === 'true' || !!localStorage.getItem('greach_admin_auth_v2');
-      const pill = document.getElementById('studentDisplayName');
+    }
 
-      if (isLead || (session && (session.role === 'instructor' || session.isSuperAdmin))) {
+    async function enterPyAsAdmin() {
+      showGateError('');
+      const verifiedAdmin = window.GreachDB && window.GreachDB.getVerifiedAdminClassroomSession
+        ? await window.GreachDB.getVerifiedAdminClassroomSession()
+        : null;
+      if (verifiedAdmin) {
+        if (window.GreachDB.activateAdminClassroomSession) {
+          await window.GreachDB.activateAdminClassroomSession();
+        }
         document.getElementById('securityGateModal').classList.remove('active');
-        if (pill) pill.innerHTML = '👑 <strong>Lead Instructor</strong>';
+        const pill = document.getElementById('studentDisplayName');
+        if (pill) pill.innerHTML = '👑 <strong>Lead Instructor (Super Admin)</strong>';
+        return true;
+      }
+      showGateError('Admin verification required. Sign in through the Admin Console with TOTP MFA first to enter without a classroom password.');
+      return false;
+    }
+
+    async function checkPyAccessAuth() {
+      const pill = document.getElementById('studentDisplayName');
+      const verifiedAdmin = window.GreachDB && window.GreachDB.getVerifiedAdminClassroomSession
+        ? await window.GreachDB.getVerifiedAdminClassroomSession()
+        : null;
+      if (verifiedAdmin) {
+        document.getElementById('securityGateModal').classList.remove('active');
+        if (pill) pill.innerHTML = '👑 <strong>Lead Instructor (Super Admin)</strong>';
         return;
       }
-      if (!session || !session.verified) {
+
+      const verifiedStudent = window.GreachDB && window.GreachDB.getVerifiedStudentClassroomSession
+        ? await window.GreachDB.getVerifiedStudentClassroomSession()
+        : null;
+      if (!verifiedStudent || !verifiedStudent.student) {
+        localStorage.removeItem('greach_student_session');
+        localStorage.removeItem('greach_active_user_session_v2');
+        localStorage.removeItem('excel_instructor_session_active_v1');
+        localStorage.removeItem('greach_instructor_login');
         showGateModal('Please enter your unique access code to unlock the <strong>Python for Beginners</strong> Coding Studio.');
+        return;
+      }
+
+      const student = verifiedStudent.student;
+      const session = {
+        role: 'student',
+        id: student.id,
+        name: student.name,
+        email: student.email,
+        course: student.course,
+        courseKey: student.courseKey,
+        cohort: student.cohort,
+        accessType: student.accessType,
+        expiresAt: verifiedStudent.expiresAt,
+        verified: true
+      };
+      localStorage.setItem('greach_student_session', JSON.stringify(session));
+      localStorage.setItem('greach_active_user_session_v2', JSON.stringify(session));
+      localStorage.removeItem('excel_instructor_session_active_v1');
+      localStorage.removeItem('greach_instructor_login');
+
+      if (window.GreachDB && window.GreachDB.isClassroomOpen && !window.GreachDB.isClassroomOpen('python')) {
+        const sched = window.GreachDB.isClassroomInScheduledHours ? window.GreachDB.isClassroomInScheduledHours('python') : null;
+        showGateModal('This classroom is currently offline.' + (sched ? ' Scheduled hours: ' + escapeStudioHtml(sched.scheduleText) : ''));
         return;
       }
       if (window.GreachDB && window.GreachDB.canAccessCourse) {
         const access = window.GreachDB.canAccessCourse(session, 'python');
         if (!access.allowed) {
-          showGateModal(`Your pass is registered for <strong>"${session.course}"</strong>.<br><br>This studio is dedicated to <strong>Python for Beginners</strong> or the Complete Analytics Suite.`);
+          showGateModal(`Your pass is registered for <strong>"${escapeStudioHtml(session.course)}"</strong>.<br><br>This studio is dedicated to <strong>Python for Beginners</strong> or the Complete Analytics Suite.`);
           return;
         }
       }
-      if (pill) pill.innerHTML = `🎓 <strong>${session.name || 'Verified Student'}</strong>`;
+      document.getElementById('securityGateModal').classList.remove('active');
+      if (pill) pill.innerHTML = `🎓 <strong>${escapeStudioHtml(session.name || 'Verified Student')}</strong>`;
     }
 
     function showGateModal(msg) {
@@ -431,10 +489,10 @@ print("Average Sale: NGN", avg_sales)</textarea>
     }
 
     async function verifyPyCode() {
+      showGateError('');
       const code = (document.getElementById('gatePyAccessCode')?.value || '').trim();
-      if (!code) return alert('Please enter an access code.');
-      if (['greachimpact', 'admin', 'instructor'].includes(code.toLowerCase())) {
-        enterPyAsAdmin();
+      if (!code) {
+        showGateError('Please enter your Python access code.');
         return;
       }
       if (window.GreachLoader) window.GreachLoader.show('Verifying Python Studio Access...');
@@ -443,19 +501,33 @@ print("Average Sale: NGN", avg_sales)</textarea>
           const res = await window.GreachDB.verifyAccessCodeAny(code);
           if (res && res.valid) {
             const s = res.student || {};
-            const session = { role: res.isInstructor ? 'instructor' : 'student', id: s.id || 'STU-PYT-VERIFIED', name: s.name || 'Verified Student', email: s.email || '', course: s.course || 'Python for Beginners', courseKey: window.GreachDB.normalizeCourseKey(s.courseKey || s.course || 'python'), cohort: s.cohort || 'Batch 1', verified: true, loginTime: new Date().toISOString() };
+            const isSessionPass = res.isSessionPass === true;
+            const session = {
+              role: 'student',
+              isSessionPass,
+              id: s.id || 'STU-PYT-VERIFIED',
+              name: s.name || 'Verified Student',
+              email: s.email || '',
+              course: s.course || 'Python for Beginners',
+              courseKey: window.GreachDB.normalizeCourseKey(s.courseKey || s.course || 'python'),
+              cohort: s.cohort || 'Batch 1',
+              accessType: s.accessType || (isSessionPass ? 'session_pass' : 'access_code'),
+              verified: true,
+              loginTime: new Date().toISOString()
+            };
             localStorage.setItem('greach_student_session', JSON.stringify(session));
             localStorage.setItem('greach_active_user_session_v2', JSON.stringify(session));
+            localStorage.removeItem('excel_instructor_session_active_v1');
+            localStorage.removeItem('greach_instructor_login');
             if (window.GreachDB.recordStudentLogin) window.GreachDB.recordStudentLogin(session, { classroomKey: 'python' });
-            document.getElementById('securityGateModal').classList.remove('active');
-            checkPyAccessAuth();
+            await checkPyAccessAuth();
             return;
           }
         }
       } finally {
         if (window.GreachLoader) window.GreachLoader.hide();
       }
-      alert('Invalid or inactive access code for Python for Beginners.');
+      showGateError('Invalid, expired, or inactive access code for Python for Beginners.');
     }
 
     function initPresenceHeartbeat() {

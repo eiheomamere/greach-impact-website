@@ -9,12 +9,12 @@
     <meta property="og:title" content="Excel Dashboard for Beginners | Greach Impact" />
     <meta property="og:description" content="Learn how to turn raw Excel data into interactive, professional dashboards. No experience needed—start from the basics." />
     <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://greachimpact.vercel.app/excel-dashboard-beginners.html" />
-    <meta property="og:image" content="https://greachimpact.vercel.app/images/Greach%20Impact%20Logo%20(2).jpg" />
+    <meta property="og:url" content="https://greach-impact-website.vercel.app/excel-dashboard-beginners.html" />
+    <meta property="og:image" content="https://greach-impact-website.vercel.app/images/Greach%20Impact%20Logo%20(2).jpg" />
     <meta name="twitter:card" content="summary" />
     <meta name="twitter:title" content="Excel Dashboard for Beginners | Greach Impact" />
     <meta name="twitter:description" content="Learn how to turn raw Excel data into interactive, professional dashboards. No experience needed—start from the basics." />
-    <link rel="canonical" href="https://greachimpact.vercel.app/excel-dashboard-beginners.html" />
+    <link rel="canonical" href="https://greach-impact-website.vercel.app/excel-dashboard-beginners.html" />
     
     <link rel="icon" href="images/Greach Impact Logo (2).jpg" type="image/jpeg" />
     <link rel="dns-prefetch" href="https://cdnjs.cloudflare.com">
@@ -430,8 +430,8 @@
       "@type": "Course",
       "name": "Excel Dashboard for Beginners",
       "description": "Learn how to turn raw Excel data into interactive, professional dashboards. No experience needed—start from the basics.",
-      "provider": {"@type":"Organization","name":"Greach Impact","url":"https://greachimpact.vercel.app/"},
-      "url": "https://greachimpact.vercel.app/excel-dashboard-beginners.html",
+      "provider": {"@type":"Organization","name":"Greach Impact","url":"https://greach-impact-website.vercel.app/"},
+      "url": "https://greach-impact-website.vercel.app/excel-dashboard-beginners.html",
       "startDate": "2026-09-28",
       "endDate": "2026-10-24",
       "duration": "P4W"
@@ -467,7 +467,7 @@
                 <span style="background: rgba(255,255,255,0.1); padding: 3px 12px; border-radius: 50px; font-size: 0.8rem;">
                     ⏰ <span id="bannerCountdown">loading...</span>
                 </span>
-                <a href="registration.html" target="_blank" style="background: #F59E0B; color: var(--navy); padding: 6px 20px; border-radius: 50px; text-decoration: none; font-weight: 700; font-size: 0.85rem;">
+                <a href="registration.html" target="_blank" style="background: #F59E0B; color: var(--navy); padding: 6px 20px; border-radius: 50px; text-decoration: none; font-weight: 700; font-size: 0.85rem;" rel="noopener noreferrer">
                     <i class="fas fa-arrow-right"></i> Register Now
                 </a>
             </div>
@@ -509,7 +509,7 @@
                     <span class="early" style="background:#ea580c; color:white; font-size:0.85rem; padding:4px 14px; border-radius:50px;">50% OFF · Executive Discount</span>
                 </div>
             <div class="hero-buttons">
-                <a href="registration.html" target="_blank" class="btn-primary btn-enroll">
+                <a href="registration.html" target="_blank" class="btn-primary btn-enroll" rel="noopener noreferrer">
                     <i class="fas fa-user-plus"></i> Register Now
                 </a>
                 <a href="#curriculum" class="btn-primary" style="background: transparent; color: white; border: 2px solid var(--teal);">
@@ -727,7 +727,7 @@
             <h2>Ready to Build Your First Excel Dashboard?</h2>
             <p>Learn how to present data like a pro and make your reports stand out.</p>
             <div style="display: flex; flex-wrap: wrap; gap: 15px; justify-content: center;">
-                <a href="registration.html" target="_blank" class="btn-primary btn-enroll" style="font-size: 1.1rem; padding: 16px 50px; color: white;">
+                <a href="registration.html" target="_blank" class="btn-primary btn-enroll" style="font-size: 1.1rem; padding: 16px 50px; color: white;" rel="noopener noreferrer">
                     <i class="fas fa-user-plus"></i> Register Now – ₦4,000 Executive Offer
                 </a>
                 <a href="training.html" class="btn-primary" style="background: var(--teal); color: var(--navy); font-size: 1.1rem; padding: 16px 50px; box-shadow: none;">
@@ -782,25 +782,7 @@
                 element.classList.add('open');
             }
         }
-
-        function updateBannerCountdown() {
-            const countdownEl = document.getElementById('bannerCountdown');
-            if (!countdownEl) return;
-            const targetDate = new Date('September 28, 2026 19:30:00 GMT+0100').getTime();
-            const now = new Date().getTime();
-            const distance = targetDate - now;
-            if (distance < 0) {
-                countdownEl.textContent = 'Registration open';
-                return;
-            }
-            const days = Math.floor(distance / (1000 * 60 * 60 * 24));
-            const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
-            const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
-            const seconds = Math.floor((distance % (1000 * 60)) / 1000);
-            countdownEl.textContent = `${days}d ${hours}h ${minutes}m ${seconds}s`;
-        }
-        updateBannerCountdown();
-        setInterval(updateBannerCountdown, 1000);
+        // Live banner countdown is dynamically synced from Course Schedules by js/greach-sync.js
     </script>
   <script src="js/greach-db.js"></script>
   <script src="js/greach-sync.js"></script>

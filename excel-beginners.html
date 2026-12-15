@@ -9,12 +9,12 @@
     <meta property="og:title" content="Excel for Beginners | Greach Impact" />
     <meta property="og:description" content="Learn Excel from scratch with practical live classes, assignments, recordings and a certificate of completion." />
     <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://greachimpact.vercel.app/excel-beginners.html" />
-    <meta property="og:image" content="https://greachimpact.vercel.app/images/Greach%20Impact%20Logo%20(2).jpg" />
+    <meta property="og:url" content="https://greach-impact-website.vercel.app/excel-beginners.html" />
+    <meta property="og:image" content="https://greach-impact-website.vercel.app/images/Greach%20Impact%20Logo%20(2).jpg" />
     <meta name="twitter:card" content="summary" />
     <meta name="twitter:title" content="Excel for Beginners | Greach Impact" />
     <meta name="twitter:description" content="Learn Excel from scratch with practical live classes, assignments, recordings and a certificate of completion." />
-    <link rel="canonical" href="https://greachimpact.vercel.app/excel-beginners.html" />
+    <link rel="canonical" href="https://greach-impact-website.vercel.app/excel-beginners.html" />
     
     <link rel="icon" href="images/Greach Impact Logo (2).jpg" type="image/jpeg" />
     <link rel="dns-prefetch" href="https://cdnjs.cloudflare.com">
@@ -477,8 +477,8 @@
       "@type": "Course",
       "name": "Excel for Beginners",
       "description": "Learn Excel from scratch through practical live classes, assignments, recordings and a certificate of completion.",
-      "provider": {"@type":"Organization","name":"Greach Impact","url":"https://greachimpact.vercel.app/"},
-      "url": "https://greachimpact.vercel.app/excel-beginners.html",
+      "provider": {"@type":"Organization","name":"Greach Impact","url":"https://greach-impact-website.vercel.app/"},
+      "url": "https://greach-impact-website.vercel.app/excel-beginners.html",
       "startDate": "2026-07-24",
       "endDate": "2026-08-15",
       "duration": "P4W"
@@ -514,7 +514,7 @@
                 <span style="background: rgba(255,255,255,0.1); padding: 3px 12px; border-radius: 50px; font-size: 0.8rem;">
                     ⏰ <span id="bannerCountdown">loading...</span>
                 </span>
-                <a href="registration.html" target="_blank" style="background: var(--teal); color: var(--navy); padding: 6px 20px; border-radius: 50px; text-decoration: none; font-weight: 700; font-size: 0.85rem;">
+                <a href="registration.html" target="_blank" style="background: var(--teal); color: var(--navy); padding: 6px 20px; border-radius: 50px; text-decoration: none; font-weight: 700; font-size: 0.85rem;" rel="noopener noreferrer">
                     <i class="fas fa-arrow-right"></i> Register Now
                 </a>
             </div>
@@ -558,7 +558,7 @@
                     <span class="early" style="background:#ea580c; color:white; font-size:0.85rem; padding:4px 14px; border-radius:50px;">70% OFF · Discount Price</span>
                 </div>
             <div class="hero-buttons">
-                <a href="registration.html" target="_blank" class="btn-primary btn-enroll">
+                <a href="registration.html" target="_blank" class="btn-primary btn-enroll" rel="noopener noreferrer">
                     <i class="fas fa-user-plus"></i> Register Now
                 </a>
                 <a href="#curriculum" class="btn-primary" style="background: transparent; color: white; border: 2px solid var(--teal);">
@@ -795,7 +795,7 @@
             <h2>Start Your Excel Journey Today</h2>
             <p>Don't let Excel intimidate you. Start with the basics, learn step by step, and build a skill you can use for years to come.</p>
             <div style="display: flex; flex-wrap: wrap; gap: 15px; justify-content: center;">
-                <a href="registration.html" target="_blank" class="btn-primary btn-enroll" style="font-size: 1.1rem; padding: 16px 50px; color: white;">
+                <a href="registration.html" target="_blank" class="btn-primary btn-enroll" style="font-size: 1.1rem; padding: 16px 50px; color: white;" rel="noopener noreferrer">
                     <i class="fas fa-user-plus"></i> Register Now – ₦3,000 Special Discount
                 </a>
                 <a href="training.html" class="btn-primary" style="background: var(--teal); color: var(--navy); font-size: 1.1rem; padding: 16px 50px; box-shadow: none;">
@@ -834,26 +834,7 @@
                 });
             });
         }
-
-        // Banner Countdown
-        function updateBannerCountdown() {
-            const countdownEl = document.getElementById('bannerCountdown');
-            if (!countdownEl) return;
-            const targetDate = new Date('August 15, 2026 19:30:00 GMT+0100').getTime();
-            const now = new Date().getTime();
-            const distance = targetDate - now;
-            if (distance < 0) {
-                countdownEl.textContent = 'Batch in progress';
-                return;
-            }
-            const days = Math.floor(distance / (1000 * 60 * 60 * 24));
-            const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
-            const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
-            const seconds = Math.floor((distance % (1000 * 60)) / 1000);
-            countdownEl.textContent = `${days}d ${hours}h ${minutes}m ${seconds}s`;
-        }
-        updateBannerCountdown();
-        setInterval(updateBannerCountdown, 1000);
+        // Live banner countdown is dynamically synced from Course Schedules by js/greach-sync.js
 
         // FAQ Toggle
         function toggleFAQ(element) {

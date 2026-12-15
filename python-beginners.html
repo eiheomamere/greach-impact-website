@@ -3,58 +3,130 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Python for Beginners – Greach Impact Academy</title>
-  <meta name="description" content="Learn Python programming from scratch for data analytics and automation with Greach Impact. Master variables, loops, functions, Pandas, NumPy, and real-world projects." />
+  <title>Python for Beginners | Greach Impact Academy</title>
+  <meta name="description" content="Learn Python programming from scratch for data analytics and automation with Greach Impact. Master syntax, loops, functions, Pandas, and real-world projects in 4 weeks." />
+  <meta name="theme-color" content="#0A0A5E" />
+  <meta property="og:title" content="Python for Beginners | Greach Impact Academy" />
+  <meta property="og:description" content="Zero-to-coder 4-week Python course covering fundamentals, functions, Pandas data analysis, and workflow automation with live interactive coding lab." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://greach-impact-website.vercel.app/python-beginners.html" />
+  <meta property="og:image" content="https://greach-impact-website.vercel.app/images/Greach%20Impact%20Logo%20(2).jpg" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Python for Beginners | Greach Impact Academy" />
+  <meta name="twitter:description" content="Start coding in Python from scratch — variables, loops, functions, Pandas, and automated reporting." />
+  <link rel="canonical" href="https://greach-impact-website.vercel.app/python-beginners.html" />
   <link rel="icon" href="images/Greach Impact Logo (2).jpg" type="image/jpeg" />
+  <link rel="dns-prefetch" href="https://cdnjs.cloudflare.com" />
+  <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" />
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Outfit:wght@600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/greach-theme.css" />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Course",
+    "name": "Python for Beginners",
+    "description": "4-week beginner-friendly Python programming course covering syntax, loops, functions, Pandas data cleaning, visualization, and automated sales pipelines.",
+    "url": "https://greach-impact-website.vercel.app/python-beginners.html",
+    "provider": {
+      "@type": "Organization",
+      "name": "Greach Impact Academy",
+      "sameAs": "https://greach-impact-website.vercel.app/"
+    },
+    "offers": {
+      "@type": "Offer",
+      "price": "5000",
+      "priceCurrency": "NGN",
+      "availability": "https://schema.org/InStock"
+    }
+  }
+  </script>
+
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    body { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; color: #0f172a; background: #ffffff; line-height: 1.7; }
+    body { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; color: var(--gi-ink, #0f172a); background: var(--gi-white, #ffffff); line-height: 1.75; }
     h1, h2, h3, h4 { font-family: 'Outfit', 'Plus Jakarta Sans', sans-serif; }
-    .container { max-width: 1180px; margin: 0 auto; padding: 0 20px; }
-    header { background: #0A0A5E; padding: 14px 0; position: sticky; top: 0; z-index: 1000; }
-    .header-flex { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
-    .logo { display: flex; align-items: center; gap: 10px; color: #fff; text-decoration: none; font-size: 1.45rem; font-weight: 800; }
-    .logo img { height: 42px; border-radius: 6px; }
+    .container { max-width: 1140px; margin: 0 auto; padding: 0 20px; }
+
+    header { background: #0A0A5E; padding: 14px 0; position: sticky; top: 0; z-index: 1000; box-shadow: 0 4px 20px rgba(10,10,94,0.22); }
+    .header-flex { display: flex; justify-content: space-between; align-items: center; gap: 14px; }
+    .logo { display: flex; align-items: center; gap: 10px; color: #fff; text-decoration: none; font-size: 1.4rem; font-weight: 800; }
+    .logo img { height: 40px; border-radius: 6px; }
     .logo .teal { color: #64C7D4; }
-    nav { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    nav a { color: #fff; text-decoration: none; font-weight: 600; font-size: 0.9rem; padding: 5px 11px; }
+
+    nav { display: flex; align-items: center; gap: 8px; }
+    nav a { color: #fff; text-decoration: none; font-weight: 600; font-size: 0.9rem; padding: 6px 12px; border-radius: 8px; transition: color 0.2s; }
     nav a:hover, nav a.active-link { color: #64C7D4; }
-    .course-hero { background: linear-gradient(135deg, #071925 0%, #0A0A5E 55%, #0f766e 100%); color: white; padding: 72px 0 60px; text-align: center; }
-    .course-hero .badge { display: inline-block; background: #0d9488; color: #fff; padding: 6px 18px; border-radius: 50px; font-size: 0.78rem; font-weight: 800; text-transform: uppercase; margin-bottom: 14px; }
-    .course-hero h1 { font-size: clamp(2rem, 4.5vw, 3.2rem); margin-bottom: 14px; }
+    .nav-studio-btn { background: #0E9AA7; color: #ffffff !important; padding: 7px 16px !important; border-radius: 50px !important; font-weight: 700; display: inline-flex; align-items: center; gap: 6px; }
+    .theme-toggle { background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.22); color: #fff; width: 38px; height: 38px; border-radius: 50%; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+
+    .hamburger { display: none; flex-direction: column; gap: 5px; background: transparent; border: none; cursor: pointer; padding: 6px; }
+    .hamburger span { display: block; width: 24px; height: 2.5px; background: #ffffff; border-radius: 2px; transition: transform 0.25s, opacity 0.25s; }
+    @media (max-width: 820px) {
+      .hamburger { display: flex; }
+      nav { display: none; position: absolute; top: 100%; left: 0; right: 0; background: #0A0A5E; flex-direction: column; padding: 16px 20px 22px; gap: 10px; border-top: 1px solid rgba(255,255,255,0.12); box-shadow: 0 12px 30px rgba(0,0,0,0.3); }
+      nav.open { display: flex; }
+      nav a { width: 100%; text-align: center; }
+    }
+
+    .course-hero { background: linear-gradient(135deg, #061A2E 0%, #0A0A5E 55%, #0F4C5C 100%); color: #ffffff; padding: 72px 0 60px; text-align: center; }
+    .course-hero .badge { display: inline-block; background: rgba(100,199,212,0.18); border: 1px solid rgba(100,199,212,0.45); color: #64C7D4; padding: 6px 18px; border-radius: 50px; font-size: 0.78rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 14px; }
+    .course-hero h1 { font-size: clamp(2rem, 4.5vw, 3.15rem); margin-bottom: 14px; color: #ffffff; }
     .course-hero h1 span { color: #64C7D4; }
-    .course-hero p { max-width: 700px; margin: 0 auto 24px; color: #e2e8f0; font-size: 1.05rem; }
-    .price-tag { display: inline-flex; align-items: center; gap: 12px; background: #ffffff; color: #0A0A5E; padding: 10px 24px; border-radius: 50px; margin-bottom: 24px; flex-wrap: wrap; justify-content: center; }
+    .course-hero p { max-width: 700px; margin: 0 auto 24px; color: #cbd5e1; font-size: 1.05rem; }
+    .price-tag { display: inline-flex; align-items: center; gap: 12px; background: var(--gi-surface, #ffffff); color: var(--gi-ink, #0A0A5E); border: 1px solid var(--gi-border, #e2e8f0); padding: 10px 24px; border-radius: 50px; margin-bottom: 24px; flex-wrap: wrap; justify-content: center; }
     .hero-buttons { display: flex; justify-content: center; gap: 14px; flex-wrap: wrap; }
-    .btn-primary { display: inline-flex; align-items: center; gap: 8px; background: #64C7D4; color: #0A0A5E; padding: 14px 32px; border-radius: 50px; font-weight: 800; text-decoration: none; }
-    .details-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; padding: 50px 0; }
-    .detail-card { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 14px; padding: 24px; text-align: center; }
-    .detail-card i { font-size: 1.8rem; color: #0d9488; margin-bottom: 10px; }
-    .detail-card h4 { font-size: 0.9rem; color: #64748b; text-transform: uppercase; margin-bottom: 6px; }
-    .curriculum { padding: 64px 0; background: #f8fafc; }
-    .section-title { text-align: center; font-size: clamp(1.7rem, 3vw, 2.3rem); margin-bottom: 10px; }
-    .section-title span { color: #0e9aa7; }
-    .section-sub { text-align: center; color: #475569; max-width: 680px; margin: 0 auto 36px; }
-    .curriculum-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 22px; }
-    .week-card { background: #fff; border: 1px solid #e2e8f0; border-top: 4px solid #0d9488; border-radius: 14px; padding: 24px; }
-    .week-card h4 { font-size: 1.05rem; color: #0A0A5E; margin-bottom: 12px; }
-    .week-card ul { list-style: none; display: flex; flex-direction: column; gap: 8px; font-size: 0.9rem; color: #334155; }
-    .week-card i { color: #0d9488; margin-right: 6px; }
-    .cta-banner { background: linear-gradient(135deg, #071925 0%, #0A0A5E 55%, #0f766e 100%); color: white; text-align: center; padding: 60px 20px; }
-    footer { background: #0A0A5E; color: #94a3b8; text-align: center; padding: 34px 20px; border-top: 1px solid rgba(255,255,255,0.08); }
-    footer a { color: #64C7D4; text-decoration: none; }
+    .btn-primary { display: inline-flex; align-items: center; gap: 8px; background: #64C7D4; color: #0A0A5E; padding: 14px 30px; border-radius: 50px; font-weight: 800; text-decoration: none; transition: transform 0.2s; }
+    .btn-primary:hover { transform: translateY(-2px); }
+    .btn-outline-hero { display: inline-flex; align-items: center; gap: 8px; background: transparent; color: #ffffff; border: 2px solid #64C7D4; padding: 12px 26px; border-radius: 50px; font-weight: 700; text-decoration: none; }
+
+    .details-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; padding: 52px 0; }
+    .detail-card { background: var(--gi-surface, #f8fafc); border: 1px solid var(--gi-border, #e2e8f0); border-radius: 14px; padding: 24px; text-align: center; }
+    .detail-card i { font-size: 1.75rem; color: var(--gi-teal, #0E9AA7); margin-bottom: 10px; }
+    .detail-card h4 { font-size: 0.85rem; color: var(--gi-subtle, #64748b); text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 6px; }
+    .detail-card p { color: var(--gi-ink, #0f172a); font-size: 0.94rem; }
+
+    .section-pad { padding: 64px 0; }
+    .surface-bg { background: var(--gi-surface, #f8fafc); }
+    .section-title { text-align: center; font-size: clamp(1.7rem, 3vw, 2.3rem); margin-bottom: 10px; color: var(--gi-ink, #0A0A5E); }
+    .section-title span { color: var(--gi-teal, #0E9AA7); }
+    .section-sub { text-align: center; color: var(--gi-muted, #475569); max-width: 680px; margin: 0 auto 36px; }
+
+    .audience-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 18px; }
+    .feature-card { background: var(--gi-white, #ffffff); border: 1px solid var(--gi-border, #e2e8f0); border-radius: 14px; padding: 22px; }
+    .feature-card i { color: var(--gi-teal, #0E9AA7); font-size: 1.4rem; margin-bottom: 10px; }
+    .feature-card h3 { font-size: 1.02rem; color: var(--gi-ink, #0A0A5E); margin-bottom: 6px; }
+    .feature-card p { font-size: 0.88rem; color: var(--gi-muted, #475569); }
+
+    .curriculum-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 22px; }
+    .week-card { background: var(--gi-white, #ffffff); border: 1px solid var(--gi-border, #e2e8f0); border-top: 4px solid var(--gi-teal, #0E9AA7); border-radius: 14px; padding: 24px; }
+    .week-card h4 { font-size: 1.05rem; color: var(--gi-ink, #0A0A5E); margin-bottom: 12px; }
+    .week-card ul { list-style: none; display: flex; flex-direction: column; gap: 8px; font-size: 0.9rem; color: var(--gi-muted, #334155); }
+    .week-card i { color: var(--gi-teal, #0E9AA7); margin-right: 6px; }
+    .week-card code { background: var(--gi-surface, #f1f5f9); padding: 1px 6px; border-radius: 4px; font-size: 0.84rem; }
+
+    .faq-list { max-width: 820px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
+    .faq-item { background: var(--gi-white, #ffffff); border: 1px solid var(--gi-border, #e2e8f0); border-radius: 12px; overflow: hidden; }
+    .faq-btn { width: 100%; background: transparent; border: none; padding: 16px 20px; display: flex; justify-content: space-between; align-items: center; text-align: left; font-weight: 700; font-size: 0.96rem; color: var(--gi-ink, #0f172a); cursor: pointer; }
+    .faq-btn i { color: var(--gi-teal, #0E9AA7); transition: transform 0.2s; }
+    .faq-btn[aria-expanded="true"] i { transform: rotate(180deg); }
+    .faq-body { display: none; padding: 0 20px 16px; font-size: 0.9rem; color: var(--gi-muted, #475569); border-top: 1px solid var(--gi-border, #e2e8f0); padding-top: 12px; }
+    .faq-body.open { display: block; }
+
+    .cta-banner { background: linear-gradient(135deg, #061A2E 0%, #0A0A5E 60%, #0F4C5C 100%); color: #ffffff; text-align: center; padding: 64px 20px; }
+    footer { background: #0A0A5E; color: #cbd5e1; text-align: center; padding: 36px 20px; border-top: 1px solid rgba(255,255,255,0.08); }
+    footer a { color: #64C7D4; text-decoration: none; font-weight: 600; }
+    .footer-socials { display: flex; justify-content: center; gap: 18px; margin-top: 14px; font-size: 1.2rem; }
   </style>
 </head>
 <body>
   <div class="sticky-banner">
     <div class="banner-flex" style="max-width:1200px; margin:0 auto; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
       <span>
-        <i class="fas fa-fire" style="margin-right:8px;"></i>
+        <i class="fas fa-fire" style="margin-right:8px; color:#64C7D4;"></i>
         <strong>Python for Beginners</strong>
         <span style="opacity:0.9; margin:0 8px;">|</span>
         <span style="opacity:0.95;">Loading schedule...</span>
@@ -72,29 +144,33 @@
         <img src="images/Greach Impact Logo (2).jpg" alt="Greach Impact Logo" decoding="async" />
         <span>Greach<span class="teal">Impact</span></span>
       </a>
-      <nav>
+      <button class="hamburger" id="hamburger" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="navMenu">
+        <span></span><span></span><span></span>
+      </button>
+      <nav id="navMenu">
         <a href="index.html">Home</a>
         <a href="training.html" class="active-link">Training</a>
         <a href="portfolio.html">Portfolio</a>
         <a href="blog.html">Blog</a>
-        <a href="classroom/Python_Master_Course_Hub.html" style="background:#0d9488; color:white !important; padding:6px 16px; border-radius:50px; font-weight:700;"><i class="fab fa-python"></i> Enter Studio</a>
+        <a href="classroom/Python_Master_Course_Hub.html" class="nav-studio-btn"><i class="fab fa-python"></i> Enter Studio</a>
+        <button class="theme-toggle" id="themeToggleBtn" type="button" aria-label="Toggle dark mode"><i class="fas fa-moon"></i></button>
       </nav>
     </div>
   </header>
 
   <section class="course-hero">
     <div class="container">
-      <span class="badge"><i class="fab fa-python"></i> New Course · Enrolling Now</span>
+      <span class="badge"><i class="fab fa-python"></i> Founding Cohort · Enrolling Now</span>
       <h1>Python for <span>Beginners</span></h1>
       <p>Learn Python programming from absolute scratch — no prior coding experience needed. Master syntax, loops, functions, Pandas data analysis, visualization, and real Excel/CSV automation.</p>
       <div class="price-tag">
-        <del style="color:#94a3b8; font-size:1.15rem; text-decoration:line-through;">₦25,000</del>
-        <span style="color:#0A0A5E; font-weight:900; font-size:2.1rem;">₦5,000</span>
-        <span class="early" style="background:rgba(14,154,167,0.12); color:#0e9aa7; font-size:0.85rem; padding:4px 14px; border-radius:50px; font-weight:700;">80% OFF · Special Offer</span>
+        <del style="color:var(--gi-subtle,#94a3b8); font-size:1.15rem; text-decoration:line-through;">₦25,000</del>
+        <span class="gi-price-figure" style="color:var(--gi-ink,#0A0A5E); font-weight:900; font-size:2.1rem;">₦5,000</span>
+        <span class="early" style="background:rgba(14,154,167,0.12); color:var(--gi-teal,#0e9aa7); font-size:0.85rem; padding:4px 14px; border-radius:50px; font-weight:700;">80% OFF · Special Offer</span>
       </div>
       <div class="hero-buttons">
         <a href="registration.html?course=python" class="btn-primary btn-enroll"><i class="fas fa-user-plus"></i> Register Now – ₦5,000</a>
-        <a href="#curriculum" class="btn-primary" style="background:transparent; color:white; border:2px solid #64C7D4;"><i class="fas fa-arrow-down"></i> View Curriculum</a>
+        <a href="#curriculum" class="btn-outline-hero"><i class="fas fa-arrow-down"></i> View Curriculum</a>
       </div>
     </div>
   </section>
@@ -110,13 +186,37 @@
     </div>
   </section>
 
-  <section class="curriculum" id="curriculum">
+  <section class="section-pad">
+    <div class="container">
+      <h2 class="section-title">Who This Course Is <span>For</span></h2>
+      <p class="section-sub">Designed from day one for absolute beginners who want real job-ready automation and data skills.</p>
+      <div class="audience-grid">
+        <div class="feature-card">
+          <i class="fas fa-laptop-code"></i>
+          <h3>Complete Coding Beginners</h3>
+          <p>Never written a line of code before? Start cleanly in our browser Python studio without frustrating install headaches.</p>
+        </div>
+        <div class="feature-card">
+          <i class="fas fa-file-excel"></i>
+          <h3>Excel Users Ready to Automate</h3>
+          <p>Replace hours of repetitive weekly spreadsheet cleaning with 15-line Pandas scripts that run in milliseconds.</p>
+        </div>
+        <div class="feature-card">
+          <i class="fas fa-rocket"></i>
+          <h3>Future Data &amp; AI Professionals</h3>
+          <p>Build the foundational Python fluency required for Data Analytics, Data Science, and AI workflows.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-pad surface-bg" id="curriculum">
     <div class="container">
       <h2 class="section-title">4-Week <span>Curriculum</span></h2>
       <p class="section-sub">Go from writing your first line of code to automating business reports and analyzing datasets with Pandas.</p>
       <div class="curriculum-grid">
         <div class="week-card">
-          <h4>🐍 Week 1: Python Foundations</h4>
+          <h4>Week 1: Python Foundations</h4>
           <ul>
             <li><i class="fas fa-check-circle"></i> Setup, Syntax, Variables &amp; Data Types</li>
             <li><i class="fas fa-check-circle"></i> String Cleaning &amp; Modern f-Strings</li>
@@ -125,16 +225,16 @@
           </ul>
         </div>
         <div class="week-card">
-          <h4>🔁 Week 2: Loops, Lists &amp; Functions</h4>
+          <h4>Week 2: Loops, Lists &amp; Functions</h4>
           <ul>
-            <li><i class="fas fa-check-circle"></i> Conditionals (`if / elif / else`)</li>
-            <li><i class="fas fa-check-circle"></i> `for` / `while` Loops &amp; Comprehensions</li>
+            <li><i class="fas fa-check-circle"></i> Conditionals (<code>if / elif / else</code>)</li>
+            <li><i class="fas fa-check-circle"></i> <code>for</code> / <code>while</code> Loops &amp; Comprehensions</li>
             <li><i class="fas fa-check-circle"></i> Lists, Dictionaries, Sets &amp; Tuples</li>
             <li><i class="fas fa-check-circle"></i> Reusable Functions &amp; Error Handling</li>
           </ul>
         </div>
         <div class="week-card">
-          <h4>📊 Week 3: NumPy &amp; Pandas Data Analysis</h4>
+          <h4>Week 3: NumPy &amp; Pandas Data Analysis</h4>
           <ul>
             <li><i class="fas fa-check-circle"></i> Loading Excel &amp; CSV into DataFrames</li>
             <li><i class="fas fa-check-circle"></i> Cleaning Duplicates &amp; Missing Values</li>
@@ -143,7 +243,7 @@
           </ul>
         </div>
         <div class="week-card">
-          <h4>🚀 Week 4: Visualization &amp; Automation</h4>
+          <h4>Week 4: Visualization &amp; Automation</h4>
           <ul>
             <li><i class="fas fa-check-circle"></i> Charts with Matplotlib &amp; Seaborn</li>
             <li><i class="fas fa-check-circle"></i> Auto-Exporting Clean Excel Reports</li>
@@ -155,17 +255,87 @@
     </div>
   </section>
 
+  <section class="section-pad" id="faq">
+    <div class="container">
+      <h2 class="section-title">Frequently Asked <span>Questions</span></h2>
+      <p class="section-sub">Everything you need to know before joining the cohort.</p>
+      <div class="faq-list">
+        <div class="faq-item">
+          <button class="faq-btn" type="button" aria-expanded="false"><span>Do I need prior coding experience?</span><i class="fas fa-chevron-down"></i></button>
+          <div class="faq-body">Not at all. We start from your very first <code>print()</code> statement and guide you step by step into real data cleaning and automation.</div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-btn" type="button" aria-expanded="false"><span>What computer or software do I need?</span><i class="fas fa-chevron-down"></i></button>
+          <div class="faq-body">Any Windows, Mac, or Chromebook laptop works. You can practice immediately inside our browser-based Python Studio, and we also walk you through installing VS Code &amp; Jupyter locally.</div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-btn" type="button" aria-expanded="false"><span>Will I get recordings and a verified certificate?</span><i class="fas fa-chevron-down"></i></button>
+          <div class="faq-body">Yes! All live sessions are recorded, and graduates earn a verified Greach Impact Academy Certificate after completing their capstone pipeline.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <section class="cta-banner">
     <div class="container">
-      <h2 style="font-size:clamp(1.7rem,3vw,2.3rem); margin-bottom:10px;">Ready to Write Your First Data Automation Script?</h2>
-      <p style="color:#e2e8f0; max-width:600px; margin:0 auto 24px;">Join the Founding Cohort of Python for Beginners — live Zoom coaching, in-browser coding lab, and verified certificate.</p>
-      <a href="registration.html?course=python" class="btn-primary btn-enroll"><i class="fas fa-user-plus"></i> Register Now – ₦5,000</a>
+      <h2 style="font-size:clamp(1.7rem,3vw,2.3rem); margin-bottom:10px; color:#ffffff;">Ready to Write Your First Data Automation Script?</h2>
+      <p style="color:#cbd5e1; max-width:600px; margin:0 auto 24px;">Join the Founding Cohort of Python for Beginners — live Zoom coaching, in-browser coding lab, and verified certificate.</p>
+      <div style="display:flex; justify-content:center; gap:14px; flex-wrap:wrap;">
+        <a href="registration.html?course=python" class="btn-primary btn-enroll"><i class="fas fa-user-plus"></i> Register Now – ₦5,000</a>
+        <a href="https://wa.me/2349072250869?text=Hello%20Greach%20Impact!%20I%20have%20a%20question%20about%20Python%20for%20Beginners." target="_blank" rel="noopener noreferrer" class="btn-outline-hero"><i class="fab fa-whatsapp"></i> Ask on WhatsApp</a>
+      </div>
     </div>
   </section>
 
   <footer>
-    <p>&copy; 2026 <a href="index.html">Greach Impact Academy</a> — Data. Training. Community.</p>
+    <div class="container">
+      <p>&copy; 2026 <a href="index.html">Greach Impact Academy</a> — Data. Training. Community.</p>
+      <div class="footer-socials">
+        <a href="https://www.linkedin.com/in/emmanuel-iheomamere/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"><i class="fa-brands fa-linkedin"></i></a>
+        <a href="https://whatsapp.com/channel/0029Vb7lvfQ4CrflFG0Sce0F" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp Channel"><i class="fab fa-whatsapp"></i></a>
+        <a href="training.html" aria-label="All Training Programs"><i class="fas fa-graduation-cap"></i></a>
+      </div>
+    </div>
   </footer>
+
+  <script>
+    (function() {
+      const savedTheme = localStorage.getItem('theme');
+      if (savedTheme === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
+      const themeBtn = document.getElementById('themeToggleBtn');
+      const syncIcon = () => {
+        if (!themeBtn) return;
+        const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+        themeBtn.innerHTML = isDark ? '<i class="fas fa-sun"></i>' : '<i class="fas fa-moon"></i>';
+      };
+      syncIcon();
+      if (themeBtn) {
+        themeBtn.addEventListener('click', () => {
+          const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+          document.documentElement.setAttribute('data-theme', next);
+          localStorage.setItem('theme', next);
+          syncIcon();
+        });
+      }
+
+      const burger = document.getElementById('hamburger');
+      const nav = document.getElementById('navMenu');
+      if (burger && nav) {
+        burger.addEventListener('click', () => {
+          const open = nav.classList.toggle('open');
+          burger.setAttribute('aria-expanded', String(open));
+        });
+      }
+
+      document.querySelectorAll('.faq-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const expanded = btn.getAttribute('aria-expanded') === 'true';
+          btn.setAttribute('aria-expanded', String(!expanded));
+          if (btn.nextElementSibling) btn.nextElementSibling.classList.toggle('open', !expanded);
+        });
+      });
+    })();
+  </script>
   <script src="js/greach-db.js"></script>
   <script src="js/greach-sync.js"></script>
 </body>

@@ -1,11 +1,15 @@
 // Vercel Serverless API: /api/site-data
 // Universal Central Cloud Data Store with Supabase PostgreSQL Integration
-// Protected: Writes require authenticated Super Administrator session.
+// Supports:
+//   - Public GET: course prices, schedules, impactStats, classroomStates
+//   - Public POST (action: track_visit | track_event): real visitor analytics collection
+//   - Authenticated Student/Admin POST (action: classroom_heartbeat): real multi-device presence
+//   - Verified Super Admin GET (action: analytics_summary | classroom_presence)
+//   - Verified Super Admin POST: update prices, schedules, impactStats, classroomStates
 
 import crypto from 'crypto';
 
 // Strict Environment-Driven Supabase Configuration (Zero Staging-to-Production Fallback)
-// Detects ambiguous or mixed configurations and enforces fail-closed execution
 const hasStagingVars = Object.keys(process.env).some(k => k.startsWith('STAGING_'));
 const isExplicitStaging = process.env.APP_ENV === 'staging' || process.env.STAGING === 'true';
 
@@ -32,8 +36,6 @@ if (isExplicitStaging) {
   if (missingStaging.length > 0) {
     throw new Error(`[STAGING CONFIGURATION FAILURE] Missing required staging variables in api/site-data.js: ${missingStaging.join(', ')}. Fail closed.`);
   }
-
-  // Safety Assertion: Staging URL must never point to production project
   if (process.env.STAGING_SUPABASE_URL.includes('fkltvxhqizqrbvogodxv')) {
     throw new Error('[STAGING CONFIGURATION VIOLATION] STAGING_SUPABASE_URL points to production project fkltvxhqizqrbvogodxv in api/site-data.js. Execution aborted.');
   }
@@ -49,15 +51,81 @@ if (isExplicitStaging) {
   AUTH_SECRET = (process.env.AUTH_SECRET || '').trim();
 }
 
-let inMemorySiteData = null;
 const SUPER_ADMIN_EMAIL = (isExplicitStaging ? process.env.STAGING_ADMIN_EMAIL || '' : process.env.ADMIN_EMAIL || '').toLowerCase().trim();
+
+let inMemorySiteData = null;
+const inMemoryAnalyticsEvents = [];
+const inMemoryPresence = new Map();
+const analyticsRateWindow = new Map();
+
+function isAllowedOrigin(origin) {
+  if (!origin) return true;
+  try {
+    const host = new URL(origin).hostname.toLowerCase();
+    return (
+      host === 'localhost' ||
+      host === '127.0.0.1' ||
+      host === 'greachimpact.com' ||
+      host.endsWith('.greachimpact.com') ||
+      host === 'greach-impact-website.vercel.app' ||
+      (host.startsWith('greach-impact-website-') && host.endsWith('.vercel.app'))
+    );
+  } catch (e) {
+    return false;
+  }
+}
+
+function sanitizeText(val, maxLen = 120) {
+  return String(val == null ? '' : val).replace(/[\u0000-\u001f\u007f<>]/g, '').trim().slice(0, maxLen);
+}
+
+function getClientIp(req) {
+  const fwd = req.headers?.['x-forwarded-for'] || req.headers?.['x-real-ip'] || '';
+  return String(fwd).split(',')[0].trim() || 'unknown';
+}
+
+function checkLightweightRateLimit(ip, limit = 60, windowMs = 60000) {
+  const now = Date.now();
+  const entry = analyticsRateWindow.get(ip) || { count: 0, resetAt: now + windowMs };
+  if (now > entry.resetAt) {
+    entry.count = 1;
+    entry.resetAt = now + windowMs;
+  } else {
+    entry.count += 1;
+  }
+  analyticsRateWindow.set(ip, entry);
+  return entry.count <= limit;
+}
+
+function serviceHeaders(extra = {}) {
+  const key = SUPABASE_SERVICE_ROLE_KEY || SUPABASE_KEY;
+  return {
+    'apikey': key,
+    'Authorization': `Bearer ${key}`,
+    'Content-Type': 'application/json',
+    ...extra
+  };
+}
+
+async function sbFetch(path, options = {}) {
+  if (!SUPABASE_URL || !(SUPABASE_SERVICE_ROLE_KEY || SUPABASE_KEY)) return null;
+  try {
+    return await fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
+      ...options,
+      headers: serviceHeaders(options.headers || {}),
+      signal: options.signal || AbortSignal.timeout(5500)
+    });
+  } catch (err) {
+    console.warn('[SiteData] Supabase fetch warning:', err.message);
+    return null;
+  }
+}
 
 async function verifyLiveSuperAdmin(payload) {
   const isUuid = payload && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(payload.sub || '');
   if (!isUuid || payload.role !== 'super_admin' || payload.mfaVerified !== true || !SUPABASE_SERVICE_ROLE_KEY) {
     return false;
   }
-
   try {
     const response = await fetch(`${SUPABASE_URL}/auth/v1/admin/users/${encodeURIComponent(payload.sub)}`, {
       headers: {
@@ -67,7 +135,6 @@ async function verifyLiveSuperAdmin(payload) {
       signal: AbortSignal.timeout(5000)
     });
     if (!response.ok) return false;
-
     const user = await response.json();
     return user.app_metadata?.role === 'super_admin' &&
       (user.email || '').toLowerCase().trim() === SUPER_ADMIN_EMAIL;
@@ -77,26 +144,16 @@ async function verifyLiveSuperAdmin(payload) {
   }
 }
 
-function parseCookies(cookieHeader) {
-  const list = {};
-  if (!cookieHeader) return list;
-  cookieHeader.split(';').forEach(cookie => {
-    const parts = cookie.split('=');
-    if (parts.length >= 2) {
-      list[parts[0].trim()] = decodeURIComponent(parts.slice(1).join('=').trim());
-    }
-  });
-  return list;
-}
-
 function verifyToken(token, secret) {
   if (!token || !secret) return null;
   const parts = token.split('.');
   if (parts.length !== 2) return null;
   const [dataStr, signature] = parts;
   const expectedSig = crypto.createHmac('sha256', secret).update(dataStr).digest('base64url');
-  if (signature !== expectedSig) return null;
-
+  if (signature.length !== expectedSig.length ||
+      !crypto.timingSafeEqual(Buffer.from(signature), Buffer.from(expectedSig))) {
+    return null;
+  }
   try {
     const payload = JSON.parse(Buffer.from(dataStr, 'base64url').toString('utf8'));
     if (payload.exp && Date.now() > payload.exp) return null;
@@ -106,8 +163,157 @@ function verifyToken(token, secret) {
   }
 }
 
+function extractBearerToken(req) {
+  const headers = req.headers || {};
+  const authHeader = headers['authorization'] || headers['Authorization'] || '';
+  if (typeof authHeader !== 'string' || !/^Bearer\s+/i.test(authHeader)) return '';
+  return authHeader.replace(/^Bearer\s+/i, '').trim();
+}
+
+async function requireSuperAdmin(req, res) {
+  if (!AUTH_SECRET || !SUPABASE_URL || !SUPABASE_SERVICE_ROLE_KEY || !SUPER_ADMIN_EMAIL) {
+    res.status(500).json({ success: false, error: 'Server site-data authorization configuration is unavailable.' });
+    return null;
+  }
+  const hasBodyToken = Boolean(req.body && (req.body.token || req.body.adminToken));
+  const hasQueryToken = Boolean(req.query && (req.query.token || req.query.adminToken));
+  if (hasBodyToken || hasQueryToken) {
+    res.status(401).json({
+      success: false,
+      error: 'Unauthorized: Admin authentication token must be provided exclusively via HTTP Authorization header (Bearer <token>).'
+    });
+    return null;
+  }
+  const token = extractBearerToken(req);
+  if (!token) {
+    res.status(401).json({ success: false, error: 'Unauthorized: Administrative Bearer token required.' });
+    return null;
+  }
+  const payload = verifyToken(token, AUTH_SECRET);
+  if (!payload || !(await verifyLiveSuperAdmin(payload))) {
+    res.status(403).json({ success: false, error: 'Verified Super Administrator authorization with TOTP MFA required.' });
+    return null;
+  }
+  return payload;
+}
+
+async function readSiteConfigMap() {
+  const configMap = {};
+  const cfgRes = await sbFetch('site_config?select=config_key,config_value,updated_at,updated_by');
+  if (cfgRes && cfgRes.ok) {
+    const rows = await cfgRes.json();
+    if (Array.isArray(rows)) {
+      rows.forEach(r => {
+        if (r && r.config_key) configMap[r.config_key] = r.config_value;
+      });
+    }
+  }
+  return configMap;
+}
+
+async function upsertSiteConfig(configKey, configValue, updatedBy) {
+  const res = await sbFetch('site_config', {
+    method: 'POST',
+    headers: { 'Prefer': 'resolution=merge-duplicates' },
+    body: JSON.stringify([{
+      config_key: configKey,
+      config_value: configValue,
+      updated_by: updatedBy || 'Super Admin',
+      updated_at: new Date().toISOString()
+    }])
+  });
+  return Boolean(res && res.ok);
+}
+
+function buildAnalyticsSummaryFromEvents(events, days = 7) {
+  const pageViews = {};
+  const devices = { Desktop: 0, Mobile: 0, Tablet: 0 };
+  const sources = {};
+  const daily = {};
+  const conversions = { enroll: 0, whatsapp: 0, classroom: 0 };
+  const uniqueSet = new Set();
+  const recentVisits = [];
+  let totalViews = 0;
+
+  const sorted = [...events].sort((a, b) => new Date(b.created_at || 0) - new Date(a.created_at || 0));
+
+  sorted.forEach(ev => {
+    const evType = ev.event_type || 'pageview';
+    const dayKey = (ev.created_at || new Date().toISOString()).slice(0, 10);
+    if (ev.visitor_id) uniqueSet.add(ev.visitor_id);
+
+    if (evType === 'conversion') {
+      const k = ev.conversion_kind || 'enroll';
+      if (conversions[k] !== undefined) conversions[k]++;
+      else conversions[k] = 1;
+      return;
+    }
+
+    totalViews++;
+    const pg = ev.page_path || '/';
+    pageViews[pg] = (pageViews[pg] || 0) + 1;
+    const dev = ev.device_type || 'Desktop';
+    devices[dev] = (devices[dev] || 0) + 1;
+    const src = ev.traffic_source || 'Direct';
+    sources[src] = (sources[src] || 0) + 1;
+    daily[dayKey] = (daily[dayKey] || 0) + 1;
+
+    if (recentVisits.length < 25) {
+      recentVisits.push({
+        time: ev.created_at || new Date().toISOString(),
+        page: pg,
+        device: dev,
+        source: src,
+        visitorId: ev.visitor_id || 'anon'
+      });
+    }
+  });
+
+  const dailySeries = [];
+  const today = new Date();
+  for (let i = days - 1; i >= 0; i--) {
+    const d = new Date(today.getTime() - i * 86400000);
+    const key = d.toISOString().slice(0, 10);
+    dailySeries.push({
+      date: key,
+      label: d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }),
+      views: daily[key] || 0
+    });
+  }
+
+  const todayKey = today.toISOString().slice(0, 10);
+  const topPages = Object.entries(pageViews)
+    .map(([page, views]) => ({ page, views }))
+    .sort((a, b) => b.views - a.views)
+    .slice(0, 12);
+  const topSources = Object.entries(sources)
+    .map(([source, count]) => ({ source, count }))
+    .sort((a, b) => b.count - a.count)
+    .slice(0, 8);
+
+  return {
+    totalViews,
+    uniqueVisitors: uniqueSet.size,
+    todayViews: daily[todayKey] || 0,
+    topPages,
+    dailySeries,
+    devices,
+    topSources,
+    conversions,
+    recentVisits,
+    lastUpdated: new Date().toISOString()
+  };
+}
+
 export default async function handler(req, res) {
-  res.setHeader('Access-Control-Allow-Origin', '*');
+  const origin = req.headers.origin;
+  if (origin && isAllowedOrigin(origin)) {
+    res.setHeader('Access-Control-Allow-Origin', origin);
+    res.setHeader('Access-Control-Allow-Credentials', 'true');
+    res.setHeader('Vary', 'Origin');
+  } else if (origin) {
+    return res.status(403).json({ success: false, error: 'Cross-origin request rejected.' });
+  }
   res.setHeader('Access-Control-Allow-Methods', 'GET,POST,OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization, apikey');
 
@@ -115,36 +321,124 @@ export default async function handler(req, res) {
     return res.status(200).end();
   }
 
-  // GET: Return current universal site data (Try Supabase first, fallback to disk/memory)
+  const action = sanitizeText(req.query?.action || req.body?.action || '', 50).toLowerCase();
+
+  // =========================================================================
+  // GET ROUTES
+  // =========================================================================
   if (req.method === 'GET') {
-    // 1. Try querying Supabase course_prices if available
-    try {
-      const sbRes = await fetch(`${SUPABASE_URL}/rest/v1/course_prices?select=*`, {
-        headers: {
-          'apikey': SUPABASE_KEY,
-          'Authorization': `Bearer ${SUPABASE_KEY}`
+    // A. Admin-only Real Cloud Website Analytics Summary
+    if (action === 'analytics_summary') {
+      const adminPayload = await requireSuperAdmin(req, res);
+      if (!adminPayload) return;
+
+      let events = [];
+      let source = 'memory';
+      const sinceIso = new Date(Date.now() - 30 * 86400000).toISOString();
+      const sbRes = await sbFetch(
+        `site_analytics_events?select=event_type,page_path,visitor_id,device_type,traffic_source,conversion_kind,created_at&created_at=gte.${encodeURIComponent(sinceIso)}&order=created_at.desc&limit=2500`
+      );
+      if (sbRes && sbRes.ok) {
+        const rows = await sbRes.json();
+        if (Array.isArray(rows)) {
+          events = rows;
+          source = 'supabase_postgres';
         }
-      });
-      if (sbRes.ok) {
-        const prices = await sbRes.json();
-        if (Array.isArray(prices) && prices.length > 0) {
-          return res.status(200).json({
-            success: true,
-            source: 'supabase_postgres',
-            data: {
-              prices: prices.map(p => ({
-                id: p.course_id,
-                name: p.course_name,
-                originalPrice: p.original_price,
-                promoPrice: p.promo_price,
-                discountPct: p.discount_pct
-              }))
-            }
-          });
+      } else {
+        events = inMemoryAnalyticsEvents;
+      }
+
+      const summary = buildAnalyticsSummaryFromEvents(events, 7);
+      return res.status(200).json({ success: true, source, summary });
+    }
+
+    // B. Admin-only Real Cloud Classroom Presence & States
+    if (action === 'classroom_presence') {
+      const adminPayload = await requireSuperAdmin(req, res);
+      if (!adminPayload) return;
+
+      const configMap = await readSiteConfigMap();
+      const classroomStates = configMap.classroom_states || (inMemorySiteData && inMemorySiteData.classroomStates) || {};
+      const cutoffIso = new Date(Date.now() - 5 * 60 * 1000).toISOString();
+
+      let onlineSessions = [];
+      let source = 'memory';
+      const pRes = await sbFetch(
+        `student_presence?select=*&status=eq.online&last_heartbeat=gte.${encodeURIComponent(cutoffIso)}&order=last_heartbeat.desc&limit=200`
+      );
+      if (pRes && pRes.ok) {
+        const rows = await pRes.json();
+        if (Array.isArray(rows)) {
+          onlineSessions = rows.map(r => ({
+            sessionId: r.session_id,
+            studentId: r.student_id,
+            studentName: r.student_name,
+            studentEmail: r.student_email,
+            course: r.course_name,
+            status: r.status,
+            deviceInfo: r.device_info,
+            loginTime: r.login_time,
+            lastHeartbeat: r.last_heartbeat
+          }));
+          source = 'supabase_postgres';
+        }
+      } else {
+        const cutoffMs = Date.now() - 5 * 60 * 1000;
+        for (const [k, v] of inMemoryPresence.entries()) {
+          if (new Date(v.lastHeartbeat).getTime() >= cutoffMs) onlineSessions.push(v);
+          else inMemoryPresence.delete(k);
         }
       }
-    } catch(err) {
-      // Supabase query error fallback
+
+      return res.status(200).json({
+        success: true,
+        source,
+        classroomStates,
+        onlineSessions,
+        timestamp: new Date().toISOString()
+      });
+    }
+
+    // C. Public Universal Site Data (Prices + Schedules + Impact Stats + Classroom States)
+    const responseData = {};
+    let source = 'fallback';
+
+    const sbPriceRes = await sbFetch('course_prices?select=*');
+    if (sbPriceRes && sbPriceRes.ok) {
+      const prices = await sbPriceRes.json();
+      if (Array.isArray(prices) && prices.length > 0) {
+        responseData.prices = prices.map(p => ({
+          id: p.course_id,
+          name: p.course_name,
+          originalPrice: p.original_price,
+          promoPrice: p.promo_price,
+          discountPct: p.discount_pct
+        }));
+        source = 'supabase_postgres';
+      }
+    }
+
+    const configMap = await readSiteConfigMap();
+    if (configMap.impact_stats) {
+      responseData.impactStats = configMap.impact_stats;
+      source = 'supabase_postgres';
+    }
+    if (configMap.classroom_states) {
+      responseData.classroomStates = configMap.classroom_states;
+      source = 'supabase_postgres';
+    }
+    if (configMap.course_schedules) {
+      responseData.schedules = configMap.course_schedules;
+      source = 'supabase_postgres';
+    }
+
+    if (Object.keys(responseData).length > 0) {
+      if (inMemorySiteData) {
+        if (!responseData.schedules && inMemorySiteData.schedules) responseData.schedules = inMemorySiteData.schedules;
+        if (!responseData.impactStats && inMemorySiteData.impactStats) responseData.impactStats = inMemorySiteData.impactStats;
+        if (!responseData.classroomStates && inMemorySiteData.classroomStates) responseData.classroomStates = inMemorySiteData.classroomStates;
+      }
+      return res.status(200).json({ success: true, source, data: responseData });
     }
 
     if (inMemorySiteData) {
@@ -171,52 +465,118 @@ export default async function handler(req, res) {
     });
   }
 
-  // POST: Update universal site data from Super Admin
+  // =========================================================================
+  // POST ROUTES
+  // =========================================================================
   if (req.method === 'POST') {
-    if (!AUTH_SECRET || !SUPABASE_URL || !SUPABASE_SERVICE_ROLE_KEY || !SUPER_ADMIN_EMAIL) {
-      return res.status(500).json({ success: false, error: 'Server site-data authorization configuration is unavailable.' });
-    }
+    const clientIp = getClientIp(req);
 
-    // Authenticate Super Admin session exclusively via Authorization header (Bearer <token>)
-    const headers = req.headers || {};
-    const authHeader = headers['authorization'] || headers['Authorization'];
-    const hasBodyToken = Boolean(req.body && (req.body.token || req.body.adminToken));
-    const hasQueryToken = Boolean(req.query && (req.query.token || req.query.adminToken));
+    // 1. Public Lightweight Visitor Analytics Beacon (No sensitive data, rate-limited)
+    if (action === 'track_visit' || action === 'track_event') {
+      if (!checkLightweightRateLimit(clientIp, 90, 60000)) {
+        return res.status(429).json({ success: false, error: 'Too many analytics events.' });
+      }
+      const body = req.body || {};
+      const row = {
+        event_type: action === 'track_event' ? 'conversion' : 'pageview',
+        page_path: sanitizeText(body.page || '/', 200) || '/',
+        visitor_id: sanitizeText(body.visitorId || 'anon', 80) || 'anon',
+        device_type: ['Desktop', 'Mobile', 'Tablet'].includes(body.device) ? body.device : 'Desktop',
+        traffic_source: sanitizeText(body.source || 'Direct', 100) || 'Direct',
+        conversion_kind: action === 'track_event' ? sanitizeText(body.conversionKind || 'enroll', 40) : null,
+        created_at: new Date().toISOString()
+      };
 
-    if (hasBodyToken || hasQueryToken) {
-      return res.status(401).json({
-        success: false,
-        error: 'Unauthorized: Admin authentication token must be provided exclusively via HTTP Authorization header (Bearer <token>). Request body and query parameter tokens are rejected.'
+      inMemoryAnalyticsEvents.unshift(row);
+      if (inMemoryAnalyticsEvents.length > 500) inMemoryAnalyticsEvents.length = 500;
+
+      const sbRes = await sbFetch('site_analytics_events', {
+        method: 'POST',
+        body: JSON.stringify([row])
+      });
+
+      return res.status(200).json({
+        success: true,
+        persisted: Boolean(sbRes && sbRes.ok)
       });
     }
 
-    if (!authHeader || typeof authHeader !== 'string' || !authHeader.match(/^Bearer\s+/i)) {
-      return res.status(401).json({
-        success: false,
-        error: 'Unauthorized: Administrative Bearer token required in HTTP Authorization header.'
+    // 2. Authenticated Student / Admin Live Classroom Presence Heartbeat
+    if (action === 'classroom_heartbeat') {
+      if (!AUTH_SECRET) {
+        return res.status(500).json({ success: false, error: 'Server auth secret unavailable.' });
+      }
+      const token = extractBearerToken(req);
+      const payload = verifyToken(token, AUTH_SECRET);
+      if (!payload || !payload.sub || !['student', 'super_admin'].includes(payload.role)) {
+        return res.status(401).json({ success: false, error: 'Valid student or admin Bearer token required for presence heartbeat.' });
+      }
+      if (!checkLightweightRateLimit(`hb:${payload.sub}`, 20, 60000)) {
+        return res.status(429).json({ success: false, error: 'Heartbeat throttled.' });
+      }
+
+      const body = req.body || {};
+      const nowIso = new Date().toISOString();
+      const classroomKey = sanitizeText(body.classroomKey || body.course || payload.course || 'general', 100);
+      const sessionId = sanitizeText(body.sessionId || `SESS-${payload.sub}-${classroomKey}`, 95);
+      const presenceRow = {
+        session_id: sessionId,
+        student_id: sanitizeText(payload.sub, 95),
+        student_name: sanitizeText(payload.name || payload.user || 'Verified Participant', 120),
+        student_email: sanitizeText(payload.email || '', 150),
+        course_name: sanitizeText(body.course || classroomKey, 150),
+        status: 'online',
+        device_info: sanitizeText(body.deviceInfo || 'Web Studio', 180),
+        last_heartbeat: nowIso
+      };
+
+      inMemoryPresence.set(sessionId, {
+        sessionId,
+        studentId: presenceRow.student_id,
+        studentName: presenceRow.student_name,
+        studentEmail: presenceRow.student_email,
+        course: presenceRow.course_name,
+        status: 'online',
+        deviceInfo: presenceRow.device_info,
+        loginTime: nowIso,
+        lastHeartbeat: nowIso
+      });
+
+      const sbRes = await sbFetch('student_presence', {
+        method: 'POST',
+        headers: { 'Prefer': 'resolution=merge-duplicates' },
+        body: JSON.stringify([presenceRow])
+      });
+
+      return res.status(200).json({
+        success: true,
+        persisted: Boolean(sbRes && sbRes.ok),
+        timestamp: nowIso
       });
     }
 
-    const token = authHeader.replace(/^Bearer\s+/i, '').trim();
-    const payload = verifyToken(token, AUTH_SECRET);
-    if (!payload || !await verifyLiveSuperAdmin(payload)) {
-      return res.status(403).json({ success: false, error: 'Verified Super Administrator authorization with TOTP MFA required.' });
-    }
+    // 3. Verified Super Admin Site-Data & Classroom State Updates
+    const adminPayload = await requireSuperAdmin(req, res);
+    if (!adminPayload) return;
 
-    const { prices, schedules, blogPosts, updatedBy } = req.body || {};
+    const { prices, schedules, blogPosts, impactStats, classroomStates, updatedBy } = req.body || {};
 
-    if (!prices && !schedules && !blogPosts) {
+    if (!prices && !schedules && !blogPosts && !impactStats && !classroomStates) {
       return res.status(400).json({ success: false, error: 'No update data provided.' });
     }
 
+    const actor = sanitizeText(updatedBy || adminPayload.email || 'Super Admin', 120);
     if (!inMemorySiteData) inMemorySiteData = {};
     if (prices) inMemorySiteData.prices = prices;
     if (schedules) inMemorySiteData.schedules = schedules;
     if (blogPosts) inMemorySiteData.blogPosts = blogPosts;
+    if (impactStats) inMemorySiteData.impactStats = impactStats;
+    if (classroomStates) inMemorySiteData.classroomStates = classroomStates;
     inMemorySiteData.lastUpdated = new Date().toISOString();
-    inMemorySiteData.updatedBy = updatedBy || payload.email || 'Super Admin';
+    inMemorySiteData.updatedBy = actor;
 
-    // 1. Sync to Supabase in background using server-side service role key
+    const synced = { prices: false, schedules: false, impactStats: false, classroomStates: false };
+
     try {
       if (prices && Array.isArray(prices)) {
         const rows = prices.map(p => ({
@@ -225,34 +585,33 @@ export default async function handler(req, res) {
           original_price: Number(p.originalPrice) || 0,
           promo_price: Number(p.promoPrice) || 0,
           discount_pct: Number(p.discountPct) || 0,
-          updated_by: inMemorySiteData.updatedBy
+          updated_by: actor,
+          updated_at: inMemorySiteData.lastUpdated
         }));
-        await fetch(`${SUPABASE_URL}/rest/v1/course_prices`, {
+        const pRes = await sbFetch('course_prices', {
           method: 'POST',
-          headers: {
-            'apikey': SUPABASE_SERVICE_ROLE_KEY,
-            'Authorization': `Bearer ${SUPABASE_SERVICE_ROLE_KEY}`,
-            'Content-Type': 'application/json',
-            'Prefer': 'resolution=merge-duplicates'
-          },
+          headers: { 'Prefer': 'resolution=merge-duplicates' },
           body: JSON.stringify(rows)
         });
+        synced.prices = Boolean(pRes && pRes.ok);
       }
-    } catch(err) {
+      if (schedules) {
+        synced.schedules = await upsertSiteConfig('course_schedules', schedules, actor);
+      }
+      if (impactStats) {
+        synced.impactStats = await upsertSiteConfig('impact_stats', impactStats, actor);
+      }
+      if (classroomStates) {
+        synced.classroomStates = await upsertSiteConfig('classroom_states', classroomStates, actor);
+      }
+    } catch (err) {
       console.warn('Supabase post sync warning:', err.message);
     }
 
-    // 2. Persist to site-data.json
-    try {
-      const fs = await import('fs');
-      const path = await import('path');
-      const dataFilePath = path.join(process.cwd(), 'site-data.json');
-      fs.writeFileSync(dataFilePath, JSON.stringify(inMemorySiteData, null, 2), 'utf8');
-    } catch(e) {}
-
     return res.status(200).json({
       success: true,
-      message: 'Universal site data updated successfully. Synchronized across Supabase and serverless cache.',
+      synced,
+      message: 'Universal site data updated and synchronized to cloud store.',
       timestamp: inMemorySiteData.lastUpdated
     });
   }

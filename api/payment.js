@@ -333,7 +333,28 @@ async function getMasterCoursePriceNgn(courseId, courseName) {
     const matched = matchedById || (!cleanId && cleanName
       ? prices.find(p => String(p.course_name || '').toLowerCase().trim() === cleanName)
       : null);
-    if (!matched) return { masterNgn: null, canonicalName: null };
+    if (!matched) {
+      // Auto-reconcile newly launched canonical courses into public.course_prices so real student checkout never 503s
+      const CANONICAL_SEED_DEFAULTS = {
+        statistics: { course_id: 'statistics', course_name: 'Statistics for Data Analysts', original_price: 25000, promo_price: 5000, discount_pct: 80, currency: 'NGN' },
+        python: { course_id: 'python', course_name: 'Python for Beginners', original_price: 25000, promo_price: 5000, discount_pct: 80, currency: 'NGN' }
+      };
+      const seedKey = acceptedIds.find(id => CANONICAL_SEED_DEFAULTS[id]);
+      if (seedKey) {
+        const seedRow = CANONICAL_SEED_DEFAULTS[seedKey];
+        try {
+          await callSupabaseDb('course_prices', {
+            method: 'POST',
+            headers: { 'Prefer': 'resolution=merge-duplicates' },
+            body: JSON.stringify([{ ...seedRow, updated_by: 'System Catalog Seed', updated_at: new Date().toISOString() }])
+          });
+        } catch (seedErr) {
+          console.warn('[API Payment] Auto-seed course_prices warning:', seedErr.message);
+        }
+        return { masterNgn: seedRow.promo_price, canonicalName: seedRow.course_name };
+      }
+      return { masterNgn: null, canonicalName: null };
+    }
 
     const promoPrice = Number(matched.promo_price);
     const originalPrice = Number(matched.original_price);
@@ -779,7 +800,9 @@ async function fetchPaymentSubmissionAuditLog(orderReference) {
 function generateAccessCode(courseKey) {
   let prefix = 'EXCE';
   const c = (courseKey || '').toLowerCase();
-  if (c.includes('excel')) prefix = 'EXCE';
+  if (c.includes('stat')) prefix = 'STAT';
+  else if (c.includes('pyth')) prefix = 'PYTH';
+  else if (c.includes('excel')) prefix = 'EXCE';
   else if (c.includes('sql')) prefix = 'SQL';
   else if (c.includes('power') || c.includes('bi')) prefix = 'PBIA';
   else if (c.includes('complete') || c.includes('suite') || c.includes('analytics')) prefix = 'SUIT';
@@ -796,8 +819,32 @@ function generateAccessCode(courseKey) {
 // -----------------------------------------------------------------------------
 // 5. Main Request Handler
 // -----------------------------------------------------------------------------
+function isAllowedOrigin(origin) {
+  if (!origin) return true;
+  try {
+    const host = new URL(origin).hostname.toLowerCase();
+    return (
+      host === 'localhost' ||
+      host === '127.0.0.1' ||
+      host === 'greachimpact.com' ||
+      host.endsWith('.greachimpact.com') ||
+      host === 'greach-impact-website.vercel.app' ||
+      (host.startsWith('greach-impact-website-') && host.endsWith('.vercel.app'))
+    );
+  } catch (e) {
+    return false;
+  }
+}
+
 export default async function handler(req, res) {
-  res.setHeader('Access-Control-Allow-Origin', '*');
+  const origin = req.headers.origin;
+  if (origin && isAllowedOrigin(origin)) {
+    res.setHeader('Access-Control-Allow-Origin', origin);
+    res.setHeader('Access-Control-Allow-Credentials', 'true');
+    res.setHeader('Vary', 'Origin');
+  } else if (origin) {
+    return res.status(403).json({ success: false, error: 'Cross-origin request rejected.' });
+  }
   res.setHeader('Access-Control-Allow-Methods', 'GET,POST,OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization, X-Requested-With');
 

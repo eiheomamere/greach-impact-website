@@ -268,7 +268,7 @@
     }
 
     /* Slide Typography & Styles */
-    .slide h1 { font-size: 2.3rem; color: var(--navy-900); font-weight: 800; margin-bottom: 1rem; }
+    .slide h1, .slide h2.slide-h1 { font-size: 2.3rem; color: var(--navy-900); font-weight: 800; margin-bottom: 1rem; }
     .slide h2 { font-size: 1.8rem; color: var(--navy-700); font-weight: 800; margin-bottom: 0.9rem; }
     .slide h3 { font-size: 1.35rem; color: var(--navy-600); font-weight: 700; margin-bottom: 0.6rem; }
     .slide p { font-size: 1.05rem; color: var(--slate-700); margin-bottom: 1rem; line-height: 1.6; }
@@ -1039,7 +1039,7 @@
       <span>Full administrative management active.</span>
     </div>
     <div style="display:flex; gap:0.5rem; align-items:center;">
-      <a href="../admin.html" target="_blank" class="admin-bar-btn" style="background:#d97706; color:white; text-decoration:none;"><i class="fas fa-crown"></i> Super Admin Console</a>
+      <a href="../admin.html" target="_blank" rel="noopener noreferrer" class="admin-bar-btn" style="background:#d97706; color:white; text-decoration:none;"><i class="fas fa-crown"></i> Super Admin Console</a>
       <button class="admin-bar-btn" onclick="openSubmissionsInboxModal()">
         <i class="fas fa-inbox"></i> Submissions Inbox <span id="adminSubCountPill" style="background:#ef4444; padding:0.1rem 0.4rem; border-radius:10px; font-size:0.7rem;">0</span>
       </button>
@@ -1123,7 +1123,7 @@
       <button class="u-btn purple" id="btnBatchLinks" title="Generate One-Time Magic Links for Batches">
         <i class="fas fa-link"></i> <strong>Batch Links</strong>
       </button>
-      <a href="claim-certificate.html" target="_blank" class="u-btn gold" title="Claim or Retrieve Certificate of Completion"><i class="fas fa-award"></i> Certificate Portal</a>
+      <a href="claim-certificate.html" target="_blank" rel="noopener noreferrer" class="u-btn gold" title="Claim or Retrieve Certificate of Completion"><i class="fas fa-award"></i> Certificate Portal</a>
       <button class="u-btn" id="btnCertGenerator" onclick="window.location.href='claim-certificate.html'">
         <i class="fas fa-award"></i> Certificate
       </button>
@@ -1154,7 +1154,7 @@
       <div class="line" data-delay="1" style="text-align:center; padding: 0.8rem 0 0.3rem;">
         <span class="instructor-tag"><i class="fas fa-chalkboard-teacher"></i> Greach Impact · Professional Excel Training</span>
       </div>
-      <h1 class="line welcome-title" data-delay="2" style="text-align:center;">Microsoft Excel</h1>
+      <h2 class="line slide-h1 welcome-title" data-delay="2" style="text-align:center;">Microsoft Excel</h2>
       <p class="line welcome-sub" data-delay="3" style="text-align:center;">The Complete Beginner to Confident User Course</p>
       <p class="line" data-delay="4" style="text-align:center; font-size:1.2rem; color:#1f3a5a; margin-top:0.2rem;">Master the World's Most Powerful Spreadsheet Tool</p>
       <div class="line" data-delay="5" style="text-align:center; margin: 1.2rem 0 0.8rem;">
@@ -1179,7 +1179,7 @@
 
 <div class="slide" data-slide="2" data-module="1">
       <span class="module-tag line" data-delay="1">Module 1</span>
-      <h1 class="line" data-delay="2">Excel Basics &amp; Navigation</h1>
+      <h2 class="line slide-h1" data-delay="2">Excel Basics &amp; Navigation</h2>
       <p class="subhead line" data-delay="3">Welcome to Excel – your new superpower.</p>
       <div class="goal-box line" data-delay="4">
         <i class="fas fa-bullseye" style="color:#2e7d32;"></i> <strong>What you will achieve by the end of this module:</strong>
@@ -1416,7 +1416,7 @@
 
 <div class="slide" data-slide="14" data-module="2">
       <span class="module-tag line" data-delay="1">Module 2</span>
-      <h1 class="line" data-delay="2">Formatting &amp; Basic Formulas</h1>
+      <h2 class="line slide-h1" data-delay="2">Formatting &amp; Basic Formulas</h2>
       <p class="subhead line" data-delay="3">Make your data look professional and start doing math.</p>
       <div class="goal-box line" data-delay="4">
         <i class="fas fa-bullseye"></i> <strong>By the end of this module you will:</strong>
@@ -1595,7 +1595,7 @@
 
 <div class="slide" data-slide="23" data-module="3">
       <span class="module-tag line" data-delay="1">Module 3</span>
-      <h1 class="line" data-delay="2">Functions, IF &amp; Text Functions</h1>
+      <h2 class="line slide-h1" data-delay="2">Functions, IF &amp; Text Functions</h2>
       <p class="subhead line" data-delay="3">Make Excel think, decide, and clean your text.</p>
       <div class="goal-box line" data-delay="4">
         <i class="fas fa-bullseye"></i> <strong>By the end of this module you will:</strong>
@@ -1774,7 +1774,7 @@
 
 <div class="slide" data-slide="32" data-module="4">
       <span class="module-tag line" data-delay="1">Module 4</span>
-      <h1 class="line" data-delay="2">Data Cleaning, Sorting, Filtering &amp; Tables</h1>
+      <h2 class="line slide-h1" data-delay="2">Data Cleaning, Sorting, Filtering &amp; Tables</h2>
       <p class="subhead line" data-delay="3">Turn messy data into a structured, usable format.</p>
       <div class="goal-box line" data-delay="4">
         <i class="fas fa-bullseye"></i> <strong>By the end of this module you will:</strong>
@@ -1971,7 +1971,7 @@
 
 <div class="slide" data-slide="41" data-module="5">
       <span class="module-tag line" data-delay="1">Module 5</span>
-      <h1 class="line" data-delay="2">Lookups, Dates, Conditional Formatting</h1>
+      <h2 class="line slide-h1" data-delay="2">Lookups, Dates, Conditional Formatting</h2>
       <p class="subhead line" data-delay="3">Find information across tables, work with dates, and make your data visually intelligent.</p>
       <div class="goal-box line" data-delay="4">
         <i class="fas fa-bullseye"></i> <strong>By the end of this module you will:</strong>
@@ -2157,7 +2157,7 @@
 
 <div class="slide" data-slide="49" data-module="6">
       <span class="module-tag line" data-delay="1">Module 6</span>
-      <h1 class="line" data-delay="2">Charts, PivotTables &amp; Final Project</h1>
+      <h2 class="line slide-h1" data-delay="2">Charts, PivotTables &amp; Final Project</h2>
       <p class="subhead line" data-delay="3">Turn data into stories and build your first dashboard.</p>
       <div class="goal-box line" data-delay="4">
         <i class="fas fa-bullseye"></i> <strong>By the end of this module you will:</strong>
@@ -2423,7 +2423,7 @@
     </div>
 
 <div class="slide" data-slide="64" data-module="6">
-      <h1 class="line" data-delay="1" style="font-size:3rem; text-align:center;">Congratulations!</h1>
+      <h2 class="line slide-h1" data-delay="1" style="font-size:3rem; text-align:center;">Congratulations!</h2>
       <p class="line" data-delay="2" style="font-size:1.8rem; font-weight:300; text-align:center;">You've completed the Excel Beginner Masterclass!</p>
       <div class="line" data-delay="3" style="background:linear-gradient(135deg, #e3f0fa, #c5dcef); padding:1.2rem 1.8rem; border-radius:20px; margin:1.2rem 0;">
         <p style="text-align:center;"><strong>Remember the Excel Mindset:</strong></p>
@@ -2781,7 +2781,7 @@
             <div style="width:36px; height:36px; background:#dc2626; color:white; border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:800; flex-shrink:0;">1</div>
             <div>
               <h4 style="color:#0f172a; margin-bottom:0.2rem;">Open YouTube Studio</h4>
-              <p style="font-size:0.88rem; color:#475569; margin:0;">Go to <a href="https://studio.youtube.com" target="_blank" style="color:#0284c7; font-weight:700;">studio.youtube.com</a> and click the red <strong>Create &rarr; Go Live</strong> button in the top right.</p>
+              <p style="font-size:0.88rem; color:#475569; margin:0;">Go to <a href="https://studio.youtube.com" target="_blank" rel="noopener noreferrer" style="color:#0284c7; font-weight:700;">studio.youtube.com</a> and click the red <strong>Create &rarr; Go Live</strong> button in the top right.</p>
             </div>
           </div>
 
@@ -2839,7 +2839,7 @@
             <span><i class="fas fa-file-word"></i> <strong>Master_Excel_Student_Handbook.docx</strong> (Complete Guide)</span>
             <i class="fas fa-arrow-down"></i>
           </a>
-          <a href="STUDENT_JOIN_GUIDE.html" target="_blank" class="c-btn" style="background:#4f46e5; color:white; justify-content:space-between; padding:0.85rem 1.2rem;">
+          <a href="STUDENT_JOIN_GUIDE.html" target="_blank" rel="noopener noreferrer" class="c-btn" style="background:#4f46e5; color:white; justify-content:space-between; padding:0.85rem 1.2rem;">
             <span><i class="fas fa-book-open"></i> <strong>STUDENT_JOIN_GUIDE.html</strong> (Split Screen Setup)</span>
             <i class="fas fa-external-link-alt"></i>
           </a>
@@ -3965,7 +3965,7 @@
         <button onclick="document.getElementById('moduleLockModal').style.display='none'" style="background:#0f172a; color:white; border:none; padding:0.75rem 1.6rem; border-radius:10px; font-weight:700; cursor:pointer; font-size:0.92rem;">
           <i class="fas fa-arrow-left"></i> Return to Enrolled Lessons
         </button>
-        <a href="https://wa.me/2349072250869?text=Hello%20Greach%20Impact!%20I%20would%20like%20to%20upgrade%20my%20course%20enrollment." target="_blank" style="background:#25D366; color:white; text-decoration:none; padding:0.75rem 1.4rem; border-radius:10px; font-weight:700; display:inline-flex; align-items:center; gap:6px; font-size:0.92rem;">
+        <a href="https://wa.me/2349072250869?text=Hello%20Greach%20Impact!%20I%20would%20like%20to%20upgrade%20my%20course%20enrollment." target="_blank" rel="noopener noreferrer" style="background:#25D366; color:white; text-decoration:none; padding:0.75rem 1.4rem; border-radius:10px; font-weight:700; display:inline-flex; align-items:center; gap:6px; font-size:0.92rem;">
           <i class="fab fa-whatsapp"></i> Upgrade on WhatsApp
         </a>
       </div>

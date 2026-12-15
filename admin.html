@@ -667,17 +667,17 @@
     <div class="brand-group">
       <img src="images/Greach Impact Logo (2).jpg" alt="Logo" class="brand-logo" onerror="this.style.display='none'" />
       <div>
-        <div class="brand-title">
+        <h1 class="brand-title" style="margin:0;">
           <span>Greach Impact Admin</span>
           <span class="super-badge" id="adminRoleBadge"><i class="fas fa-crown"></i> Super Admin</span>
-        </div>
+        </h1>
         <div style="font-size:0.75rem; color:#94a3b8;" id="adminUserGreeting">Logged in as: Greachimpact &bull; Global Access</div>
       </div>
     </div>
     <div class="admin-actions">
       <a href="classroom/certificate-review.html" class="btn-nav" style="background:#075985; border-color:#075985; font-weight:700;"><i class="fas fa-certificate"></i> Certificate Review</a>
       <button onclick="openUniversalCodeModal()" class="btn-nav" style="background:#107C41; border-color:#107C41; font-weight:700;"><i class="fas fa-key"></i> + Generate Access Code</button>
-      <a href="index.html" class="btn-nav" target="_blank"><i class="fas fa-globe"></i> View Website</a>
+      <a href="index.html" class="btn-nav" target="_blank" rel="noopener noreferrer"><i class="fas fa-globe"></i> View Website</a>
       <!-- Direct 1-Click Admin Classroom Access Dropdown -->
       <div class="admin-classroom-menu" style="position:relative; display:inline-block;">
         <button type="button" onclick="toggleAdminClassroomMenu(event)" class="btn-nav classroom" style="background:#0A0A5E; color:#ffffff; border:1.5px solid #38bdf8; font-weight:700; display:flex; align-items:center; gap:6px;">
@@ -685,29 +685,29 @@
         </button>
         <div id="adminClassroomDropdown" style="display:none; position:absolute; top:calc(100% + 6px); right:0; background:#ffffff; min-width:275px; border-radius:12px; box-shadow:0 12px 30px rgba(0,0,0,0.2); border:1.5px solid #cbd5e1; z-index:9999; padding:0.5rem; text-align:left;">
           <div style="font-size:0.72rem; font-weight:800; color:#64748b; text-transform:uppercase; padding:0.4rem 0.75rem; letter-spacing:0.04em;">Universal Admin Clearance</div>
-          <a href="classroom/index.html?admin=true" target="_blank" onclick="return enterAdminHub('classroom/index.html?admin=true', event)" class="admin-drop-link" style="display:flex; align-items:center; gap:10px; padding:0.6rem 0.75rem; border-radius:8px; text-decoration:none; color:#0f172a; font-weight:700; font-size:0.85rem;">
+          <a href="classroom/index.html?admin=true" target="_blank" onclick="return enterAdminHub('classroom/index.html?admin=true', event)" class="admin-drop-link" style="display:flex; align-items:center; gap:10px; padding:0.6rem 0.75rem; border-radius:8px; text-decoration:none; color:#0f172a; font-weight:700; font-size:0.85rem;" rel="noopener noreferrer">
             <i class="fas fa-th-large" style="color:#0A0A5E; width:16px;"></i> All Classrooms Portal
           </a>
-          <a href="classroom/Excel_Master_Course_Hub.html?admin=true" target="_blank" onclick="return enterAdminHub('classroom/Excel_Master_Course_Hub.html?admin=true', event)" class="admin-drop-link" style="display:flex; align-items:center; gap:10px; padding:0.6rem 0.75rem; border-radius:8px; text-decoration:none; color:#15803d; font-weight:700; font-size:0.85rem;">
+          <a href="classroom/Excel_Master_Course_Hub.html?admin=true" target="_blank" onclick="return enterAdminHub('classroom/Excel_Master_Course_Hub.html?admin=true', event)" class="admin-drop-link" style="display:flex; align-items:center; gap:10px; padding:0.6rem 0.75rem; border-radius:8px; text-decoration:none; color:#15803d; font-weight:700; font-size:0.85rem;" rel="noopener noreferrer">
             <i class="fas fa-file-excel" style="color:#107c41; width:16px;"></i> Microsoft Excel Masterclass
           </a>
-          <a href="classroom/Excel_Dashboard_Hub.html?admin=true" target="_blank" onclick="return enterAdminHub('classroom/Excel_Dashboard_Hub.html?admin=true', event)" class="admin-drop-link" style="display:flex; align-items:center; gap:10px; padding:0.6rem 0.75rem; border-radius:8px; text-decoration:none; color:#3730a3; font-weight:700; font-size:0.85rem;">
+          <a href="classroom/Excel_Dashboard_Hub.html?admin=true" target="_blank" onclick="return enterAdminHub('classroom/Excel_Dashboard_Hub.html?admin=true', event)" class="admin-drop-link" style="display:flex; align-items:center; gap:10px; padding:0.6rem 0.75rem; border-radius:8px; text-decoration:none; color:#3730a3; font-weight:700; font-size:0.85rem;" rel="noopener noreferrer">
             <i class="fas fa-tachometer-alt" style="color:#4f46e5; width:16px;"></i> Executive Dashboard Studio
           </a>
-          <a href="classroom/SQL_Master_Course_Hub.html?admin=true" target="_blank" onclick="return enterAdminHub('classroom/SQL_Master_Course_Hub.html?admin=true', event)" class="admin-drop-link" style="display:flex; align-items:center; gap:10px; padding:0.6rem 0.75rem; border-radius:8px; text-decoration:none; color:#c2410c; font-weight:700; font-size:0.85rem;">
+          <a href="classroom/SQL_Master_Course_Hub.html?admin=true" target="_blank" onclick="return enterAdminHub('classroom/SQL_Master_Course_Hub.html?admin=true', event)" class="admin-drop-link" style="display:flex; align-items:center; gap:10px; padding:0.6rem 0.75rem; border-radius:8px; text-decoration:none; color:#c2410c; font-weight:700; font-size:0.85rem;" rel="noopener noreferrer">
             <i class="fas fa-database" style="color:#ea580c; width:16px;"></i> SQL Analytics Studio
           </a>
-          <a href="classroom/PowerBI_Master_Course_Hub.html?admin=true" target="_blank" onclick="return enterAdminHub('classroom/PowerBI_Master_Course_Hub.html?admin=true', event)" class="admin-drop-link" style="display:flex; align-items:center; gap:10px; padding:0.6rem 0.75rem; border-radius:8px; text-decoration:none; color:#b45309; font-weight:700; font-size:0.85rem;">
+          <a href="classroom/PowerBI_Master_Course_Hub.html?admin=true" target="_blank" onclick="return enterAdminHub('classroom/PowerBI_Master_Course_Hub.html?admin=true', event)" class="admin-drop-link" style="display:flex; align-items:center; gap:10px; padding:0.6rem 0.75rem; border-radius:8px; text-decoration:none; color:#b45309; font-weight:700; font-size:0.85rem;" rel="noopener noreferrer">
             <i class="fas fa-chart-pie" style="color:#d97706; width:16px;"></i> Power BI Business Intelligence
           </a>
-          <a href="classroom/Statistics_Master_Course_Hub.html?admin=true" target="_blank" onclick="return enterAdminHub('classroom/Statistics_Master_Course_Hub.html?admin=true', event)" class="admin-drop-link" style="display:flex; align-items:center; gap:10px; padding:0.6rem 0.75rem; border-radius:8px; text-decoration:none; color:#6d28d9; font-weight:700; font-size:0.85rem;">
+          <a href="classroom/Statistics_Master_Course_Hub.html?admin=true" target="_blank" onclick="return enterAdminHub('classroom/Statistics_Master_Course_Hub.html?admin=true', event)" class="admin-drop-link" style="display:flex; align-items:center; gap:10px; padding:0.6rem 0.75rem; border-radius:8px; text-decoration:none; color:#6d28d9; font-weight:700; font-size:0.85rem;" rel="noopener noreferrer">
             <i class="fas fa-square-root-alt" style="color:#7c3aed; width:16px;"></i> Statistics for Data Analysts Studio
           </a>
-          <a href="classroom/Python_Master_Course_Hub.html?admin=true" target="_blank" onclick="return enterAdminHub('classroom/Python_Master_Course_Hub.html?admin=true', event)" class="admin-drop-link" style="display:flex; align-items:center; gap:10px; padding:0.6rem 0.75rem; border-radius:8px; text-decoration:none; color:#0369a1; font-weight:700; font-size:0.85rem;">
+          <a href="classroom/Python_Master_Course_Hub.html?admin=true" target="_blank" onclick="return enterAdminHub('classroom/Python_Master_Course_Hub.html?admin=true', event)" class="admin-drop-link" style="display:flex; align-items:center; gap:10px; padding:0.6rem 0.75rem; border-radius:8px; text-decoration:none; color:#0369a1; font-weight:700; font-size:0.85rem;" rel="noopener noreferrer">
             <i class="fab fa-python" style="color:#0284c7; width:16px;"></i> Python for Beginners Studio
           </a>
           <div style="border-top:1px solid #f1f5f9; margin:4px 0;"></div>
-          <a href="classroom/Excel_Master_Course_Hub.html?track=all&admin=true" target="_blank" onclick="return enterAdminHub('classroom/Excel_Master_Course_Hub.html?track=all&admin=true', event)" class="admin-drop-link" style="display:flex; align-items:center; gap:10px; padding:0.6rem 0.75rem; border-radius:8px; text-decoration:none; color:#0A0A5E; font-weight:800; font-size:0.85rem; background:#f8fafc;">
+          <a href="classroom/Excel_Master_Course_Hub.html?track=all&admin=true" target="_blank" onclick="return enterAdminHub('classroom/Excel_Master_Course_Hub.html?track=all&admin=true', event)" class="admin-drop-link" style="display:flex; align-items:center; gap:10px; padding:0.6rem 0.75rem; border-radius:8px; text-decoration:none; color:#0A0A5E; font-weight:800; font-size:0.85rem; background:#f8fafc;" rel="noopener noreferrer">
             <i class="fas fa-crown" style="color:#facc15; width:16px;"></i> Complete Analytics Suite (VIP)
           </a>
         </div>
@@ -1503,8 +1503,8 @@
             <option value="Microsoft Excel Advanced & Analytics|4000">Microsoft Excel Advanced & Analytics (₦4,000)</option>
             <option value="SQL for Data Analytics & Databases|5000">SQL for Data Analytics & Databases (₦5,000)</option>
             <option value="Complete Analytics Suite (Excel + SQL + Power BI)|10000">Complete Analytics Suite (₦10,000)</option>
-            <option value="Power BI for Business Intelligence|22500">Power BI for Business Intelligence (₦22,500)</option>
-            <option value="Executive Interactive Dashboard Design|40000">Executive Interactive Dashboard Design (₦40,000)</option>
+            <option value="Power BI for Business Intelligence|5000">Power BI for Business Intelligence (₦5,000)</option>
+            <option value="Executive Interactive Dashboard Design|4000">Executive Interactive Dashboard Design (₦4,000)</option>
             <option value="Statistics for Data Analysts|5000">Statistics for Data Analysts (₦5,000)</option>
             <option value="Python for Beginners|5000">Python for Beginners (₦5,000)</option>
           </select>
@@ -3379,7 +3379,7 @@
             <button class="btn-action" style="flex:1; background:${cls.mode === 'force_off' ? '#dc2626' : '#fef2f2'}; color:${cls.mode === 'force_off' ? '#ffffff' : '#991b1b'}; border-color:#dc2626; font-weight:800; font-size:0.73rem; justify-content:center; padding:6px 6px;" onclick="handleSetClassroomState('${cls.key}', 'force_off', this)" title="Stop this classroom immediately">
               <i class="fas fa-stop-circle"></i> Stop Class
             </button>
-            <a href="classroom/${cls.hubUrl}${cls.hubUrl.includes('?') ? '&' : '?'}admin=true" target="_blank" onclick="return enterAdminHub('classroom/${cls.hubUrl}${cls.hubUrl.includes('?') ? '&' : '?'}admin=true', event);" class="btn-action" style="background:#0A0A5E; color:#ffffff; border-color:#0A0A5E; font-weight:700; text-decoration:none; padding:6px 8px; font-size:0.74rem;" title="Enter this classroom as Super Admin (Password Required)">
+            <a href="classroom/${cls.hubUrl}${cls.hubUrl.includes('?') ? '&' : '?'}admin=true" target="_blank" onclick="return enterAdminHub('classroom/${cls.hubUrl}${cls.hubUrl.includes('?') ? '&' : '?'}admin=true', event);" class="btn-action" style="background:#0A0A5E; color:#ffffff; border-color:#0A0A5E; font-weight:700; text-decoration:none; padding:6px 8px; font-size:0.74rem;" title="Enter this classroom as Super Admin (Password Required)" rel="noopener noreferrer">
               <i class="fas fa-crown"></i> Admin Hub
             </a>
           </div>
@@ -3387,7 +3387,8 @@
       `;
     }
 
-    function renderClassroomsControlCenter() {
+    let _lastCloudClassroomFetch = 0;
+    function renderClassroomsControlCenter(skipCloudFetch) {
       if (!window.GreachDB || !window.GreachDB.getAllClassrooms) return;
       const classrooms = window.GreachDB.getAllClassrooms();
       const liveCount = classrooms.filter(c => c.isLive).length;
@@ -3403,6 +3404,13 @@
       const miniGrid = document.getElementById('activityClassroomsMiniGrid');
       if (miniGrid) {
         miniGrid.innerHTML = classrooms.map(c => buildClassroomCardHTML(c, true)).join('');
+      }
+
+      if (!skipCloudFetch && window.GreachDB.fetchCloudClassroomPresence && (Date.now() - _lastCloudClassroomFetch > 8000)) {
+        _lastCloudClassroomFetch = Date.now();
+        window.GreachDB.fetchCloudClassroomPresence().then(cloud => {
+          if (cloud && cloud.success) renderClassroomsControlCenter(true);
+        }).catch(() => {});
       }
     }
 
@@ -5334,7 +5342,7 @@ greachimpact@gmail.com`;
               <td>
                 <div style="display:flex; gap:0.35rem;">
                   <button class="btn-action" onclick="openBlogModal('${p.id}')" title="Edit Post"><i class="fas fa-edit"></i> Edit</button>
-                  <a href="blog.html" target="_blank" class="btn-action" title="View on Blog" style="text-decoration:none;"><i class="fas fa-external-link-alt"></i> View</a>
+                  <a href="blog.html" target="_blank" class="btn-action" title="View on Blog" style="text-decoration:none;" rel="noopener noreferrer"><i class="fas fa-external-link-alt"></i> View</a>
                   <button class="btn-action delete" onclick="handleDeleteBlogPost('${p.id}', this)" title="Delete Post" style="color:#ef4444;"><i class="fas fa-trash"></i></button>
                 </div>
               </td>
@@ -5742,9 +5750,79 @@ greachimpact@gmail.com`;
     // ==============================================================
     // WEBSITE STATISTICS & PUBLIC IMPACT EDITOR CONTROLLER
     // ==============================================================
-    function renderWebsiteAnalyticsTab() {
+    let _lastCloudAnalyticsFetch = 0;
+    function formatCloudAnalyticsSummary(cloudRes) {
+      const s = cloudRes && cloudRes.summary;
+      if (!s) return null;
+      const totalViews = Number(s.totalViews) || 0;
+      const pageLabels = {
+        'index.html': 'Homepage', '/': 'Homepage',
+        'training.html': 'Training Programs', 'registration.html': 'Course Registration',
+        'excel-beginners.html': 'Excel for Beginners', 'excel-advanced.html': 'Excel Advanced',
+        'excel-dashboard-beginners.html': 'Excel Dashboard', 'power-bi-beginners.html': 'Power BI',
+        'sql-beginners.html': 'SQL for Beginners', 'statistics-data-analysts.html': 'Statistics for Data Analysts',
+        'python-beginners.html': 'Python for Beginners', 'portfolio.html': 'Portfolio', 'blog.html': 'Blog'
+      };
+      const topPages = (s.topPages || []).map(p => ({
+        page: p.page,
+        label: pageLabels[p.page] || p.page,
+        views: Number(p.views) || 0,
+        pct: totalViews > 0 ? Math.round(((Number(p.views) || 0) / totalViews) * 100) : 0
+      }));
+      const devTotal = Math.max(1, Object.values(s.devices || {}).reduce((a, b) => a + (Number(b) || 0), 0));
+      const devices = ['Desktop', 'Mobile', 'Tablet'].map(name => {
+        const count = Number((s.devices || {})[name]) || 0;
+        return { name, count, pct: Math.round((count / devTotal) * 100) };
+      });
+      const srcTotal = Math.max(1, (s.topSources || []).reduce((a, b) => a + (Number(b.count) || 0), 0));
+      const sources = (s.topSources || []).map(x => ({
+        name: x.source,
+        count: Number(x.count) || 0,
+        pct: Math.round(((Number(x.count) || 0) / srcTotal) * 100)
+      }));
+      const conv = Object.assign({ enroll: 0, whatsapp: 0, classroom: 0 }, s.conversions || {});
+      const last7Days = (s.dailySeries || []).map(d => ({
+        date: d.date,
+        label: d.label,
+        shortLabel: d.label.split(' ')[0] || d.label,
+        views: Number(d.views) || 0
+      }));
+      return {
+        totalPageViews: totalViews,
+        todayViews: Number(s.todayViews) || 0,
+        uniqueVisitors: Number(s.uniqueVisitors) || 0,
+        conversions: conv,
+        totalConversions: (Number(conv.enroll) || 0) + (Number(conv.whatsapp) || 0) + (Number(conv.classroom) || 0),
+        topPages,
+        topPage: topPages[0] || null,
+        last7Days,
+        devices,
+        sources,
+        recentVisits: (s.recentVisits || []).map(v => ({
+          timestamp: v.time || v.timestamp,
+          page: v.page,
+          device: v.device,
+          source: v.source,
+          visitorId: v.visitorId
+        }))
+      };
+    }
+
+    function renderWebsiteAnalyticsTab(cloudSummaryOverride) {
       if (!window.GreachDB || !window.GreachDB.getSiteAnalyticsSummary) return;
-      const summary = window.GreachDB.getSiteAnalyticsSummary();
+      const summary = cloudSummaryOverride || window.GreachDB.getSiteAnalyticsSummary();
+
+      if (!cloudSummaryOverride && window.GreachDB.fetchCloudSiteAnalytics && (Date.now() - _lastCloudAnalyticsFetch > 8000)) {
+        _lastCloudAnalyticsFetch = Date.now();
+        window.GreachDB.fetchCloudSiteAnalytics().then(cloudRes => {
+          const formatted = formatCloudAnalyticsSummary(cloudRes);
+          if (formatted && (formatted.totalPageViews > 0 || formatted.totalConversions > 0)) {
+            renderWebsiteAnalyticsTab(formatted);
+            const badge = document.getElementById('impactStatsLastSaved');
+            if (badge) badge.textContent = cloudRes.source === 'supabase_postgres' ? 'Cloud PostgreSQL Live' : 'Cloud Live Synced';
+          }
+        }).catch(() => {});
+      }
 
       // 1. KPI Cards
       const elViews = document.getElementById('statSitePageViews');
