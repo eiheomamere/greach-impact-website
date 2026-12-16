@@ -420,6 +420,22 @@ export default async function handler(req, res) {
       if (bRes && bRes.ok) {
         const rows = await bRes.json();
         if (Array.isArray(rows)) {
+          const deriveSummary = (r) => {
+            const explicit = String(r.excerpt || r.summary || '').trim();
+            if (explicit) return explicit;
+            const rawHtml = String(r.content || '');
+            const withoutLeadHeading = rawHtml.replace(/^\s*<h[1-6][^>]*>[\s\S]*?<\/h[1-6]>\s*/i, '');
+            const plain = (withoutLeadHeading || rawHtml)
+              .replace(/<[^>]+>/g, ' ')
+              .replace(/&nbsp;/gi, ' ')
+              .replace(/&amp;/gi, '&')
+              .replace(/&quot;/gi, '"')
+              .replace(/&#39;|&apos;/gi, "'")
+              .replace(/\s+/g, ' ')
+              .trim();
+            if (!plain) return '';
+            return plain.length > 165 ? plain.slice(0, 162).replace(/\s+\S*$/, '') + '…' : plain;
+          };
           return res.status(200).json({
             success: true,
             source: 'supabase_postgres',
@@ -427,7 +443,7 @@ export default async function handler(req, res) {
               id: r.id,
               title: r.title || '',
               category: r.category || 'Analytics',
-              summary: r.excerpt || r.summary || '',
+              summary: deriveSummary(r),
               content: r.content || '',
               author: r.author || 'Greach Impact Team',
               date: r.publish_date || '',

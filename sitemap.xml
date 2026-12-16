@@ -1,17 +1,17 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://greach-impact-website.vercel.app/</loc></url>
-  <url><loc>https://greach-impact-website.vercel.app/training.html</loc></url>
-  <url><loc>https://greach-impact-website.vercel.app/portfolio.html</loc></url>
-  <url><loc>https://greach-impact-website.vercel.app/excel-beginners.html</loc></url>
-  <url><loc>https://greach-impact-website.vercel.app/excel-dashboard-beginners.html</loc></url>
-  <url><loc>https://greach-impact-website.vercel.app/excel-advanced.html</loc></url>
-  <url><loc>https://greach-impact-website.vercel.app/power-bi-beginners.html</loc></url>
-  <url><loc>https://greach-impact-website.vercel.app/sql-beginners.html</loc></url>
-  <url><loc>https://greach-impact-website.vercel.app/statistics-data-analysts.html</loc></url>
-  <url><loc>https://greach-impact-website.vercel.app/python-beginners.html</loc></url>
-  <url><loc>https://greach-impact-website.vercel.app/blog.html</loc></url>
-  <url><loc>https://greach-impact-website.vercel.app/registration.html</loc></url>
-  <url><loc>https://greach-impact-website.vercel.app/classroom/</loc></url>
-  <url><loc>https://greach-impact-website.vercel.app/classroom/verify-certificate.html</loc></url>
+  <url><loc>https://greach-impact-website.vercel.app/training</loc></url>
+  <url><loc>https://greach-impact-website.vercel.app/portfolio</loc></url>
+  <url><loc>https://greach-impact-website.vercel.app/excel-beginners</loc></url>
+  <url><loc>https://greach-impact-website.vercel.app/excel-dashboard-beginners</loc></url>
+  <url><loc>https://greach-impact-website.vercel.app/excel-advanced</loc></url>
+  <url><loc>https://greach-impact-website.vercel.app/power-bi-beginners</loc></url>
+  <url><loc>https://greach-impact-website.vercel.app/sql-beginners</loc></url>
+  <url><loc>https://greach-impact-website.vercel.app/statistics-data-analysts</loc></url>
+  <url><loc>https://greach-impact-website.vercel.app/python-beginners</loc></url>
+  <url><loc>https://greach-impact-website.vercel.app/blog</loc></url>
+  <url><loc>https://greach-impact-website.vercel.app/registration</loc></url>
+  <url><loc>https://greach-impact-website.vercel.app/classroom</loc></url>
+  <url><loc>https://greach-impact-website.vercel.app/classroom/verify-certificate</loc></url>
 </urlset>

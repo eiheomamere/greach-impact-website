@@ -1,4 +1,12 @@
 User-agent: *
 Allow: /
+Disallow: /admin
+Disallow: /admin.html
+Disallow: /classroom/certificate-review
+Disallow: /classroom/certificate-review.html
+Disallow: /registration-confirmation
+Disallow: /registration-confirmation.html
+Disallow: /thank-you
 Disallow: /thank-you.html
+Disallow: /api/
 Sitemap: https://greach-impact-website.vercel.app/sitemap.xml

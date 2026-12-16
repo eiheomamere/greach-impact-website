@@ -518,6 +518,56 @@ main.card .btn:hover {
   box-shadow: var(--gi-shadow-sm) !important;
 }
 
+/* High-contrast Dark Mode overrides for secondary & WhatsApp buttons */
+[data-theme="dark"] .btn-secondary,
+[data-theme="dark"] .hero-buttons a.btn-primary:not(.btn-enroll)[href^="#"],
+[data-theme="dark"] .cta-banner a.btn-primary:not(.btn-enroll),
+[data-theme="dark"] .btn-whatsapp-channel,
+[data-theme="dark"] .btn-whatsapp-chat,
+[data-theme="dark"] .btn-whatsapp,
+[data-theme="dark"] .whatsapp-cta a.channel,
+[data-theme="dark"] .whatsapp-cta a.chat {
+  background: var(--gi-surface) !important;
+  color: #f1f5f9 !important;
+  border: 1.5px solid var(--gi-teal-border) !important;
+}
+
+[data-theme="dark"] .btn-secondary:hover,
+[data-theme="dark"] .hero-buttons a.btn-primary:not(.btn-enroll)[href^="#"]:hover,
+[data-theme="dark"] .cta-banner a.btn-primary:not(.btn-enroll):hover,
+[data-theme="dark"] .btn-whatsapp-channel:hover,
+[data-theme="dark"] .btn-whatsapp-chat:hover,
+[data-theme="dark"] .btn-whatsapp:hover,
+[data-theme="dark"] .whatsapp-cta a.channel:hover,
+[data-theme="dark"] .whatsapp-cta a.chat:hover {
+  background: rgba(100, 199, 212, 0.16) !important;
+  border-color: var(--gi-teal-light) !important;
+  color: #ffffff !important;
+}
+
+/* Accessible keyboard Skip-to-Content Link */
+.gi-skip-link {
+  position: fixed;
+  top: -100px;
+  left: 16px;
+  z-index: 99999;
+  background: var(--gi-navy);
+  color: #ffffff !important;
+  padding: 10px 18px;
+  border-radius: 8px;
+  font-weight: 700;
+  font-size: 0.9rem;
+  text-decoration: none;
+  border: 2px solid var(--gi-teal-light);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+  transition: top 0.15s ease;
+}
+.gi-skip-link:focus {
+  top: 12px;
+  outline: 3px solid var(--gi-teal-light);
+  outline-offset: 2px;
+}
+
 /* Keep primary Start Learning on index hero solid Navy */
 .hero .hero-buttons a.btn-primary[href="#courses"] {
   background: var(--gi-navy) !important;

@@ -4,6 +4,16 @@
 
 import crypto from 'crypto';
 
+// Enforce 8s default abort timeout on all upstream fetches unless an explicit signal is passed
+const _nativeFetch = globalThis.fetch;
+function fetch(url, options = {}) {
+  const opts = options && typeof options === 'object' ? { ...options } : {};
+  if (!opts.signal && typeof AbortSignal !== 'undefined' && typeof AbortSignal.timeout === 'function') {
+    opts.signal = AbortSignal.timeout(8000);
+  }
+  return _nativeFetch(url, opts);
+}
+
 // In-memory caches for fast local checking (L1)
 const memoryRateLimits = new Map();
 const consumedMfaTickets = new Set();
@@ -617,9 +627,8 @@ export default async function handler(req, res) {
   if (origin && isAllowedOrigin(origin)) {
     res.setHeader('Access-Control-Allow-Origin', origin);
     res.setHeader('Access-Control-Allow-Credentials', 'true');
-  } else if (!origin) {
-    res.setHeader('Access-Control-Allow-Origin', '*');
-  } else {
+    res.setHeader('Vary', 'Origin');
+  } else if (origin) {
     // Untrusted origin: reject
     return res.status(403).json({ success: false, error: 'Cross-origin request rejected.' });
   }
