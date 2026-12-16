@@ -307,7 +307,11 @@ const CERTIFICATE_COURSE_ALIASES = {
 
 function certificateBearer(req) {
   const value = req.headers?.authorization || req.headers?.Authorization || '';
-  return /^Bearer\s+/i.test(value) ? value.replace(/^Bearer\s+/i, '').trim() : '';
+  if (/^Bearer\s+/i.test(value)) {
+    return value.replace(/^Bearer\s+/i, '').trim();
+  }
+  const cookies = parseCookies(req.headers?.cookie || req.headers?.Cookie || '');
+  return cookies['gi_session'] || '';
 }
 
 function certificateText(value, maxLength = 1000) {

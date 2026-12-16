@@ -1031,7 +1031,7 @@ SUMX (
             <strong style="color:var(--dark); font-size:0.9rem;">Master_DAX_Formulas_Cheat_Sheet_2026.pdf</strong>
             <p style="color:#64748b; font-size:0.75rem;">Comprehensive printable PDF guide to 50+ DAX measures and functions</p>
           </div>
-          <button onclick="alert('Downloading DAX Cheat Sheet...')" style="background:var(--accent-pbi); color:#0f172a; border:none; padding:0.4rem 0.8rem; border-radius:6px; font-weight:700; font-size:0.78rem; cursor:pointer;">
+          <button onclick="window.GreachToast && window.GreachToast('Downloading DAX Cheat Sheet...', 'info')" style="background:var(--accent-pbi); color:#0f172a; border:none; padding:0.4rem 0.8rem; border-radius:6px; font-weight:700; font-size:0.78rem; cursor:pointer;">
             Download
           </button>
         </div>
@@ -1521,7 +1521,7 @@ SUMX (
         if (modal) modal.classList.remove('active');
         checkPbiAccessAuth();
       } else {
-        alert('Access denied. Sign in through the Admin Console and complete TOTP MFA.');
+        if (window.GreachToast) window.GreachToast('Access denied. Sign in through the Admin Console and complete TOTP MFA.', 'error');
       }
     }
 
@@ -1593,7 +1593,7 @@ SUMX (
       const inp = document.getElementById('gatePbiAccessCode');
       const code = inp ? inp.value.trim() : '';
       if (!code) {
-        alert('Please enter an access code.');
+        if (window.GreachToast) window.GreachToast('Please enter an access code.', 'warning');
         return;
       }
 
@@ -1633,7 +1633,7 @@ SUMX (
         if (window.GreachLoader) window.GreachLoader.hide();
       }
 
-      alert('Invalid or inactive access code for Power BI. Please check your confirmation email.');
+      if (window.GreachToast) window.GreachToast('Invalid or inactive access code for Power BI. Please check your confirmation email.', 'error');
     }
 
     function initPresenceHeartbeat() {
@@ -1748,7 +1748,7 @@ SUMX (
 
         <h3 style="margin-top:1.5rem;"><i class="fas fa-calculator" style="color:var(--accent-pbi);"></i> DAX / Architecture Pattern</h3>
         <div style="background:#0f172a; border-radius:8px; padding:1.2rem; position:relative; margin:1.2rem 0;">
-          <button onclick="navigator.clipboard.writeText(\`${escapeForAttr(lesson.formula)}\`).then(()=>alert('Copied to clipboard!'))" style="position:absolute; top:0.6rem; right:0.6rem; background:#334155; color:#cbd5e1; border:none; padding:0.35rem 0.7rem; border-radius:6px; font-size:0.75rem; cursor:pointer;">
+          <button onclick="navigator.clipboard.writeText(\`${escapeForAttr(lesson.formula)}\`).then(()=>window.GreachToast && window.GreachToast('Copied to clipboard!', 'success'))" style="position:absolute; top:0.6rem; right:0.6rem; background:#334155; color:#cbd5e1; border:none; padding:0.35rem 0.7rem; border-radius:6px; font-size:0.75rem; cursor:pointer;">
             <i class="fas fa-copy"></i> Copy
           </button>
           <pre style="color:#fde047; font-family:'JetBrains Mono',monospace; font-size:0.9rem; line-height:1.6; overflow-x:auto;"><code>${escapeHtml(lesson.formula)}</code></pre>
@@ -1863,7 +1863,7 @@ CALCULATE (
     function copyCurrentDax() {
       const code = document.getElementById('daxCodeBox').textContent;
       navigator.clipboard.writeText(code).then(() => {
-        alert('DAX Measure copied to clipboard!');
+        if (window.GreachToast) window.GreachToast('DAX Measure copied to clipboard!', 'success');
       });
     }
 
@@ -1904,7 +1904,7 @@ CALCULATE (
         document.getElementById('recorderStatusPill').style.background = '#991b1b';
         document.getElementById('recorderStatusPill').style.color = '#fee2e2';
       } catch (err) {
-        alert('Screen recording permission denied.');
+        if (window.GreachToast) window.GreachToast('Screen recording permission denied.', 'warning');
       }
     }
 
@@ -1924,7 +1924,7 @@ CALCULATE (
     function closeDownloadsModal() { document.getElementById('downloadsModal').classList.remove('active'); }
 
     function downloadPbiSampleFile() {
-      alert('Downloading Greach_Executive_Report_Starter.pbix template pack...');
+      if (window.GreachToast) window.GreachToast('Downloading Greach_Executive_Report_Starter.pbix template pack...', 'info');
     }
 
     function toggleSwitcher(e) {

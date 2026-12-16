@@ -92,7 +92,7 @@
         studentPhone: orderData.phone || '',
         courseKey: orderData.courseKey || 'excel_beginners',
         courseName: orderData.courseName || 'Microsoft Excel Masterclass',
-        amount: orderData.amount || 3000,
+        amount: orderData.amount || 4000,
         paymentStatus: orderData.paymentStatus || 'Pending Verification',
         paymentMethod: orderData.paymentMethod || 'Bank Transfer',
         accessCode: orderData.password || orderData.accessCode || '',
@@ -173,7 +173,7 @@
       // Record in Orders Database
       this.saveOrder({
         ...student,
-        amount: orderInfo.amount || 3000,
+        amount: orderInfo.amount || 4000,
         courseKey: orderInfo.courseKey || 'excel_beginners',
         courseName: student.course || orderInfo.courseName || 'Microsoft Excel Masterclass',
         paymentStatus: isPaid ? 'Verified & Paid' : 'Pending Verification',
@@ -182,7 +182,7 @@
 
       const stuPromise = isPaid
         ? this.sendEmail({ type: 'welcome', student: student })
-        : this.sendEmail({ type: 'payment_pending', student: student, amount: orderInfo.amount || 3000 });
+        : this.sendEmail({ type: 'payment_pending', student: student, amount: orderInfo.amount || 4000 });
 
       const adminPromise = this.sendEmail({
         type: 'admin_alert',

@@ -414,6 +414,31 @@ export default async function handler(req, res) {
       });
     }
 
+    // B2. Public Published Blog Posts Feed (server-side Supabase query, zero browser key needed)
+    if (action === 'blog_posts') {
+      const bRes = await sbFetch('blog_posts?status=eq.Published&order=created_at.desc&select=id,title,category,excerpt,summary,content,author,publish_date,read_time,created_at&limit=100');
+      if (bRes && bRes.ok) {
+        const rows = await bRes.json();
+        if (Array.isArray(rows)) {
+          return res.status(200).json({
+            success: true,
+            source: 'supabase_postgres',
+            posts: rows.map(r => ({
+              id: r.id,
+              title: r.title || '',
+              category: r.category || 'Analytics',
+              summary: r.excerpt || r.summary || '',
+              content: r.content || '',
+              author: r.author || 'Greach Impact Team',
+              date: r.publish_date || '',
+              readTime: r.read_time || '5 min read'
+            }))
+          });
+        }
+      }
+      return res.status(200).json({ success: true, source: 'fallback', posts: [] });
+    }
+
     // C. Public Universal Site Data (Prices + Schedules + Impact Stats + Classroom States)
     const responseData = {};
     let source = 'fallback';

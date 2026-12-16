@@ -10,499 +10,7 @@
   <link rel="dns-prefetch" href="https://cdnjs.cloudflare.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet">
-  <style>
-    :root {
-      --navy-900: #0A0A5E;
-      --navy-800: #071224;
-      --navy-700: #112641;
-      --accent-blue: #0284c7;
-      --accent-teal: #64C7D4;
-      --gold-500: #D97706;
-      --gold-400: #F59E0B;
-      --green-600: #107C41;
-      --green-500: #16A34A;
-      --red-600: #dc2626;
-      --bg-slate: #f8fafc;
-      --card-border: #e2e8f0;
-      --text-dark: #0f172a;
-      --text-muted: #64748b;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      background: #f8fafc;
-      color: var(--text-dark);
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-    }
-    h1, h2, h3, h4, .brand-title, .stat-val {
-      font-family: 'Outfit', 'Plus Jakarta Sans', system-ui, sans-serif;
-      letter-spacing: -0.02em;
-    }
-
-    /* TOP SUPER ADMIN BAR */
-    .admin-topbar {
-      background: var(--navy-900);
-      color: white;
-      padding: 0.85rem 2rem;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
-      position: sticky;
-      top: 0;
-      z-index: 100;
-    }
-    .brand-group {
-      display: flex;
-      align-items: center;
-      gap: 1rem;
-    }
-    .brand-logo {
-      width: 38px;
-      height: 38px;
-      border-radius: 8px;
-      object-fit: cover;
-      border: 2px solid var(--gold-400);
-    }
-    .brand-title {
-      font-size: 1.15rem;
-      font-weight: 800;
-      letter-spacing: 0.5px;
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-    }
-    .super-badge {
-      background: linear-gradient(135deg, #d97706, #b45309);
-      color: white;
-      font-size: 0.7rem;
-      font-weight: 800;
-      padding: 0.2rem 0.6rem;
-      border-radius: 20px;
-      text-transform: uppercase;
-      letter-spacing: 1px;
-    }
-    .admin-actions {
-      display: flex;
-      align-items: center;
-      gap: 0.8rem;
-    }
-    .btn-nav {
-      background: rgba(255,255,255,0.08);
-      color: white;
-      border: 1px solid rgba(255,255,255,0.15);
-      padding: 0.45rem 0.9rem;
-      border-radius: 8px;
-      font-size: 0.85rem;
-      font-weight: 600;
-      text-decoration: none;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 0.4rem;
-      transition: all 0.2s;
-    }
-    .btn-nav:hover { background: rgba(255,255,255,0.2); }
-    .btn-nav.classroom { background: var(--green-600); border-color: var(--green-600); }
-    .btn-nav.classroom:hover { background: #0b5e31; }
-
-    /* LAYOUT CONTAINER */
-    .admin-container {
-      max-width: 1400px;
-      width: 100%;
-      margin: 1.8rem auto;
-      padding: 0 1.5rem;
-      flex: 1;
-    }
-
-    /* STATS KPI STRIP */
-    .stats-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-      gap: 1.2rem;
-      margin-bottom: 2rem;
-    }
-    .stat-card {
-      background: white;
-      border-radius: 14px;
-      padding: 1.3rem;
-      box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
-      border: 1px solid var(--card-border);
-      position: relative;
-      overflow: hidden;
-    }
-    .stat-card::before {
-      content: '';
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: 5px;
-      height: 100%;
-      background: var(--accent-blue);
-    }
-    .stat-card.gold::before { background: var(--gold-500); }
-    .stat-card.green::before { background: var(--green-600); }
-    .stat-card.red::before { background: var(--red-600); }
-    .stat-card.teal::before { background: var(--accent-teal); }
-    .stat-title {
-      font-size: 0.82rem;
-      font-weight: 700;
-      color: var(--text-muted);
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-      margin-bottom: 0.4rem;
-      display: flex;
-      justify-content: space-between;
-    }
-    .stat-val {
-      font-size: 1.85rem;
-      font-weight: 800;
-      color: var(--navy-900);
-    }
-    .stat-sub {
-      font-size: 0.78rem;
-      color: var(--text-muted);
-      margin-top: 0.3rem;
-    }
-
-    /* NAVIGATION TABS */
-    .tab-bar {
-      display: flex;
-      gap: 0.5rem;
-      background: white;
-      padding: 0.5rem;
-      border-radius: 12px;
-      border: 1px solid var(--card-border);
-      margin-bottom: 1.5rem;
-      overflow-x: auto;
-    }
-    .tab-btn {
-      background: none;
-      border: none;
-      padding: 0.65rem 1.2rem;
-      font-size: 0.9rem;
-      font-weight: 700;
-      color: var(--text-muted);
-      border-radius: 8px;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 0.5rem;
-      white-space: nowrap;
-      transition: all 0.2s;
-    }
-    .tab-btn:hover { background: #f1f5f9; color: var(--navy-900); }
-    .tab-btn.active {
-      background: var(--navy-900);
-      color: white;
-      box-shadow: 0 2px 5px rgba(10,25,47,0.25);
-    }
-
-    /* CARD CONTAINERS */
-    .admin-card {
-      background: white;
-      border-radius: 16px;
-      padding: 1.8rem;
-      border: 1px solid var(--card-border);
-      box-shadow: 0 4px 15px rgba(0,0,0,0.03);
-      margin-bottom: 2rem;
-    }
-    .card-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 1rem;
-      margin-bottom: 1.4rem;
-      padding-bottom: 1rem;
-      border-bottom: 1px solid #f1f5f9;
-    }
-    .card-head h2 {
-      font-size: 1.3rem;
-      color: var(--navy-900);
-      font-weight: 800;
-      display: flex;
-      align-items: center;
-      gap: 0.6rem;
-    }
-
-    /* CONTROLS STRIP */
-    .controls-strip {
-      display: flex;
-      gap: 0.8rem;
-      flex-wrap: wrap;
-      margin-bottom: 1.2rem;
-    }
-    .search-input {
-      flex: 1;
-      min-width: 260px;
-      padding: 0.65rem 1rem;
-      border: 1.5px solid #cbd5e1;
-      border-radius: 10px;
-      font-size: 0.9rem;
-      outline: none;
-    }
-    .search-input:focus { border-color: var(--accent-blue); }
-    .filter-select {
-      padding: 0.65rem 1rem;
-      border: 1.5px solid #cbd5e1;
-      border-radius: 10px;
-      font-size: 0.9rem;
-      outline: none;
-      background: white;
-      cursor: pointer;
-    }
-    .btn-primary {
-      background: var(--navy-900);
-      color: white;
-      border: none;
-      padding: 0.65rem 1.2rem;
-      border-radius: 10px;
-      font-size: 0.9rem;
-      font-weight: 700;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 0.5rem;
-      transition: all 0.2s;
-    }
-    .btn-primary:hover { background: var(--navy-700); }
-    .btn-gold {
-      background: var(--gold-500);
-      color: white;
-      border: none;
-      padding: 0.65rem 1.2rem;
-      border-radius: 10px;
-      font-size: 0.9rem;
-      font-weight: 700;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 0.5rem;
-    }
-    .btn-gold:hover { background: #b45309; }
-
-    /* DATA TABLES */
-    .table-responsive {
-      overflow-x: auto;
-      border-radius: 12px;
-      border: 1px solid var(--card-border);
-    }
-    table.data-table {
-      width: 100%;
-      border-collapse: collapse;
-      text-align: left;
-      font-size: 0.88rem;
-    }
-    table.data-table th {
-      background: #f8fafc;
-      color: var(--text-muted);
-      font-weight: 700;
-      text-transform: uppercase;
-      font-size: 0.75rem;
-      letter-spacing: 0.5px;
-      padding: 0.85rem 1rem;
-      border-bottom: 1px solid var(--card-border);
-      white-space: nowrap;
-    }
-    table.data-table td {
-      padding: 0.9rem 1rem;
-      border-bottom: 1px solid #f1f5f9;
-      vertical-align: middle;
-    }
-    table.data-table tr:hover { background: #fafafa; }
-
-    /* STATUS PILLS */
-    .badge-status {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      padding: 3px 10px;
-      border-radius: 50px;
-      font-size: 0.75rem;
-      font-weight: 700;
-      white-space: nowrap;
-    }
-    .badge-active { background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0; }
-    .badge-expired { background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; }
-    .badge-free { background: #f0fdf4; color: #15803d; border: 1px solid #86efac; font-weight: 800; }
-    .badge-cert { background: #fffbeb; color: #92400e; border: 1px solid #fde68a; }
-
-    /* ACTION BUTTONS IN TABLE */
-    .action-group {
-      display: flex;
-      gap: 0.35rem;
-      flex-wrap: wrap;
-    }
-    .btn-action {
-      background: #f1f5f9;
-      border: 1px solid #cbd5e1;
-      color: #334155;
-      padding: 0.35rem 0.65rem;
-      border-radius: 6px;
-      font-size: 0.78rem;
-      font-weight: 600;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 0.3rem;
-      transition: all 0.15s;
-    }
-    .btn-action:hover { background: #e2e8f0; color: #0f172a; }
-    .btn-action.free { background: #dcfce7; border-color: #86efac; color: #166534; font-weight: 700; }
-    .btn-action.free:hover { background: #bbf7d0; }
-    .btn-action.extend { background: #e0f2fe; border-color: #bae6fd; color: #0369a1; }
-    .btn-action.extend:hover { background: #bae6fd; }
-    .btn-action.mail { background: #fef3c7; border-color: #fde68a; color: #92400e; }
-    .btn-action.mail:hover { background: #fde68a; }
-
-    /* AUTH GATE OVERLAY */
-    .auth-overlay {
-      position: fixed;
-      inset: 0;
-      background: linear-gradient(135deg, rgba(10, 25, 47, 0.98) 0%, rgba(17, 38, 65, 0.99) 100%);
-      z-index: 99999;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 1.5rem;
-      transition: opacity 0.3s ease;
-    }
-    .auth-overlay.unlocked { display: none; }
-    .auth-box {
-      background: white;
-      border-radius: 20px;
-      max-width: 460px;
-      width: 100%;
-      padding: 2.5rem;
-      box-shadow: 0 25px 60px rgba(0,0,0,0.5);
-      text-align: center;
-    }
-
-    /* MODAL */
-    .modal-overlay {
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.7);
-      backdrop-filter: blur(4px);
-      z-index: 10000;
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 1rem;
-    }
-    .modal-overlay.open, .modal-overlay.active { display: flex; }
-    .modal-card {
-      background: white;
-      border-radius: 16px;
-      max-width: 600px;
-      width: 100%;
-      max-height: 90vh;
-      overflow-y: auto;
-      padding: 2rem;
-      box-shadow: 0 20px 40px rgba(0,0,0,0.25);
-    }
-    .modal-card h3 {
-      font-size: 1.3rem;
-      color: var(--navy-900);
-      margin-bottom: 0.5rem;
-    }
-    .form-group {
-      margin-bottom: 1rem;
-      text-align: left;
-    }
-    .form-group label {
-      display: block;
-      font-size: 0.82rem;
-      font-weight: 700;
-      color: #334155;
-      margin-bottom: 0.35rem;
-    }
-    .form-control {
-      width: 100%;
-      padding: 0.7rem 0.9rem;
-      border: 1.5px solid #cbd5e1;
-      border-radius: 8px;
-      font-size: 0.9rem;
-      outline: none;
-    }
-    .form-control:focus { border-color: var(--accent-blue); }
-
-    /* PRICING GRID */
-    .pricing-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-      gap: 1.2rem;
-    }
-    .pricing-card {
-      background: #f8fafc;
-      border: 1.5px solid #e2e8f0;
-      border-radius: 14px;
-      padding: 1.4rem;
-    }
-    .pricing-title {
-      font-size: 1.05rem;
-      font-weight: 800;
-      color: var(--navy-900);
-      margin-bottom: 0.4rem;
-    }
-    .pricing-slashed {
-      font-size: 0.9rem;
-      color: #94a3b8;
-      text-decoration: line-through;
-      margin-right: 0.5rem;
-    }
-    .pricing-current {
-      font-size: 1.6rem;
-      font-weight: 800;
-      color: var(--green-600);
-    }
-  
-    /* TOAST NOTIFICATION ENGINE */
-    .toast-container {
-      position: fixed;
-      top: 24px;
-      right: 24px;
-      z-index: 99999999;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      pointer-events: none;
-      max-width: 420px;
-      width: calc(100% - 48px);
-    }
-    .greach-toast {
-      pointer-events: auto;
-      background: white;
-      border-radius: 12px;
-      padding: 1rem 1.25rem;
-      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.15), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
-      border-left: 5px solid #0284c7;
-      display: flex;
-      align-items: flex-start;
-      gap: 12px;
-      animation: slideInRight 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-      transition: all 0.3s ease;
-    }
-    .greach-toast.toast-success { border-left-color: #107C41; background: #ffffff; }
-    .greach-toast.toast-error { border-left-color: #dc2626; background: #ffffff; }
-    .greach-toast.toast-warning { border-left-color: #f59e0b; background: #ffffff; }
-    .greach-toast.toast-info { border-left-color: #0284c7; background: #ffffff; }
-    .greach-toast-icon { font-size: 1.25rem; flex-shrink: 0; margin-top: 2px; }
-    .toast-success .greach-toast-icon { color: #107C41; }
-    .toast-error .greach-toast-icon { color: #dc2626; }
-    .toast-warning .greach-toast-icon { color: #f59e0b; }
-    .toast-info .greach-toast-icon { color: #0284c7; }
-    .greach-toast-body { flex: 1; }
-    .greach-toast-title { font-weight: 800; font-size: 0.92rem; color: #0f172a; margin-bottom: 2px; }
-    .greach-toast-msg { font-size: 0.82rem; color: #475569; line-height: 1.4; }
-    .greach-toast-close { background: none; border: none; color: #94a3b8; cursor: pointer; font-size: 1.1rem; padding: 0 4px; line-height: 1; }
-    .greach-toast-close:hover { color: #0f172a; }
-    @keyframes slideInRight { from { transform: translateX(110%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
-  
-  </style>
+  <link rel="stylesheet" href="css/admin.css" />
 </head>
 <body>
 
@@ -1499,10 +1007,10 @@
         <div class="form-group">
           <label>Course Programme:</label>
           <select id="moCourse" class="form-control" onchange="updateManualOrderAmount(this.value)">
-            <option value="Microsoft Excel for Beginners|3000">Microsoft Excel for Beginners (₦3,000)</option>
-            <option value="Microsoft Excel Advanced & Analytics|4000">Microsoft Excel Advanced & Analytics (₦4,000)</option>
+            <option value="Microsoft Excel for Beginners|4000">Microsoft Excel for Beginners (₦4,000)</option>
+            <option value="Microsoft Excel Advanced & Analytics|5000">Microsoft Excel Advanced & Analytics (₦5,000)</option>
             <option value="SQL for Data Analytics & Databases|5000">SQL for Data Analytics & Databases (₦5,000)</option>
-            <option value="Complete Analytics Suite (Excel + SQL + Power BI)|10000">Complete Analytics Suite (₦10,000)</option>
+            <option value="Complete Analytics Suite (Excel + SQL + Power BI)|15000">Complete Analytics Suite (₦15,000)</option>
             <option value="Power BI for Business Intelligence|5000">Power BI for Business Intelligence (₦5,000)</option>
             <option value="Executive Interactive Dashboard Design|4000">Executive Interactive Dashboard Design (₦4,000)</option>
             <option value="Statistics for Data Analysts|5000">Statistics for Data Analysts (₦5,000)</option>
@@ -1519,7 +1027,7 @@
         </div>
         <div class="form-group">
           <label>Amount (₦):</label>
-          <input type="number" id="moAmount" class="form-control" value="3000" required />
+          <input type="number" id="moAmount" class="form-control" value="4000" required />
         </div>
         <div style="display:flex; justify-content:flex-end; gap:0.6rem; margin-top:1.5rem;">
           <button type="button" onclick="closeNewOrderModal()" class="btn-action" style="padding:0.6rem 1rem;">Cancel</button>
@@ -2318,7 +1826,7 @@
     function copyUniversalCode() {
       if (!lastGeneratedCodeData) return;
       navigator.clipboard.writeText(lastGeneratedCodeData.code).then(() => {
-        alert('Access Code copied to clipboard: ' + lastGeneratedCodeData.code);
+        showToast('Copied', 'Access Code copied to clipboard: ' + lastGeneratedCodeData.code, 'success');
       });
     }
 
@@ -2327,7 +1835,7 @@
       const origin = window.location.origin;
       const link = `${origin}/classroom/index.html?code=${encodeURIComponent(lastGeneratedCodeData.code)}`;
       navigator.clipboard.writeText(link).then(() => {
-        alert('Classroom Link copied to clipboard:\n' + link);
+        showToast('Copied', 'Classroom Link copied to clipboard: ' + link, 'success');
       });
     }
 
@@ -2394,7 +1902,7 @@
       const alertBox = document.getElementById('sbAlertBox');
 
       if (!url || !key) {
-        alert('Please provide both your Supabase Project URL and Anon API Key.');
+        showToast('Missing Credentials', 'Please provide both your Supabase Project URL and Anon API Key.', 'warning');
         return;
       }
 
@@ -2418,7 +1926,7 @@
       const alertBox = document.getElementById('sbAlertBox');
 
       if (!url || !key) {
-        alert('Please enter your Supabase Project URL and Anon Key first.');
+        showToast('Missing Credentials', 'Please enter your Supabase Project URL and Anon Key first.', 'warning');
         return;
       }
 
@@ -2475,7 +1983,7 @@
     async function executeSyncAllToSupabase() {
       const cfg = getSupabaseConfig();
       if (!cfg || !cfg.url || !cfg.key) {
-        alert('Please save and test your Supabase Project URL and Anon Key before syncing.');
+        showToast('Configuration Required', 'Please save and test your Supabase Project URL and Anon Key before syncing.', 'warning');
         return;
       }
 
@@ -3742,7 +3250,7 @@
             <td>
               <div style="display:flex; align-items:center; gap:0.4rem;">
                 <code style="background:#e2e8f0; padding:2px 6px; border-radius:4px; font-weight:700;">${escapeHtml(s.password)}</code>
-                <button onclick="navigator.clipboard.writeText('${escapeHtml(s.password)}'); alert('Password copied: ${escapeHtml(s.password)}');" class="btn-action" title="Copy Password" style="padding:2px 6px;">
+                <button onclick="navigator.clipboard.writeText('${escapeHtml(s.password)}'); showToast('Copied', 'Password copied: ${escapeHtml(s.password)}', 'success');" class="btn-action" title="Copy Password" style="padding:2px 6px;">
                   <i class="fas fa-copy"></i>
                 </button>
               </div>
@@ -3783,27 +3291,27 @@
       const choice = confirm(`Grant Free Access to student (${studentId})?\n\n• Click OK for Free 1-Month Extension\n• Click Cancel to abort`);
       if (choice) {
         window.GreachDB.grantFreeAccess(studentId, false);
-        alert('Free 30-Day Access pass successfully granted!');
+        showToast('Access Granted', 'Free 30-Day Access pass successfully granted!', 'success');
         refreshAllData();
       }
     }
 
     function extendAccessClick(studentId) {
       window.GreachDB.extendAccess(studentId, 1);
-      alert('Access extended by +1 month successfully.');
+      showToast('Access Extended', 'Access extended by +1 month successfully.', 'success');
       refreshAllData();
     }
 
     function resetPasswordClick(studentId) {
       if (confirm(`Generate and assign a brand new unique access password for ${studentId}?`)) {
         const res = window.GreachDB.updatePassword(studentId);
-        alert(`New password generated: ${res.password}`);
+        showToast('Password Regenerated', `New password generated: ${res.password}`, 'success', 6000);
         refreshAllData();
       }
     }
 
     function unlockCertClick(studentId) {
-      alert(`Certificate lifecycle changes require the central certificate reference. Open the Certificate Review console and use its registry-backed revoke or reissue action. Student ${studentId} browser flags are not authoritative.`);
+      showToast('Central Certificate Registry Required', `Certificate lifecycle changes require the central certificate reference. Open the Certificate Review console and use its registry-backed revoke or reissue action. Student ${studentId} browser flags are not authoritative.`, 'info', 7000);
     }
 
     // 5. Enroll Student Modal Form
@@ -3844,7 +3352,7 @@
         isLifetime
       });
 
-      alert(`Student Enrolled Successfully!\n\nID: ${student.id}\nPassword: ${student.password}\nExpires: ${student.expiresAt || 'Lifetime'}`);
+      showToast('Student Enrolled', `ID: ${student.id} | Password: ${student.password} | Expires: ${student.expiresAt || 'Lifetime'}`, 'success', 7000);
       closeEnrollModal();
       refreshAllData();
       openEmailModal(student.id);
@@ -3885,7 +3393,7 @@
         isLifetime: true
       });
 
-      alert(`Past Student Added Successfully!\n\nID: ${student.id}\nName: ${student.name}\nCourse: ${student.course}`);
+      showToast('Past Student Added', `ID: ${student.id} | Name: ${student.name} | Course: ${student.course}`, 'success', 6000);
       closePastStudentModal();
       refreshAllData();
     }
@@ -3925,7 +3433,7 @@
           count++;
         }
       });
-      alert(`Imported ${count} past student records successfully!`);
+      showToast('Import Complete', `Imported ${count} past student records successfully!`, 'success');
       closeBulkAlumniModal();
       refreshAllData();
     }
@@ -3954,11 +3462,11 @@ YOUR UNIQUE CREDENTIALS:
 • Access Expiry Date: ${student.expiresAt || 'Lifetime Access'} (1 month after class ends)
 
 INSTANT 1-CLICK CLASSROOM ACCESS:
-https://greachimpact.com/classroom/index.html?id=${student.id}&key=${encodeURIComponent(student.password)}
+https://greach-impact-website.vercel.app/classroom/index.html?id=${student.id}&key=${encodeURIComponent(student.password)}
 
 LIFETIME CERTIFICATE RETRIEVAL:
 Even after your 1-month classroom access code expires, you will always have lifetime access to view, download, or verify your official Certificate of Completion using your registered email at:
-https://greachimpact.com/classroom/claim-certificate.html
+https://greach-impact-website.vercel.app/classroom/claim-certificate.html
 
 Warm regards,
 Emmanuel Iheomamere
@@ -3978,7 +3486,7 @@ greachimpact@gmail.com`;
     function copyEmailContent() {
       const txt = document.getElementById('emailModalBody').value;
       navigator.clipboard.writeText(txt);
-      alert('Email content copied to clipboard!');
+      showToast('Copied', 'Email content copied to clipboard!', 'success');
     }
 
     // 8. Course Pricing Management (Deduplicated Canonical 8 Courses & Supabase Direct Sync)
@@ -4070,7 +3578,7 @@ greachimpact@gmail.com`;
       function buildPricingDOM(pData) {
         container.innerHTML = '';
         CANONICAL_COURSES.forEach(crs => {
-          const item = pData[crs.key] || { regular: 15000, current: 3000, discount: '80% OFF' };
+          const item = pData[crs.key] || { regular: 5000, current: 4000, discount: '20% OFF' };
           const card = document.createElement('div');
           card.className = 'pricing-card';
           card.id = `pricing-card-${crs.key}`;
@@ -4224,7 +3732,7 @@ greachimpact@gmail.com`;
       const url = document.getElementById('inputLiveUrl').value.trim();
       const schedule = document.getElementById('inputLiveSchedule').value.trim();
       localStorage.setItem('greach_live_stream_config', JSON.stringify({ url, schedule, updatedAt: new Date().toISOString() }));
-      alert('Live Stream configuration updated for all student portals!');
+      showToast('Live Stream Updated', 'Live Stream configuration updated for all student portals!', 'success');
     }
 
     function handleSaveAnnouncement(e) {
@@ -4237,7 +3745,7 @@ greachimpact@gmail.com`;
     function executeSaveAnnouncement(e) {
       const msg = document.getElementById('inputAnnouncement').value.trim();
       localStorage.setItem('greach_classroom_announcement', JSON.stringify({ message: msg, active: true, updatedAt: new Date().toISOString() }));
-      alert('Classroom Announcement published successfully!');
+      showToast('Announcement Published', 'Classroom Announcement published successfully!', 'success');
     }
 
     // CSV Export
@@ -4606,7 +4114,7 @@ greachimpact@gmail.com`;
             ${hasCode ? `
               <div style="display:flex; align-items:center; gap:4px;">
                 <code style="background:#e2e8f0; padding:2px 6px; border-radius:4px; font-weight:700; color:#0A0A5E;">${escapeHtml(o.accessCode)}</code>
-                <button onclick="navigator.clipboard.writeText('${escapeHtml(o.accessCode)}'); alert('Access code copied: ${escapeHtml(o.accessCode)}');" class="btn-action" title="Copy Code" style="padding:2px 6px;">
+                <button onclick="navigator.clipboard.writeText('${escapeHtml(o.accessCode)}'); showToast('Copied', 'Access code copied: ${escapeHtml(o.accessCode)}', 'success');" class="btn-action" title="Copy Code" style="padding:2px 6px;">
                   <i class="fas fa-copy"></i>
                 </button>
               </div>
@@ -4642,7 +4150,7 @@ greachimpact@gmail.com`;
       if (decision === 'rejected') {
         rejectionReason = prompt('Please enter the mandatory reason for rejecting this payment (this will be logged and dispatched to the student):');
         if (!rejectionReason || !rejectionReason.trim()) {
-          alert('Payment rejection requires a specific reason.');
+          showToast('Reason Required', 'Payment rejection requires a specific reason.', 'warning');
           return;
         }
       } else {
@@ -4674,19 +4182,19 @@ greachimpact@gmail.com`;
           throw new Error(data.error || 'Failed to process verification.');
         }
 
-        alert(data.message || 'Payment status updated successfully.');
+        showToast('Payment Updated', data.message || 'Payment status updated successfully.', 'success');
         await loadAndRenderOrders();
 
       } catch (err) {
         console.error('[Admin Payment Verification Error]:', err);
-        alert('Verification error: ' + err.message);
+        showToast('Verification Error', err.message, 'error', 6000);
       }
     }
 
     async function viewPaymentEvidence(orderRef) {
       const allOrders = cachedApiOrders.length ? cachedApiOrders : (window.GreachBrevo ? window.GreachBrevo.getAllOrders() : []);
       const order = allOrders.find(o => (o.orderId || o.order_reference) === orderRef);
-      if (!order) return alert('Order details not found.');
+      if (!order) { showToast('Not Found', 'Order details not found.', 'warning'); return; }
 
       const modal = document.getElementById('paymentEvidenceModal');
       const body = document.getElementById('evidenceModalBody');
@@ -4776,7 +4284,7 @@ greachimpact@gmail.com`;
 
     function exportOrdersToCSV() {
       const orders = window.GreachBrevo.getAllOrders();
-      if (orders.length === 0) return alert('No orders to export.');
+      if (orders.length === 0) { showToast('Nothing to Export', 'No orders to export.', 'info'); return; }
 
       let csv = 'Order ID,Timestamp,Student Name,Email,Phone,Course,Amount (NGN),Payment Method,Payment Status,Access Code\n';
       orders.forEach(o => {
@@ -4849,7 +4357,7 @@ greachimpact@gmail.com`;
       });
 
       closeNewOrderModal();
-      alert(`Order recorded successfully! Access code: ${student.password} dispatched to ${email}.`);
+      showToast('Order Recorded', `Access code ${student.password} dispatched to ${email}.`, 'success', 6000);
       renderOrdersTable();
       renderStudentsTable();
       renderStats();
@@ -4890,7 +4398,7 @@ greachimpact@gmail.com`;
         autoSendAdminAlert
       });
 
-      alert('Local email preferences saved. Provider credentials and sender settings remain server-managed.');
+      showToast('Preferences Saved', 'Local email preferences saved. Provider credentials and sender settings remain server-managed.', 'info', 5000);
       checkBrevoApiStatus();
     }
 
@@ -4927,7 +4435,7 @@ greachimpact@gmail.com`;
 
     async function dispatchClassReminderToAll() {
       const students = window.GreachDB.getAllStudents();
-      if (students.length === 0) return alert('No students found in the roster.');
+      if (students.length === 0) { showToast('Empty Roster', 'No students found in the roster.', 'warning'); return; }
       const schedule = document.getElementById('reminderScheduleText').value.trim();
 
       if (!confirm(`Dispatch Live Class Reminder to all ${students.length} enrolled students?\n\nSchedule: ${schedule}`)) return;
@@ -4938,14 +4446,14 @@ greachimpact@gmail.com`;
         sentCount++;
       }
 
-      alert(`Live class reminders dispatched to ${sentCount} students successfully!`);
+      showToast('Reminders Dispatched', `Live class reminders dispatched to ${sentCount} students successfully!`, 'success');
       renderDispatchLogsTable();
       renderStats();
     }
 
     async function dispatchProjectReminderToAll() {
       const students = window.GreachDB.getAllStudents();
-      if (students.length === 0) return alert('No students found in the roster.');
+      if (students.length === 0) { showToast('Empty Roster', 'No students found in the roster.', 'warning'); return; }
 
       if (!confirm(`Dispatch Capstone Project Reminder to all ${students.length} students?`)) return;
 
@@ -4955,7 +4463,7 @@ greachimpact@gmail.com`;
         sentCount++;
       }
 
-      alert(`Capstone project reminders dispatched to ${sentCount} students successfully!`);
+      showToast('Reminders Dispatched', `Capstone project reminders dispatched to ${sentCount} students successfully!`, 'success');
       renderDispatchLogsTable();
       renderStats();
     }

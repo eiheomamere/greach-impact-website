@@ -3106,7 +3106,7 @@
             errText.textContent = 'Access denied. Sign in through the Admin Console and complete TOTP MFA.';
             errBox.style.display = 'block';
           } else {
-            alert('Access Denied: Administrator clearance required.');
+            if (window.GreachToast) window.GreachToast('Access Denied: Administrator clearance required.', 'error');
           }
           return;
         }
@@ -3242,7 +3242,7 @@
           if (reqEl) reqEl.textContent = requiredCourse;
           modal.style.display = 'flex';
         } else {
-          alert('Module Access Restricted\n\nYour enrollment: ' + studentCourse + '\n\n' + lessonOrModule + ' requires ' + requiredCourse + '. Contact greachimpact@gmail.com to upgrade.');
+          if (window.GreachToast) window.GreachToast('Module Access Restricted — Your enrollment (' + studentCourse + ') does not include ' + lessonOrModule + ' (requires ' + requiredCourse + '). Contact greachimpact@gmail.com to upgrade.', 'warning');
         }
       }
   
@@ -3403,12 +3403,9 @@
         document.getElementById('projectSubmissionModal').classList.remove('open');
         updateAdminSubmissionsCounter();
 
-        alert(
-          ` Capstone Project Submitted Successfully!\n\n` +
-          `Tracking ID: ${subId}\n` +
-          `Student: ${studentName} (${studentId})\n\n` +
-          `Your project summary has been sent to the Lead Instructor at ${targetEmail} for review.\n\n` +
-          `You will also receive a certification dispatch once approved!`
+        if (window.GreachToast) window.GreachToast(
+          `Capstone Project Submitted! Tracking ID: ${subId} (${studentName} - ${studentId}). Summary prepared for ${targetEmail}.`,
+          'success'
         );
 
         // Trigger mailto client
@@ -3465,7 +3462,7 @@
         localStorage.setItem(SUBMISSIONS_DB_KEY, JSON.stringify(subs));
         renderSubmissionsTable();
         updateAdminSubmissionsCounter();
-        alert(`Approved project submission for ${subs[idx].studentName} (${subs[idx].studentId})! Official Certificate is now authorized for issuance.`);
+        if (window.GreachToast) window.GreachToast(`Approved project submission for ${subs[idx].studentName} (${subs[idx].studentId})! Official Certificate is now authorized for issuance.`, 'success');
       };
 
       window.deleteSubmission = function(idx) {
@@ -3487,9 +3484,9 @@
 
       window.saveInstructorSettings = function() {
         const email = document.getElementById('instructorTargetEmail').value.trim();
-        if (!email) return alert('Please enter a valid email address.');
+        if (!email) { if (window.GreachToast) window.GreachToast('Please enter a valid email address.', 'warning'); return; }
         localStorage.setItem(INSTRUCTOR_SETTINGS_KEY, JSON.stringify({ targetEmail: email }));
-        alert(`Instructor Settings Saved! Capstone project submissions will now be sent to ${email}.`);
+        if (window.GreachToast) window.GreachToast(`Instructor Settings Saved! Capstone project submissions will now be sent to ${email}.`, 'success');
         document.getElementById('instructorSettingsModal').classList.remove('open');
       };
 
@@ -3659,7 +3656,7 @@
       // CERTIFICATE ISSUANCE CONTROLLER
       // ==============================================================
       window.openCertificateModal = function() {
-        alert('Certificate issuance is temporarily unavailable while the official registry integration is completed. Contact the Academy for assistance.');
+        if (window.GreachToast) window.GreachToast('Certificate issuance is temporarily unavailable while the official registry integration is completed. Contact the Academy for assistance.', 'info');
       };
 
       window.updateCertPreviewName = function() {
@@ -3671,11 +3668,11 @@
       };
 
       window.downloadCertificatePDF = function() {
-        alert('Certificate downloads are temporarily unavailable while the official registry integration is completed. Contact the Academy for assistance.');
+        if (window.GreachToast) window.GreachToast('Certificate downloads are temporarily unavailable while the official registry integration is completed. Contact the Academy for assistance.', 'info');
       };
 
       window.requestCertificateEmail = function() {
-        alert('Certificate issuance is temporarily unavailable while the official registry integration is completed. Contact the Academy for assistance.');
+        if (window.GreachToast) window.GreachToast('Certificate issuance is temporarily unavailable while the official registry integration is completed. Contact the Academy for assistance.', 'info');
       };
 
       // ==============================================================
@@ -3691,7 +3688,7 @@
               localStorage.setItem(INSTRUCTOR_LOGIN_KEY, 'true');
               updateUserIdentityHeader(true);
             } else {
-              alert('Invalid Instructor Key.');
+              if (window.GreachToast) window.GreachToast('Invalid Instructor Key.', 'error');
               return;
             }
           }
@@ -3741,7 +3738,7 @@
         const name = document.getElementById('newBatchName').value.trim();
         const token = document.getElementById('newBatchToken').value.trim();
         const stream = document.getElementById('newBatchStreamUrl').value.trim();
-        if (!name || !token) return alert('Please enter Batch Name and Token.');
+        if (!name || !token) { if (window.GreachToast) window.GreachToast('Please enter Batch Name and Token.', 'warning'); return; }
 
         const batches = getStoredBatches();
         batches.push({
@@ -3762,17 +3759,17 @@
       };
 
       window.copySpecificBatchLink = function(url, label) {
-        navigator.clipboard.writeText(url).then(() => alert(`Copied ${label} Magic Join Link to clipboard!`));
+        navigator.clipboard.writeText(url).then(() => window.GreachToast && window.GreachToast(`Copied ${label} Magic Join Link to clipboard!`, 'success'));
       };
 
       window.copyBatchCourseLink = function() {
         const url = document.getElementById('shareableCourseLinkInput').value;
-        navigator.clipboard.writeText(url).then(() => alert('Copied Course Link to clipboard!'));
+        navigator.clipboard.writeText(url).then(() => window.GreachToast && window.GreachToast('Copied Course Link to clipboard!', 'success'));
       };
 
       window.copyBatchLiveLink = function() {
         const url = document.getElementById('shareableLiveLinkInput').value;
-        navigator.clipboard.writeText(url).then(() => alert('Copied Live Studio Link to clipboard!'));
+        navigator.clipboard.writeText(url).then(() => window.GreachToast && window.GreachToast('Copied Live Studio Link to clipboard!', 'success'));
       };
 
       window.copyWhatsAppInvite = function() {
@@ -3791,7 +3788,7 @@
           `2. Split Screen: [Win + Left Arrow] for Class, [Win + Right Arrow] for Excel\n` +
           `3. See you in the live session!`;
           
-        navigator.clipboard.writeText(msg).then(() => alert('Complete WhatsApp / Email announcement template copied to clipboard!'));
+        navigator.clipboard.writeText(msg).then(() => window.GreachToast && window.GreachToast('Complete WhatsApp / Email announcement template copied to clipboard!', 'success'));
       };
 
       window.deleteBatch = function(idx) {
@@ -3816,7 +3813,7 @@
 
       window.loadCustomStudioStream = function() {
         const rawUrl = document.getElementById('studioStreamUrlInput').value.trim();
-        if (!rawUrl) return alert('Please enter a YouTube Live URL or video ID.');
+        if (!rawUrl) { if (window.GreachToast) window.GreachToast('Please enter a YouTube Live URL or video ID.', 'warning'); return; }
         loadStreamUrl(rawUrl);
       };
 
@@ -3867,7 +3864,7 @@
               a.href = url;
               a.download = `Excel_Live_Class_Recording_${new Date().toISOString().slice(0,10)}.webm`;
               a.click();
-              alert('Recording finished! Video downloaded as .webm to your computer.');
+              if (window.GreachToast) window.GreachToast('Recording finished! Video downloaded as .webm to your computer.', 'success');
             };
 
             mediaRecorder.start();
@@ -3875,7 +3872,7 @@
             btn.style.background = '#16a34a';
             recText.textContent = 'Recording Active (Click to Stop)';
           } catch(err) {
-            alert('Could not start screen recorder: ' + err.message);
+            if (window.GreachToast) window.GreachToast('Could not start screen recorder: ' + err.message, 'error');
           }
         } else {
           if (mediaRecorder) mediaRecorder.stop();
@@ -3907,7 +3904,7 @@
               clearInterval(timerInterval);
               timerRunning = false;
               btn.textContent = 'Start';
-              alert(' 5-Minute Lab Practice Time is Up!');
+              if (window.GreachToast) window.GreachToast('5-Minute Lab Practice Time is Up!', 'info');
             }
           }, 1000);
         } else {
@@ -4008,7 +4005,7 @@
 // Certificate approval must use the central authenticated review API, never browser-local inbox state.
 window.handleProjectSubmission = function(event) { if (event) event.preventDefault(); window.location.href = 'claim-certificate.html'; };
 window.openCertificateModal = function() { window.location.href = 'claim-certificate.html'; };
-window.openSubmissionsInboxModal = function() { alert('Local browser submissions cannot authorize course completion. The authenticated central instructor review console must be configured before staff can approve submissions.'); };
-window.approveSubmission = function() { alert('Local browser actions cannot approve course completion or authorize a certificate.'); };
+window.openSubmissionsInboxModal = function() { if (window.GreachToast) window.GreachToast('Local browser submissions cannot authorize course completion. Open the central Instructor Review Console to approve submissions.', 'info'); };
+window.approveSubmission = function() { if (window.GreachToast) window.GreachToast('Local browser actions cannot approve course completion or authorize a certificate.', 'warning'); };
 </script></body>
 </html>

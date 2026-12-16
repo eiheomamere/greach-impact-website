@@ -221,9 +221,9 @@
     complete_course: {
       courseKey: 'complete_course',
       label: 'Excel Complete Package',
-      cohort: 'All-Access 2026 Cohort',
-      startDate: '2026-11-14',
-      endDate: '2026-12-26',
+      cohort: 'All-Access 2027 Cohort',
+      startDate: '2027-02-12',
+      endDate: '2027-03-27',
       days: 'Full Weekend Access',
       startTime: '10:00 AM WAT',
       endTime: '04:30 PM WAT',
@@ -231,16 +231,16 @@
     }
   };
 
-  // 2. Default Course Prices (Discounted Pricing System)
+  // 2. Default Course Prices (Option A — Single Source of Truth matching Supabase course_prices)
   const DEFAULT_PRICES = {
-    excel_beginners: { current: 3000, regular: 15000, discount: '80% OFF', label: 'Microsoft Excel for Beginners' },
-    excel_advanced: { current: 4000, regular: 20000, discount: '80% OFF', label: 'Microsoft Excel Advanced & Analytics' },
+    excel_beginners: { current: 4000, regular: 5000, discount: '20% OFF', label: 'Microsoft Excel for Beginners' },
+    excel_advanced: { current: 5000, regular: 10000, discount: '50% OFF', label: 'Microsoft Excel Advanced & Analytics' },
     excel_dashboard: { current: 4000, regular: 10000, discount: '60% OFF', label: 'Excel Dashboard for Beginners' },
     sql: { current: 5000, regular: 25000, discount: '80% OFF', label: 'SQL for Beginners' },
     power_bi: { current: 5000, regular: 10000, discount: '50% OFF', label: 'Power BI for Beginners' },
     statistics: { current: 5000, regular: 25000, discount: '80% OFF', label: 'Statistics for Data Analysts' },
     python: { current: 5000, regular: 25000, discount: '80% OFF', label: 'Python for Beginners' },
-    complete_course: { current: 10000, regular: 60000, discount: '83% OFF', label: 'Complete Analytics Suite (All Courses)' }
+    complete_course: { current: 15000, regular: 30000, discount: '50% OFF', label: 'Complete Analytics Suite (All Courses)' }
   };
 
   // 3. Pre-seeded Student Roster (Open Enrollment) (Upgraded with Expiry & Certificate Tracking)
@@ -1281,7 +1281,7 @@
                 currentPrices[norm] = {
                   label: r.course_name || (currentPrices[norm] ? currentPrices[norm].label : norm),
                   regular: Number(r.original_price) || 10000,
-                  current: Number(r.promo_price) || 3000,
+                  current: Number(r.promo_price) || 4000,
                   discount: r.discount_pct ? `${r.discount_pct}% OFF` : (currentPrices[norm] ? currentPrices[norm].discount : 'Special Offer')
                 };
               }

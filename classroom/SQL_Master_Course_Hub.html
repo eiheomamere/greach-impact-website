@@ -952,7 +952,7 @@ LIMIT 10;</textarea>
             <strong style="color:var(--dark); font-size:0.9rem;">SQL_Analytics_Cheat_Sheet_2026.pdf</strong>
             <p style="color:#64748b; font-size:0.75rem;">Fast reference for SELECT, GROUP BY, JOINs, and Window Functions</p>
           </div>
-          <button onclick="alert('Downloading SQL Cheat Sheet...')" style="background:var(--accent-sql); color:white; border:none; padding:0.4rem 0.8rem; border-radius:6px; font-weight:700; font-size:0.78rem; cursor:pointer;">
+          <button onclick="window.GreachToast && window.GreachToast('Downloading SQL Cheat Sheet...', 'info')" style="background:var(--accent-sql); color:white; border:none; padding:0.4rem 0.8rem; border-radius:6px; font-weight:700; font-size:0.78rem; cursor:pointer;">
             Download
           </button>
         </div>
@@ -1416,7 +1416,7 @@ LIMIT 10;</textarea>
         if (modal) modal.classList.remove('active');
         checkSqlAccessAuth();
       } else {
-        alert('Access denied. Sign in through the Admin Console and complete TOTP MFA.');
+        if (window.GreachToast) window.GreachToast('Access denied. Sign in through the Admin Console and complete TOTP MFA.', 'error');
       }
     }
 
@@ -1488,7 +1488,7 @@ LIMIT 10;</textarea>
       const inp = document.getElementById('gateSqlAccessCode');
       const code = inp ? inp.value.trim() : '';
       if (!code) {
-        alert('Please enter an access code.');
+        if (window.GreachToast) window.GreachToast('Please enter an access code.', 'warning');
         return;
       }
 
@@ -1528,7 +1528,7 @@ LIMIT 10;</textarea>
         if (window.GreachLoader) window.GreachLoader.hide();
       }
 
-      alert('Invalid or inactive access code for SQL. Please check your confirmation email or contact support.');
+      if (window.GreachToast) window.GreachToast('Invalid or inactive access code for SQL. Please check your confirmation email or contact support.', 'error');
     }
 
     function initPresenceHeartbeat() {
@@ -1720,7 +1720,7 @@ LIMIT 10;</textarea>
       const start = performance.now();
 
       if (!sql) {
-        alert('Please enter an SQL query.');
+        if (window.GreachToast) window.GreachToast('Please enter an SQL query.', 'warning');
         return;
       }
 
@@ -1835,7 +1835,7 @@ LIMIT 10;</textarea>
 
     function copySnippet(code) {
       navigator.clipboard.writeText(code).then(() => {
-        alert('SQL Syntax copied to clipboard!');
+        if (window.GreachToast) window.GreachToast('SQL Syntax copied to clipboard!', 'success');
       });
     }
 
@@ -1954,7 +1954,7 @@ LIMIT 10;</textarea>
         document.getElementById('recorderStatusPill').style.background = '#991b1b';
         document.getElementById('recorderStatusPill').style.color = '#fee2e2';
       } catch (err) {
-        alert('Screen recording permission was denied or not supported in this browser.');
+        if (window.GreachToast) window.GreachToast('Screen recording permission was denied or not supported in this browser.', 'warning');
       }
     }
 

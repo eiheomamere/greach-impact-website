@@ -556,24 +556,24 @@ footer .socials a:hover {
       <div class="course-selection-grid" id="courseCardsContainer">
         
         <!-- Excel Beginners -->
-        <label class="course-card-option selected" onclick="selectCourseCard('excel_beginners', 3000, 15000, 'Microsoft Excel for Beginners')">
+        <label class="course-card-option selected" onclick="selectCourseCard('excel_beginners', 4000, 5000, 'Microsoft Excel for Beginners')">
           <input type="radio" name="course_pick" value="excel_beginners" checked>
-          <span class="course-card-tag tag-discount">80% OFF SPECIAL</span>
+          <span class="course-card-tag tag-discount">20% OFF SPECIAL</span>
           <div class="course-card-name">Microsoft Excel for Beginners</div>
           <div class="course-card-pricing">
-            <span class="price-actual">₦3,000</span>
-            <span class="price-slashed">₦15,000</span>
+            <span class="price-actual">₦4,000</span>
+            <span class="price-slashed">₦5,000</span>
           </div>
         </label>
 
         <!-- Excel Advanced -->
-        <label class="course-card-option" onclick="selectCourseCard('excel_advanced', 4000, 20000, 'Microsoft Excel Advanced &amp; Analytics')">
+        <label class="course-card-option" onclick="selectCourseCard('excel_advanced', 5000, 10000, 'Microsoft Excel Advanced &amp; Analytics')">
           <input type="radio" name="course_pick" value="excel_advanced">
-          <span class="course-card-tag tag-discount">80% OFF SPECIAL</span>
+          <span class="course-card-tag tag-discount">50% OFF SPECIAL</span>
           <div class="course-card-name">Microsoft Excel Advanced &amp; Analytics</div>
           <div class="course-card-pricing">
-            <span class="price-actual">₦4,000</span>
-            <span class="price-slashed">₦20,000</span>
+            <span class="price-actual">₦5,000</span>
+            <span class="price-slashed">₦10,000</span>
           </div>
         </label>
 
@@ -589,13 +589,13 @@ footer .socials a:hover {
         </label>
 
         <!-- Complete Package -->
-        <label class="course-card-option" onclick="selectCourseCard('complete_package', 10000, 60000, 'Complete Analytics Suite (Excel + SQL + Power BI)')">
+        <label class="course-card-option" onclick="selectCourseCard('complete_package', 15000, 30000, 'Complete Analytics Suite (Excel + SQL + Power BI)')">
           <input type="radio" name="course_pick" value="complete_package">
-          <span class="course-card-tag tag-popular">🔥 BEST VALUE (83% OFF)</span>
+          <span class="course-card-tag tag-popular">🔥 BEST VALUE (50% OFF)</span>
           <div class="course-card-name">Complete Analytics Suite (Excel + SQL + Power BI)</div>
           <div class="course-card-pricing">
-            <span class="price-actual">₦10,000</span>
-            <span class="price-slashed">₦60,000</span>
+            <span class="price-actual">₦15,000</span>
+            <span class="price-slashed">₦30,000</span>
           </div>
         </label>
 
@@ -698,7 +698,7 @@ footer .socials a:hover {
           </div>
         </div>
         <div style="font-size:0.82rem; color:#cbd5e1; line-height:1.5; margin-top:8px;">
-          💡 Complete your transfer of <strong id="bankAmountDueNGN" style="color:#86efac;">₦3,000</strong> using your mobile banking app or USSD to the Greach Impact GTBank account above.
+          💡 Complete your transfer of <strong id="bankAmountDueNGN" style="color:#86efac;">₦4,000</strong> using your mobile banking app or USSD to the Greach Impact GTBank account above.
         </div>
       </div>
 
@@ -772,13 +772,13 @@ footer .socials a:hover {
         </div>
         <div class="summary-total">
           <span>Amount Payable</span>
-          <div class="total-amount" id="summaryTotalAmount">₦3,000</div>
+          <div class="total-amount" id="summaryTotalAmount">₦4,000</div>
         </div>
       </div>
 
       <!-- SUBMIT BUTTON -->
       <button type="submit" class="btn-submit-order" id="btnSubmitOrder">
-        <i class="fas fa-paper-plane"></i> <span id="btnSubmitText">Submit Payment Confirmation (₦3,000)</span>
+        <i class="fas fa-paper-plane"></i> <span id="btnSubmitText">Submit Payment Confirmation (₦4,000)</span>
       </button>
 
       <!-- TRUST & GUARANTEE -->
@@ -825,8 +825,8 @@ footer .socials a:hover {
   let currentSelection = {
     courseKey: 'excel_beginners',
     courseName: 'Microsoft Excel for Beginners',
-    amount: 3000,
-    originalAmount: 15000
+    amount: 4000,
+    originalAmount: 5000
   };
 
   let activePaymentCategory = 'nigeria';
@@ -1028,17 +1028,17 @@ footer .socials a:hover {
       } else if (lower.includes('pyth')) {
         selectCourseCard('python', 5000, 25000, 'Python for Beginners');
       } else if (lower.includes('advanced')) {
-        selectCourseCard('excel_advanced', 4000, 20000, 'Microsoft Excel Advanced & Analytics');
+        selectCourseCard('excel_advanced', 5000, 10000, 'Microsoft Excel Advanced & Analytics');
       } else if (lower.includes('sql')) {
         selectCourseCard('sql_beginners', 5000, 25000, 'SQL for Data Analytics & Databases');
       } else if (lower.includes('power') || lower.includes('bi')) {
         selectCourseCard('power_bi', 5000, 10000, 'Power BI for Business Intelligence');
       } else if (lower.includes('complete') || lower.includes('suite')) {
-        selectCourseCard('complete_package', 10000, 60000, 'Complete Analytics Suite (Excel + SQL + Power BI)');
+        selectCourseCard('complete_package', 15000, 30000, 'Complete Analytics Suite (Excel + SQL + Power BI)');
       } else if (lower.includes('dashboard')) {
         selectCourseCard('excel_dashboard', 4000, 10000, 'Executive Interactive Dashboard Design');
       } else {
-        selectCourseCard('excel_beginners', 3000, 15000, 'Microsoft Excel for Beginners');
+        selectCourseCard('excel_beginners', 4000, 5000, 'Microsoft Excel for Beginners');
       }
     }
   });

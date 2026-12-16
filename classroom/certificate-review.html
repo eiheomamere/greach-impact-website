@@ -1,50 +1,286 @@
 ﻿<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Certificate Review | Greach Impact Academy</title><style>
-body{font:16px system-ui,sans-serif;background:#f1f5f9;color:#172033;margin:0}.wrap{max-width:1100px;margin:2rem auto;padding:1rem}.card{background:#fff;border-radius:12px;padding:1.25rem;margin:1rem 0;box-shadow:0 4px 20px #17203318}button{background:#075985;color:white;border:0;border-radius:7px;padding:.65rem 1rem;font-weight:700;cursor:pointer;margin:.35rem}textarea,input[type=date]{box-sizing:border-box;width:100%;padding:.65rem;border:1px solid #cbd5e1;border-radius:7px;margin:.4rem 0 1rem}a{color:#075985;overflow-wrap:anywhere}.notice{white-space:pre-wrap;padding:.75rem;background:#eff6ff;border-radius:8px}label{font-weight:700}small{color:#475569}.actions{display:flex;gap:.5rem;flex-wrap:wrap}
-</style></head><body><main class="wrap"><h1>Central Certificate Review</h1><p>This queue is visible only to a signed Super Admin session with verified TOTP. Review the submitted evidence against the course requirements before recording a decision. Browser progress and payment do not prove completion.</p><section class="card"><div id="session" class="notice">Validating administrator session…</div><button id="reload">Refresh pending submissions</button></section><section class="card"><h2>Revoke or reissue a registered certificate</h2><label for="lifecycleId">Certificate reference</label><input id="lifecycleId" maxlength="100" placeholder="GI-…"><label for="lifecycleReason">Reason (minimum 10 characters)</label><textarea id="lifecycleReason" rows="2" maxlength="1000"></textarea><button id="revoke">Revoke certificate</button><button id="reissue">Reissue certificate</button><p><small>Both actions are recorded against the current verified Super Admin. Reissue preserves the old registry record.</small></p></section><div id="items"></div><p><a href="../admin.html">Return to admin console</a></p></main><script>
-const sessionKey='greach_admin_auth_v2';
-const sessionBox=document.querySelector('#session');
-const items=document.querySelector('#items');
-let admin=null;
-function safeSession(){try{return JSON.parse(sessionStorage.getItem(sessionKey)||'null')}catch{return null}}
-async function api(action,data={}){
-  const r=await fetch('/api/auth',{method:'POST',headers:{'Content-Type':'application/json',...(admin?.token?{Authorization:`Bearer ${admin.token}`}:{})},body:JSON.stringify({action,...data})});
-  const j=await r.json().catch(()=>({}));
-  if(!r.ok||j.success===false)throw Error(j.error||`Request failed (${r.status})`);
-  return j;
-}
-async function initialize(){
-  admin=safeSession();
-  if(!admin?.token){sessionBox.textContent='No signed administrator session is available. Sign in through the admin console and complete TOTP verification.';return}
-  try{const v=await api('verify');if(!v.valid||v.role!=='super_admin'||v.mfaVerified!==true)throw Error('A currently verified Super Admin session with TOTP is required.');admin={...admin,role:v.role};sessionBox.textContent=`Verified Super Admin session for ${v.email||v.user}. Pending submissions are loaded from the central database.`;await refresh()}
-  catch(e){admin=null;sessionBox.textContent=e.message}
-}
-function field(label,value){const box=document.createElement('p'),strong=document.createElement('strong');strong.textContent=label+': ';box.append(strong,document.createTextNode(value||'—'));return box}
-async function refresh(){
-  if(!admin)return;items.textContent='Loading central submission queue…';
-  try{const r=await api('list_course_submissions');items.replaceChildren();if(!r.submissions?.length){items.textContent='No submissions are awaiting review.';return}
-    for(const s of r.submissions){
-      const card=document.createElement('section');card.className='card';
-      card.append(field('Student',`${s.student_name} (${s.student_id})`),field('Course',s.course_name),field('Project',s.project_title),field('Submitted',s.submitted_at),field('Summary',s.submission_notes));
-      const link=document.createElement('a');link.href=s.project_url;link.target='_blank';link.rel='noopener noreferrer';link.textContent='Open HTTPS capstone evidence';card.append(link);
-      const checklist=document.createElement('label'),confirmed=document.createElement('input');confirmed.type='checkbox';checklist.append(confirmed,document.createTextNode(' I reviewed the evidence and verified the course completion requirements.'));card.append(document.createElement('br'),checklist);
-      const dateLabel=document.createElement('label');dateLabel.textContent='Course completion date (approval only)';const date=document.createElement('input');date.type='date';date.max=new Date().toISOString().slice(0,10);date.value=date.max;dateLabel.append(date);card.append(dateLabel);
-      const notesLabel=document.createElement('label');notesLabel.textContent='Reviewer decision notes (minimum 10 characters)';const notes=document.createElement('textarea');notes.rows=3;notes.maxLength=2000;notesLabel.append(notes);card.append(notesLabel);
-      const actions=document.createElement('div');actions.className='actions';
-      for(const decision of ['approved','rejected']){const button=document.createElement('button');button.textContent=decision==='approved'?'Approve completion':'Reject submission';button.onclick=async()=>{if(decision==='approved'&&!confirmed.checked){alert('Review the evidence and confirm the completion checklist first.');return}if(notes.value.trim().length<10){alert('Enter substantive review notes of at least 10 characters.');return}button.disabled=true;try{await api('review_course_submission',{submissionId:s.id,decision,completionDate:date.value,completionConfirmed:decision==='approved'&&confirmed.checked,reviewNotes:notes.value.trim()});card.remove();if(!items.children.length)items.textContent='No submissions are awaiting review.'}catch(e){alert(e.message);button.disabled=false}};actions.append(button)}
-      card.append(actions);items.append(card);
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Central Certificate Review | Greach Impact Admin</title>
+  <link rel="icon" href="../images/Greach Impact Logo (2).jpg" type="image/jpeg" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../css/greach-theme.css" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; background: var(--gi-surface, #f8fafc); color: var(--gi-ink, #0f172a); min-height: 100vh; display: flex; flex-direction: column; line-height: 1.65; }
+    h1, h2, h3 { font-family: 'Outfit', 'Plus Jakarta Sans', sans-serif; }
+    .top-bar { background: #0A0A5E; color: #ffffff; padding: 14px 24px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; box-shadow: 0 4px 18px rgba(10,10,94,0.22); }
+    .brand { display: flex; align-items: center; gap: 10px; color: #ffffff; text-decoration: none; font-weight: 800; font-size: 1.15rem; }
+    .brand img { height: 36px; border-radius: 6px; }
+    .brand span { color: #64C7D4; }
+    .top-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .nav-pill { color: #ffffff; text-decoration: none; font-size: 0.85rem; font-weight: 700; padding: 6px 14px; border-radius: 50px; border: 1px solid rgba(255,255,255,0.24); }
+    .nav-pill:hover { background: rgba(255,255,255,0.14); }
+    .wrap { max-width: 1080px; width: 100%; margin: 2rem auto; padding: 0 1.2rem 3rem; flex: 1; }
+    .card { background: var(--gi-white, #ffffff); border: 1px solid var(--gi-border, #e2e8f0); border-radius: 14px; padding: 1.4rem; margin: 1.1rem 0; box-shadow: 0 8px 24px rgba(10,10,94,0.06); }
+    .card h2 { font-size: 1.15rem; color: var(--gi-ink, #0A0A5E); margin-bottom: 0.75rem; }
+    .btn { display: inline-flex; align-items: center; gap: 6px; background: #0A0A5E; color: #ffffff; border: 0; border-radius: 8px; padding: 0.65rem 1.1rem; font-weight: 700; font-size: 0.88rem; cursor: pointer; margin: 0.35rem 0.4rem 0.35rem 0; }
+    .btn.approve { background: #107C41; }
+    .btn.reject { background: #b91c1c; }
+    .btn.warn { background: #b45309; }
+    textarea, input[type="date"], input[type="text"], #lifecycleId { width: 100%; padding: 0.7rem 0.85rem; border: 1.5px solid var(--gi-border, #cbd5e1); border-radius: 8px; margin: 0.35rem 0 0.9rem; background: var(--gi-surface, #ffffff); color: var(--gi-ink, #0f172a); font-family: inherit; font-size: 0.92rem; }
+    a.evidence-link { color: var(--gi-teal, #0E9AA7); font-weight: 700; overflow-wrap: anywhere; display: inline-block; margin: 0.4rem 0; }
+    .notice { white-space: pre-wrap; padding: 0.85rem 1rem; background: var(--gi-surface-tint, #eff6ff); border: 1px solid var(--gi-teal-border, #bfdbfe); border-radius: 10px; font-size: 0.9rem; font-weight: 600; margin-bottom: 0.75rem; }
+    .notice.error { background: #fef2f2; border-color: #fecaca; color: #991b1b; }
+    .notice.success { background: #ecfdf5; border-color: #a7f3d0; color: #065f46; }
+    label { font-weight: 700; font-size: 0.86rem; display: block; margin-top: 0.4rem; }
+    small { color: var(--gi-muted, #475569); }
+    .actions { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 0.5rem; }
+  </style>
+</head>
+<body>
+  <header class="top-bar">
+    <a href="../admin.html" class="brand">
+      <img src="../images/Greach Impact Logo (2).jpg" alt="Greach Impact Logo" decoding="async" />
+      <div>Greach<span>Impact</span> Certificate Review</div>
+    </a>
+    <div class="top-actions">
+      <a href="../admin.html" class="nav-pill"><i class="fas fa-arrow-left"></i> Admin Console</a>
+      <a href="verify-certificate.html" class="nav-pill"><i class="fas fa-shield-alt"></i> Public Registry</a>
+      <button type="button" class="theme-toggle" onclick="toggleTheme()" aria-label="Toggle dark mode" style="background:rgba(255,255,255,0.14); border:1px solid rgba(255,255,255,0.28); color:#fff; width:36px; height:36px; border-radius:50%; cursor:pointer; display:inline-flex; align-items:center; justify-content:center;">
+        <i class="fas fa-moon"></i>
+      </button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <h1 style="font-size:clamp(1.65rem,3vw,2.15rem); color:var(--gi-ink,#0A0A5E); margin-bottom:0.4rem;">Central Certificate Review Queue</h1>
+    <p style="color:var(--gi-muted,#475569); margin-bottom:1rem;">Visible only to a verified Super Admin session with TOTP MFA. Review submitted capstone evidence against course requirements before recording an approval or rejection.</p>
+
+    <section class="card">
+      <div id="session" class="notice" role="status" aria-live="polite">Validating administrator session…</div>
+      <button type="button" id="reload" class="btn"><i class="fas fa-sync-alt"></i> Refresh Pending Submissions</button>
+    </section>
+
+    <section class="card">
+      <h2><i class="fas fa-history" style="color:#0E9AA7; margin-right:6px;"></i>Revoke or Reissue a Registered Certificate</h2>
+      <label for="lifecycleId">Certificate Reference</label>
+      <input id="lifecycleId" type="text" maxlength="100" placeholder="GI-..." />
+      <label for="lifecycleReason">Audit Reason (minimum 10 characters)</label>
+      <textarea id="lifecycleReason" rows="2" maxlength="1000" placeholder="Explain why this certificate is being revoked or reissued..."></textarea>
+      <div class="actions">
+        <button type="button" id="revoke" class="btn reject"><i class="fas fa-ban"></i> Revoke Certificate</button>
+        <button type="button" id="reissue" class="btn warn"><i class="fas fa-redo"></i> Reissue Certificate</button>
+      </div>
+      <p style="margin-top:0.5rem;"><small>Both actions are recorded against your verified Super Admin account. Reissue preserves the original registry audit record.</small></p>
+    </section>
+
+    <div id="items"></div>
+  </main>
+
+  <script>
+    const sessionKey = 'greach_admin_auth_v2';
+    const sessionBox = document.querySelector('#session');
+    const items = document.querySelector('#items');
+    let admin = null;
+
+    function notify(msg, type = 'info') {
+      if (window.GreachToast) window.GreachToast(msg, type);
     }
-  }catch(e){items.textContent=e.message}
-}
-const lifecycleId=document.querySelector('#lifecycleId'),lifecycleReason=document.querySelector('#lifecycleReason');
-const requestedId=new URLSearchParams(location.search).get('certificateId');if(requestedId)lifecycleId.value=requestedId;
-async function lifecycle(action){
-  if(!lifecycleId.value||lifecycleReason.value.trim().length<10){alert('Enter a certificate reference and a reason of at least 10 characters.');return}
-  try{const r=await api(action,{certificateId:lifecycleId.value.trim(),reason:lifecycleReason.value.trim()});alert(action==='revoke_certificate'?'Certificate revoked in the central registry.':`Replacement certificate ${r.certificate.certificateId} issued.`);await refresh()}
-  catch(e){alert(e.message)}
-}
-document.querySelector('#reload').onclick=refresh;
-document.querySelector('#revoke').onclick=()=>lifecycle('revoke_certificate');
-document.querySelector('#reissue').onclick=()=>lifecycle('reissue_certificate');
-initialize();
-</script></body></html>
+
+    function setNotice(msg, variant = '') {
+      sessionBox.className = 'notice' + (variant ? ' ' + variant : '');
+      sessionBox.textContent = msg;
+    }
+
+    function safeSession() {
+      try {
+        return JSON.parse(sessionStorage.getItem(sessionKey) || localStorage.getItem(sessionKey) || 'null');
+      } catch {
+        return null;
+      }
+    }
+
+    async function api(action, data = {}) {
+      const headers = { 'Content-Type': 'application/json' };
+      if (admin && admin.token) headers['Authorization'] = `Bearer ${admin.token}`;
+      // Uses HttpOnly gi_session cookie seamlessly across browser tabs
+      const r = await fetch('/api/auth', {
+        method: 'POST',
+        credentials: 'include',
+        headers,
+        body: JSON.stringify({ action, ...data })
+      });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok || j.success === false) throw Error(j.error || `Request failed (${r.status})`);
+      return j;
+    }
+
+    async function initialize() {
+      admin = safeSession();
+      try {
+        const v = await api('verify');
+        if (!v.valid || v.role !== 'super_admin' || v.mfaVerified !== true) {
+          throw Error('A currently verified Super Admin session with TOTP MFA is required. Sign in through the Admin Console first.');
+        }
+        admin = { ...(admin || {}), role: v.role, email: v.email || v.user };
+        setNotice(`Verified Super Admin session for ${v.email || v.user}. Pending submissions loaded from central database.`, 'success');
+        await refresh();
+      } catch (e) {
+        admin = null;
+        setNotice(e.message || 'No signed administrator session is available. Sign in through the Admin Console and complete TOTP verification.', 'error');
+      }
+    }
+
+    function field(label, value) {
+      const box = document.createElement('p');
+      box.style.marginBottom = '0.3rem';
+      const strong = document.createElement('strong');
+      strong.textContent = label + ': ';
+      box.append(strong, document.createTextNode(value || '—'));
+      return box;
+    }
+
+    async function refresh() {
+      if (!admin) return;
+      items.textContent = 'Loading central submission queue…';
+      try {
+        const r = await api('list_course_submissions');
+        items.replaceChildren();
+        if (!r.submissions?.length) {
+          const empty = document.createElement('div');
+          empty.className = 'card';
+          empty.textContent = 'No capstone submissions are currently awaiting review.';
+          items.append(empty);
+          return;
+        }
+        for (const s of r.submissions) {
+          const card = document.createElement('section');
+          card.className = 'card';
+          card.append(
+            field('Student', `${s.student_name} (${s.student_id})`),
+            field('Course', s.course_name),
+            field('Project', s.project_title),
+            field('Submitted', s.submitted_at),
+            field('Summary', s.submission_notes)
+          );
+          const link = document.createElement('a');
+          link.className = 'evidence-link';
+          link.href = s.project_url;
+          link.target = '_blank';
+          link.rel = 'noopener noreferrer';
+          link.textContent = 'Open HTTPS Capstone Evidence ↗';
+          card.append(link);
+
+          const checklist = document.createElement('label');
+          checklist.style.display = 'flex';
+          checklist.style.alignItems = 'center';
+          checklist.style.gap = '8px';
+          checklist.style.marginTop = '0.7rem';
+          const confirmed = document.createElement('input');
+          confirmed.type = 'checkbox';
+          confirmed.style.width = 'auto';
+          confirmed.style.margin = '0';
+          checklist.append(confirmed, document.createTextNode('I reviewed the evidence and verified the course completion requirements.'));
+          card.append(checklist);
+
+          const dateLabel = document.createElement('label');
+          dateLabel.textContent = 'Course Completion Date (approval only)';
+          const date = document.createElement('input');
+          date.type = 'date';
+          date.max = new Date().toISOString().slice(0, 10);
+          date.value = date.max;
+          dateLabel.append(date);
+          card.append(dateLabel);
+
+          const notesLabel = document.createElement('label');
+          notesLabel.textContent = 'Reviewer Decision Notes (minimum 10 characters)';
+          const notes = document.createElement('textarea');
+          notes.rows = 3;
+          notes.maxLength = 2000;
+          notesLabel.append(notes);
+          card.append(notesLabel);
+
+          const actions = document.createElement('div');
+          actions.className = 'actions';
+          for (const decision of ['approved', 'rejected']) {
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.className = 'btn ' + (decision === 'approved' ? 'approve' : 'reject');
+            button.textContent = decision === 'approved' ? 'Approve Completion' : 'Reject Submission';
+            button.onclick = async () => {
+              if (decision === 'approved' && !confirmed.checked) {
+                notify('Review the evidence and confirm the completion checklist first.', 'warning');
+                return;
+              }
+              if (notes.value.trim().length < 10) {
+                notify('Enter substantive review notes of at least 10 characters.', 'warning');
+                return;
+              }
+              button.disabled = true;
+              try {
+                await api('review_course_submission', {
+                  submissionId: s.id,
+                  decision,
+                  completionDate: date.value,
+                  completionConfirmed: decision === 'approved' && confirmed.checked,
+                  reviewNotes: notes.value.trim()
+                });
+                notify(decision === 'approved' ? 'Submission approved in central registry!' : 'Submission rejected and recorded.', 'success');
+                card.remove();
+                if (!items.children.length) {
+                  const done = document.createElement('div');
+                  done.className = 'card';
+                  done.textContent = 'No capstone submissions are currently awaiting review.';
+                  items.append(done);
+                }
+              } catch (e) {
+                notify(e.message, 'error');
+                button.disabled = false;
+              }
+            };
+            actions.append(button);
+          }
+          card.append(actions);
+          items.append(card);
+        }
+      } catch (e) {
+        items.textContent = e.message;
+      }
+    }
+
+    const lifecycleId = document.querySelector('#lifecycleId');
+    const lifecycleReason = document.querySelector('#lifecycleReason');
+    const requestedId = new URLSearchParams(location.search).get('certificateId');
+    if (requestedId) lifecycleId.value = requestedId;
+
+    async function lifecycle(action) {
+      if (!lifecycleId.value.trim() || lifecycleReason.value.trim().length < 10) {
+        notify('Enter a certificate reference and a reason of at least 10 characters.', 'warning');
+        return;
+      }
+      try {
+        const r = await api(action, {
+          certificateId: lifecycleId.value.trim(),
+          reason: lifecycleReason.value.trim()
+        });
+        const msg = action === 'revoke_certificate'
+          ? 'Certificate revoked in the central registry.'
+          : `Replacement certificate ${r.certificate.certificateId} issued.`;
+        setNotice(msg, 'success');
+        notify(msg, 'success');
+        await refresh();
+      } catch (e) {
+        setNotice(e.message, 'error');
+        notify(e.message, 'error');
+      }
+    }
+
+    document.querySelector('#reload').onclick = refresh;
+    document.querySelector('#revoke').onclick = () => lifecycle('revoke_certificate');
+    document.querySelector('#reissue').onclick = () => lifecycle('reissue_certificate');
+    initialize();
+  </script>
+  <script src="../js/greach-sync.js"></script>
+</body>
+</html>

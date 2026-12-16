@@ -850,7 +850,7 @@
             <strong style="color:var(--dark); font-size:0.9rem;">Dashboard_Design_Principles_Executive_Guide.pdf</strong>
             <p style="color:#64748b; font-size:0.75rem;">Layout rules, color theory, font sizing, and 5-second executive glance rule</p>
           </div>
-          <button onclick="alert('Downloading Dashboard Guide...')" style="background:var(--accent-dash); color:white; border:none; padding:0.4rem 0.8rem; border-radius:6px; font-weight:700; font-size:0.78rem; cursor:pointer;">
+          <button onclick="window.GreachToast && window.GreachToast('Downloading Dashboard Guide...', 'info')" style="background:var(--accent-dash); color:white; border:none; padding:0.4rem 0.8rem; border-radius:6px; font-weight:700; font-size:0.78rem; cursor:pointer;">
             Download
           </button>
         </div>
@@ -1234,7 +1234,7 @@
         if (modal) modal.classList.remove('active');
         checkDashAccessAuth();
       } else {
-        alert('Access denied. Sign in through the Admin Console and complete TOTP MFA.');
+        if (window.GreachToast) window.GreachToast('Access denied. Sign in through the Admin Console and complete TOTP MFA.', 'error');
       }
     }
 
@@ -1306,7 +1306,7 @@
       const inp = document.getElementById('gateDashAccessCode');
       const code = inp ? inp.value.trim() : '';
       if (!code) {
-        alert('Please enter an access code.');
+        if (window.GreachToast) window.GreachToast('Please enter an access code.', 'warning');
         return;
       }
 
@@ -1346,7 +1346,7 @@
         if (window.GreachLoader) window.GreachLoader.hide();
       }
 
-      alert('Invalid or inactive access code for Dashboard Studio. Please check your confirmation email.');
+      if (window.GreachToast) window.GreachToast('Invalid or inactive access code for Dashboard Studio. Please check your confirmation email.', 'error');
     }
 
     function initPresenceHeartbeat() {
@@ -1461,7 +1461,7 @@
 
         <h3 style="margin-top:1.5rem;"><i class="fas fa-columns" style="color:var(--accent-dash);"></i> Dashboard Architecture Pattern</h3>
         <div style="background:#0f172a; border-radius:8px; padding:1.2rem; position:relative; margin:1.2rem 0;">
-          <button onclick="navigator.clipboard.writeText(\`${escapeForAttr(lesson.formula)}\`).then(()=>alert('Copied to clipboard!'))" style="position:absolute; top:0.6rem; right:0.6rem; background:#334155; color:#cbd5e1; border:none; padding:0.35rem 0.7rem; border-radius:6px; font-size:0.75rem; cursor:pointer;">
+          <button onclick="navigator.clipboard.writeText(\`${escapeForAttr(lesson.formula)}\`).then(()=>window.GreachToast && window.GreachToast('Copied to clipboard!', 'success'))" style="position:absolute; top:0.6rem; right:0.6rem; background:#334155; color:#cbd5e1; border:none; padding:0.35rem 0.7rem; border-radius:6px; font-size:0.75rem; cursor:pointer;">
             <i class="fas fa-copy"></i> Copy
           </button>
           <pre style="color:#818cf8; font-family:'JetBrains Mono',monospace; font-size:0.9rem; line-height:1.6; overflow-x:auto;"><code>${escapeHtml(lesson.formula)}</code></pre>
@@ -1573,7 +1573,7 @@
         document.getElementById('recorderStatusPill').style.background = '#991b1b';
         document.getElementById('recorderStatusPill').style.color = '#fee2e2';
       } catch (err) {
-        alert('Screen recording permission denied.');
+        if (window.GreachToast) window.GreachToast('Screen recording permission denied.', 'warning');
       }
     }
 
@@ -1593,7 +1593,7 @@
     function closeDownloadsModal() { document.getElementById('downloadsModal').classList.remove('active'); }
 
     function downloadDashSampleFile() {
-      alert('Downloading Master_Executive_KPI_Dashboard_Template.xlsx...');
+      if (window.GreachToast) window.GreachToast('Downloading Master_Executive_KPI_Dashboard_Template.xlsx...', 'info');
     }
 
     function toggleSwitcher(e) {
