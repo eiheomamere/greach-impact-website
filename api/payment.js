@@ -993,6 +993,7 @@ export default async function handler(req, res) {
         paymentDate,
         evidenceFilename,
         evidenceBase64,
+        agreementAccepted,
         b_company_ref,   // Bot honeypot
         _gotcha          // Bot honeypot
       } = req.body || {};
@@ -1004,6 +1005,14 @@ export default async function handler(req, res) {
           success: true,
           status: 'pending_verification',
           message: 'Your payment confirmation has been submitted successfully. Your payment is awaiting verification. You will receive confirmation once our team has reviewed it.'
+        });
+      }
+
+      // Mandatory Student Enrollment Agreement & No-Refund Policy enforcement
+      if (agreementAccepted !== true) {
+        return res.status(400).json({
+          success: false,
+          error: 'You must accept the Student Enrollment Agreement and Strict No-Refund Policy before submitting payment.'
         });
       }
 

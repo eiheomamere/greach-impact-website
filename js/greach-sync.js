@@ -487,7 +487,7 @@
               if (cKey) {
                 const normKey = cKey === 'dashboard' ? 'excel_dashboard' : (cKey === 'sql_beginners' ? 'sql' : (cKey === 'complete_package' ? 'complete_course' : cKey));
                 const regPrice = Number(r.original_price) || 10000;
-                const curPrice = Number(r.promo_price) || 3000;
+                const curPrice = Number(r.promo_price) || 4000;
                 const computedPct = regPrice > curPrice ? Math.round((1 - (curPrice / regPrice)) * 100) : (Number(r.discount_pct) || 0);
                 const item = {
                   label: r.course_name || r.course_label || (currentPrices[normKey] ? currentPrices[normKey].label : normKey),
@@ -531,9 +531,28 @@
                 }
               }
 
+              const resolvedStart = r.start_date || existing.startDate;
+              let resolvedEnd = existing.endDate;
+              if (resolvedStart) {
+                const sDate = parseLocalDate(resolvedStart);
+                const eDate = resolvedEnd ? parseLocalDate(resolvedEnd) : null;
+                const isCompleteSuite = normKey === 'complete_course';
+                const minDurationDays = isCompleteSuite ? 80 : 21;
+                const targetDays = isCompleteSuite ? 92 : 28;
+                const diffDays = (sDate && eDate) ? Math.round((eDate.getTime() - sDate.getTime()) / 86400000) : -1;
+                if (sDate && (!eDate || diffDays < minDurationDays)) {
+                  const calc = new Date(sDate.getTime() + targetDays * 86400000);
+                  const yy = calc.getFullYear();
+                  const mm = String(calc.getMonth() + 1).padStart(2, '0');
+                  const dd = String(calc.getDate()).padStart(2, '0');
+                  resolvedEnd = `${yy}-${mm}-${dd}`;
+                }
+              }
+
               const updatedItem = Object.assign({}, existing, {
                 courseKey: normKey,
-                startDate: r.start_date || existing.startDate,
+                startDate: resolvedStart,
+                endDate: resolvedEnd,
                 deliveryMode: r.is_self_paced ? 'self_paced' : (r.delivery_mode || existing.deliveryMode || 'live'),
                 days: days,
                 startTime: startTime,
@@ -562,6 +581,30 @@
             const siteJson = await siteRes.json();
             const d = siteJson && (siteJson.data || siteJson);
             let updatedAny = false;
+            if (!cloudPricesSynced && d && Array.isArray(d.prices) && d.prices.length > 0) {
+              const currentPrices = (window.GreachDB && window.GreachDB.getPrices) ? window.GreachDB.getPrices() : {};
+              d.prices.forEach(p => {
+                const cKey = p.id || p.course_id;
+                if (!cKey) return;
+                const normKey = cKey === 'dashboard' ? 'excel_dashboard' : (cKey === 'sql_beginners' ? 'sql' : (cKey === 'complete_package' ? 'complete_course' : cKey));
+                const regPrice = Number(p.originalPrice || p.original_price) || 10000;
+                const curPrice = Number(p.promoPrice || p.promo_price) || 4000;
+                const computedPct = regPrice > curPrice ? Math.round((1 - (curPrice / regPrice)) * 100) : (Number(p.discountPct || p.discount_pct) || 0);
+                const item = {
+                  label: p.name || p.course_name || (currentPrices[normKey] ? currentPrices[normKey].label : normKey),
+                  regular: regPrice,
+                  current: curPrice,
+                  discount: computedPct > 0 ? `${computedPct}% OFF` : 'Special Offer'
+                };
+                currentPrices[normKey] = item;
+                if (normKey === 'excel_dashboard') currentPrices.dashboard = item;
+                if (normKey === 'sql') currentPrices.sql_beginners = item;
+                if (normKey === 'complete_course') currentPrices.complete_package = item;
+              });
+              localStorage.setItem('greach_course_prices_v2', JSON.stringify(currentPrices));
+              cloudPricesSynced = true;
+              updatedAny = true;
+            }
             if (d && d.impactStats && typeof d.impactStats === 'object') {
               localStorage.setItem('greach_site_impact_stats_v1', JSON.stringify(d.impactStats));
               updatedAny = true;
@@ -703,6 +746,12 @@ function syncAll() {
           if (earlyEl) {
             earlyEl.innerHTML = `Special Offer: ₦${formattedCur}`;
           }
+
+          // Keep any price figure inside the card's Enroll button synced too
+          const enrollBtn = card.querySelector('.btn-enroll, a[href*="registration"]');
+          if (enrollBtn && /₦[\d,]+/.test(enrollBtn.innerHTML)) {
+            enrollBtn.innerHTML = enrollBtn.innerHTML.replace(/₦[\d,]+/g, `₦${formattedCur}`);
+          }
         }
       }
 
@@ -722,6 +771,18 @@ function syncAll() {
           `;
         }
       }
+    });
+
+    // 1b. Universal inline data-sync-* price/regular/discount bindings (e.g., Learning Pathway bundle banner)
+    document.querySelectorAll('[data-sync-price], [data-sync-regular], [data-sync-discount]').forEach(el => {
+      const key = el.getAttribute('data-sync-price') || el.getAttribute('data-sync-regular') || el.getAttribute('data-sync-discount');
+      if (!key) return;
+      const normKey = key === 'complete_package' ? 'complete_course' : (key === 'sql_beginners' ? 'sql' : (key === 'dashboard' ? 'excel_dashboard' : key));
+      const pr = prices[normKey] || prices[key];
+      if (!pr) return;
+      if (el.hasAttribute('data-sync-price')) el.textContent = `₦${Number(pr.current).toLocaleString()}`;
+      if (el.hasAttribute('data-sync-regular')) el.textContent = `₦${Number(pr.regular).toLocaleString()}`;
+      if (el.hasAttribute('data-sync-discount')) el.textContent = pr.discount || '';
     });
 
     // 2. Synchronize Individual Course Detail Pages (supports both Vercel clean URLs like /excel-beginners and .html URLs)
@@ -805,7 +866,11 @@ function syncAll() {
         const tagEl = rc.querySelector('.course-card-tag');
         if (actualEl) actualEl.textContent = '₦' + Number(pr.current).toLocaleString();
         if (slashedEl) slashedEl.textContent = '₦' + Number(pr.regular).toLocaleString();
-        if (tagEl) tagEl.textContent = pr.discount + ' SPECIAL';
+        if (tagEl) {
+          tagEl.textContent = (val === 'complete_package' || pricingKey === 'complete_course')
+            ? `🔥 BEST VALUE · 3 MONTHS (${pr.discount})`
+            : `${pr.discount} SPECIAL`;
+        }
 
         // Keep original radio value for selection state, with live cloud pricing
         const safeLabel = String(pr.label || '').replace(/'/g, "\\'");

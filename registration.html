@@ -469,6 +469,127 @@ footer .socials a {
 footer .socials a:hover {
   color: var(--teal-400);
 }
+
+/* PRE-PAYMENT AGREEMENT & NO-REFUND POLICY GATE */
+.agreement-card {
+  background: #fffbeb;
+  border: 2px solid #f59e0b;
+  border-radius: 14px;
+  padding: 20px 22px;
+  margin-bottom: 18px;
+  color: #1e293b;
+}
+[data-theme="dark"] .agreement-card {
+  background: rgba(245, 158, 11, 0.1);
+  border-color: rgba(245, 158, 11, 0.55);
+  color: #f1f5f9;
+}
+.agreement-card h4 {
+  margin: 0 0 10px;
+  font-size: 1rem;
+  color: #92400e;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+[data-theme="dark"] .agreement-card h4 {
+  color: #fcd34d;
+}
+.agreement-list {
+  margin: 0 0 14px 18px;
+  padding: 0;
+  font-size: 0.87rem;
+  line-height: 1.6;
+}
+.agreement-list li {
+  margin-bottom: 6px;
+}
+.agreement-no-refund-banner {
+  background: #fef2f2;
+  border: 1.5px solid #ef4444;
+  color: #991b1b;
+  border-radius: 10px;
+  padding: 10px 14px;
+  font-size: 0.86rem;
+  font-weight: 700;
+  margin-bottom: 14px;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+[data-theme="dark"] .agreement-no-refund-banner {
+  background: rgba(239, 68, 68, 0.16);
+  border-color: rgba(248, 113, 113, 0.6);
+  color: #fecaca;
+}
+.agreement-checkbox-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  background: #ffffff;
+  border: 1.5px solid #cbd5e1;
+  border-radius: 10px;
+  padding: 13px 15px;
+  cursor: pointer;
+  font-size: 0.88rem;
+  font-weight: 700;
+  line-height: 1.5;
+  color: #0f172a;
+  transition: border-color 0.2s, background 0.2s;
+}
+[data-theme="dark"] .agreement-checkbox-row {
+  background: #13192b;
+  border-color: #334155;
+  color: #f8fafc;
+}
+.agreement-checkbox-row.accepted {
+  border-color: #107c41;
+  background: #ecfdf5;
+}
+[data-theme="dark"] .agreement-checkbox-row.accepted {
+  border-color: #22c55e;
+  background: rgba(16, 124, 65, 0.22);
+}
+.agreement-checkbox-row input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+  margin-top: 2px;
+  accent-color: #107c41;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+.payment-gate-wrap {
+  position: relative;
+}
+.payment-gate-wrap.locked .payment-gate-content {
+  filter: blur(5px);
+  pointer-events: none;
+  user-select: none;
+  opacity: 0.42;
+}
+.payment-gate-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 24px;
+  border-radius: 14px;
+  background: rgba(10, 10, 94, 0.78);
+  backdrop-filter: blur(2px);
+  color: #ffffff;
+}
+.payment-gate-wrap:not(.locked) .payment-gate-overlay {
+  display: none;
+}
+.btn-submit-order:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  transform: none !important;
+}
 </style>
   <link rel="stylesheet" href="css/greach-theme.css" />
 </head>
@@ -599,13 +720,13 @@ footer .socials a:hover {
         </label>
 
         <!-- Complete Package -->
-        <label class="course-card-option" onclick="selectCourseCard('complete_package', 15000, 30000, 'Complete Analytics Suite (Excel + SQL + Power BI)')">
+        <label class="course-card-option" onclick="selectCourseCard('complete_package', 25000, 120000, 'Complete Analytics Suite (3 Months · All 7 Tracks)')">
           <input type="radio" name="course_pick" value="complete_package">
-          <span class="course-card-tag tag-popular">🔥 BEST VALUE (50% OFF)</span>
-          <div class="course-card-name">Complete Analytics Suite (Excel + SQL + Power BI)</div>
+          <span class="course-card-tag tag-popular">🔥 BEST VALUE · 3 MONTHS (79% OFF)</span>
+          <div class="course-card-name">Complete Analytics Suite (3 Months · All 7 Tracks)</div>
           <div class="course-card-pricing">
-            <span class="price-actual">₦15,000</span>
-            <span class="price-slashed">₦30,000</span>
+            <span class="price-actual">₦25,000</span>
+            <span class="price-slashed">₦120,000</span>
           </div>
         </label>
 
@@ -655,11 +776,47 @@ footer .socials a:hover {
 
       </div>
 
-      <!-- STEP 3: PAYMENT METHOD & OFFICIAL BANK ACCOUNTS -->
-      <div class="form-section-title">
-        <span class="badge-step">3</span> Payment Instructions &amp; Bank Transfer Details
+      <!-- STEP 3: MANDATORY STUDENT AGREEMENT & STRICT NO-REFUND POLICY -->
+      <div class="form-section-title" id="agreementSection">
+        <span class="badge-step">3</span> Student Enrollment Agreement &amp; No-Refund Policy
       </div>
 
+      <div class="agreement-card">
+        <h4><i class="fas fa-file-contract"></i> Please Read &amp; Accept Before Making Payment</h4>
+        <div class="agreement-no-refund-banner" role="alert">
+          <i class="fas fa-exclamation-triangle" style="margin-top:2px; flex-shrink:0;"></i>
+          <span>STRICT NO-REFUND POLICY: All tuition payments made to Greach Impact Academy are 100% non-refundable once paid. Please confirm your selected course, schedule, and exact payable amount before transferring funds.</span>
+        </div>
+        <ul class="agreement-list">
+          <li><strong>No Refunds After Payment:</strong> Once a local (NGN) or international (GBP/USD/EUR) transfer is made, fees cannot be refunded under any circumstances.</li>
+          <li><strong>Class Replays &amp; Cohort Deferral:</strong> Every live class is recorded for catch-up. If an emergency prevents you from joining your cohort, you may request a one-time transfer to the next scheduled batch before classes start via <strong>greachimpact+help@gmail.com</strong> (no cash refunds).</li>
+          <li><strong>Verification &amp; Classroom Access:</strong> Bank transfers are verified by admissions before your unique classroom access code is activated. Access stays active throughout your program plus 1 month after class ends; verified certificates remain accessible for life.</li>
+          <li><strong>Personal Use Only:</strong> Course access codes, workbooks, and live studio links are licensed strictly for the enrolled student and may not be shared or redistributed.</li>
+        </ul>
+        <label class="agreement-checkbox-row" id="agreementLabel" for="agreementCheckbox">
+          <input type="checkbox" id="agreementCheckbox" onchange="handleAgreementToggle(this.checked)" required />
+          <span>I have read, understood, and agree to the Greach Impact Academy Student Enrollment Agreement and Strict No-Refund Policy. I understand that there are <strong>no refunds after payment</strong>.</span>
+        </label>
+      </div>
+
+      <!-- STEP 4: PAYMENT METHOD & OFFICIAL BANK ACCOUNTS (UNLOCKS AFTER AGREEMENT) -->
+      <div class="form-section-title">
+        <span class="badge-step">4</span> Payment Instructions &amp; Bank Transfer Details
+      </div>
+
+      <div class="payment-gate-wrap locked" id="paymentDetailsGate">
+        <div class="payment-gate-overlay" id="paymentGateOverlay">
+          <i class="fas fa-lock" style="font-size:2rem; color:#64C7D4; margin-bottom:10px;"></i>
+          <strong style="font-size:1.02rem; margin-bottom:6px;">Bank Account Details Locked</strong>
+          <p style="font-size:0.86rem; color:#e2e8f0; max-width:440px; margin:0 0 14px; line-height:1.5;">
+            Please tick the Enrollment Agreement &amp; No-Refund Policy checkbox in Step 3 above to unlock the official bank transfer account details.
+          </p>
+          <button type="button" onclick="document.getElementById('agreementSection').scrollIntoView({behavior:'smooth', block:'center'})" style="background:#64C7D4; color:#0A0A5E; border:none; padding:9px 18px; border-radius:999px; font-weight:800; font-size:0.84rem; cursor:pointer;">
+            <i class="fas fa-arrow-up"></i> Review &amp; Accept Agreement
+          </button>
+        </div>
+
+        <div class="payment-gate-content">
       <div class="form-grid">
         <div class="form-group">
           <label for="paymentCategorySelect"><i class="fas fa-globe" style="color:var(--navy-900);"></i> Payment Region / Currency Category *</label>
@@ -742,10 +899,12 @@ footer .socials a:hover {
           <i class="fas fa-sync-alt" style="color:#38bdf8;"></i> <strong>Dynamic Currency Conversion:</strong> Amount due: <strong id="intlAmountDueText" style="color:#38bdf8; font-size:0.95rem;">Calculating...</strong> (Live rate: <span id="intlLiveRateText">Fetching live rate...</span> via <span id="intlProviderText">ExchangeRate-API</span>).
         </div>
       </div>
+        </div>
+      </div>
 
-      <!-- STEP 4: SUBMIT PAYMENT CONFIRMATION -->
+      <!-- STEP 5: SUBMIT PAYMENT CONFIRMATION -->
       <div class="form-section-title">
-        <span class="badge-step">4</span> Submit Payment Confirmation &amp; Transfer Details
+        <span class="badge-step">5</span> Submit Payment Confirmation &amp; Transfer Details
       </div>
 
       <div class="form-grid">
@@ -787,8 +946,8 @@ footer .socials a:hover {
       </div>
 
       <!-- SUBMIT BUTTON -->
-      <button type="submit" class="btn-submit-order" id="btnSubmitOrder">
-        <i class="fas fa-paper-plane"></i> <span id="btnSubmitText">Submit Payment Confirmation (₦4,000)</span>
+      <button type="submit" class="btn-submit-order" id="btnSubmitOrder" disabled title="Accept the Enrollment Agreement & No-Refund Policy in Step 3 first">
+        <i class="fas fa-paper-plane"></i> <span id="btnSubmitText">Accept Agreement Above to Submit Payment (₦4,000)</span>
       </button>
 
       <!-- TRUST & GUARANTEE -->
@@ -814,6 +973,11 @@ footer .socials a:hover {
 <!-- ===== FOOTER ===== -->
 <footer>
   <p>&copy; 2026 <a href="index.html" style="color:var(--teal-400);text-decoration:none;font-weight:600;">Greach Impact Academy</a> — Learn. Practice. Grow.</p>
+  <p style="font-size: 0.82rem; margin-top: 8px; color: #cbd5e1;">
+    <i class="fas fa-life-ring" style="color: var(--teal-400); margin-right: 4px;"></i> Help Desk: <a href="mailto:greachimpact+help@gmail.com?subject=Registration%20Help%20-%20Greach%20Impact" style="color: var(--teal-400); text-decoration: none; font-weight: 600;">greachimpact+help@gmail.com</a>
+    &nbsp;&bull;&nbsp;
+    <i class="fas fa-envelope" style="color: var(--teal-400); margin-right: 4px;"></i> Contact: <a href="mailto:greachimpact+contact@gmail.com?subject=Contact%20Inquiry%20-%20Greach%20Impact" style="color: var(--teal-400); text-decoration: none; font-weight: 600;">greachimpact+contact@gmail.com</a>
+  </p>
   <div style="margin-top: 10px; margin-bottom: 8px;">
     <a href="admin.html" style="color: #F59E0B; text-decoration: none; font-size: 0.85rem; font-weight: 700; display: inline-flex; align-items: center; gap: 6px;">
       <i class="fas fa-lock"></i> Instructor &amp; Admin Console &rarr;
@@ -958,27 +1122,30 @@ footer .socials a:hover {
     const intlLiveRate = document.getElementById('intlLiveRateText');
     const intlProvider = document.getElementById('intlProviderText');
 
+    const agreed = !!(document.getElementById('agreementCheckbox') && document.getElementById('agreementCheckbox').checked);
+    const submitLabelPrefix = agreed ? 'Submit Payment Confirmation' : 'Accept Agreement Above to Submit Payment';
+
     if (activePaymentCategory === 'nigeria') {
       const formatted = '₦' + Number(currentSelection.amount).toLocaleString();
       summaryTotal.textContent = formatted;
-      if (submitBtnText) submitBtnText.textContent = `Submit Payment Confirmation (${formatted})`;
+      if (submitBtnText) submitBtnText.textContent = `${submitLabelPrefix} (${formatted})`;
       if (bankAmtNGN) bankAmtNGN.textContent = formatted;
     } else {
       const acctInfo = INTL_ACCOUNTS[activeCurrency] || INTL_ACCOUNTS.GBP;
       const sym = acctInfo.symbol;
 
       summaryTotal.textContent = `Calculating...`;
-      if (submitBtnText) submitBtnText.textContent = `Submit Payment Confirmation (${activeCurrency})`;
+      if (submitBtnText) submitBtnText.textContent = `${submitLabelPrefix} (${activeCurrency})`;
 
       const rateData = await fetchLiveRatesClient();
       if (rateData && rateData.rates && rateData.rates[activeCurrency]) {
         const rate = rateData.rates[activeCurrency];
-        const masterNgn = Number(currentSelection.amount) || 3000;
+        const masterNgn = Number(currentSelection.amount) || 4000;
         const converted = (Math.round(masterNgn * rate * 100) / 100).toFixed(2);
         const displayVal = `${sym}${converted}`;
 
         summaryTotal.textContent = `${displayVal} (${activeCurrency})`;
-        if (submitBtnText) submitBtnText.textContent = `Submit Payment Confirmation (${displayVal})`;
+        if (submitBtnText) submitBtnText.textContent = `${submitLabelPrefix} (${displayVal})`;
         if (intlAmountDue) intlAmountDue.textContent = displayVal;
         if (intlLiveRate) intlLiveRate.textContent = `1 NGN = ${sym}${rate.toFixed(6)}`;
         if (intlProvider) intlProvider.textContent = rateData.provider;
@@ -1029,27 +1196,40 @@ footer .socials a:hover {
       dateInput.value = new Date().toISOString().split('T')[0];
     }
 
+    const livePrices = (window.GreachDB && typeof window.GreachDB.getPrices === 'function')
+      ? window.GreachDB.getPrices()
+      : {};
+    function pickLiveCourse(radioVal, pricingKey, fallbackCur, fallbackReg, fallbackLabel) {
+      const p = livePrices[pricingKey] || livePrices[radioVal];
+      const cur = p && Number(p.current) > 0 ? Number(p.current) : fallbackCur;
+      const reg = p && Number(p.regular) > 0 ? Number(p.regular) : fallbackReg;
+      const lbl = (p && p.label) ? p.label : fallbackLabel;
+      selectCourseCard(radioVal, cur, reg, lbl);
+    }
+
     const params = new URLSearchParams(window.location.search);
     const paramCourse = params.get('course');
     if (paramCourse) {
       const lower = paramCourse.toLowerCase();
       if (lower.includes('stat')) {
-        selectCourseCard('statistics', 5000, 25000, 'Statistics for Data Analysts');
+        pickLiveCourse('statistics', 'statistics', 5000, 25000, 'Statistics for Data Analysts');
       } else if (lower.includes('pyth')) {
-        selectCourseCard('python', 5000, 25000, 'Python for Beginners');
+        pickLiveCourse('python', 'python', 5000, 25000, 'Python for Beginners');
       } else if (lower.includes('advanced')) {
-        selectCourseCard('excel_advanced', 5000, 10000, 'Microsoft Excel Advanced & Analytics');
+        pickLiveCourse('excel_advanced', 'excel_advanced', 5000, 10000, 'Microsoft Excel Advanced & Analytics');
       } else if (lower.includes('sql')) {
-        selectCourseCard('sql_beginners', 5000, 25000, 'SQL for Data Analytics & Databases');
+        pickLiveCourse('sql_beginners', 'sql', 5000, 25000, 'SQL for Data Analytics & Databases');
       } else if (lower.includes('power') || lower.includes('bi')) {
-        selectCourseCard('power_bi', 5000, 10000, 'Power BI for Business Intelligence');
+        pickLiveCourse('power_bi', 'power_bi', 5000, 10000, 'Power BI for Business Intelligence');
       } else if (lower.includes('complete') || lower.includes('suite')) {
-        selectCourseCard('complete_package', 15000, 30000, 'Complete Analytics Suite (Excel + SQL + Power BI)');
+        pickLiveCourse('complete_package', 'complete_course', 25000, 120000, 'Complete Analytics Suite (3 Months · All 7 Tracks)');
       } else if (lower.includes('dashboard')) {
-        selectCourseCard('excel_dashboard', 4000, 10000, 'Executive Interactive Dashboard Design');
+        pickLiveCourse('excel_dashboard', 'excel_dashboard', 4000, 10000, 'Executive Interactive Dashboard Design');
       } else {
-        selectCourseCard('excel_beginners', 4000, 5000, 'Microsoft Excel for Beginners');
+        pickLiveCourse('excel_beginners', 'excel_beginners', 4000, 5000, 'Microsoft Excel for Beginners');
       }
+    } else {
+      pickLiveCourse('excel_beginners', 'excel_beginners', 4000, 5000, 'Microsoft Excel for Beginners');
     }
   });
 
@@ -1064,6 +1244,25 @@ footer .socials a:hover {
     });
   }
 
+  // Toggle Pre-Payment Agreement Gate (Unlocks Bank Account Details & Submit Button)
+  function handleAgreementToggle(isChecked) {
+    const gate = document.getElementById('paymentDetailsGate');
+    const label = document.getElementById('agreementLabel');
+    const submitBtn = document.getElementById('btnSubmitOrder');
+    if (gate) gate.classList.toggle('locked', !isChecked);
+    if (label) label.classList.toggle('accepted', !!isChecked);
+    if (submitBtn) {
+      submitBtn.disabled = !isChecked;
+      submitBtn.title = isChecked ? '' : 'Accept the Enrollment Agreement & No-Refund Policy in Step 3 first';
+    }
+    if (typeof updateSummaryDisplays === 'function') {
+      updateSummaryDisplays();
+    }
+    if (isChecked) {
+      showRegToast('Agreement accepted — Official bank transfer details unlocked!', 'success');
+    }
+  }
+
   // 6. Handle Registration & Payment Confirmation Submission
   async function handleRegistrationSubmit(e) {
     e.preventDefault();
@@ -1073,6 +1272,14 @@ footer .socials a:hover {
     if (honeypot) {
       console.warn('Bot trapped by honeypot.');
       window.location.href = 'thank-you.html';
+      return;
+    }
+
+    const agreementEl = document.getElementById('agreementCheckbox');
+    if (!agreementEl || !agreementEl.checked) {
+      showRegToast('Please read and accept the Enrollment Agreement & No-Refund Policy before submitting payment.', 'error');
+      const sec = document.getElementById('agreementSection');
+      if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'center' });
       return;
     }
 
@@ -1110,7 +1317,7 @@ footer .socials a:hover {
         evidenceBase64 = await readFileAsBase64(file);
       }
 
-      let submitAmount = Number(currentSelection.amount) || 3000;
+      let submitAmount = Number(currentSelection.amount) || 4000;
       if (activePaymentCategory === 'international' && liveRatesCache?.rates?.[activeCurrency]) {
         submitAmount = Math.round(submitAmount * liveRatesCache.rates[activeCurrency] * 100) / 100;
       }
@@ -1130,7 +1337,10 @@ footer .socials a:hover {
         transactionReference: transactionRef,
         paymentDate: paymentDate,
         evidenceFilename: evidenceFilename,
-        evidenceBase64: evidenceBase64
+        evidenceBase64: evidenceBase64,
+        agreementAccepted: true,
+        agreementAcceptedAt: new Date().toISOString(),
+        noRefundPolicyVersion: 'v1-2026'
       };
 
       const res = await fetch('/api/payment', {

@@ -220,14 +220,14 @@
     },
     complete_course: {
       courseKey: 'complete_course',
-      label: 'Excel Complete Package',
+      label: 'Complete Analytics Suite (3 Months)',
       cohort: 'All-Access 2027 Cohort',
       startDate: '2027-02-12',
-      endDate: '2027-03-27',
-      days: 'Full Weekend Access',
-      startTime: '10:00 AM WAT',
-      endTime: '04:30 PM WAT',
-      mode: 'Complete Masterclass Bundle'
+      endDate: '2027-05-15',
+      days: 'Fridays & Saturdays',
+      startTime: '07:00 PM WAT',
+      endTime: '09:00 PM WAT',
+      mode: '3-Month Complete Analytics Suite (All 7 Tracks)'
     }
   };
 
@@ -240,7 +240,7 @@
     power_bi: { current: 5000, regular: 10000, discount: '50% OFF', label: 'Power BI for Beginners' },
     statistics: { current: 5000, regular: 25000, discount: '80% OFF', label: 'Statistics for Data Analysts' },
     python: { current: 5000, regular: 25000, discount: '80% OFF', label: 'Python for Beginners' },
-    complete_course: { current: 15000, regular: 30000, discount: '50% OFF', label: 'Complete Analytics Suite (All Courses)' }
+    complete_course: { current: 25000, regular: 120000, discount: '79% OFF', label: 'Complete Analytics Suite (3 Months · All 7 Tracks)' }
   };
 
   // 3. Pre-seeded Student Roster (Open Enrollment) (Upgraded with Expiry & Certificate Tracking)

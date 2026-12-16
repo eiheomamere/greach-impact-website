@@ -598,7 +598,7 @@
             course_id: k,
             course_name: item.label || k,
             original_price: Number(item.regular) || 10000,
-            promo_price: Number(item.current) || 3000,
+            promo_price: Number(item.current) || 4000,
             discount_pct: isNaN(discountPct) ? 0 : discountPct,
             updated_by: 'Super Admin',
             updated_at: new Date().toISOString()
@@ -2879,7 +2879,32 @@ greachimpact@gmail.com`;
       URL.revokeObjectURL(url);
     }
 
+    function syncManualOrderDropdownPrices() {
+      const sel = document.getElementById('moCourse');
+      if (!sel || !window.GreachDB || typeof window.GreachDB.getPrices !== 'function') return;
+      const prices = window.GreachDB.getPrices() || {};
+      const keyMap = [
+        { key: 'excel_beginners', label: 'Microsoft Excel for Beginners' },
+        { key: 'excel_advanced', label: 'Microsoft Excel Advanced & Analytics' },
+        { key: 'sql', label: 'SQL for Data Analytics & Databases' },
+        { key: 'complete_course', label: 'Complete Analytics Suite (3 Months · All 7 Tracks)' },
+        { key: 'power_bi', label: 'Power BI for Business Intelligence' },
+        { key: 'excel_dashboard', label: 'Executive Interactive Dashboard Design' },
+        { key: 'statistics', label: 'Statistics for Data Analysts' },
+        { key: 'python', label: 'Python for Beginners' }
+      ];
+      const prevIdx = sel.selectedIndex >= 0 ? sel.selectedIndex : 0;
+      sel.innerHTML = keyMap.map(item => {
+        const p = prices[item.key];
+        const amt = (p && Number(p.current) > 0) ? Number(p.current) : 4000;
+        return `<option value="${escapeHtml(item.label)}|${amt}">${escapeHtml(item.label)} (₦${amt.toLocaleString()})</option>`;
+      }).join('');
+      sel.selectedIndex = Math.min(prevIdx, sel.options.length - 1);
+      updateManualOrderAmount(sel.value);
+    }
+
     function openNewOrderModal() {
+      syncManualOrderDropdownPrices();
       const m = document.getElementById('newOrderModal');
       if (m) { m.classList.add('open'); m.classList.add('active'); }
     }

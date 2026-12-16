@@ -287,7 +287,7 @@ export default async function handler(req, res) {
       const previewCurr = ['NGN', 'GBP', 'USD', 'EUR'].includes(String(currency || 'NGN').toUpperCase())
         ? String(currency || 'NGN').toUpperCase()
         : 'NGN';
-      const sampleAmount = previewCurr === 'NGN' ? 3000 : (previewCurr === 'GBP' ? 2.5 : (previewCurr === 'USD' ? 3.2 : 2.9));
+      const sampleAmount = previewCurr === 'NGN' ? 4000 : (previewCurr === 'GBP' ? 2.5 : (previewCurr === 'USD' ? 3.2 : 2.9));
       let sampleBank = '';
       if (previewCurr === 'GBP') {
         sampleBank = '&bull; Bank Name: <strong>Zenith Bank</strong><br>&bull; Account Name: <strong>Emmanuel Iheomamere</strong><br>&bull; Account Number: <strong>5061817204</strong><br>&bull; Currency: <strong>British Pounds (GBP - £)</strong>';
