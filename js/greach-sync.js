@@ -1281,10 +1281,44 @@ function syncAll() {
     }
   }
 
+  function initUniversalThemeToggle() {
+    if (typeof document === 'undefined' || typeof window === 'undefined' || window.__greachThemeInit) return;
+    const p = (window.location && window.location.pathname || '').toLowerCase();
+    if (p.includes('admin') || p.includes('/classroom')) return;
+    window.__greachThemeInit = true;
+
+    const applyTheme = (theme) => {
+      const next = theme === 'dark' ? 'dark' : 'light';
+      document.documentElement.setAttribute('data-theme', next);
+      try { localStorage.setItem('theme', next); } catch (e) {}
+      document.querySelectorAll('.theme-toggle i, #themeToggleBtn i').forEach(ic => {
+        ic.className = next === 'dark' ? 'fas fa-sun' : 'fas fa-moon';
+      });
+    };
+
+    try {
+      const saved = localStorage.getItem('theme');
+      if (saved === 'dark' || saved === 'light') applyTheme(saved);
+    } catch (e) {}
+
+    window.toggleTheme = function() {
+      const cur = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+      applyTheme(cur === 'dark' ? 'light' : 'dark');
+    };
+
+    document.querySelectorAll('.theme-toggle, #themeToggleBtn').forEach(btn => {
+      if (!btn.getAttribute('onclick') && !btn.dataset.giThemeBound) {
+        btn.dataset.giThemeBound = '1';
+        btn.addEventListener('click', () => window.toggleTheme());
+      }
+    });
+  }
+
   // Execute on load if in browser
   if (typeof document !== 'undefined') {
     const bootGreachSync = () => {
       injectTypographyAndBrandColors();
+      initUniversalThemeToggle();
       bindGlobalNavigationLoader();
       initGreachMotion();
       initVisitorAnalyticsTracking();
@@ -1305,10 +1339,35 @@ function syncAll() {
     }
   }
 
+  window.GreachToast = function(message, type = 'info') {
+    if (typeof document === 'undefined' || !document.body) return;
+    let stack = document.getElementById('giToastStack');
+    if (!stack) {
+      stack = document.createElement('div');
+      stack.id = 'giToastStack';
+      stack.className = 'gi-toast-stack';
+      stack.setAttribute('aria-live', 'polite');
+      stack.style.cssText = 'position:fixed;bottom:24px;right:24px;z-index:99999;display:flex;flex-direction:column;gap:10px;max-width:380px;pointer-events:none;';
+      document.body.appendChild(stack);
+    }
+    const toast = document.createElement('div');
+    toast.className = `gi-toast ${type}`;
+    const bg = type === 'error' ? '#7f1d1d' : (type === 'warning' ? '#78350f' : '#0A0A5E');
+    const border = type === 'success' ? '#22c55e' : (type === 'error' ? '#f87171' : (type === 'warning' ? '#fbbf24' : '#64C7D4'));
+    toast.style.cssText = `pointer-events:auto;background:${bg};color:#ffffff;border:1px solid rgba(255,255,255,0.22);border-left:4px solid ${border};border-radius:12px;padding:13px 16px;font-size:0.88rem;font-weight:600;box-shadow:0 14px 36px rgba(5,8,33,0.32);font-family:Plus Jakarta Sans,system-ui,sans-serif;transition:opacity 0.25s ease;`;
+    toast.textContent = String(message || '');
+    stack.appendChild(toast);
+    setTimeout(() => {
+      toast.style.opacity = '0';
+      setTimeout(() => { if (toast.parentNode) toast.parentNode.removeChild(toast); }, 260);
+    }, 4200);
+  };
+
   window.GreachSync = {
     refresh: syncAll,
     hydrate: hydrateFromCloud,
     inject: injectTypographyAndBrandColors,
-    loader: GreachLoader
+    loader: GreachLoader,
+    toast: window.GreachToast
   };
 })();

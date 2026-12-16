@@ -1822,20 +1822,21 @@
               if (adm && adm.token) bearer = adm.token;
             }
           } catch (e) {}
-          if (bearer) {
-            const cKey = this.normalizeCourseKey(metadata.classroomKey || metadata.courseKey || metadata.course || 'excel_beginners');
-            fetch('/api/site-data', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${bearer}` },
-              keepalive: true,
-              body: JSON.stringify({
-                action: 'classroom_heartbeat',
-                classroomKey: cKey,
-                course: metadata.course || cKey,
-                deviceInfo: (typeof navigator !== 'undefined' && /Mobile|Android|iPhone/i.test(navigator.userAgent)) ? 'Mobile Device' : 'Desktop Browser'
-              })
-            }).catch(() => {});
-          }
+          const headers = { 'Content-Type': 'application/json' };
+          if (bearer) headers['Authorization'] = `Bearer ${bearer}`;
+          const cKey = this.normalizeCourseKey(metadata.classroomKey || metadata.courseKey || metadata.course || 'excel_beginners');
+          fetch('/api/site-data', {
+            method: 'POST',
+            credentials: 'include',
+            headers,
+            keepalive: true,
+            body: JSON.stringify({
+              action: 'classroom_heartbeat',
+              classroomKey: cKey,
+              course: metadata.course || cKey,
+              deviceInfo: (typeof navigator !== 'undefined' && /Mobile|Android|iPhone/i.test(navigator.userAgent)) ? 'Mobile Device' : 'Desktop Browser'
+            })
+          }).catch(() => {});
         }
       } catch(e) {}
     },
@@ -2339,13 +2340,13 @@
 
       // Persist classroom state to Supabase cloud via /api/site-data so all student devices enforce ON/OFF
       try {
-        if (typeof fetch === 'function' && verifiedAdmin && verifiedAdmin.token) {
+        if (typeof fetch === 'function' && verifiedAdmin) {
+          const headers = { 'Content-Type': 'application/json' };
+          if (verifiedAdmin.token) headers['Authorization'] = `Bearer ${verifiedAdmin.token}`;
           await fetch('/api/site-data', {
             method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              'Authorization': `Bearer ${verifiedAdmin.token}`
-            },
+            credentials: 'include',
+            headers,
             body: JSON.stringify({
               classroomStates: states,
               updatedBy: adminUser
@@ -2430,19 +2431,21 @@
     },
 
     // ==============================================================
-    // Classroom admin state is derived only from a server-verified Super Admin token.
+    // Classroom admin state is derived only from a server-verified Super Admin token or HttpOnly gi_session cookie.
     getVerifiedAdminClassroomSession: async function() {
       try {
         const stored = sessionStorage.getItem('greach_admin_auth_v2') || localStorage.getItem('greach_admin_auth_v2');
         const adminSession = stored ? JSON.parse(stored) : null;
-        if (!adminSession || !adminSession.token) return null;
+        const headers = { 'Content-Type': 'application/json' };
+        if (adminSession && adminSession.token) {
+          headers['Authorization'] = `Bearer ${adminSession.token}`;
+        }
 
+        // Works seamlessly across new tabs via HttpOnly gi_session cookie (credentials: 'include')
         const response = await fetch('/api/auth', {
           method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${adminSession.token}`
-          },
+          credentials: 'include',
+          headers,
           body: JSON.stringify({ action: 'verify' })
         });
         const verified = await response.json();
@@ -2450,7 +2453,12 @@
             verified.isSuper !== true || verified.mfaVerified !== true) {
           return null;
         }
-        return { ...verified, token: adminSession.token, csrfToken: adminSession.csrfToken || '' };
+        return {
+          ...verified,
+          token: (adminSession && adminSession.token) || '',
+          csrfToken: (adminSession && adminSession.csrfToken) || '',
+          cookieAuthenticated: !(adminSession && adminSession.token)
+        };
       } catch (error) {
         console.warn('[ClassroomAuth] Super Admin verification failed; classroom admin access remains locked.', error);
         return null;
@@ -2774,10 +2782,10 @@
     fetchCloudSiteAnalytics: async function() {
       try {
         const adm = JSON.parse(sessionStorage.getItem('greach_admin_auth_v2') || localStorage.getItem('greach_admin_auth_v2') || 'null');
-        if (!adm || !adm.token || typeof fetch !== 'function') return null;
-        const res = await fetch('/api/site-data?action=analytics_summary', {
-          headers: { 'Authorization': `Bearer ${adm.token}` }
-        });
+        if (typeof fetch !== 'function') return null;
+        const headers = {};
+        if (adm && adm.token) headers['Authorization'] = `Bearer ${adm.token}`;
+        const res = await fetch('/api/site-data?action=analytics_summary', { credentials: 'include', headers });
         if (!res.ok) return null;
         const json = await res.json();
         if (json && json.success && json.summary) return json;
@@ -2788,10 +2796,10 @@
     fetchCloudClassroomPresence: async function() {
       try {
         const adm = JSON.parse(sessionStorage.getItem('greach_admin_auth_v2') || localStorage.getItem('greach_admin_auth_v2') || 'null');
-        if (!adm || !adm.token || typeof fetch !== 'function') return null;
-        const res = await fetch('/api/site-data?action=classroom_presence', {
-          headers: { 'Authorization': `Bearer ${adm.token}` }
-        });
+        if (typeof fetch !== 'function') return null;
+        const headers = {};
+        if (adm && adm.token) headers['Authorization'] = `Bearer ${adm.token}`;
+        const res = await fetch('/api/site-data?action=classroom_presence', { credentials: 'include', headers });
         if (!res.ok) return null;
         const json = await res.json();
         if (json && json.success) {

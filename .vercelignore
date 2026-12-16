@@ -50,6 +50,8 @@ backups/
 images/raw_backup/
 **/raw_backup/
 images/Power BI batch 1 Flyer.png
+images/Greach Impact Batch 2 Updated.png
+classroom/js/
 *.log
 **/*.log
 *.dump

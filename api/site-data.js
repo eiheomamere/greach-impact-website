@@ -163,11 +163,26 @@ function verifyToken(token, secret) {
   }
 }
 
+function parseCookies(cookieHeader) {
+  const list = {};
+  if (!cookieHeader) return list;
+  cookieHeader.split(';').forEach(cookie => {
+    const parts = cookie.split('=');
+    if (parts.length >= 2) {
+      list[parts[0].trim()] = decodeURIComponent(parts.slice(1).join('=').trim());
+    }
+  });
+  return list;
+}
+
 function extractBearerToken(req) {
   const headers = req.headers || {};
   const authHeader = headers['authorization'] || headers['Authorization'] || '';
-  if (typeof authHeader !== 'string' || !/^Bearer\s+/i.test(authHeader)) return '';
-  return authHeader.replace(/^Bearer\s+/i, '').trim();
+  if (typeof authHeader === 'string' && /^Bearer\s+/i.test(authHeader)) {
+    return authHeader.replace(/^Bearer\s+/i, '').trim();
+  }
+  const cookies = parseCookies(headers.cookie || headers.Cookie || '');
+  return cookies['gi_session'] || '';
 }
 
 async function requireSuperAdmin(req, res) {

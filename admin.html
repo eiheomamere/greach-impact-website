@@ -1912,8 +1912,8 @@
   </div>
 
   <!-- Greach DB Layer -->
-  <script src="classroom/js/greach-db.js"></script>
-  <script src="classroom/js/greach-brevo.js"></script>
+  <script src="js/greach-db.js"></script>
+  <script src="js/greach-brevo.js"></script>
 
   <script>
 
@@ -3177,12 +3177,12 @@
         event.preventDefault();
         event.stopPropagation();
       }
-      requireSuperAdminAuth('Classroom Super Admin Clearance Entry', () => {
+      requireSuperAdminAuth('Classroom Super Admin Clearance Entry', async () => {
         if (window.GreachDB && window.GreachDB.activateAdminClassroomSession) {
-          window.GreachDB.activateAdminClassroomSession(currentAdminSession ? currentAdminSession.username : 'Greachimpact');
+          await window.GreachDB.activateAdminClassroomSession();
         }
         if (url) {
-          window.open(url, '_blank');
+          window.open(url, '_blank', 'noopener,noreferrer');
         }
       });
       return false;
@@ -4362,8 +4362,30 @@ greachimpact@gmail.com`;
           })
         : { success: false, error: 'Admin API unavailable' };
 
-      if (apiRes && apiRes.success) {
-        showToast('Schedule Saved Live!', `Schedule for ${key} saved to Production Supabase.`, 'success');
+      // Also persist full schedule metadata (cohort, endDate, days, times) to /api/site-data (site_config)
+      let fullSyncOk = false;
+      try {
+        const allSchedules = window.GreachDB && window.GreachDB.getSchedules ? window.GreachDB.getSchedules() : null;
+        if (allSchedules) {
+          const headers = { 'Content-Type': 'application/json' };
+          if (currentAdminSession && currentAdminSession.token) {
+            headers['Authorization'] = `Bearer ${currentAdminSession.token}`;
+          }
+          const sdRes = await fetch('/api/site-data', {
+            method: 'POST',
+            credentials: 'include',
+            headers,
+            body: JSON.stringify({
+              schedules: allSchedules,
+              updatedBy: (currentAdminSession && (currentAdminSession.email || currentAdminSession.username)) || 'Super Admin'
+            })
+          });
+          fullSyncOk = sdRes.ok;
+        }
+      } catch (e) {}
+
+      if ((apiRes && apiRes.success) || fullSyncOk) {
+        showToast('Schedule Saved Live!', `Full schedule (cohort, dates & times) for ${key} saved to Production Cloud.`, 'success');
       } else {
         showToast('Cloud Sync Warning', (apiRes && apiRes.error) || 'Saved locally, but cloud update failed.', 'warning');
       }
@@ -4379,11 +4401,27 @@ greachimpact@gmail.com`;
       });
     }
 
-    function executeResetDefaultSchedules() {
+    async function executeResetDefaultSchedules() {
       if (confirm('Reset all course schedules to standard upcoming dates?')) {
         localStorage.removeItem('greach_course_schedules_v2');
+        const defaultSchedules = window.GreachDB && window.GreachDB.getSchedules ? window.GreachDB.getSchedules() : null;
+        if (defaultSchedules) {
+          try {
+            const headers = { 'Content-Type': 'application/json' };
+            if (currentAdminSession && currentAdminSession.token) {
+              headers['Authorization'] = `Bearer ${currentAdminSession.token}`;
+            }
+            await fetch('/api/site-data', {
+              method: 'POST',
+              credentials: 'include',
+              headers,
+              body: JSON.stringify({ schedules: defaultSchedules, updatedBy: 'Super Admin' })
+            });
+          } catch (e) {}
+        }
         renderScheduleCards();
-        showToast('Schedules Reset', 'All course schedules reset to standard dates.', 'info');
+        if (window.GreachSync) window.GreachSync.refresh();
+        showToast('Schedules Reset', 'All course schedules reset locally and synced to cloud.', 'info');
       }
     }
 

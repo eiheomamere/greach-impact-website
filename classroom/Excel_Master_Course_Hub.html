@@ -2851,8 +2851,8 @@
   <!-- ============================================================== -->
   <!-- MASTER UNIFIED JAVASCRIPT CONTROLLER                           -->
   <!-- ============================================================== -->
-  <script src="js/greach-db.js"></script>
-  <script src="js/greach-sync.js"></script>
+  <script src="../js/greach-db.js"></script>
+  <script src="../js/greach-sync.js"></script>
   <script>
     (function() {
       const slides = Array.from(document.querySelectorAll('.slide'));
@@ -2944,8 +2944,40 @@
         };
         localStorage.setItem(ACTIVE_SESSION_KEY, JSON.stringify(session));
         localStorage.setItem('greach_student_session', JSON.stringify(session));
+
+        const trackParam = (new URLSearchParams(window.location.search).get('track') || 'beginners').toLowerCase();
+        const activeClassroomKey = trackParam === 'advanced' ? 'excel_advanced' : (trackParam === 'all' ? 'complete_package' : 'excel_beginners');
+
+        if (window.GreachDB && window.GreachDB.isClassroomOpen && !window.GreachDB.isClassroomOpen(activeClassroomKey)) {
+          const sched = window.GreachDB.isClassroomInScheduledHours ? window.GreachDB.isClassroomInScheduledHours(activeClassroomKey) : null;
+          const gateMsg = document.getElementById('gateErrorText') || document.getElementById('gateStuErrorText');
+          const gateBox = document.getElementById('gateErrorBox') || document.getElementById('gateStuErrorBox');
+          if (gateMsg) gateMsg.textContent = 'Classroom is currently offline.' + (sched ? ' Scheduled hours: ' + sched.scheduleText : '');
+          if (gateBox) gateBox.style.display = 'block';
+          if (overlay) overlay.classList.remove('unlocked');
+          updateUserIdentityHeader(false);
+          return;
+        }
+
         if (overlay) overlay.classList.add('unlocked');
         updateUserIdentityHeader(false);
+
+        // Start 10s live presence heartbeat so Admin Live Classrooms sees active Excel students
+        if (!window.__excelHubHeartbeatStarted) {
+          window.__excelHubHeartbeatStarted = true;
+          const sendExcelHeartbeat = () => {
+            const cur = JSON.parse(localStorage.getItem(ACTIVE_SESSION_KEY) || localStorage.getItem('greach_student_session') || '{}');
+            if (window.GreachDB && cur && cur.id && window.GreachDB.updateStudentHeartbeat) {
+              window.GreachDB.updateStudentHeartbeat(cur.id, {
+                ...cur,
+                classroomKey: activeClassroomKey,
+                course: cur.course || (activeClassroomKey === 'excel_advanced' ? 'Microsoft Excel Advanced & Analytics' : 'Microsoft Excel for Beginners')
+              });
+            }
+          };
+          sendExcelHeartbeat();
+          setInterval(sendExcelHeartbeat, 10000);
+        }
       }
 
       function updateUserIdentityHeader(isInstructor = false) {

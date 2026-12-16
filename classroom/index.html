@@ -1031,8 +1031,8 @@
 
   </div>
 
-        <script src="js/greach-db.js"></script>
-        <script src="js/greach-sync.js"></script>
+        <script src="../js/greach-db.js"></script>
+        <script src="../js/greach-sync.js"></script>
   <script>
     const INSTRUCTOR_LOGIN_KEY = 'excel_instructor_session_active_v1';
     const ACTIVE_SESSION_KEY = 'greach_active_user_session_v2';
@@ -1422,7 +1422,7 @@
           }).then(r => r.json()).then(data => {
             if (data && data.sessionId) sessionStorage.setItem('greach_active_session_id', data.sessionId);
             if (data && data.terminated) {
-              alert('Your classroom session has been terminated by an administrator.');
+              if (window.GreachToast) window.GreachToast('Your classroom session has been terminated by an administrator.', 'warning');
               window.location.href = 'index.html';
             }
           }).catch(() => {});
@@ -1493,7 +1493,7 @@
           errText.textContent = '❌ Access Denied: Administrator clearance required. Sign in via Admin Console.';
           errBox.style.display = 'block';
         } else {
-          alert('Access Denied: Administrator clearance required.');
+          if (window.GreachToast) window.GreachToast('Access Denied: Administrator clearance required. Sign in via the Admin Console first.', 'error');
         }
         return;
       }

@@ -6,8 +6,8 @@
   <title>Statistics for Data Analysts Studio · Greach Impact Academy</title>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Outfit:wght@600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
-  <script src="js/greach-db.js"></script>
-  <script src="js/greach-sync.js"></script>
+  <script src="../js/greach-db.js"></script>
+  <script src="../js/greach-sync.js"></script>
   <style>
     :root {
       --primary: #0A0A5E;
@@ -632,7 +632,7 @@
         document.getElementById('btnStopRecord').style.background = '#10b981';
         document.getElementById('btnStopRecord').style.cursor = 'pointer';
         document.getElementById('recorderStatusPill').textContent = '🔴 Recording Live...';
-      } catch (err) { alert('Screen recording permission denied.'); }
+      } catch (err) { if (window.GreachToast) window.GreachToast('Screen recording permission denied.', 'warning'); }
     }
     function stopRecording() {
       if (mediaRecorder && mediaRecorder.state !== 'inactive') {

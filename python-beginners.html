@@ -148,13 +148,14 @@
         <span></span><span></span><span></span>
       </button>
       <nav id="navMenu">
-        <a href="index.html">Home</a>
-        <a href="training.html" class="active-link">Training</a>
-        <a href="portfolio.html">Portfolio</a>
-        <a href="blog.html">Blog</a>
-        <a href="classroom/Python_Master_Course_Hub.html" class="nav-studio-btn"><i class="fab fa-python"></i> Enter Studio</a>
-        <button class="theme-toggle" id="themeToggleBtn" type="button" aria-label="Toggle dark mode"><i class="fas fa-moon"></i></button>
-      </nav>
+                <a href="index.html">Home</a>
+                <a href="training.html" class="active-link">Training</a>
+                <a href="portfolio.html">Portfolio</a>
+                <a href="blog.html">Blog</a>
+                <a href="index.html#contact">Contact</a>
+                <a href="classroom/index.html" style="background:#0E9AA7; color:white !important; padding:6px 16px; border-radius:50px; font-weight:700; display:inline-flex; align-items:center; gap:6px; box-shadow:0 2px 8px rgba(14,154,167,0.3); margin-left:6px;"><i class="fas fa-graduation-cap"></i> Classroom</a>
+                <button type="button" class="theme-toggle" onclick="toggleTheme()" aria-label="Toggle dark mode"><i class="fas fa-moon"></i></button>
+            </nav>
     </div>
   </header>
 
@@ -302,21 +303,6 @@
     (function() {
       const savedTheme = localStorage.getItem('theme');
       if (savedTheme === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
-      const themeBtn = document.getElementById('themeToggleBtn');
-      const syncIcon = () => {
-        if (!themeBtn) return;
-        const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
-        themeBtn.innerHTML = isDark ? '<i class="fas fa-sun"></i>' : '<i class="fas fa-moon"></i>';
-      };
-      syncIcon();
-      if (themeBtn) {
-        themeBtn.addEventListener('click', () => {
-          const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
-          document.documentElement.setAttribute('data-theme', next);
-          localStorage.setItem('theme', next);
-          syncIcon();
-        });
-      }
 
       const burger = document.getElementById('hamburger');
       const nav = document.getElementById('navMenu');
