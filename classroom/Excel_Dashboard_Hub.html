@@ -14,6 +14,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <script src="../js/greach-db.js"></script>
   <script src="../js/greach-sync.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="../js/excel-dashboard-curriculum.js"></script>
 
   <style>
     :root {
@@ -582,6 +584,258 @@
       box-shadow: 0 25px 50px -12px rgba(0,0,0,0.4);
     }
 
+    /* Interactive Self-Paced Tour, Action Strip & Step-by-Step Lesson Styles */
+    .dash-action-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.7rem 1.25rem;
+      background: #f8fafc;
+      border-bottom: 1px solid var(--border);
+    }
+    .dash-action-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      align-items: center;
+    }
+    .dash-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.44rem 0.78rem;
+      border-radius: 7px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #1e293b;
+      transition: all 0.16s ease;
+    }
+    .dash-btn:hover { background: #eef2ff; border-color: #6366f1; color: #3730a3; }
+    .dash-btn.excel { background: #107c41; border-color: #107c41; color: #ffffff; }
+    .dash-btn.excel:hover { background: #0b5e31; color: #ffffff; }
+    .dash-btn.indigo { background: #4f46e5; border-color: #4f46e5; color: #ffffff; }
+    .dash-btn.indigo:hover { background: #3730a3; color: #ffffff; }
+    .dash-btn.amber { background: #fffbeb; border-color: #fcd34d; color: #92400e; }
+    .dash-btn.amber:hover { background: #fef3c7; }
+
+    .dash-tour-box {
+      margin: 0.9rem 1.25rem 0;
+      padding: 1rem 1.15rem;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #eef2ff 0%, #f0f9ff 100%);
+      border: 1.5px solid #c7d2fe;
+      color: #1e293b;
+    }
+    .dash-tour-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin: 0.65rem 0 0.85rem;
+    }
+    .tour-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.34rem 0.68rem;
+      border-radius: 999px;
+      border: 1px solid #c7d2fe;
+      background: #ffffff;
+      color: #3730a3;
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .tour-pill.active, .tour-pill:hover {
+      background: #4f46e5;
+      color: #ffffff;
+      border-color: #4f46e5;
+    }
+    .tour-detail-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 0.75rem;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 0.85rem;
+      font-size: 0.8rem;
+      line-height: 1.5;
+    }
+    .tour-detail-grid strong {
+      display: block;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #4f46e5;
+      margin-bottom: 0.2rem;
+    }
+    .dash-spotlight {
+      box-shadow: 0 0 0 3px #4f46e5, 0 8px 24px rgba(79, 70, 229, 0.22) !important;
+      border-radius: 10px;
+      transition: box-shadow 0.2s ease;
+    }
+    .kpi-info-btn {
+      float: right;
+      background: #eef2ff;
+      color: #4f46e5;
+      border: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      font-size: 0.68rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .kpi-info-btn:hover { background: #4f46e5; color: #ffffff; }
+    .chan-bar-row {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      font-size: 0.78rem;
+      padding: 0.35rem 0.5rem;
+      border-radius: 6px;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.15s ease;
+    }
+    .chan-bar-row:hover { background: #eef2ff; border-color: #c7d2fe; }
+    .chan-bar-row.selected { background: #e0e7ff; border-color: #4f46e5; }
+    .dash-data-drawer {
+      margin: 0 1.25rem 1.15rem;
+      padding: 1rem;
+      border-radius: 10px;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      display: none;
+    }
+    .dash-data-table-wrap {
+      max-height: 250px;
+      overflow: auto;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      background: #ffffff;
+    }
+    .dash-data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.74rem;
+    }
+    .dash-data-table th {
+      position: sticky;
+      top: 0;
+      background: #0f172a;
+      color: #f8fafc;
+      text-align: left;
+      padding: 0.45rem 0.6rem;
+      white-space: nowrap;
+    }
+    .dash-data-table td {
+      padding: 0.4rem 0.6rem;
+      border-bottom: 1px solid #e2e8f0;
+      white-space: nowrap;
+      color: #334155;
+    }
+    .excel-step-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+      margin: 0.9rem 0 1.25rem;
+    }
+    .excel-step-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.75rem;
+      padding: 0.78rem 0.95rem;
+      border-radius: 10px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      font-size: 0.88rem;
+      line-height: 1.55;
+      color: #1e293b;
+      cursor: pointer;
+    }
+    .excel-step-item.checked {
+      background: #ecfdf5;
+      border-color: #6ee7b7;
+      color: #065f46;
+    }
+    .excel-step-num {
+      flex-shrink: 0;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #4f46e5;
+      color: #ffffff;
+      font-size: 0.74rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 2px;
+    }
+    .excel-step-item.checked .excel-step-num { background: #10b981; }
+    .lesson-callout-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 0.9rem;
+      margin: 1.1rem 0;
+    }
+    .callout-card {
+      padding: 0.95rem 1.05rem;
+      border-radius: 10px;
+      font-size: 0.84rem;
+      line-height: 1.55;
+    }
+    .callout-card.tip { background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; }
+    .callout-card.mistake { background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; }
+    .callout-card.task { background: #eff6ff; border: 1px solid #bfdbfe; color: #1e3a8a; }
+    .lesson-dataset-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.8rem;
+      padding: 0.95rem 1.1rem;
+      border-radius: 10px;
+      background: #f1f5f9;
+      border: 1.5px solid #cbd5e1;
+      margin: 1.1rem 0;
+    }
+    html[data-theme="dark"] .dash-action-strip,
+    html[data-theme="dark"] .dash-data-drawer,
+    html[data-theme="dark"] .lesson-dataset-bar,
+    html[data-theme="dark"] .excel-step-item {
+      background: #1e293b !important;
+      border-color: #334155 !important;
+      color: #e2e8f0 !important;
+    }
+    html[data-theme="dark"] .dash-tour-box {
+      background: linear-gradient(135deg, #1e1b4b 0%, #0f172a 100%) !important;
+      border-color: #4338ca !important;
+      color: #e2e8f0 !important;
+    }
+    html[data-theme="dark"] .tour-detail-grid,
+    html[data-theme="dark"] .dash-data-table-wrap,
+    html[data-theme="dark"] .dash-btn:not(.excel):not(.indigo) {
+      background: #0f172a !important;
+      border-color: #334155 !important;
+      color: #e2e8f0 !important;
+    }
+    html[data-theme="dark"] .dash-data-table td { color: #cbd5e1 !important; border-color: #1e293b !important; }
+    html[data-theme="dark"] .callout-card.tip { background: rgba(16,185,129,0.14) !important; border-color: rgba(52,211,153,0.35) !important; color: #a7f3d0 !important; }
+    html[data-theme="dark"] .callout-card.mistake { background: rgba(239,68,68,0.14) !important; border-color: rgba(248,113,113,0.35) !important; color: #fecaca !important; }
+    html[data-theme="dark"] .callout-card.task { background: rgba(59,130,246,0.16) !important; border-color: rgba(96,165,250,0.35) !important; color: #bfdbfe !important; }
+
     @media (max-width: 900px) {
       .curriculum-sidebar { display: none; }
       .classroom-body { height: auto; }
@@ -703,80 +957,200 @@
               <i class="fas fa-columns"></i>
               <strong style="font-size:1rem;" id="liveDashboardTitle">Executive Performance Scorecard 2026</strong>
             </div>
-            <span style="font-size:0.75rem; background:rgba(255,255,255,0.1); padding:0.25rem 0.6rem; border-radius:4px;">
-              Dynamic Excel Pivot Simulator
+            <span style="font-size:0.75rem; background:rgba(16,185,129,0.2); color:#6ee7b7; border:1px solid rgba(52,211,153,0.4); padding:0.25rem 0.65rem; border-radius:999px; font-weight:700;">
+              <i class="fas fa-bolt"></i> 100% Live Interactive Excel Model (<span id="dashRowCountBadge">36</span> Rows)
             </span>
           </div>
 
+          <!-- Action Strip: Download Real Excel Workbook, View/Add Data, Guided Tour -->
+          <div class="dash-action-strip" id="dashActionStrip">
+            <div class="dash-action-group">
+              <button type="button" class="dash-btn excel" onclick="downloadFullExcelDashboard()">
+                <i class="fas fa-file-excel"></i> Download Excel Dashboard (.xlsx)
+              </button>
+              <button type="button" class="dash-btn" onclick="downloadDashSampleFile()">
+                <i class="fas fa-file-csv" style="color:#0284c7;"></i> Download Raw Dataset (.csv)
+              </button>
+              <button type="button" class="dash-btn" onclick="toggleDashDataDrawer('table')">
+                <i class="fas fa-table" style="color:#4f46e5;"></i> Inspect Raw Data
+              </button>
+              <button type="button" class="dash-btn amber" onclick="toggleDashDataDrawer('add')">
+                <i class="fas fa-plus-circle"></i> Simulate New Sale
+              </button>
+            </div>
+            <div class="dash-action-group">
+              <button type="button" class="dash-btn indigo" id="btnToggleTour" onclick="toggleDashboardTour()">
+                <i class="fas fa-compass"></i> Hide Guided Walkthrough
+              </button>
+              <button type="button" class="dash-btn" onclick="resetDashboardFilters()">
+                <i class="fas fa-undo"></i> Reset Filters
+              </button>
+            </div>
+          </div>
+
+          <!-- Interactive Guided Walkthrough (Explains What Every Part Stands For & What To Click) -->
+          <div class="dash-tour-box" id="dashTourBox">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+              <strong style="font-size:0.86rem; color:#312e81;">
+                <i class="fas fa-map-signs" style="color:#4f46e5;"></i> New Here? Click any numbered step below to learn what each dashboard part stands for &amp; how to build it in Excel:
+              </strong>
+              <span id="dashActiveFilterSummary" style="font-size:0.74rem; font-weight:700; color:#4f46e5; background:#ffffff; padding:0.22rem 0.6rem; border-radius:999px; border:1px solid #c7d2fe;">Showing: All Quarters • All Divisions • All Channels</span>
+            </div>
+            <div class="dash-tour-pills" id="dashTourPills"></div>
+            <div class="tour-detail-grid" id="dashTourDetail"></div>
+          </div>
+
           <!-- Formula Bar Display -->
-          <div class="formula-bar-display">
+          <div class="formula-bar-display" style="margin-top:0.85rem;">
             <span class="fx-tag">fx</span>
-            <span class="fx-content" id="formulaBarContent">="Executive Performance Scorecard - " &amp; Slicer_Dept &amp; " (" &amp; TEXT(SUM(Revenue), "₦#,##0") &amp; ")"</span>
+            <span class="fx-content" id="formulaBarContent">="Executive Performance Scorecard - All Divisions [Full Year] (₦" &amp; TEXT(SUM(Revenue), "#,##0") &amp; ")"</span>
           </div>
 
           <!-- Excel Dynamic Slicers Ribbon -->
           <div class="slicer-ribbon">
             <div class="excel-slicer-box">
               <span class="excel-slicer-title"><i class="fas fa-filter"></i> Quarter:</span>
-              <button class="slicer-pill active" onclick="setQuarterFilter('All', this)">All</button>
-              <button class="slicer-pill" onclick="setQuarterFilter('Q1', this)">Q1</button>
-              <button class="slicer-pill" onclick="setQuarterFilter('Q2', this)">Q2</button>
-              <button class="slicer-pill" onclick="setQuarterFilter('Q3', this)">Q3</button>
-              <button class="slicer-pill" onclick="setQuarterFilter('Q4', this)">Q4</button>
+              <button type="button" class="slicer-pill active" data-q="All" onclick="setQuarterFilter('All', this)">All</button>
+              <button type="button" class="slicer-pill" data-q="Q1" onclick="setQuarterFilter('Q1', this)">Q1</button>
+              <button type="button" class="slicer-pill" data-q="Q2" onclick="setQuarterFilter('Q2', this)">Q2</button>
+              <button type="button" class="slicer-pill" data-q="Q3" onclick="setQuarterFilter('Q3', this)">Q3</button>
+              <button type="button" class="slicer-pill" data-q="Q4" onclick="setQuarterFilter('Q4', this)">Q4</button>
             </div>
 
             <div class="excel-slicer-box">
               <span class="excel-slicer-title"><i class="fas fa-briefcase"></i> Division:</span>
-              <button class="slicer-pill active" onclick="setDivisionFilter('All', this)">All Divisions</button>
-              <button class="slicer-pill" onclick="setDivisionFilter('Enterprise', this)">Enterprise</button>
-              <button class="slicer-pill" onclick="setDivisionFilter('Retail', this)">Retail</button>
-              <button class="slicer-pill" onclick="setDivisionFilter('Digital', this)">Digital</button>
+              <button type="button" class="slicer-pill active" data-div="All" onclick="setDivisionFilter('All', this)">All Divisions</button>
+              <button type="button" class="slicer-pill" data-div="Enterprise" onclick="setDivisionFilter('Enterprise', this)">Enterprise</button>
+              <button type="button" class="slicer-pill" data-div="Retail" onclick="setDivisionFilter('Retail', this)">Retail</button>
+              <button type="button" class="slicer-pill" data-div="Digital" onclick="setDivisionFilter('Digital', this)">Digital</button>
+            </div>
+
+            <div id="activeChannelFilterBadge" style="display:none; align-items:center; gap:6px; background:#e0e7ff; border:1px solid #6366f1; color:#312e81; padding:0.32rem 0.65rem; border-radius:999px; font-size:0.74rem; font-weight:700;">
+              <span><i class="fas fa-chart-bar"></i> Channel: <strong id="activeChannelName"></strong></span>
+              <button type="button" onclick="clearChannelFilter()" style="background:none; border:none; color:#312e81; font-weight:900; cursor:pointer;">&times;</button>
             </div>
           </div>
 
-          <!-- KPI Cards -->
+          <!-- KPI Cards (ALL 4 are 100% Live & Dynamic) -->
           <div class="dash-kpi-row">
             <div class="dash-kpi">
+              <button type="button" class="kpi-info-btn" title="What does Total Revenue mean?" onclick="selectTourStep('kpis')">i</button>
               <div class="dash-kpi-sub">Total Revenue Generated</div>
-              <div class="dash-kpi-val" id="dashKpiRevenue">₦24,800,000</div>
-              <div class="dash-kpi-note"><i class="fas fa-arrow-up"></i> +21.5% Target Achieved</div>
+              <div class="dash-kpi-val" id="dashKpiRevenue">₦0</div>
+              <div class="dash-kpi-note" id="dashKpiRevNote">Calculating vs target...</div>
             </div>
             <div class="dash-kpi">
+              <button type="button" class="kpi-info-btn" title="What does Gross Profit Margin mean?" onclick="selectTourStep('kpis')">i</button>
               <div class="dash-kpi-sub">Gross Profit Margin</div>
-              <div class="dash-kpi-val" id="dashKpiMargin">38.4%</div>
-              <div class="dash-kpi-note"><i class="fas fa-check-circle"></i> Above 35% Threshold</div>
+              <div class="dash-kpi-val" id="dashKpiMargin">0.0%</div>
+              <div class="dash-kpi-note" id="dashKpiMarginNote">Profit kept per ₦100 earned</div>
             </div>
             <div class="dash-kpi">
+              <button type="button" class="kpi-info-btn" title="What does Active Clients mean?" onclick="selectTourStep('kpis')">i</button>
               <div class="dash-kpi-sub">Active Students &amp; Clients</div>
-              <div class="dash-kpi-val" id="dashKpiClients">620</div>
-              <div class="dash-kpi-note"><i class="fas fa-users"></i> 96% Client Retention</div>
+              <div class="dash-kpi-val" id="dashKpiClients">0</div>
+              <div class="dash-kpi-note" id="dashKpiClientsNote">100% of total volume</div>
             </div>
             <div class="dash-kpi">
+              <button type="button" class="kpi-info-btn" title="What does CSAT mean?" onclick="selectTourStep('kpis')">i</button>
               <div class="dash-kpi-sub">Customer Satisfaction (CSAT)</div>
-              <div class="dash-kpi-val" id="dashKpiCsat">4.9 / 5.0</div>
-              <div class="dash-kpi-note"><i class="fas fa-star" style="color:#f59e0b;"></i> Top Rating</div>
+              <div class="dash-kpi-val" id="dashKpiCsat">0.0 / 5.0</div>
+              <div class="dash-kpi-note" id="dashKpiCsatNote">Weighted client rating</div>
             </div>
           </div>
 
-          <!-- Charts Grid -->
+          <!-- Charts Grid (Interactive Cross-Filter Bar Chart + Live Quarterly Target Bars) -->
           <div class="dash-chart-grid">
-            <div class="dash-chart-panel">
+            <div class="dash-chart-panel" id="dashChannelPanel">
               <div class="chart-header">
-                <span>Revenue Breakdown by Channel</span>
+                <span>Revenue Breakdown by Channel <small style="font-weight:600; color:#4f46e5;">(Click any bar to filter!)</small></span>
                 <span style="font-size:0.75rem; color:#64748b;">Values in ₦ Millions</span>
               </div>
-              <div id="dashBarsContainer" style="display:flex; flex-direction:column; gap:0.75rem;">
+              <div id="dashBarsContainer" style="display:flex; flex-direction:column; gap:0.45rem;">
                 <!-- Rendered dynamically -->
               </div>
             </div>
 
-            <div class="dash-chart-panel">
+            <div class="dash-chart-panel" id="dashQuarterPanel">
               <div class="chart-header">
-                <span>Quarterly Target Completion</span>
-                <span style="font-size:0.75rem; color:#64748b;">Progress %</span>
+                <span id="dashQuarterPanelTitle">Quarterly Target Completion (Dynamic)</span>
+                <span style="font-size:0.75rem; color:#64748b;">Actual vs Target %</span>
               </div>
               <div id="dashQuarterProgressContainer" style="display:flex; flex-direction:column; gap:0.8rem; padding-top:0.4rem;">
                 <!-- Rendered dynamically -->
+              </div>
+            </div>
+          </div>
+
+          <!-- Collapsible Raw Data Inspector & Live Transaction Simulator -->
+          <div class="dash-data-drawer" id="dashDataDrawer">
+            <div id="dashAddSalePane" style="display:none;">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.75rem;">
+                <strong style="font-size:0.86rem;"><i class="fas fa-plus-circle" style="color:#10b981;"></i> Simulate a New Sale (Watch Dashboard KPIs, Charts &amp; Downloadable Excel Update Live!)</strong>
+                <button type="button" class="dash-btn" onclick="closeDashDataDrawer()">&times; Close</button>
+              </div>
+              <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(135px, 1fr)); gap:0.6rem; margin-bottom:0.75rem;">
+                <div>
+                  <label style="display:block; font-size:0.72rem; font-weight:700; margin-bottom:3px;">Quarter</label>
+                  <select id="simSaleQuarter" style="width:100%; padding:0.45rem; border:1px solid #cbd5e1; border-radius:6px;">
+                    <option value="Q1">Q1</option>
+                    <option value="Q2">Q2</option>
+                    <option value="Q3" selected>Q3 (Below Target)</option>
+                    <option value="Q4">Q4</option>
+                  </select>
+                </div>
+                <div>
+                  <label style="display:block; font-size:0.72rem; font-weight:700; margin-bottom:3px;">Division</label>
+                  <select id="simSaleDivision" style="width:100%; padding:0.45rem; border:1px solid #cbd5e1; border-radius:6px;">
+                    <option value="Enterprise">Enterprise</option>
+                    <option value="Retail" selected>Retail</option>
+                    <option value="Digital">Digital</option>
+                  </select>
+                </div>
+                <div>
+                  <label style="display:block; font-size:0.72rem; font-weight:700; margin-bottom:3px;">Channel</label>
+                  <select id="simSaleChannel" style="width:100%; padding:0.45rem; border:1px solid #cbd5e1; border-radius:6px;">
+                    <option value="Direct Sales">Direct Sales</option>
+                    <option value="Online Portal" selected>Online Portal</option>
+                    <option value="Self-Serve SaaS">Self-Serve SaaS</option>
+                    <option value="Corporate Partners">Corporate Partners</option>
+                    <option value="Affiliates">Affiliates</option>
+                  </select>
+                </div>
+                <div>
+                  <label style="display:block; font-size:0.72rem; font-weight:700; margin-bottom:3px;">Revenue (₦)</label>
+                  <input id="simSaleRevenue" type="number" value="4500000" min="100000" step="100000" style="width:100%; padding:0.45rem; border:1px solid #cbd5e1; border-radius:6px;" />
+                </div>
+                <div>
+                  <label style="display:block; font-size:0.72rem; font-weight:700; margin-bottom:3px;">Clients Added</label>
+                  <input id="simSaleClients" type="number" value="45" min="1" style="width:100%; padding:0.45rem; border:1px solid #cbd5e1; border-radius:6px;" />
+                </div>
+                <div style="display:flex; align-items:flex-end;">
+                  <button type="button" class="dash-btn excel" style="width:100%; justify-content:center; padding:0.52rem;" onclick="addSimulatedSaleRow()">
+                    <i class="fas fa-bolt"></i> Add to Model
+                  </button>
+                </div>
+              </div>
+              <small style="color:#64748b;">Tip: Adding ₦4,500,000 to Q3 Retail immediately updates Q3 Target Completion from Amber to Green — and is automatically included when you download the `.xlsx` workbook!</small>
+            </div>
+
+            <div id="dashTablePane" style="display:none;">
+              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:0.65rem;">
+                <strong style="font-size:0.86rem;"><i class="fas fa-database" style="color:#4f46e5;"></i> Underlying Raw_Data Sheet (<span id="drawerRowCount">36</span> rows currently matching active filters)</strong>
+                <div style="display:flex; gap:6px;">
+                  <button type="button" class="dash-btn excel" onclick="downloadFullExcelDashboard()"><i class="fas fa-file-excel"></i> Export .xlsx</button>
+                  <button type="button" class="dash-btn" onclick="closeDashDataDrawer()">&times; Close</button>
+                </div>
+              </div>
+              <div class="dash-data-table-wrap">
+                <table class="dash-data-table">
+                  <thead>
+                    <tr>
+                      <th>Txn_ID</th><th>Date</th><th>Quarter</th><th>Division</th><th>Channel</th><th>Revenue (₦)</th><th>Cost (₦)</th><th>Margin %</th><th>Clients</th><th>CSAT</th><th>Target (₦)</th>
+                    </tr>
+                  </thead>
+                  <tbody id="dashRawDataTbody"></tbody>
+                </table>
               </div>
             </div>
           </div>
@@ -835,23 +1209,33 @@
       <p style="color:#64748b; font-size:0.85rem; margin-bottom:1.5rem;">Download official Excel dashboard templates with pre-linked Pivot Tables and Slicers.</p>
 
       <div style="display:flex; flex-direction:column; gap:0.8rem;">
-        <div style="border:1px solid var(--border); padding:1rem; border-radius:10px; display:flex; justify-content:space-between; align-items:center;">
+        <div style="border:1.5px solid #107c41; background:#ecfdf5; padding:1rem; border-radius:10px; display:flex; justify-content:space-between; align-items:center; gap:0.8rem;">
           <div>
-            <strong style="color:var(--dark); font-size:0.9rem;">Greach_Executive_KPI_Starter_Dataset.csv</strong>
-            <p style="color:#64748b; font-size:0.75rem;">24-row Nigerian retail &amp; enterprise dataset ready for PivotTables, KPI Cards, and Slicers</p>
+            <strong style="color:#065f46; font-size:0.92rem;"><i class="fas fa-file-excel"></i> Greach_Executive_Dashboard_Workbook.xlsx</strong>
+            <p style="color:#047857; font-size:0.76rem;">Complete 4-sheet Microsoft Excel workbook (Start_Here_Guide, Executive_Dashboard with live SUMIFS formulas, Calc_Pivots &amp; 36-row Raw_Data)</p>
           </div>
-          <button onclick="downloadDashSampleFile()" style="background:var(--accent-dash); color:white; border:none; padding:0.4rem 0.8rem; border-radius:6px; font-weight:700; font-size:0.78rem; cursor:pointer;">
-            Download
+          <button type="button" onclick="downloadFullExcelDashboard()" style="background:#107c41; color:white; border:none; padding:0.5rem 0.9rem; border-radius:6px; font-weight:700; font-size:0.78rem; cursor:pointer; white-space:nowrap;">
+            Download .xlsx
           </button>
         </div>
 
-        <div style="border:1px solid var(--border); padding:1rem; border-radius:10px; display:flex; justify-content:space-between; align-items:center;">
+        <div style="border:1px solid var(--border); padding:1rem; border-radius:10px; display:flex; justify-content:space-between; align-items:center; gap:0.8rem;">
+          <div>
+            <strong style="color:var(--dark); font-size:0.9rem;">Greach_Executive_Dashboard_Dataset.csv</strong>
+            <p style="color:#64748b; font-size:0.75rem;">36-row clean quarterly dataset (Enterprise, Retail &amp; Digital) ready for Excel Tables, PivotTables, and Slicers</p>
+          </div>
+          <button type="button" onclick="downloadDashSampleFile()" style="background:var(--accent-dash); color:white; border:none; padding:0.45rem 0.85rem; border-radius:6px; font-weight:700; font-size:0.78rem; cursor:pointer; white-space:nowrap;">
+            Download .csv
+          </button>
+        </div>
+
+        <div style="border:1px solid var(--border); padding:1rem; border-radius:10px; display:flex; justify-content:space-between; align-items:center; gap:0.8rem;">
           <div>
             <strong style="color:var(--dark); font-size:0.9rem;">Greach_Executive_Dashboard_Design_Guide.md</strong>
             <p style="color:#64748b; font-size:0.75rem;">Layout rules, color theory, KPI formula patterns, and 5-second executive glance checklist</p>
           </div>
-          <button onclick="window.GreachStudioCore && window.GreachStudioCore.downloadResource('dashboard_guide')" style="background:var(--accent-dash); color:white; border:none; padding:0.4rem 0.8rem; border-radius:6px; font-weight:700; font-size:0.78rem; cursor:pointer;">
-            Download
+          <button type="button" onclick="window.GreachStudioCore && window.GreachStudioCore.downloadResource('dashboard_guide')" style="background:var(--accent-dash); color:white; border:none; padding:0.45rem 0.85rem; border-radius:6px; font-weight:700; font-size:0.78rem; cursor:pointer; white-space:nowrap;">
+            Download .md
           </button>
         </div>
       </div>
@@ -897,320 +1281,344 @@
 
   <!-- JavaScript Engine -->
   <script>
-    // 1. Interactive Simulator State
+    // 1. 100% Live Interactive Simulator State (backed by 36-row complete dataset)
+    const DC = window.GreachDashCurriculum || { INITIAL_DASH_DATA: [], CURRICULUM: [], MODULE_DATASETS: {}, DASHBOARD_TOUR_STEPS: [] };
+    let DASH_DATA = DC.INITIAL_DASH_DATA.map(r => Object.assign({}, r));
+    const CURRICULUM = DC.CURRICULUM;
+    const MODULE_DATASETS = DC.MODULE_DATASETS;
+    const DASHBOARD_TOUR_STEPS = DC.DASHBOARD_TOUR_STEPS;
+
     let selQuarter = 'All';
     let selDivision = 'All';
+    let selChannel = 'All';
+    let activeTourStepId = 'slicers';
+    let activeDrawerMode = null;
 
-    const DASH_DATA = [
-      { quarter: 'Q1', division: 'Enterprise', channel: 'Direct Sales', revenue: 6200000, margin: 42.0 },
-      { quarter: 'Q1', division: 'Retail', channel: 'Online Portal', revenue: 3800000, margin: 36.5 },
-      { quarter: 'Q2', division: 'Enterprise', channel: 'Corporate Partners', revenue: 7100000, margin: 40.0 },
-      { quarter: 'Q2', division: 'Digital', channel: 'Self-Serve SaaS', revenue: 4500000, margin: 44.0 },
-      { quarter: 'Q3', division: 'Enterprise', channel: 'Direct Sales', revenue: 5800000, margin: 39.0 },
-      { quarter: 'Q3', division: 'Retail', channel: 'Affiliates', revenue: 3200000, margin: 33.0 },
-      { quarter: 'Q4', division: 'Digital', channel: 'Self-Serve SaaS', revenue: 6400000, margin: 45.0 },
-      { quarter: 'Q4', division: 'Enterprise', channel: 'Direct Sales', revenue: 8200000, margin: 41.5 }
-    ];
+    function getFilteredDashRows(ignoreQuarter) {
+      return DASH_DATA.filter(r => {
+        if (!ignoreQuarter && selQuarter !== 'All' && r.quarter !== selQuarter) return false;
+        if (selDivision !== 'All' && r.division !== selDivision) return false;
+        if (selChannel !== 'All' && r.channel !== selChannel) return false;
+        return true;
+      });
+    }
 
     function updateDashboardSimulator() {
-      let filtered = DASH_DATA.filter(r => {
+      const filtered = getFilteredDashRows(false);
+      const totalAllClients = DASH_DATA.reduce((a, r) => a + r.clients, 0) || 1;
+
+      const totalRev = filtered.reduce((acc, r) => acc + r.revenue, 0);
+      const totalCost = filtered.reduce((acc, r) => acc + r.cost, 0);
+      const totalTarget = filtered.reduce((acc, r) => acc + r.target, 0);
+      const totalProfit = totalRev - totalCost;
+      const marginPct = totalRev > 0 ? (totalProfit / totalRev) * 100 : 0;
+      const totalClients = filtered.reduce((acc, r) => acc + r.clients, 0);
+      const weightedCsat = totalClients > 0
+        ? filtered.reduce((acc, r) => acc + (r.csat * r.clients), 0) / totalClients
+        : 0;
+      const targetVarPct = totalTarget > 0 ? ((totalRev - totalTarget) / totalTarget) * 100 : 0;
+      const clientSharePct = (totalClients / totalAllClients) * 100;
+
+      // Update row counter & filter summary
+      const rowBadge = document.getElementById('dashRowCountBadge');
+      if (rowBadge) rowBadge.textContent = DASH_DATA.length;
+
+      const divLabel = selDivision === 'All' ? 'All Divisions' : selDivision;
+      const qLabel = selQuarter === 'All' ? 'Full Year' : selQuarter;
+      const chLabel = selChannel === 'All' ? 'All Channels' : selChannel;
+      const summaryEl = document.getElementById('dashActiveFilterSummary');
+      if (summaryEl) summaryEl.textContent = `Showing: ${qLabel} • ${divLabel} • ${chLabel} (${filtered.length} rows)`;
+
+      // Channel badge visibility
+      const chBadge = document.getElementById('activeChannelFilterBadge');
+      const chName = document.getElementById('activeChannelName');
+      if (chBadge && chName) {
+        chBadge.style.display = selChannel !== 'All' ? 'inline-flex' : 'none';
+        chName.textContent = selChannel;
+      }
+
+      // KPI 1: Revenue + Live Variance vs Target
+      document.getElementById('dashKpiRevenue').textContent = '₦' + totalRev.toLocaleString();
+      const revNote = document.getElementById('dashKpiRevNote');
+      if (revNote) {
+        const isPos = targetVarPct >= 0;
+        revNote.style.color = isPos ? '#10b981' : '#ef4444';
+        revNote.innerHTML = `<i class="fas ${isPos ? 'fa-arrow-up' : 'fa-arrow-down'}"></i> ${isPos ? '+' : ''}${targetVarPct.toFixed(1)}% vs ₦${(totalTarget / 1000000).toFixed(1)}M Target`;
+      }
+
+      // KPI 2: Gross Profit Margin + Live 35% Benchmark
+      document.getElementById('dashKpiMargin').textContent = marginPct.toFixed(1) + '%';
+      const marginNote = document.getElementById('dashKpiMarginNote');
+      if (marginNote) {
+        const healthy = marginPct >= 35;
+        marginNote.style.color = healthy ? '#10b981' : '#f59e0b';
+        marginNote.innerHTML = `<i class="fas ${healthy ? 'fa-check-circle' : 'fa-exclamation-triangle'}"></i> ₦${(totalProfit / 1000000).toFixed(1)}M Profit (${healthy ? 'Above' : 'Below'} 35% goal)`;
+      }
+
+      // KPI 3: Active Clients (100% Dynamic!)
+      document.getElementById('dashKpiClients').textContent = totalClients.toLocaleString();
+      const cliNote = document.getElementById('dashKpiClientsNote');
+      if (cliNote) {
+        cliNote.style.color = '#4f46e5';
+        cliNote.innerHTML = `<i class="fas fa-users"></i> ${clientSharePct.toFixed(1)}% of total client base`;
+      }
+
+      // KPI 4: Customer Satisfaction CSAT (100% Dynamic!)
+      document.getElementById('dashKpiCsat').textContent = weightedCsat.toFixed(2) + ' / 5.0';
+      const csatNote = document.getElementById('dashKpiCsatNote');
+      if (csatNote) {
+        const ratingText = weightedCsat >= 4.75 ? 'Excellent Rating' : weightedCsat >= 4.5 ? 'Strong Satisfaction' : 'Needs Follow-Up';
+        csatNote.style.color = weightedCsat >= 4.75 ? '#10b981' : weightedCsat >= 4.5 ? '#0284c7' : '#d97706';
+        csatNote.innerHTML = `<i class="fas fa-star" style="color:#f59e0b;"></i> ${ratingText}`;
+      }
+
+      // Update Formula Headline dynamically
+      document.getElementById('formulaBarContent').textContent =
+        `="Executive Scorecard — ${divLabel} [${qLabel}${selChannel !== 'All' ? ' • ' + selChannel : ''}] (₦" & TEXT(${totalRev}, "#,##0") & ")"`;
+      document.getElementById('liveDashboardTitle').textContent =
+        `Executive Scorecard: ${divLabel} • ${qLabel}${selChannel !== 'All' ? ' • ' + selChannel : ''}`;
+
+      // Render Clickable Channel Bars (filtered by Quarter & Division so users can cross-filter by Channel!)
+      const rowsForChannels = DASH_DATA.filter(r => {
         if (selQuarter !== 'All' && r.quarter !== selQuarter) return false;
         if (selDivision !== 'All' && r.division !== selDivision) return false;
         return true;
       });
-
-      const totalRev = filtered.reduce((acc, r) => acc + r.revenue, 0);
-      const avgMargin = filtered.length > 0 ? (filtered.reduce((acc, r) => acc + r.margin, 0) / filtered.length).toFixed(1) : '0';
-
-      document.getElementById('dashKpiRevenue').textContent = '₦' + totalRev.toLocaleString();
-      document.getElementById('dashKpiMargin').textContent = avgMargin + '%';
-
-      // Update Formula Headline
-      const divLabel = selDivision === 'All' ? 'All Divisions' : selDivision;
-      const qLabel = selQuarter === 'All' ? 'Full Year' : selQuarter;
-      document.getElementById('formulaBarContent').textContent = 
-        `="Executive Performance Scorecard - ${divLabel} [${qLabel}] (₦" & TEXT(SUM(Revenue), "#,##0") & ")"`;
-      document.getElementById('liveDashboardTitle').textContent = 
-        `Executive Scorecard: ${divLabel} • ${qLabel}`;
-
-      // Render Channel Bars
       const channelTotals = {};
-      filtered.forEach(r => {
+      rowsForChannels.forEach(r => {
         channelTotals[r.channel] = (channelTotals[r.channel] || 0) + r.revenue;
       });
+      const sortedChannels = Object.entries(channelTotals).sort((a, b) => b[1] - a[1]);
 
       const barsContainer = document.getElementById('dashBarsContainer');
       barsContainer.innerHTML = '';
-      const maxVal = Math.max(...Object.values(channelTotals), 1);
+      const maxVal = Math.max(...sortedChannels.map(x => x[1]), 1);
 
-      Object.entries(channelTotals).forEach(([chan, val]) => {
+      sortedChannels.forEach(([chan, val]) => {
         const pct = Math.round((val / maxVal) * 100);
+        const isSel = selChannel === chan;
+        const dimmed = selChannel !== 'All' && !isSel;
         const row = document.createElement('div');
-        row.style.cssText = 'display:flex; align-items:center; gap:0.8rem; font-size:0.78rem;';
+        row.className = 'chan-bar-row' + (isSel ? ' selected' : '');
+        row.style.opacity = dimmed ? '0.45' : '1';
+        row.title = isSel ? 'Click to clear channel filter' : 'Click to filter dashboard by ' + chan;
+        row.onclick = () => toggleChannelFilter(chan);
         row.innerHTML = `
-          <div style="width:120px; font-weight:600; color:#334155; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${chan}</div>
+          <div style="width:128px; font-weight:700; color:#334155; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(chan)}</div>
           <div style="flex:1; height:18px; background:#e2e8f0; border-radius:4px; overflow:hidden;">
-            <div style="height:100%; width:${pct}%; background:linear-gradient(90deg, #4f46e5, #818cf8); border-radius:4px; transition:width 0.4s ease;"></div>
+            <div style="height:100%; width:${pct}%; background:${isSel ? 'linear-gradient(90deg, #10b981, #34d399)' : 'linear-gradient(90deg, #4f46e5, #818cf8)'}; border-radius:4px; transition:width 0.35s ease;"></div>
           </div>
-          <div style="width:75px; text-align:right; font-weight:700; font-family:monospace; color:#0f172a;">₦${(val / 1000000).toFixed(1)}M</div>
+          <div style="width:74px; text-align:right; font-weight:800; font-family:monospace; color:#0f172a;">₦${(val / 1000000).toFixed(1)}M</div>
         `;
         barsContainer.appendChild(row);
       });
 
-      // Render Target Progress
+      // Render 100% Dynamic Quarterly Target Progress (honors Division & Channel slicers!)
+      const qPanelTitle = document.getElementById('dashQuarterPanelTitle');
+      if (qPanelTitle) {
+        qPanelTitle.textContent = `Quarterly Target Completion — ${divLabel}${selChannel !== 'All' ? ' (' + selChannel + ')' : ''}`;
+      }
       const progContainer = document.getElementById('dashQuarterProgressContainer');
       progContainer.innerHTML = '';
+      const scopeRows = getFilteredDashRows(true); // Honors Division + Channel, compares all 4 quarters
       ['Q1', 'Q2', 'Q3', 'Q4'].forEach(q => {
-        const qSum = DASH_DATA.filter(r => r.quarter === q).reduce((acc, r) => acc + r.revenue, 0);
-        const target = 10000000;
-        const pct = Math.min(Math.round((qSum / target) * 100), 100);
+        const qRows = scopeRows.filter(r => r.quarter === q);
+        const qSum = qRows.reduce((acc, r) => acc + r.revenue, 0);
+        const qTarget = qRows.reduce((acc, r) => acc + r.target, 0);
+        const rawPct = qTarget > 0 ? Math.round((qSum / qTarget) * 100) : 0;
+        const barPct = Math.min(rawPct, 100);
+        const barColor = rawPct >= 100 ? '#10b981' : rawPct >= 88 ? '#f59e0b' : '#ef4444';
+        const isActiveQ = selQuarter === q;
         const div = document.createElement('div');
-        div.style.cssText = 'display:flex; flex-direction:column; gap:0.2rem; font-size:0.78rem;';
+        div.style.cssText = `display:flex; flex-direction:column; gap:0.22rem; font-size:0.78rem; padding:0.3rem 0.45rem; border-radius:6px; cursor:pointer; border:1px solid ${isActiveQ ? '#4f46e5' : 'transparent'}; background:${isActiveQ ? '#eef2ff' : 'transparent'};`;
+        div.title = 'Click to filter by ' + q;
+        div.onclick = () => {
+          const btn = document.querySelector(`.slicer-pill[data-q="${selQuarter === q ? 'All' : q}"]`);
+          if (btn) setQuarterFilter(selQuarter === q ? 'All' : q, btn);
+        };
         div.innerHTML = `
-          <div style="display:flex; justify-content:space-between; font-weight:600;">
-            <span>${q} Benchmark</span>
-            <span style="font-family:monospace; font-weight:700;">${pct}% (₦${(qSum/1000000).toFixed(1)}M / ₦10M)</span>
+          <div style="display:flex; justify-content:space-between; font-weight:700;">
+            <span>${q} ${isActiveQ ? '(Selected)' : 'Benchmark'}</span>
+            <span style="font-family:monospace; font-weight:800; color:${barColor};">${rawPct}% (₦${(qSum/1000000).toFixed(1)}M / ₦${(qTarget/1000000).toFixed(1)}M)</span>
           </div>
-          <div style="height:8px; background:#e2e8f0; border-radius:4px; overflow:hidden;">
-            <div style="height:100%; width:${pct}%; background:#10b981; border-radius:4px;"></div>
+          <div style="height:9px; background:#e2e8f0; border-radius:4px; overflow:hidden;">
+            <div style="height:100%; width:${barPct}%; background:${barColor}; border-radius:4px; transition:width 0.35s ease;"></div>
           </div>
         `;
         progContainer.appendChild(div);
       });
+
+      // Refresh raw data table if open
+      if (activeDrawerMode === 'table') renderRawDataTable();
     }
 
     function setQuarterFilter(q, btn) {
       selQuarter = q;
-      btn.parentElement.querySelectorAll('.slicer-pill').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
+      document.querySelectorAll('.slicer-pill[data-q]').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
       updateDashboardSimulator();
     }
     function setDivisionFilter(div, btn) {
       selDivision = div;
-      btn.parentElement.querySelectorAll('.slicer-pill').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
+      document.querySelectorAll('.slicer-pill[data-div]').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
       updateDashboardSimulator();
     }
+    function toggleChannelFilter(chan) {
+      selChannel = selChannel === chan ? 'All' : chan;
+      updateDashboardSimulator();
+    }
+    function clearChannelFilter() {
+      selChannel = 'All';
+      updateDashboardSimulator();
+    }
+    function resetDashboardFilters() {
+      selQuarter = 'All';
+      selDivision = 'All';
+      selChannel = 'All';
+      document.querySelectorAll('.slicer-pill[data-q]').forEach(b => b.classList.toggle('active', b.getAttribute('data-q') === 'All'));
+      document.querySelectorAll('.slicer-pill[data-div]').forEach(b => b.classList.toggle('active', b.getAttribute('data-div') === 'All'));
+      updateDashboardSimulator();
+      if (window.GreachToast) window.GreachToast('Dashboard filters reset to Full Year • All Divisions.', 'info');
+    }
 
-    // 2. Dashboard Curriculum: 4 Modules & 16 Lessons
-    const CURRICULUM = [
-      {
-        module: 'Module 1: Dashboard UI/UX & Executive Layout',
-        tag: 'MODULE 1 • UI/UX ARCHITECTURE',
-        lessons: [
-          {
-            id: 'DASH_L1',
-            title: '1. The 5-Second Rule of Executive Dashboards',
-            concept: 'An executive dashboard must communicate company health in 5 seconds or less. Follow the inverted pyramid: high-level KPIs at the top, trends in the middle, and granular breakdowns at the bottom.',
-            formula: '// Visual Hierarchy:\n// [Top 20%: KPI Summary Cards] -> [Middle 50%: Trend Charts] -> [Bottom 30%: Breakdown Tables]',
-            quiz: {
-              q: 'What is the primary objective of an Executive Dashboard?',
-              options: ['To display high-level strategic metrics at a glance within 5 seconds', 'To show thousands of raw rows of numbers', 'To animate spinning 3D charts', 'To print long PDF booklets'],
-              correctIndex: 0,
-              explanation: 'Executive dashboards prioritize instant comprehension with clean summary metrics.'
-            }
-          },
-          {
-            id: 'DASH_L2',
-            title: '2. Grid Systems, Spacing & Container Architecture',
-            concept: 'Structure your dashboard using a standard 12-column grid. Standardize cell widths, align card borders, and hide Excel row/column gridlines to create a modern web application aesthetic.',
-            formula: '// Excel Setup:\n// View Tab -> Uncheck "Gridlines" -> Fill background with soft off-white (#F8FAFC)',
-            quiz: {
-              q: 'Why should default Excel gridlines be unchecked on an executive dashboard sheet?',
-              options: ['To give the dashboard a polished, professional software application look', 'To reduce Excel file size', 'To disable cell editing', 'To speed up formula calculation'],
-              correctIndex: 0,
-              explanation: 'Disabling default gridlines eliminates visual noise and allows custom card borders to frame metrics cleanly.'
-            }
-          },
-          {
-            id: 'DASH_L3',
-            title: '3. Professional Color Palettes & Contrast Guidelines',
-            concept: 'Adhere to the 60-30-10 color rule: 60% neutral background, 30% structural brand color (Navy), and 10% high-contrast accent (Teal or Emerald) reserved strictly for key callouts and alarms.',
-            formula: '// 60-30-10 Rule:\n// 60% Slate/White Base | 30% Navy Navigation | 10% Emerald Accent',
-            quiz: {
-              q: 'In dashboard design, what should vibrant accent colors (like Red or Emerald) be reserved for?',
-              options: ['Alerts, target thresholds, and focal KPI callouts', 'Every column in a table', 'Header backgrounds only', 'Random chart bars'],
-              correctIndex: 0,
-              explanation: 'Vibrant accent colors draw the viewer’s eye and should be reserved for highlights and status indicators.'
-            }
-          },
-          {
-            id: 'DASH_L4',
-            title: '4. Designing Compact & High-Impact KPI Cards',
-            concept: 'Design KPI cards with 4 vital elements: Metric Title, Primary Value (large 20pt+ font), Contextual Trend Arrow (YoY/MoM), and Benchmark Target comparison.',
-            formula: '// KPI Card Formula Pattern:\n= TEXT(SUM(Revenue), "$#,##0") & " (" & TEXT((SUM(Revenue)-Target)/Target, "+0.0%") & ")"',
-            quiz: {
-              q: 'What 4 elements constitute a best-practice KPI Card?',
-              options: ['Title, Primary Big Number, Benchmark Target, and Trend Indicator', 'Name, Address, Phone, Email', 'Picture, Logo, Timestamp, Signature', 'Column A, B, C, D'],
-              correctIndex: 0,
-              explanation: 'A great KPI card displays the metric name, big bold value, target comparison, and historical trend.'
-            }
-          }
-        ]
-      },
-      {
-        module: 'Module 2: Data Modeling & Pivot Table Engines',
-        tag: 'MODULE 2 • PIVOT ENGINES',
-        lessons: [
-          {
-            id: 'DASH_L5',
-            title: '5. The Three-Layer Dashboard Architecture',
-            concept: 'Separate your workbook into 3 clean sheets: 1) Data Layer (Raw tables), 2) Calculation Layer (Hidden Pivot Tables & helper formulas), and 3) Presentation Layer (The visible Dashboard).',
-            formula: '// Three-Layer Model:\n// [Raw_Data] ---> [Calc_Pivots] ---> [Executive_Dashboard]',
-            quiz: {
-              q: 'Why should the Calculation layer be kept separate from the Presentation Dashboard sheet?',
-              options: ['To maintain clean layout architecture and protect formulas from accidental tampering', 'Because Excel crashes otherwise', 'To make files larger', 'To enable macros'],
-              correctIndex: 0,
-              explanation: 'Separating layers keeps the visual presentation clean while allowing complex pivot mechanics to operate behind the scenes.'
-            }
-          },
-          {
-            id: 'DASH_L6',
-            title: '6. Converting Raw Ranges into Structured Excel Tables',
-            concept: 'Always format source data as an official Excel Table (Ctrl+T). Structured tables auto-expand when new rows are pasted, ensuring Pivot Tables update seamlessly.',
-            formula: '// Shortcut: Select data -> Press Ctrl + T -> Check "My table has headers"',
-            quiz: {
-              q: 'What is the key advantage of using an Excel Table (Ctrl+T) as the dashboard data source?',
-              options: ['It automatically expands to include new rows without needing to update Pivot range references', 'It locks the screen', 'It converts numbers to text', 'It adds passwords'],
-              correctIndex: 0,
-              explanation: 'Excel Tables dynamically expand their named boundaries when new data is added.'
-            }
-          },
-          {
-            id: 'DASH_L7',
-            title: '7. Building Backend Summary Pivot Tables',
-            concept: 'Construct lightweight summary Pivot Tables on your calculation sheet to pre-aggregate sales by month, channel, and division.',
-            formula: '// Best Practice: Turn off "Autofit column widths on update" in PivotTable Options.',
-            quiz: {
-              q: 'Why should "Autofit column widths on update" be disabled in Pivot Table Options for dashboard backends?',
-              options: ['To prevent Pivot updates from resizing cells and disrupting dashboard visual layouts', 'To speed up saving', 'To hide columns', 'To enable printing'],
-              correctIndex: 0,
-              explanation: 'Disabling autofit ensures that refreshing data does not distort column widths across your sheets.'
-            }
-          },
-          {
-            id: 'DASH_L8',
-            title: '8. Using the GETPIVOTDATA Function Safely',
-            concept: 'Extract precise cell values from Pivot Tables onto your dashboard canvas using GETPIVOTDATA with dynamic cell references for headers.',
-            formula: '= GETPIVOTDATA("Revenue", Calc_Sheet!$A$3, "Quarter", "Q1", "Division", "Digital")',
-            quiz: {
-              q: 'What is the purpose of the GETPIVOTDATA function?',
-              options: ['To extract specific aggregated metrics from a Pivot Table based on field names', 'To download data from the internet', 'To sort rows alphabetically', 'To format dates'],
-              correctIndex: 0,
-              explanation: 'GETPIVOTDATA extracts values based on field names rather than rigid cell coordinates, preventing broken links.'
-            }
-          }
-        ]
-      },
-      {
-        module: 'Module 3: Dynamic Visuals & Interactive Controls',
-        tag: 'MODULE 3 • INTERACTIVE CONTROLS',
-        lessons: [
-          {
-            id: 'DASH_L9',
-            title: '9. Connecting Slicers to Multiple Pivot Tables',
-            concept: 'Use Slicer "Report Connections" to link a single Slicer (e.g. Region or Quarter) to 5 different Pivot Tables simultaneously, updating all charts in 1 click.',
-            formula: '// Setup: Right click Slicer -> "Report Connections..." -> Check all target Pivot Tables',
-            quiz: {
-              q: 'How do you configure one Slicer to filter multiple Pivot Charts simultaneously in Excel?',
-              options: ['Open Slicer Report Connections and select all target Pivot Tables', 'Copy paste the slicer 5 times', 'Write a VBA macro', 'Merge all cells'],
-              correctIndex: 0,
-              explanation: 'Report Connections allows a single slicer to control multiple Pivot Tables across the entire workbook.'
-            }
-          },
-          {
-            id: 'DASH_L10',
-            title: '10. Building Timeline Slicers for Chronological Filtering',
-            concept: 'Insert Timeline Slicers for date fields to allow executives to filter data by Years, Quarters, Months, or Days with a sliding visual scrub bar.',
-            formula: '// Insert Tab -> Slicer Dropdown -> Timeline -> Select Date Column',
-            quiz: {
-              q: 'What special type of slicer provides a sliding time-scrub bar for date columns?',
-              options: ['Timeline Slicer', 'Date Formula', 'VBA Timer', 'Clock Object'],
-              correctIndex: 0,
-              explanation: 'Timeline Slicers provide an interactive visual scrubber tailored specifically for temporal analysis.'
-            }
-          },
-          {
-            id: 'DASH_L11',
-            title: '11. Dynamic Chart Titles Linked to Formulas',
-            concept: 'Make your chart titles dynamic! Create a formula in a cell that concatenates the active slicer value, then link the chart title to that cell.',
-            formula: '// Step 1: Cell A1 = "Sales Summary - " & Slicer_Selection\n// Step 2: Click Chart Title -> Type "=" in Formula Bar -> Click Cell A1',
-            quiz: {
-              q: 'How do you link an Excel chart title to a dynamic cell formula?',
-              options: ['Select the chart title box, click the formula bar, type "=" and click the cell', 'Double click the title and type the formula inside the box', 'Right click and choose export', 'Press Ctrl+F'],
-              correctIndex: 0,
-              explanation: 'Clicking the chart title box and referencing the cell in the formula bar binds the title dynamically.'
-            }
-          },
-          {
-            id: 'DASH_L12',
-            title: '12. In-Cell Micro Charts: Sparklines & Data Bars',
-            concept: 'Enhance summary tables with miniature line or win/loss Sparklines inside single cells to convey 12-month trends without cluttering the screen.',
-            formula: '// Insert Tab -> Sparklines -> Line -> Select 12-month data range',
-            quiz: {
-              q: 'What are miniature charts that fit entirely inside a single Excel cell called?',
-              options: ['Sparklines', 'Micro Bars', 'Thumbnail Charts', 'Nano Plots'],
-              correctIndex: 0,
-              explanation: 'Sparklines are tiny in-cell charts that display visual trends alongside tabular data.'
-            }
-          }
-        ]
-      },
-      {
-        module: 'Module 4: Advanced Controls, Protection & Capstone',
-        tag: 'MODULE 4 • CAPSTONE & POLISH',
-        lessons: [
-          {
-            id: 'DASH_L13',
-            title: '13. Creating Seamless Sheet Navigation Menus',
-            concept: 'Design modern web-like navigation tabs using rounded rectangle shapes with hyperlinks to switch between Executive, Sales, and Ops views.',
-            formula: '// Insert Shape -> Right Click -> Link -> "Place in This Document" -> Select Target Sheet',
-            quiz: {
-              q: 'How can you create clickable tab buttons to navigate between dashboard pages in Excel?',
-              options: ['Format shapes and assign Hyperlinks pointing to specific sheets in the workbook', 'Write complex C++ plugins', 'Use external browser tabs', 'Duplicate Excel windows'],
-              correctIndex: 0,
-              explanation: 'Hyperlinked shapes provide smooth, professional app-like tab navigation within Excel.'
-            }
-          },
-          {
-            id: 'DASH_L14',
-            title: '14. Form Controls: Option Buttons & Dropdowns',
-            concept: 'Use Developer tab Form Controls (Option Buttons, Combo Boxes) linked to INDEX formulas to let users switch metrics (e.g. Revenue vs Units).',
-            formula: '= INDEX( Metric_Range, $A$1 )  // Where A1 is linked to the Option Button (1, 2, 3)',
-            quiz: {
-              q: 'Which function dynamically swaps metric rows based on the numeric output of a Form Control Option Button?',
-              options: ['INDEX', 'SUM', 'COUNT', 'LEN'],
-              correctIndex: 0,
-              explanation: 'INDEX retrieves values from a range using the row position output by form controls.'
-            }
-          },
-          {
-            id: 'DASH_L15',
-            title: '15. Protecting Dashboard Sheets from User Tampering',
-            concept: 'Unlock interactive Slicer cells, then protect the dashboard worksheet with a password to prevent accidental formula overwrites or column dragging.',
-            formula: '// Review Tab -> Protect Sheet -> Allow: "Use PivotTable & PivotChart" and "Edit Objects"',
-            quiz: {
-              q: 'When protecting an interactive dashboard sheet, which permissions MUST remain checked for Slicers to function?',
-              options: ['Edit Objects and Use PivotTable & PivotChart', 'Format Cells only', 'Delete Rows', 'Select Locked Cells only'],
-              correctIndex: 0,
-              explanation: 'Slicers are graphical shapes ("Objects") connected to Pivot Tables, requiring these permissions to remain enabled.'
-            }
-          },
-          {
-            id: 'DASH_L16',
-            title: '16. Capstone Portfolio: Executive Scorecard Submission',
-            concept: 'Assemble your complete capstone project: Build a responsive, 4-quarter executive dashboard with dynamic slicers, KPI scorecards, and clean visual storytelling.',
-            formula: '// Final Checklist:\n// 1. Clean Data Layer -> 2. Pivot Summary Layer -> 3. Protected Dashboard Canvas',
-            quiz: {
-              q: 'Congratulations! What is the final step to earn your Executive Dashboard Specialist Credential?',
-              options: ['Submit your completed Dashboard workbook in the student portal', 'Close Excel', 'Delete formulas', 'Unprotect sheets'],
-              correctIndex: 0,
-              explanation: 'Submitting your completed dashboard workbook activates your official Greach Academy verified credential.'
-            }
-          }
-        ]
+    // Guided Dashboard Tour Engine (Explains what every part stands for & what to click)
+    function renderDashboardTour() {
+      const pillsEl = document.getElementById('dashTourPills');
+      const detailEl = document.getElementById('dashTourDetail');
+      if (!pillsEl || !detailEl || !DASHBOARD_TOUR_STEPS.length) return;
+
+      pillsEl.innerHTML = DASHBOARD_TOUR_STEPS.map(s => `
+        <button type="button" class="tour-pill ${s.id === activeTourStepId ? 'active' : ''}" onclick="selectTourStep('${s.id}')">
+          <span>${s.badge}.</span> ${escapeHtml(s.title)}
+        </button>
+      `).join('');
+
+      const active = DASHBOARD_TOUR_STEPS.find(s => s.id === activeTourStepId) || DASHBOARD_TOUR_STEPS[0];
+      detailEl.innerHTML = `
+        <div><strong>What This Stands For</strong>${escapeHtml(active.whatItIs)}</div>
+        <div><strong>Try Clicking Right Now</strong>${escapeHtml(active.whatToTry)}</div>
+        <div><strong>How You Build It in Excel</strong>${escapeHtml(active.howInExcel)}</div>
+      `;
+
+      document.querySelectorAll('.dash-spotlight').forEach(el => el.classList.remove('dash-spotlight'));
+      const target = document.querySelector(active.targetSelector);
+      if (target) target.classList.add('dash-spotlight');
+    }
+
+    function selectTourStep(stepId) {
+      activeTourStepId = stepId;
+      const box = document.getElementById('dashTourBox');
+      if (box && box.style.display === 'none') {
+        box.style.display = 'block';
+        const btn = document.getElementById('btnToggleTour');
+        if (btn) btn.innerHTML = '<i class="fas fa-compass"></i> Hide Guided Walkthrough';
       }
-    ];
+      renderDashboardTour();
+    }
+
+    function toggleDashboardTour() {
+      const box = document.getElementById('dashTourBox');
+      const btn = document.getElementById('btnToggleTour');
+      if (!box) return;
+      const hidden = box.style.display === 'none';
+      box.style.display = hidden ? 'block' : 'none';
+      if (btn) btn.innerHTML = hidden ? '<i class="fas fa-compass"></i> Hide Guided Walkthrough' : '<i class="fas fa-compass"></i> Show Guided Walkthrough';
+      if (!hidden) {
+        document.querySelectorAll('.dash-spotlight').forEach(el => el.classList.remove('dash-spotlight'));
+      } else {
+        renderDashboardTour();
+      }
+    }
+
+    // Raw Data Table & Live Sale Simulator Drawer
+    function toggleDashDataDrawer(mode) {
+      const drawer = document.getElementById('dashDataDrawer');
+      const addPane = document.getElementById('dashAddSalePane');
+      const tblPane = document.getElementById('dashTablePane');
+      if (!drawer) return;
+      if (activeDrawerMode === mode && drawer.style.display === 'block') {
+        closeDashDataDrawer();
+        return;
+      }
+      activeDrawerMode = mode;
+      drawer.style.display = 'block';
+      addPane.style.display = mode === 'add' ? 'block' : 'none';
+      tblPane.style.display = mode === 'table' ? 'block' : 'none';
+      if (mode === 'table') renderRawDataTable();
+    }
+
+    function closeDashDataDrawer() {
+      activeDrawerMode = null;
+      const drawer = document.getElementById('dashDataDrawer');
+      if (drawer) drawer.style.display = 'none';
+    }
+
+    function renderRawDataTable() {
+      const tbody = document.getElementById('dashRawDataTbody');
+      const countEl = document.getElementById('drawerRowCount');
+      if (!tbody) return;
+      const rows = getFilteredDashRows(false);
+      if (countEl) countEl.textContent = rows.length;
+      tbody.innerHTML = rows.map(r => {
+        const margin = r.revenue > 0 ? (((r.revenue - r.cost) / r.revenue) * 100).toFixed(1) : '0.0';
+        return `<tr>
+          <td><strong>${escapeHtml(r.id)}</strong></td>
+          <td>${escapeHtml(r.date)}</td>
+          <td>${escapeHtml(r.quarter)}</td>
+          <td>${escapeHtml(r.division)}</td>
+          <td>${escapeHtml(r.channel)}</td>
+          <td style="font-family:monospace;font-weight:700;">₦${Number(r.revenue).toLocaleString()}</td>
+          <td style="font-family:monospace;">₦${Number(r.cost).toLocaleString()}</td>
+          <td>${margin}%</td>
+          <td>${r.clients}</td>
+          <td>${Number(r.csat).toFixed(1)}</td>
+          <td style="font-family:monospace;">₦${Number(r.target).toLocaleString()}</td>
+        </tr>`;
+      }).join('');
+    }
+
+    function addSimulatedSaleRow() {
+      const q = document.getElementById('simSaleQuarter')?.value || 'Q3';
+      const div = document.getElementById('simSaleDivision')?.value || 'Retail';
+      const chan = document.getElementById('simSaleChannel')?.value || 'Online Portal';
+      const rev = Math.max(100000, Number(document.getElementById('simSaleRevenue')?.value || 2500000));
+      const cli = Math.max(1, Number(document.getElementById('simSaleClients')?.value || 30));
+      const monthMap = { Q1: 'Mar', Q2: 'Jun', Q3: 'Sep', Q4: 'Dec' };
+      const dateMap = { Q1: '2026-03-30', Q2: '2026-06-29', Q3: '2026-09-30', Q4: '2026-12-28' };
+      const newRow = {
+        id: 'TXN-' + (500 + DASH_DATA.length),
+        date: dateMap[q] || '2026-09-30',
+        quarter: q,
+        month: monthMap[q] || 'Sep',
+        division: div,
+        channel: chan,
+        revenue: rev,
+        cost: Math.round(rev * 0.58),
+        clients: cli,
+        csat: 4.9,
+        target: 0
+      };
+      DASH_DATA.push(newRow);
+      updateDashboardSimulator();
+      if (window.GreachToast) window.GreachToast(`Added live sale (${q} • ${div} • ₦${rev.toLocaleString()}) — KPIs & Target Bars updated!`, 'success');
+    }
+
+    function downloadFullExcelDashboard(customBase) {
+      if (DC && DC.downloadWorkingExcelWorkbook) {
+        DC.downloadWorkingExcelWorkbook(DASH_DATA, {
+          fileBase: customBase || 'Greach_Executive_Dashboard_Workbook',
+          quarter: selQuarter,
+          division: selDivision
+        });
+      }
+    }
+
+    function downloadModuleCsv(fileBase) {
+      if (DC && DC.downloadDatasetCsv) {
+        DC.downloadDatasetCsv(DASH_DATA, fileBase || 'Greach_Executive_Dashboard_Dataset');
+      }
+    }
 
     let currentModuleIdx = 0;
     let currentLessonIdx = 0;
@@ -1229,6 +1637,7 @@
       renderCurriculumSidebar();
       loadLesson(0, 0);
       updateDashboardSimulator();
+      renderDashboardTour();
       initPresenceHeartbeat();
     });
 
@@ -1464,32 +1873,82 @@
       const qData = (window.GreachStudioCore && window.GreachStudioCore.shuffleQuizOptions)
         ? window.GreachStudioCore.shuffleQuizOptions(lesson.id, lesson.quiz)
         : { options: lesson.quiz.options, correctIndex: lesson.quiz.correctIndex };
+      const ds = MODULE_DATASETS[mod.datasetKey] || MODULE_DATASETS.mod1 || {};
+      const stepsHtml = (lesson.excelSteps || []).map((st, idx) => `
+        <li class="excel-step-item" onclick="this.classList.toggle('checked')">
+          <span class="excel-step-num">${idx + 1}</span>
+          <div>${escapeHtml(st)}</div>
+        </li>
+      `).join('');
 
       const card = document.getElementById('lessonContentCard');
       card.innerHTML = `
-        <h3><i class="fas fa-lightbulb" style="color:var(--accent-dash);"></i> Core Principle</h3>
-        <p>${lesson.concept}</p>
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:1rem; padding-bottom:0.85rem; border-bottom:1px solid var(--border);">
+          <div style="display:flex; align-items:center; gap:0.5rem; flex-wrap:wrap;">
+            <span style="background:#eef2ff; color:#4f46e5; padding:0.25rem 0.65rem; border-radius:999px; font-size:0.74rem; font-weight:800;"><i class="far fa-clock"></i> ${escapeHtml(lesson.duration || '15 min self-paced')}</span>
+            <span style="background:#ecfdf5; color:#047857; padding:0.25rem 0.65rem; border-radius:999px; font-size:0.74rem; font-weight:800;"><i class="fas fa-file-excel"></i> Hands-On Excel Workshop</span>
+          </div>
+          <div style="display:flex; gap:0.45rem; flex-wrap:wrap;">
+            <button type="button" class="dash-btn excel" onclick="downloadFullExcelDashboard('${escapeHtml(ds.fileBase || 'Greach_Executive_Dashboard_Workbook')}')"><i class="fas fa-download"></i> Lesson Workbook (.xlsx)</button>
+            <button type="button" class="dash-btn" onclick="downloadModuleCsv('${escapeHtml(ds.fileBase || 'Greach_Executive_Dashboard_Dataset')}')"><i class="fas fa-file-csv" style="color:#0284c7;"></i> Practice CSV</button>
+          </div>
+        </div>
 
-        <h3 style="margin-top:1.5rem;"><i class="fas fa-columns" style="color:var(--accent-dash);"></i> Dashboard Architecture Pattern</h3>
-        <div style="background:#0f172a; border-radius:8px; padding:1.2rem 5.2rem 1.2rem 1.2rem; position:relative; margin:1.2rem 0;">
+        <h3><i class="fas fa-lightbulb" style="color:var(--accent-dash);"></i> 1. Concept Explained Simply</h3>
+        <p>${escapeHtml(lesson.concept)}</p>
+        ${lesson.whyItMatters ? `<p style="margin-top:0.65rem;"><strong>Why This Matters on the Job:</strong> ${escapeHtml(lesson.whyItMatters)}</p>` : ''}
+
+        <div class="lesson-dataset-bar">
+          <div style="flex:1; min-width:220px;">
+            <div style="font-size:0.82rem; font-weight:800; color:#0f172a;"><i class="fas fa-database" style="color:#107c41;"></i> ${escapeHtml(ds.name || 'Practice Dataset')}</div>
+            <div style="font-size:0.76rem; color:#64748b; margin-top:2px;">${escapeHtml(ds.description || '36-row Excel dataset with Revenue, Cost, Margin, Clients, CSAT, and Targets.')}</div>
+          </div>
+          <div style="display:flex; gap:0.45rem; flex-wrap:wrap;">
+            <button type="button" class="dash-btn excel" onclick="downloadFullExcelDashboard('${escapeHtml(ds.fileBase || 'Greach_Executive_Dashboard_Workbook')}')"><i class="fas fa-file-excel"></i> Download .xlsx</button>
+            <button type="button" class="dash-btn" onclick="downloadModuleCsv('${escapeHtml(ds.fileBase || 'Greach_Executive_Dashboard_Dataset')}')"><i class="fas fa-file-csv" style="color:#0284c7;"></i> CSV</button>
+            <button type="button" class="dash-btn" onclick="toggleDashDataDrawer('table'); window.scrollTo({top: 200, behavior: 'smooth'});"><i class="fas fa-eye"></i> Preview Data</button>
+          </div>
+        </div>
+
+        <h3 style="margin-top:1.35rem;"><i class="fas fa-list-ol" style="color:#107c41;"></i> 2. Step-by-Step Guide: How to Build This in Microsoft Excel <small style="font-size:0.74rem; font-weight:600; color:#64748b;">(Click each step to check it off as you build!)</small></h3>
+        <ol class="excel-step-list">${stepsHtml}</ol>
+
+        <h3 style="margin-top:1.35rem;"><i class="fas fa-code" style="color:var(--accent-dash);"></i> 3. Exact Excel Formula &amp; Setup Pattern</h3>
+        <div style="background:#0f172a; border-radius:8px; padding:1.2rem 5.2rem 1.2rem 1.2rem; position:relative; margin:0.9rem 0 1.2rem;">
           <button type="button" data-copy-formula="${escapeHtml(lesson.formula)}" onclick="window.GreachStudioCore && window.GreachStudioCore.copyFromAttr(this)" style="position:absolute; top:0.6rem; right:0.6rem; background:#334155; color:#cbd5e1; border:none; padding:0.35rem 0.7rem; border-radius:6px; font-size:0.75rem; cursor:pointer;">
             <i class="fas fa-copy"></i> Copy
           </button>
-          <pre style="color:#818cf8; font-family:'JetBrains Mono',monospace; font-size:0.9rem; line-height:1.6; overflow-x:auto;"><code>${escapeHtml(lesson.formula)}</code></pre>
+          <pre style="color:#a5b4fc; font-family:'JetBrains Mono',monospace; font-size:0.86rem; line-height:1.6; overflow-x:auto;"><code>${escapeHtml(lesson.formula)}</code></pre>
+        </div>
+
+        <div class="lesson-callout-grid">
+          <div class="callout-card tip">
+            <strong><i class="fas fa-star"></i> Instructor Pro Tip</strong>
+            <div style="margin-top:4px;">${escapeHtml(lesson.proTip || '')}</div>
+          </div>
+          <div class="callout-card mistake">
+            <strong><i class="fas fa-exclamation-triangle"></i> Common Beginner Mistake</strong>
+            <div style="margin-top:4px;">${escapeHtml(lesson.commonMistake || '')}</div>
+          </div>
+        </div>
+
+        <div class="callout-card task" style="margin-bottom:1.25rem;">
+          <strong><i class="fas fa-laptop-code"></i> 4. Try It Yourself (Hands-On Mini-Task)</strong>
+          <div style="margin-top:4px;">${escapeHtml(lesson.practiceTask || '')}</div>
         </div>
 
         <div class="quiz-box">
           <div class="quiz-title">
-            <i class="fas fa-question-circle"></i> Quick Knowledge Check
+            <i class="fas fa-question-circle"></i> 5. Quick Knowledge Check
           </div>
           <p style="font-size:0.9rem; font-weight:700; color:#334155; margin-bottom:0.8rem;">
-            ${lesson.quiz.q}
+            ${escapeHtml(lesson.quiz.q)}
           </p>
           <div>
             ${qData.options.map((opt, i) => `
               <div class="quiz-option" data-quiz-explain="${escapeHtml(lesson.quiz.explanation)}" data-lesson-id="${escapeHtml(lesson.id)}" onclick="checkQuizAnswer(${i}, ${qData.correctIndex}, this.getAttribute('data-quiz-explain'), this)">
                 <i class="far fa-circle"></i>
-                <span>${opt}</span>
+                <span>${escapeHtml(opt)}</span>
               </div>
             `).join('')}
           </div>
@@ -1607,9 +2066,7 @@
     function closeDownloadsModal() { document.getElementById('downloadsModal').classList.remove('active'); }
 
     function downloadDashSampleFile() {
-      if (window.GreachStudioCore) {
-        window.GreachStudioCore.downloadResource('kpi_template');
-      }
+      downloadModuleCsv('Greach_Executive_Dashboard_Dataset');
     }
 
     function toggleSwitcher(e) {
