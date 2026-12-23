@@ -562,7 +562,7 @@
 
       <!-- Clean Minimal Footer -->
       <div style="margin-top: 1.4rem; padding-top: 0.9rem; border-top: 1px solid #f1f5f9; display: flex; justify-content: space-between; align-items: center; font-size: 0.78rem;">
-        <a href="mailto:greachimpact@gmail.com" style="color: #64748b; text-decoration: none;">
+        <a href="mailto:greachimpact+help@gmail.com?subject=Classroom%20Support%20-%20Greach%20Impact" style="color: #64748b; text-decoration: none;">
           Need help? Contact support
         </a>
         <button type="button" id="linkInstructorToggle" onclick="autoFillInstructorKeyClassroom()" style="background:#fef3c7; border:1px solid #fde68a; color:#92400e; padding:0.35rem 0.75rem; border-radius:8px; font-weight:800; font-size:0.78rem; cursor:pointer;">
@@ -647,7 +647,7 @@
     <!-- Hero Banner -->
     
     <!-- Dynamic Enrolled Course Action Banner -->
-    <div id="enrolledCourseBanner" style="background: linear-gradient(135deg, #07073b, #1e1b4b); color: white; border-radius: 1.3rem; padding: 1.8rem 2.2rem; margin-bottom: 2.2rem; border: 1.5px solid rgba(100,199,212,0.3); box-shadow: 0 15px 35px rgba(7,7,59,0.25); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1.2rem;">
+    <div id="enrolledCourseBanner" style="background: linear-gradient(135deg, #07073b, #1e1b4b); color: white; border-radius: 1.3rem; padding: 1.8rem 2.2rem; margin-bottom: 1.5rem; border: 1.5px solid rgba(100,199,212,0.3); box-shadow: 0 15px 35px rgba(7,7,59,0.25); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1.2rem;">
       <div>
         <span id="enrolledCourseTag" style="background: rgba(100,199,212,0.2); color: #64c7d4; font-size: 0.78rem; font-weight: 800; padding: 0.25rem 0.75rem; border-radius: 20px; text-transform: uppercase; letter-spacing: 0.04em;">Enrolled Masterclass</span>
         <h2 id="enrolledStudentHeading" style="font-size: 1.6rem; margin: 0.6rem 0 0.3rem; color: white;">Welcome to Your Classroom</h2>
@@ -662,6 +662,22 @@
         </a>
       </div>
     </div>
+
+    <!-- UDEMY-STYLE "CONTINUE LEARNING" CLOUD PROGRESS STRIP -->
+    <section id="continueLearningSection" aria-label="Continue Learning Progress" style="display:none; background:#ffffff; border:1.5px solid #e2e8f0; border-radius:1.2rem; padding:1.35rem 1.6rem; margin-bottom:2.1rem; box-shadow:0 8px 24px rgba(10,10,94,0.06);">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:1rem;">
+        <div>
+          <h3 style="margin:0; font-size:1.1rem; color:#0A0A5E; font-weight:800; display:flex; align-items:center; gap:8px;">
+            <i class="fas fa-history" style="color:#0E9AA7;"></i> Continue Learning — Your Active Progress
+          </h3>
+          <p id="continueLearningMeta" style="margin:2px 0 0; font-size:0.8rem; color:#64748b;">Synced across your devices</p>
+        </div>
+        <a href="claim-certificate.html" style="font-size:0.8rem; font-weight:800; color:#b45309; background:#fef3c7; border:1px solid #fde68a; padding:6px 12px; border-radius:999px; text-decoration:none; display:inline-flex; align-items:center; gap:6px;">
+          <i class="fas fa-award"></i> Certificate Portal &rarr;
+        </a>
+      </div>
+      <div id="continueLearningGrid" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:12px;"></div>
+    </section>
 
     <!-- All 8 Dedicated Greach Academy Course Classrooms Grid -->
     <h2 class="section-title"><i class="fas fa-chalkboard-teacher" style="color:#0284c7;"></i> Greach Academy Dedicated Course Classrooms (8 Live Studios)</h2>
@@ -1528,6 +1544,104 @@
 
     // Run security check immediately
     checkAccessSecurity();
+
+    // Render Udemy-style "Continue Learning" Progress Strip (Cloud + LocalStorage merge)
+    (async function renderContinueLearningStrip() {
+      const section = document.getElementById('continueLearningSection');
+      const grid = document.getElementById('continueLearningGrid');
+      const meta = document.getElementById('continueLearningMeta');
+      if (!section || !grid) return;
+
+      const TRACKS = [
+        { key: 'excel_beginners', title: 'Excel for Beginners', total: 31, lsKey: 'greach_excel_completed_v5', href: 'Excel_Master_Course_Hub.html?track=beginners', color: '#107c41' },
+        { key: 'excel_advanced',  title: 'Excel Advanced & Analytics', total: 48, lsKey: 'greach_excel_completed_v5', href: 'Excel_Master_Course_Hub.html?track=advanced', color: '#0284c7' },
+        { key: 'excel_dashboard', title: 'Executive Dashboard Studio', total: 16, lsKey: 'greach_dash_completed_lessons', href: 'Excel_Dashboard_Hub.html', color: '#4f46e5' },
+        { key: 'sql_beginners',   title: 'SQL Analytics Studio', total: 24, lsKey: 'greach_sql_completed_lessons', href: 'SQL_Master_Course_Hub.html', color: '#ea580c' },
+        { key: 'power_bi',        title: 'Power BI Business Intelligence', total: 24, lsKey: 'greach_pbi_completed_lessons', href: 'PowerBI_Master_Course_Hub.html', color: '#d97706' },
+        { key: 'statistics',      title: 'Statistics for Data Analysts', total: 24, lsKey: 'greach_stats_completed_lessons', href: 'Statistics_Master_Course_Hub.html', color: '#7c3aed' },
+        { key: 'python',          title: 'Python for Beginners', total: 24, lsKey: 'greach_python_completed_lessons', href: 'Python_Master_Course_Hub.html', color: '#0d9488' }
+      ];
+
+      const cloudMap = {};
+      let syncedFromCloud = false;
+      try {
+        const token = sessionStorage.getItem('greach_student_token') || '';
+        if (token) {
+          const r = await fetch('/api/auth', {
+            method: 'POST',
+            credentials: 'include',
+            headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+            body: JSON.stringify({ action: 'list_my_progress' })
+          });
+          if (r.ok) {
+            const j = await r.json();
+            if (j && j.success && Array.isArray(j.items)) {
+              syncedFromCloud = true;
+              j.items.forEach(item => {
+                cloudMap[String(item.course_key || '').toLowerCase()] = item;
+              });
+            }
+          }
+        }
+      } catch (_) {}
+
+      const cards = [];
+      TRACKS.forEach(t => {
+        let localArr = [];
+        try {
+          const raw = JSON.parse(localStorage.getItem(t.lsKey) || '[]');
+          if (Array.isArray(raw)) localArr = raw;
+        } catch (_) {}
+        const cloudRow = cloudMap[t.key] || null;
+        const cloudArr = (cloudRow && Array.isArray(cloudRow.completed_lessons)) ? cloudRow.completed_lessons : [];
+        const merged = new Set(localArr.map(String).concat(cloudArr.map(String)));
+        if (merged.size === 0 && !cloudRow) return;
+
+        const pct = Math.min(100, Math.round((merged.size / Math.max(1, t.total)) * 100));
+        const lastLesson = (cloudRow && cloudRow.last_lesson) ? cloudRow.last_lesson : `${merged.size} of ${t.total} lessons completed`;
+        cards.push({ track: t, pct, done: merged.size, lastLesson });
+      });
+
+      if (!cards.length) return;
+      section.style.display = 'block';
+      if (meta) {
+        meta.textContent = syncedFromCloud
+          ? 'Synced live with your Greach Impact cloud account'
+          : 'Saved on this browser (sign in with your access code to sync across devices)';
+      }
+      grid.innerHTML = '';
+      cards.forEach(({ track, pct, done, lastLesson }) => {
+        const el = document.createElement('div');
+        el.style.cssText = 'border:1px solid #e2e8f0; border-radius:12px; padding:14px; background:#f8fafc; display:flex; flex-direction:column; gap:8px;';
+        const titleRow = document.createElement('div');
+        titleRow.style.cssText = 'display:flex; justify-content:space-between; align-items:center; gap:8px;';
+        const strong = document.createElement('strong');
+        strong.style.cssText = 'font-size:0.9rem; color:#0f172a;';
+        strong.textContent = track.title;
+        const pctSpan = document.createElement('span');
+        pctSpan.style.cssText = `font-size:0.78rem; font-weight:800; color:${track.color};`;
+        pctSpan.textContent = pct + '%';
+        titleRow.append(strong, pctSpan);
+
+        const barBg = document.createElement('div');
+        barBg.style.cssText = 'height:7px; border-radius:999px; background:#e2e8f0; overflow:hidden;';
+        const barFill = document.createElement('div');
+        barFill.style.cssText = `height:100%; width:${pct}%; background:${track.color}; border-radius:999px;`;
+        barBg.appendChild(barFill);
+
+        const sub = document.createElement('div');
+        sub.style.cssText = 'font-size:0.75rem; color:#64748b; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;';
+        sub.textContent = `${done}/${track.total} lessons · ${lastLesson}`;
+
+        const link = document.createElement('a');
+        link.href = track.href;
+        link.style.cssText = `align-self:flex-start; font-size:0.78rem; font-weight:800; color:#ffffff; background:${track.color}; padding:6px 12px; border-radius:999px; text-decoration:none; display:inline-flex; align-items:center; gap:5px;`;
+        link.innerHTML = '<i class="fas fa-play"></i> Resume Studio &rarr;';
+
+        el.append(titleRow, barBg, sub, link);
+        grid.appendChild(el);
+      });
+    })();
   </script>
     
 </body>

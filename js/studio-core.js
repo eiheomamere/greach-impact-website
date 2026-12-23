@@ -1,69 +1,88 @@
 /**
  * Greach Impact Academy — Shared Interactive Classroom Toolkit (studio-core.js)
- * Powers all 6 interactive studios:
+ * Round-6 Hardened Edition — Powers all 6 interactive studios (cleanUrls-safe):
  *   1. Real Blob Resource Downloads (no fake toasts)
- *   2. Sidebar Lesson Search & Filter
- *   3. Persistent "Claim Certificate" Toolbar Link + 100% Completion Banner
- *   4. Safe Keyboard Navigation (ArrowLeft / ArrowRight)
- *   5. Per-Lesson Study Notes Drawer + Export Study Guide (.txt)
- *   6. Cross-Device Cloud Progress Sync (/api/auth get_student_progress & save_student_progress)
+ *   2. Sidebar Lesson Search & Filter (Excel Masterclass + 5 Studio Hubs + auto-reapply on re-render)
+ *   3. Universal Mobile Curriculum Drawer + "Lessons" Toggle (< 960px)
+ *   4. Night Study Dark Mode Toggle across all 6 classrooms
+ *   5. Persistent "Claim Certificate" Toolbar Link + 100% Completion Banner
+ *   6. Safe Keyboard Navigation (ArrowLeft / ArrowRight)
+ *   7. Per-Lesson Study Notes Drawer + Export Study Guide (.txt) (auto-hidden over auth gates)
+ *   8. Data-Loss-Proof Cross-Device Cloud Progress Sync (/api/auth)
  */
 (function () {
   'use strict';
 
+  const EXCEL_MASTER_CFG = {
+    courseKey: (new URLSearchParams(window.location.search).get('track') || '').toLowerCase() === 'advanced'
+      ? 'excel_advanced'
+      : 'excel_beginners',
+    courseTitle: 'Microsoft Excel Masterclass',
+    completedKey: 'greach_excel_completed_v5',
+    sidebarContainerId: 'curriculumAccordion',
+    sidebarElSelector: '#curriculumSidebar',
+    hasNativeMobileToggle: true,
+    titleSelector: '#tabLessonTitle, #playerLessonIndicator',
+    progressSelector: '#progressText',
+    workspaceSelector: '.platform-main-col, main'
+  };
+
+  // Keys intentionally omit .html so both Vercel cleanUrls (/classroom/Excel_Dashboard_Hub)
+  // and local file URLs (/classroom/Excel_Dashboard_Hub.html) match identically.
   const STUDIO_MAP = {
-    'excel_master_course_hub.html': {
-      courseKey: (new URLSearchParams(window.location.search).get('track') || '').toLowerCase() === 'advanced'
-        ? 'excel_advanced'
-        : 'excel_beginners',
-      courseTitle: 'Microsoft Excel Masterclass',
-      completedKey: 'greach_excel_completed_v5',
-      sidebarContainerId: 'curriculumAccordion',
-      titleSelector: '#tabLessonTitle, #playerLessonIndicator',
-      progressSelector: '#progressText',
-      workspaceSelector: '.platform-main-col, main'
-    },
-    'excel_dashboard_hub.html': {
+    'excel_master_course_hub': EXCEL_MASTER_CFG,
+    'hub': EXCEL_MASTER_CFG,
+    'excel_dashboard_hub': {
       courseKey: 'excel_dashboard',
       courseTitle: 'Executive Interactive Dashboard Design',
       completedKey: 'greach_dash_completed_lessons',
       sidebarContainerId: 'curriculumModuleList',
+      sidebarElSelector: '.curriculum-sidebar, aside',
+      hasNativeMobileToggle: false,
       titleSelector: '#lessonTitle',
       progressSelector: '#progressPercent',
       workspaceSelector: '.workspace-area, main'
     },
-    'sql_master_course_hub.html': {
+    'sql_master_course_hub': {
       courseKey: 'sql_beginners',
       courseTitle: 'SQL for Beginners & Data Analytics',
       completedKey: 'greach_sql_completed_lessons',
       sidebarContainerId: 'curriculumModuleList',
+      sidebarElSelector: '.curriculum-sidebar, aside',
+      hasNativeMobileToggle: false,
       titleSelector: '#lessonTitle',
       progressSelector: '#progressPercent',
       workspaceSelector: '.workspace-area, main'
     },
-    'powerbi_master_course_hub.html': {
+    'powerbi_master_course_hub': {
       courseKey: 'power_bi',
       courseTitle: 'Power BI for Business Intelligence',
       completedKey: 'greach_pbi_completed_lessons',
       sidebarContainerId: 'curriculumModuleList',
+      sidebarElSelector: '.curriculum-sidebar, aside',
+      hasNativeMobileToggle: false,
       titleSelector: '#lessonTitle',
       progressSelector: '#progressPercent',
       workspaceSelector: '.workspace-area, main'
     },
-    'statistics_master_course_hub.html': {
+    'statistics_master_course_hub': {
       courseKey: 'statistics',
       courseTitle: 'Statistics for Data Analysts',
       completedKey: 'greach_stats_completed_lessons',
       sidebarContainerId: 'curriculumModuleList',
+      sidebarElSelector: '.sidebar, aside',
+      hasNativeMobileToggle: false,
       titleSelector: '#lessonTitle',
       progressSelector: '#progressPercent',
       workspaceSelector: '.workspace, main'
     },
-    'python_master_course_hub.html': {
+    'python_master_course_hub': {
       courseKey: 'python',
       courseTitle: 'Python for Beginners',
       completedKey: 'greach_python_completed_lessons',
       sidebarContainerId: 'curriculumModuleList',
+      sidebarElSelector: '.sidebar, aside',
+      hasNativeMobileToggle: false,
       titleSelector: '#lessonTitle',
       progressSelector: '#progressPercent',
       workspaceSelector: '.workspace, main'
@@ -71,12 +90,16 @@
   };
 
   function detectStudio() {
-    const file = (window.location.pathname.split('/').pop() || '').toLowerCase();
-    return STUDIO_MAP[file] || {
+    const slug = (window.location.pathname.replace(/\/+$/, '').split('/').pop() || '')
+      .toLowerCase()
+      .replace(/\.html$/i, '');
+    return STUDIO_MAP[slug] || {
       courseKey: 'excel_beginners',
       courseTitle: 'Greach Impact Studio',
       completedKey: 'greach_generic_completed_lessons',
       sidebarContainerId: 'curriculumModuleList',
+      sidebarElSelector: '.curriculum-sidebar, .sidebar, aside',
+      hasNativeMobileToggle: false,
       titleSelector: '#lessonTitle, h1, h2',
       progressSelector: '#progressPercent',
       workspaceSelector: 'main'
@@ -321,7 +344,7 @@
   }
 
   // =========================================================================
-  // 2. INJECT SHARED STUDIO TOOLKIT STYLES
+  // 2. INJECT SHARED STUDIO TOOLKIT STYLES (Search, Mobile Drawer, Night Mode)
   // =========================================================================
   function injectStyles() {
     if (document.getElementById('gi-studio-core-styles')) return;
@@ -336,6 +359,13 @@
       '.gi-sidebar-search-meta { font-size: 0.7rem; color: #64748b; margin-top: 5px; display: flex; justify-content: space-between; align-items: center; }',
       '.gi-cert-pill { display: inline-flex; align-items: center; gap: 6px; padding: 0.42rem 0.85rem; border-radius: 8px; background: linear-gradient(135deg, #F59E0B, #D97706); color: #0b1a2d !important; font-weight: 800; font-size: 0.78rem; text-decoration: none !important; white-space: nowrap; box-shadow: 0 3px 10px rgba(245,158,11,0.3); transition: transform 0.15s ease, filter 0.15s ease; }',
       '.gi-cert-pill:hover { transform: translateY(-1px); filter: brightness(1.06); }',
+      '.gi-studio-theme-btn { display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 8px; background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.28); color: #fde68a; cursor: pointer; font-size: 0.88rem; transition: background 0.18s ease; flex-shrink: 0; }',
+      '.gi-studio-theme-btn:hover { background: rgba(255,255,255,0.26); }',
+      '.gi-mobile-lessons-btn { display: none; align-items: center; gap: 6px; padding: 0.42rem 0.8rem; border-radius: 8px; background: #0E9AA7; color: #ffffff; border: none; font-weight: 800; font-size: 0.78rem; cursor: pointer; white-space: nowrap; }',
+      '.gi-drawer-backdrop { position: fixed; inset: 0; background: rgba(5,8,33,0.62); backdrop-filter: blur(2px); z-index: 9590; display: none; }',
+      '.gi-drawer-backdrop.open { display: block; }',
+      '.gi-drawer-close-bar { display: none; align-items: center; justify-content: space-between; padding: 11px 14px; background: #0A0A5E; color: #ffffff; font-weight: 800; font-size: 0.84rem; }',
+      '.gi-drawer-close-bar button { background: rgba(255,255,255,0.18); border: none; color: #ffffff; width: 28px; height: 28px; border-radius: 50%; cursor: pointer; font-size: 1rem; }',
       '.gi-completion-banner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 18px; margin: 0 0 16px; border-radius: 14px; background: linear-gradient(135deg, #0A0A5E 0%, #0E9AA7 100%); color: #ffffff; box-shadow: 0 10px 26px rgba(10,10,94,0.22); }',
       '.gi-completion-banner h4 { margin: 0 0 3px; font-size: 1rem; color: #fde68a; }',
       '.gi-completion-banner p { margin: 0; font-size: 0.82rem; color: #e2e8f0; }',
@@ -343,6 +373,7 @@
       '.gi-completion-cta { background: #F59E0B; color: #0b1a2d !important; font-weight: 800; font-size: 0.82rem; padding: 8px 14px; border-radius: 999px; text-decoration: none !important; display: inline-flex; align-items: center; gap: 6px; }',
       '.gi-notes-fab { position: fixed; right: 20px; bottom: 20px; z-index: 9500; display: inline-flex; align-items: center; gap: 8px; background: #0A0A5E; color: #ffffff; border: 1.5px solid #64C7D4; padding: 10px 16px; border-radius: 999px; font-weight: 800; font-size: 0.82rem; cursor: pointer; box-shadow: 0 10px 26px rgba(10,10,94,0.35); transition: transform 0.18s ease; }',
       '.gi-notes-fab:hover { transform: translateY(-2px); background: #0E9AA7; }',
+      '.gi-notes-fab.gi-hidden-by-gate, .gi-notes-drawer.gi-hidden-by-gate { display: none !important; }',
       '.gi-notes-drawer { position: fixed; right: 20px; bottom: 72px; width: min(380px, calc(100vw - 32px)); max-height: 70vh; background: #ffffff; color: #0f172a; border: 1.5px solid #cbd5e1; border-radius: 16px; box-shadow: 0 22px 54px rgba(15,23,42,0.32); z-index: 9501; display: none; flex-direction: column; overflow: hidden; }',
       '.gi-notes-drawer.open { display: flex; }',
       '.gi-notes-head { background: linear-gradient(135deg, #0A0A5E, #162454); color: #ffffff; padding: 12px 14px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }',
@@ -352,15 +383,146 @@
       '.gi-notes-foot { padding: 10px 14px; border-top: 1px solid #e2e8f0; background: #f8fafc; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }',
       '.gi-notes-btn { border: none; border-radius: 8px; padding: 6px 11px; font-size: 0.76rem; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; }',
       '.gi-notes-btn.export { background: #0E9AA7; color: #ffffff; }',
-      '.gi-notes-btn.clear { background: #fee2e2; color: #b91c1c; }',
       '.gi-sync-badge { font-size: 0.7rem; font-weight: 700; color: #0f766e; display: inline-flex; align-items: center; gap: 4px; }',
-      '.gi-kbd-hint { font-size: 0.68rem; color: #64748b; }'
+      '.gi-kbd-hint { font-size: 0.68rem; color: #64748b; }',
+
+      /* Responsive Mobile Curriculum Drawer (< 960px) for all 5 standard studios */
+      '@media (max-width: 960px) {',
+      '  .gi-mobile-lessons-btn { display: inline-flex !important; }',
+      '  .top-nav, header.top-bar { flex-wrap: wrap; gap: 8px; height: auto !important; padding: 10px 12px !important; }',
+      '  .nav-actions, .top-actions { flex-wrap: wrap; gap: 6px; }',
+      '  .classroom-body, .layout { display: block !important; grid-template-columns: 1fr !important; height: auto !important; }',
+      '  aside.curriculum-sidebar.gi-mobile-drawer-enabled, aside.sidebar.gi-mobile-drawer-enabled {',
+      '    display: flex !important; flex-direction: column !important; position: fixed !important;',
+      '    left: 0 !important; top: 0 !important; bottom: 0 !important; width: min(320px, 86vw) !important;',
+      '    max-height: 100vh !important; z-index: 9600 !important; background: #ffffff;',
+      '    box-shadow: 12px 0 36px rgba(5,8,33,0.35); overflow-y: auto !important;',
+      '    transform: translateX(-108%) !important; transition: transform 0.24s ease !important;',
+      '  }',
+      '  aside.curriculum-sidebar.gi-mobile-drawer-enabled.gi-drawer-open, aside.sidebar.gi-mobile-drawer-enabled.gi-drawer-open {',
+      '    transform: translateX(0) !important;',
+      '  }',
+      '  aside.gi-mobile-drawer-enabled .gi-drawer-close-bar { display: flex !important; }',
+      '  .workspace-area, .workspace { width: 100% !important; max-width: 100% !important; padding: 1rem !important; }',
+      '}',
+
+      /* Night Study Dark Mode across all 6 classrooms */
+      'html[data-theme="dark"] body { background: #0b1120 !important; color: #e2e8f0 !important; }',
+      'html[data-theme="dark"] .curriculum-sidebar, html[data-theme="dark"] .sidebar, html[data-theme="dark"] #curriculumSidebar { background: #111827 !important; border-color: #1f2937 !important; color: #e2e8f0 !important; }',
+      'html[data-theme="dark"] .sidebar-header, html[data-theme="dark"] .progress-box, html[data-theme="dark"] .gi-sidebar-search-wrap { background: #131c2e !important; border-color: #1f2937 !important; color: #f1f5f9 !important; }',
+      'html[data-theme="dark"] .sidebar-header span, html[data-theme="dark"] .module-title, html[data-theme="dark"] .section-title-btn { color: #f1f5f9 !important; background: #162033 !important; border-color: #1f2937 !important; }',
+      'html[data-theme="dark"] .lesson-item { color: #cbd5e1 !important; border-color: #1f2937 !important; }',
+      'html[data-theme="dark"] .lesson-item:hover { background: #1e293b !important; color: #ffffff !important; }',
+      'html[data-theme="dark"] .lesson-item.active { background: rgba(14,154,167,0.22) !important; color: #64C7D4 !important; }',
+      'html[data-theme="dark"] .workspace-area, html[data-theme="dark"] .workspace, html[data-theme="dark"] .platform-main-col { background: #0b1120 !important; color: #e2e8f0 !important; }',
+      'html[data-theme="dark"] .lesson-card, html[data-theme="dark"] .concept-card, html[data-theme="dark"] .quiz-box, html[data-theme="dark"] .platform-tab-content-panel, html[data-theme="dark"] .modal-content, html[data-theme="dark"] .gate-modal-card { background: #131c2e !important; border-color: #26334d !important; color: #e2e8f0 !important; }',
+      'html[data-theme="dark"] .lesson-card h2, html[data-theme="dark"] .lesson-card h3, html[data-theme="dark"] .lesson-card h4, html[data-theme="dark"] #lessonTitle, html[data-theme="dark"] .lesson-headline { color: #f8fafc !important; }',
+      'html[data-theme="dark"] .lesson-card p, html[data-theme="dark"] .lesson-card li { color: #cbd5e1 !important; }',
+      'html[data-theme="dark"] .gi-sidebar-search-box { background: #0b1120 !important; border-color: #334155 !important; }',
+      'html[data-theme="dark"] .gi-sidebar-search-box input { color: #f8fafc !important; }',
+      'html[data-theme="dark"] .gi-notes-drawer, html[data-theme="dark"] .gi-notes-textarea { background: #131c2e !important; color: #f1f5f9 !important; border-color: #334155 !important; }',
+      'html[data-theme="dark"] .gi-notes-lesson-bar, html[data-theme="dark"] .gi-notes-foot { background: #0f172a !important; color: #cbd5e1 !important; border-color: #1f2937 !important; }'
     ].join('\n');
     document.head.appendChild(style);
   }
 
   // =========================================================================
-  // 3. SIDEBAR LESSON SEARCH / FILTER
+  // 3. NIGHT STUDY DARK MODE TOGGLE
+  // =========================================================================
+  function applySavedTheme() {
+    try {
+      const saved = localStorage.getItem('greach_theme');
+      if (saved === 'dark' || saved === 'light') {
+        document.documentElement.setAttribute('data-theme', saved);
+      }
+    } catch (_) {}
+  }
+
+  function mountThemeToggle() {
+    applySavedTheme();
+    const actions = document.querySelector('.nav-actions, .top-actions, .navbar-right, #platformNavbar .u-nav-right');
+    if (!actions || document.getElementById('giStudioThemeBtn')) return;
+
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.id = 'giStudioThemeBtn';
+    btn.className = 'gi-studio-theme-btn';
+    btn.title = 'Toggle Night Study Dark Mode';
+    btn.setAttribute('aria-label', 'Toggle Night Study Dark Mode');
+
+    function syncIcon() {
+      const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+      btn.innerHTML = isDark ? '<i class="fas fa-sun"></i>' : '<i class="fas fa-moon"></i>';
+    }
+    syncIcon();
+
+    btn.addEventListener('click', function () {
+      const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      try { localStorage.setItem('greach_theme', next); } catch (_) {}
+      syncIcon();
+    });
+
+    actions.insertBefore(btn, actions.firstChild);
+  }
+
+  // =========================================================================
+  // 4. UNIVERSAL MOBILE CURRICULUM DRAWER (< 960px)
+  // =========================================================================
+  function mountMobileDrawer() {
+    if (STUDIO.hasNativeMobileToggle) return;
+    const sidebar = document.querySelector(STUDIO.sidebarElSelector);
+    const actions = document.querySelector('.nav-actions, .top-actions');
+    if (!sidebar || !actions || document.getElementById('giMobileLessonsBtn')) return;
+
+    sidebar.classList.add('gi-mobile-drawer-enabled');
+
+    // Add close header inside drawer (only visible <= 960px)
+    const closeBar = document.createElement('div');
+    closeBar.className = 'gi-drawer-close-bar';
+    closeBar.innerHTML = '<span><i class="fas fa-list-ul"></i> Course Curriculum</span><button type="button" id="giCloseMobileDrawer" aria-label="Close curriculum">&times;</button>';
+    sidebar.insertBefore(closeBar, sidebar.firstChild);
+
+    // Add backdrop
+    const backdrop = document.createElement('div');
+    backdrop.id = 'giDrawerBackdrop';
+    backdrop.className = 'gi-drawer-backdrop';
+    document.body.appendChild(backdrop);
+
+    // Add mobile "Lessons" toggle button in header
+    const toggleBtn = document.createElement('button');
+    toggleBtn.type = 'button';
+    toggleBtn.id = 'giMobileLessonsBtn';
+    toggleBtn.className = 'gi-mobile-lessons-btn';
+    toggleBtn.innerHTML = '<i class="fas fa-bars"></i> Lessons';
+    actions.insertBefore(toggleBtn, actions.firstChild);
+
+    function closeDrawer() {
+      sidebar.classList.remove('gi-drawer-open');
+      backdrop.classList.remove('open');
+    }
+    function openDrawer() {
+      sidebar.classList.add('gi-drawer-open');
+      backdrop.classList.add('open');
+    }
+
+    toggleBtn.addEventListener('click', function () {
+      if (sidebar.classList.contains('gi-drawer-open')) closeDrawer();
+      else openDrawer();
+    });
+    backdrop.addEventListener('click', closeDrawer);
+    document.getElementById('giCloseMobileDrawer').addEventListener('click', closeDrawer);
+
+    // Auto-close drawer when a student taps any lesson item on mobile
+    sidebar.addEventListener('click', function (e) {
+      if (window.innerWidth <= 960 && e.target.closest('.lesson-item, li[onclick]')) {
+        setTimeout(closeDrawer, 140);
+      }
+    });
+  }
+
+  // =========================================================================
+  // 5. SIDEBAR LESSON SEARCH / FILTER (Auto-reapplies after renderCurriculumSidebar)
   // =========================================================================
   function mountSidebarSearch() {
     const listEl = document.getElementById(STUDIO.sidebarContainerId);
@@ -389,7 +551,6 @@
       const q = (input.value || '').trim().toLowerCase();
       clearBtn.style.display = q ? 'inline' : 'none';
 
-      // Support both standard hubs (.module-group / .lesson-item / .lesson-row) & Excel Master Hub (.accordion-section / .curriculum-lesson-item)
       const items = listEl.querySelectorAll('.lesson-item, .curriculum-lesson-item, .lesson-row, li[onclick], div[onclick*="loadLesson"]');
       if (!items.length) return;
 
@@ -401,7 +562,7 @@
         if (match) visibleCount++;
       });
 
-      const groups = listEl.querySelectorAll('.module-group, .accordion-section, .module-card');
+      const groups = listEl.querySelectorAll('.module-group, .sidebar-section-item, .accordion-section, .module-card');
       groups.forEach(function (group) {
         const groupItems = group.querySelectorAll('.lesson-item, .curriculum-lesson-item, .lesson-row, div[onclick*="loadLesson"]');
         if (!groupItems.length) return;
@@ -411,7 +572,7 @@
         });
         group.style.display = hasVisible ? '' : 'none';
         if (q && hasVisible) {
-          const body = group.querySelector('.accordion-body, .module-lessons');
+          const body = group.querySelector('.section-lessons-list, .accordion-body, .module-lessons');
           if (body) body.style.display = 'block';
         }
       });
@@ -427,20 +588,26 @@
       applyFilter();
       input.focus();
     });
+
+    // Re-apply active search filter whenever the host studio re-renders the sidebar DOM
+    const obs = new MutationObserver(function () {
+      if ((input.value || '').trim().length > 0) {
+        applyFilter();
+      }
+    });
+    obs.observe(listEl, { childList: true });
   }
 
   // =========================================================================
-  // 4. CLAIM CERTIFICATE TOOLBAR LINK + 100% COMPLETION CELEBRATION BANNER
+  // 6. CLAIM CERTIFICATE TOOLBAR LINK + 100% COMPLETION CELEBRATION BANNER
   // =========================================================================
   function mountCertificateLink() {
     const certUrl = 'claim-certificate.html?course=' + encodeURIComponent(STUDIO.courseKey);
 
-    // Update any existing claim-certificate links to include ?course=...
-    document.querySelectorAll('a[href="claim-certificate.html"]').forEach(function (a) {
+    document.querySelectorAll('a[href="claim-certificate.html"], a[href^="claim-certificate.html?course="]').forEach(function (a) {
       a.setAttribute('href', certUrl);
     });
 
-    // If navbar already has a certificate link (e.g. Excel_Master_Course_Hub.html), do not duplicate
     const header = document.querySelector('header, .top-nav, #platformNavbar');
     if (header && header.querySelector('a[href*="claim-certificate"]')) return;
 
@@ -454,7 +621,6 @@
     link.title = 'Submit capstone project and claim your verified QR Certificate';
     link.innerHTML = '<i class="fas fa-award"></i> Claim Certificate';
 
-    // Insert before the logout button if possible
     const logoutBtn = actions.querySelector('button[onclick*="logout"]');
     if (logoutBtn) {
       actions.insertBefore(link, logoutBtn);
@@ -506,8 +672,18 @@
   }
 
   // =========================================================================
-  // 5. SAFE KEYBOARD NAVIGATION (ArrowLeft / ArrowRight)
+  // 7. SAFE KEYBOARD NAVIGATION (ArrowLeft / ArrowRight)
   // =========================================================================
+  function isSecurityGateVisible() {
+    const gateModal = document.getElementById('securityGateModal');
+    if (gateModal && gateModal.classList.contains('active')) return true;
+    const gateOverlay = document.getElementById('securityGateOverlay');
+    if (gateOverlay && !gateOverlay.classList.contains('unlocked') && window.getComputedStyle(gateOverlay).display !== 'none') {
+      return true;
+    }
+    return false;
+  }
+
   function mountKeyboardNav() {
     document.addEventListener('keydown', function (e) {
       if (e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
@@ -515,8 +691,8 @@
       if (tag === 'input' || tag === 'textarea' || tag === 'select' || (e.target && e.target.isContentEditable)) {
         return;
       }
-      // Do not navigate while an authentication/resource modal is open
-      const openModal = document.querySelector('.modal-overlay.active, #securityGateOverlay:not(.unlocked)');
+      if (isSecurityGateVisible()) return;
+      const openModal = document.querySelector('.modal-overlay.active');
       if (openModal && window.getComputedStyle(openModal).display !== 'none') return;
 
       if (e.key === 'ArrowRight') {
@@ -540,7 +716,21 @@
   }
 
   // =========================================================================
-  // 6. PER-LESSON STUDY NOTES DRAWER + EXPORT STUDY GUIDE (.txt)
+  // 8. HIDE CONFUSING ADMIN BYPASS BUTTON FOR ORDINARY STUDENTS
+  // =========================================================================
+  function tidyStudentGateAdminButton() {
+    const params = new URLSearchParams(window.location.search);
+    const hasAdminHint = params.get('admin') === '1'
+      || !!sessionStorage.getItem('greach_admin_token')
+      || !!localStorage.getItem('greach_admin_session_hint');
+    if (hasAdminHint) return;
+    document.querySelectorAll('button[onclick*="AsAdmin"]').forEach(function (btn) {
+      btn.style.display = 'none';
+    });
+  }
+
+  // =========================================================================
+  // 9. PER-LESSON STUDY NOTES DRAWER + EXPORT STUDY GUIDE (.txt)
   // =========================================================================
   function getActiveLessonLabel() {
     const el = document.querySelector(STUDIO.titleSelector);
@@ -569,6 +759,17 @@
     cloudSyncTimer = setTimeout(function () {
       syncProgressToCloud();
     }, 1600);
+  }
+
+  function syncNotesVisibilityWithGate() {
+    const fab = document.getElementById('giNotesFab');
+    const drawer = document.getElementById('giNotesDrawer');
+    const gated = isSecurityGateVisible();
+    if (fab) fab.classList.toggle('gi-hidden-by-gate', gated);
+    if (drawer) {
+      drawer.classList.toggle('gi-hidden-by-gate', gated);
+      if (gated) drawer.classList.remove('open');
+    }
   }
 
   function mountStudyNotes() {
@@ -670,7 +871,6 @@
       triggerBlobDownload('Greach_Study_Guide_' + safeName + '.txt', lines.join('\n'), 'text/plain;charset=utf-8');
     });
 
-    // Keep active lesson synced when user switches lessons
     const titleTarget = document.querySelector(STUDIO.titleSelector);
     if (titleTarget) {
       const obs = new MutationObserver(function () {
@@ -678,10 +878,18 @@
       });
       obs.observe(titleTarget, { childList: true, characterData: true, subtree: true });
     }
+
+    // Hide Notes FAB whenever auth security gate is open
+    syncNotesVisibilityWithGate();
+    const gateEl = document.getElementById('securityGateModal') || document.getElementById('securityGateOverlay');
+    if (gateEl) {
+      const gateObs = new MutationObserver(syncNotesVisibilityWithGate);
+      gateObs.observe(gateEl, { attributes: true, attributeFilter: ['class', 'style'] });
+    }
   }
 
   // =========================================================================
-  // 7. CROSS-DEVICE CLOUD PROGRESS SYNC (/api/auth)
+  // 10. DATA-LOSS-PROOF CROSS-DEVICE CLOUD PROGRESS SYNC (/api/auth)
   // =========================================================================
   function getStudentToken() {
     try { return sessionStorage.getItem('greach_student_token') || ''; } catch (_) { return ''; }
@@ -697,10 +905,14 @@
   }
 
   let lastSyncedSnapshot = '';
+  let initialPullDone = false;
 
   async function pullProgressFromCloud() {
     const token = getStudentToken();
-    if (!token) return;
+    if (!token) {
+      initialPullDone = true;
+      return;
+    }
     try {
       const res = await fetch('/api/auth', {
         method: 'POST',
@@ -714,16 +926,21 @@
           courseKey: STUDIO.courseKey
         })
       });
-      if (!res.ok) return;
+      if (!res.ok) { initialPullDone = true; return; }
       const data = await res.json();
-      if (!data || !data.success || !data.progress) return;
+      if (!data || !data.success || !data.progress) { initialPullDone = true; return; }
 
       const cloudCompleted = Array.isArray(data.progress.completed_lessons) ? data.progress.completed_lessons : [];
       const localCompleted = getLocalCompletedArray();
-      const mergedSet = new Set(localCompleted.concat(cloudCompleted));
-      const mergedCompleted = Array.from(mergedSet);
+      // Preserve numeric type for Excel Masterclass indices while deduplicating strings cleanly
+      const mergedMap = new Map();
+      localCompleted.concat(cloudCompleted).forEach(function (item) {
+        const key = String(item);
+        if (!mergedMap.has(key)) mergedMap.set(key, item);
+      });
+      const mergedCompleted = Array.from(mergedMap.values());
 
-      let changed = mergedCompleted.length !== localCompleted.length;
+      const changed = mergedCompleted.length !== localCompleted.length;
       if (changed) {
         try { localStorage.setItem(STUDIO.completedKey, JSON.stringify(mergedCompleted)); } catch (_) {}
       }
@@ -736,12 +953,10 @@
 
       lastSyncedSnapshot = JSON.stringify({ c: mergedCompleted, n: loadAllNotes() });
 
-      // Refresh host studio UI if cloud restored newer progress
-      if (changed) {
-        if (typeof window.completedLessons !== 'undefined' && Array.isArray(window.completedLessons)) {
-          window.completedLessons.length = 0;
-          mergedCompleted.forEach(function (id) { window.completedLessons.push(id); });
-        }
+      // Apply into host studio's live in-memory state so marking a new lesson NEVER overwrites cloud history
+      if (typeof window.__greachApplyCloudProgress === 'function') {
+        try { window.__greachApplyCloudProgress(mergedCompleted); } catch (_) {}
+      } else if (changed) {
         if (typeof window.renderCurriculumSidebar === 'function') {
           try { window.renderCurriculumSidebar(); } catch (_) {}
         }
@@ -750,17 +965,20 @@
         } else if (typeof window.updateProgress === 'function') {
           try { window.updateProgress(); } catch (_) {}
         }
-        checkCompletionBanner();
       }
+      checkCompletionBanner();
 
       const badge = document.getElementById('giCloudSyncStatus');
       if (badge) badge.innerHTML = '<i class="fas fa-cloud"></i> Synced';
     } catch (_) {
       // Offline or not yet migrated — fail silently and keep localStorage intact
+    } finally {
+      initialPullDone = true;
     }
   }
 
   async function syncProgressToCloud() {
+    if (!initialPullDone) return;
     const token = getStudentToken();
     if (!token) return;
     const completed = getLocalCompletedArray();
@@ -792,13 +1010,10 @@
           if (badge) badge.innerHTML = '<i class="fas fa-cloud"></i> Cloud Synced';
         }
       }
-    } catch (_) {
-      // Keep localStorage silently
-    }
+    } catch (_) {}
   }
 
   function watchLocalProgressMutations() {
-    // Poll every 2.5s for completed lesson changes made by the host studio's inline scripts
     let prevCompletedRaw = localStorage.getItem(STUDIO.completedKey) || '[]';
     setInterval(function () {
       const curRaw = localStorage.getItem(STUDIO.completedKey) || '[]';
@@ -812,21 +1027,26 @@
   // Expose public API
   window.GreachStudioCore = {
     courseKey: STUDIO.courseKey,
+    completedKey: STUDIO.completedKey,
     downloadResource: downloadResource,
-    syncNow: syncProgressToCloud
+    syncNow: syncProgressToCloud,
+    pullNow: pullProgressFromCloud
   };
 
   function init() {
     injectStyles();
+    mountThemeToggle();
+    mountMobileDrawer();
     mountSidebarSearch();
     mountCertificateLink();
     observeProgress();
     mountKeyboardNav();
+    tidyStudentGateAdminButton();
     mountStudyNotes();
-    // Wait briefly for host studio auth/sidebar bootstrap before pulling cloud progress
     setTimeout(function () {
-      pullProgressFromCloud();
-      watchLocalProgressMutations();
+      pullProgressFromCloud().then(function () {
+        watchLocalProgressMutations();
+      });
     }, 900);
   }
 

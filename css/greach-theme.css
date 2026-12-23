@@ -1262,19 +1262,47 @@ body.gi-thankyou-page a:hover {
 }
 
 /* Scroll-Reveal Utility (activated smoothly by greach-sync.js) */
+/* Keep core sections always visible — never leave cards/headings blank at opacity: 0 */
 .gi-reveal {
-  opacity: 0;
-  transform: translate3d(0, 24px, 0);
-  transition:
-    opacity 0.65s var(--gi-ease) var(--gi-delay, 0ms),
-    transform 0.65s var(--gi-ease) var(--gi-delay, 0ms) !important;
-  will-change: opacity, transform;
+  opacity: 1;
+  transform: none;
+  transition: transform 0.45s var(--gi-ease);
 }
 
 .gi-reveal.gi-visible {
   opacity: 1 !important;
   transform: translate3d(0, 0, 0) !important;
   will-change: auto;
+}
+
+/* Round-6 Dark Mode & Mobile Polish */
+[data-theme="dark"] .logo img,
+[data-theme="dark"] .header img {
+  background: #ffffff;
+  padding: 3px;
+  border-radius: 10px !important;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+}
+[data-theme="dark"] .whatsapp-float-group .channel {
+  background: #0d9488 !important;
+  color: #ffffff !important;
+  border: 1.5px solid #64C7D4 !important;
+}
+[data-theme="dark"] .whatsapp-float-group .channel i {
+  color: #ffffff !important;
+}
+@media (max-width: 900px) {
+  .sticky-banner,
+  .sticky-course-banner {
+    position: relative !important;
+    top: auto !important;
+    z-index: 10 !important;
+  }
+  header:not(.header) .header-flex {
+    flex-direction: row !important;
+    justify-content: space-between !important;
+    align-items: center !important;
+  }
 }
 
 /* Respect User Reduced-Motion Preferences */

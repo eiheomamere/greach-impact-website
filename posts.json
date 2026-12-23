@@ -1,5 +1,23 @@
 [
   {
+    "id": 31,
+    "title": "Statistics for Data Analysts: Why Averages Lie (and When to Use Median + IQR)",
+    "category": "Statistics & Data",
+    "date": "January 12, 2027",
+    "summary": "A single whale order can distort your monthly revenue average by 40%. Learn how professional analysts combine Median, Interquartile Range (IQR), and p-values to defend executive decisions.",
+    "readTime": "6 min read",
+    "content": "<h3>Stop reporting misleading averages</h3><p>When business metrics like customer revenue or order size are right-skewed, a handful of unusually large transactions pull the <strong>Mean</strong> sharply upward. Reporting the average alone leads to unrealistic sales targets and poor forecasting.</p><p>In <strong>Statistics for Data Analysts</strong> at Greach Impact Academy, you practice directly inside our live Statistical Distribution Lab — detecting outliers with <strong>Q3 + 1.5 × IQR</strong>, interpreting 95% confidence intervals, and running defensible A/B hypothesis tests.</p>"
+  },
+  {
+    "id": 32,
+    "title": "Python for Beginners: How 6 Lines of Code Replace 3 Hours of Manual CSV Cleaning",
+    "category": "Python & Automation",
+    "date": "January 10, 2027",
+    "summary": "You do not need a computer science degree to automate weekly business reports. Learn the exact Pandas and dictionary patterns taught in our 2027 Python track.",
+    "readTime": "5 min read",
+    "content": "<h3>Start automating repetitive spreadsheet chores</h3><p>Most aspiring analysts delay learning Python because they assume it requires heavy math or years of software engineering. In reality, automating 80% of business reporting takes just four building blocks: <strong>lists, dictionaries, functions, and Pandas DataFrames</strong>.</p><p>In our 2027 <strong>Python for Beginners</strong> interactive studio, you write and execute Python directly in your browser from Day 1 — cleaning messy regional sales files, formatting Naira revenue summaries, and building reusable automation scripts.</p>"
+  },
+  {
     "id": 1,
     "title": "My Journey from 'Scared of Excel' to Confident Data Analyst",
     "category": "Data Analyst Career",

@@ -2436,6 +2436,10 @@
       try {
         const stored = sessionStorage.getItem('greach_admin_auth_v2') || localStorage.getItem('greach_admin_auth_v2');
         const adminSession = stored ? JSON.parse(stored) : null;
+        const hasCsrfCookie = typeof document !== 'undefined' && /(?:^|;\s*)gi_csrf=/.test(document.cookie || '');
+        if ((!adminSession || !adminSession.token) && !hasCsrfCookie) {
+          return null;
+        }
         const headers = { 'Content-Type': 'application/json' };
         if (adminSession && adminSession.token) {
           headers['Authorization'] = `Bearer ${adminSession.token}`;

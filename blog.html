@@ -70,7 +70,13 @@
         .card-content p { color: var(--text); opacity: 0.8; font-size: 0.96rem; margin-bottom: 24px; flex-grow: 1; }
         .read-btn { color: var(--teal); text-decoration: none; font-weight: 700; font-size: 0.95rem; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; border: none; background: transparent; width: fit-content; }
         .read-btn:hover { color: var(--navy); }
-        [data-theme="dark"] .read-btn:hover { color: var(--white); }
+        [data-theme="dark"] .read-btn:hover { color: #ffffff; }
+        [data-theme="dark"] .card-image-placeholder { background: linear-gradient(135deg, #0d1b3e 0%, #1d3557 100%) !important; }
+        [data-theme="dark"] .card-image-placeholder i { color: #64C7D4 !important; }
+        [data-theme="dark"] .card-image-placeholder .tag { background: #64C7D4 !important; color: #050821 !important; font-weight: 800; }
+        [data-theme="dark"] .card-meta { color: #94a3b8 !important; opacity: 1; }
+        [data-theme="dark"] .card-content h2 { color: #f8fafc !important; }
+        [data-theme="dark"] .card-content p { color: #cbd5e1 !important; opacity: 1; }
 
         .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(10, 10, 94, 0.65); backdrop-filter: blur(5px); z-index: 2000; display: flex; align-items: center; justify-content: center; opacity: 0; pointer-events: none; transition: opacity 0.3s ease; }
         .modal-overlay.active { opacity: 1; pointer-events: auto; }
@@ -204,7 +210,7 @@
         <!-- ===== FOOTER ===== -->
     <footer>
         <div class="container">
-            <p>&copy; 2026 <a href="index.html">Greach Impact</a> — Data. Community. Impact.</p>
+            <p>&copy; 2027 <a href="index.html">Greach Impact</a> — Data. Community. Impact.</p>
             <div style="margin-top: 10px; margin-bottom: 8px;">
                 <a href="admin.html" style="color: #F59E0B; text-decoration: none; font-size: 0.85rem; font-weight: 700; display: inline-flex; align-items: center; gap: 6px;">
                     <i class="fas fa-lock"></i> Instructor &amp; Admin Console &rarr;
@@ -313,7 +319,11 @@
                         console.warn('[Blog] Could not load posts.json', fe);
                     }
                 }
-                articles = data || [];
+                articles = (data || []).slice().sort((a, b) => {
+                    const da = Date.parse(a && a.date ? a.date : '') || 0;
+                    const db = Date.parse(b && b.date ? b.date : '') || 0;
+                    return db - da;
+                });
 
                 if (articles.length === 0) {
                     feedContainer.innerHTML = '<p style="text-align:center; grid-column: 1 / -1;">No blog posts available yet.</p>';

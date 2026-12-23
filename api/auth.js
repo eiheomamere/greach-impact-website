@@ -2735,6 +2735,31 @@ export default async function handler(req, res) {
     }
 
     // ==============================================================
+    // ACTION: LIST ALL CLOUD PROGRESS RECORDS FOR SIGNED-IN STUDENT
+    // Powers the Udemy-style "Continue Learning" banner on classroom/index.html
+    // ==============================================================
+    if (action === 'list_my_progress') {
+      const token = certificateBearer(req);
+      const payload = verifyToken(token, AUTH_SECRET);
+      if (!payload || payload.role !== 'student' || !payload.sub) {
+        return res.status(401).json({ success: false, error: 'An active signed student session is required.' });
+      }
+      const studentId = String(payload.sub).trim().slice(0, 120);
+      try {
+        const listRes = await certificateDb(
+          `student_progress?student_id=eq.${encodeURIComponent(studentId)}&select=course_key,completed_lessons,last_lesson,updated_at&order=updated_at.desc`
+        );
+        if (!listRes.ok) {
+          return res.status(200).json({ success: false, code: 'progress_table_unavailable', items: [] });
+        }
+        const rows = await listRes.json();
+        return res.status(200).json({ success: true, items: Array.isArray(rows) ? rows : [] });
+      } catch (e) {
+        return res.status(200).json({ success: false, code: 'progress_table_unavailable', items: [] });
+      }
+    }
+
+    // ==============================================================
     // ACTION: STUDENT CROSS-DEVICE PROGRESS & STUDY NOTES SYNC
     // Requires a valid HMAC-signed student session token
     // ==============================================================

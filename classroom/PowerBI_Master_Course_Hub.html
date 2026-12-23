@@ -1502,6 +1502,13 @@ SUMX (
     let currentModuleIdx = 0;
     let currentLessonIdx = 0;
     let completedLessons = JSON.parse(localStorage.getItem('greach_pbi_completed_lessons') || '[]');
+    window.__greachApplyCloudProgress = function (mergedIds) {
+      if (!Array.isArray(mergedIds)) return;
+      completedLessons = Array.from(new Set(mergedIds));
+      try { localStorage.setItem('greach_pbi_completed_lessons', JSON.stringify(completedLessons)); } catch (_) {}
+      if (typeof renderCurriculumSidebar === 'function') renderCurriculumSidebar();
+      if (typeof updateProgressStats === 'function') updateProgressStats();
+    };
 
     // 3. Initialize Classroom & Authentication
     window.addEventListener('DOMContentLoaded', () => {

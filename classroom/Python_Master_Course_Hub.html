@@ -302,6 +302,12 @@ print("Average Sale: NGN", avg_sales)</textarea>
 
     let currentModuleIdx = 0, currentLessonIdx = 0;
     let completedLessons = JSON.parse(localStorage.getItem('greach_python_completed_lessons') || '[]');
+    window.__greachApplyCloudProgress = function (mergedIds) {
+      if (!Array.isArray(mergedIds)) return;
+      completedLessons = Array.from(new Set(mergedIds));
+      try { localStorage.setItem('greach_python_completed_lessons', JSON.stringify(completedLessons)); } catch (_) {}
+      if (typeof renderCurriculumSidebar === 'function') renderCurriculumSidebar();
+    };
 
     window.addEventListener('DOMContentLoaded', () => {
       checkPyAccessAuth();

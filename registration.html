@@ -547,6 +547,74 @@ footer .socials a:hover {
   cursor: not-allowed;
   transform: none !important;
 }
+
+/* DARK MODE CONTRAST HARDENING (Round 6) */
+[data-theme="dark"] body {
+  background: linear-gradient(135deg, #070c1b 0%, #0b1120 55%, #0f1b2e 100%) !important;
+  color: #f1f5f9 !important;
+}
+[data-theme="dark"] .header h1 {
+  color: #ffffff !important;
+}
+[data-theme="dark"] .header p {
+  color: #cbd5e1 !important;
+}
+[data-theme="dark"] .whatsapp-cta .chat {
+  background: #16a34a !important;
+  color: #ffffff !important;
+}
+[data-theme="dark"] .card {
+  background: #111827 !important;
+  border-color: #1f2937 !important;
+  color: #f1f5f9 !important;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45) !important;
+}
+[data-theme="dark"] .form-section-title,
+[data-theme="dark"] .form-group label,
+[data-theme="dark"] .course-card-name,
+[data-theme="dark"] .summary-course-name {
+  color: #f8fafc !important;
+}
+[data-theme="dark"] .form-section-title i,
+[data-theme="dark"] .form-group label i:not(.fa-whatsapp) {
+  color: #64C7D4 !important;
+}
+[data-theme="dark"] .badge-step {
+  background: #0E9AA7 !important;
+  color: #050821 !important;
+}
+[data-theme="dark"] .form-group .hint,
+[data-theme="dark"] .summary-sub,
+[data-theme="dark"] .trust-strip {
+  color: #94a3b8 !important;
+  border-color: #1f2937 !important;
+}
+[data-theme="dark"] .form-control {
+  background: #0b1120 !important;
+  border-color: #334155 !important;
+  color: #f8fafc !important;
+}
+[data-theme="dark"] .form-control:focus {
+  border-color: #64C7D4 !important;
+  box-shadow: 0 0 0 3px rgba(100, 199, 212, 0.22) !important;
+}
+[data-theme="dark"] .course-card-option {
+  background: #162033 !important;
+  border-color: #293548 !important;
+}
+[data-theme="dark"] .course-card-option.selected {
+  background: rgba(14, 154, 167, 0.16) !important;
+  border-color: #64C7D4 !important;
+  box-shadow: 0 0 0 2px #64C7D4 !important;
+}
+[data-theme="dark"] .price-actual,
+[data-theme="dark"] .summary-total .total-amount {
+  color: #4ade80 !important;
+}
+[data-theme="dark"] .order-summary-box {
+  background: #0f172a !important;
+  border-color: #334155 !important;
+}
 </style>
   <link rel="stylesheet" href="css/greach-theme.css" />
 </head>
@@ -911,7 +979,7 @@ footer .socials a:hover {
 
 <!-- ===== FOOTER ===== -->
 <footer>
-  <p>&copy; 2026 <a href="index.html" style="color:var(--teal-400);text-decoration:none;font-weight:600;">Greach Impact Academy</a> — Learn. Practice. Grow.</p>
+  <p>&copy; 2027 <a href="index.html" style="color:var(--teal-400);text-decoration:none;font-weight:600;">Greach Impact Academy</a> — Learn. Practice. Grow.</p>
   <p style="font-size: 0.82rem; margin-top: 8px; color: #cbd5e1;">
     <i class="fas fa-life-ring" style="color: var(--teal-400); margin-right: 4px;"></i> Help Desk: <a href="mailto:greachimpact+help@gmail.com?subject=Registration%20Help%20-%20Greach%20Impact" style="color: var(--teal-400); text-decoration: none; font-weight: 600;">greachimpact+help@gmail.com</a>
     &nbsp;&bull;&nbsp;
@@ -1020,8 +1088,15 @@ footer .socials a:hover {
     const time = (liveSched && liveSched.time) ? liveSched.time : defSched.time;
     const dateRange = formatCohortRange(startDate, endDate);
 
-    const liveLabel = `2027 Live Cohort: ${dateRange} (${days} · ${time})`;
-    const selfPacedLabel = 'Accelerated Self-Paced Track (Instant 24/7 Studio Access)';
+    const compactDays = days
+      .replace(/Saturdays & Sundays/i, 'Sat & Sun')
+      .replace(/Fridays & Saturdays/i, 'Fri & Sat')
+      .replace(/Thursdays & Fridays/i, 'Thu & Fri')
+      .replace(/Mondays & Wednesdays/i, 'Mon & Wed')
+      .replace(/Tuesdays/i, 'Tue')
+      .replace(/Thursdays/i, 'Thu');
+    const liveLabel = `2027 Live: ${dateRange} (${compactDays})`;
+    const selfPacedLabel = 'Self-Paced Track (Instant 24/7 Studio Access)';
     const wasSelfPaced = selEl.value && selEl.value.toLowerCase().includes('self-paced');
 
     selEl.innerHTML = '';

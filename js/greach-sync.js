@@ -541,7 +541,7 @@
                 const targetDays = isCompleteSuite ? 92 : 28;
                 const diffDays = (sDate && eDate) ? Math.round((eDate.getTime() - sDate.getTime()) / 86400000) : -1;
                 if (sDate && (!eDate || diffDays < minDurationDays)) {
-                  const calc = new Date(sDate.getTime() + targetDays * 86400000);
+                  const calc = new Date(sDate.getFullYear(), sDate.getMonth(), sDate.getDate() + targetDays);
                   const yy = calc.getFullYear();
                   const mm = String(calc.getMonth() + 1).padStart(2, '0');
                   const dd = String(calc.getDate()).padStart(2, '0');
@@ -1294,15 +1294,12 @@ function syncAll() {
         if (el.classList.contains('gi-reveal')) observer.observe(el);
       });
 
-      // Failsafe: never leave any element hidden if observer misses due to fast scroll/resize
+      // Failsafe: mark every reveal element visible so no section ever stays hidden
       setTimeout(() => {
         document.querySelectorAll('.gi-reveal:not(.gi-visible)').forEach(el => {
-          const rect = el.getBoundingClientRect();
-          if (rect.top < (window.innerHeight || 800) + 120) {
-            el.classList.add('gi-visible');
-          }
+          el.classList.add('gi-visible');
         });
-      }, 1200);
+      }, 400);
     }
 
     // 3. Smooth ease-out counter animation for stat numbers

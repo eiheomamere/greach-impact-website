@@ -2888,6 +2888,14 @@
       }
 
       let completedSet = new Set(JSON.parse(localStorage.getItem(COMPLETED_KEY) || '[]'));
+      window.__greachApplyCloudProgress = function (mergedIds) {
+        if (!Array.isArray(mergedIds)) return;
+        const normalized = mergedIds.map(v => Number.isFinite(Number(v)) ? Number(v) : v);
+        completedSet = new Set(normalized);
+        try { localStorage.setItem(COMPLETED_KEY, JSON.stringify(Array.from(completedSet))); } catch (_) {}
+        if (typeof renderCurriculumSidebar === 'function') renderCurriculumSidebar();
+        if (typeof updateProgress === 'function') updateProgress();
+      };
 
       // ==============================================================
       // Enhanced URL parameters check
@@ -3988,7 +3996,7 @@
         </div>
       </div>
       <p style="font-size:0.82rem; color:#64748b; margin-bottom:1.5rem;">
-        To upgrade your enrollment code or request access, contact the Lead Instructor at <a href="mailto:greachimpact@gmail.com" style="color:#0284c7; font-weight:700;">greachimpact@gmail.com</a> or via WhatsApp.
+        To upgrade your enrollment code or request access, contact the Lead Instructor at <a href="mailto:greachimpact+help@gmail.com?subject=Course%20Access%20Help%20-%20Greach%20Impact" style="color:#0284c7; font-weight:700;">greachimpact+help@gmail.com</a> or via WhatsApp.
       </p>
       <div style="display:flex; gap:0.8rem; justify-content:center;">
         <button onclick="document.getElementById('moduleLockModal').style.display='none'" style="background:#0f172a; color:white; border:none; padding:0.75rem 1.6rem; border-radius:10px; font-weight:700; cursor:pointer; font-size:0.92rem;">

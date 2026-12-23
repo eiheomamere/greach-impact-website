@@ -9,7 +9,7 @@
   'use strict';
 
   const COURSES = {
-    'excel-beginners.html': {
+    'excel-beginners': {
       courseKey: 'excel_beginners',
       regKey: 'excel_beginners',
       title: 'Excel for Beginners',
@@ -29,8 +29,9 @@
         ],
         quiz: {
           q: 'In =SUMIFS(sum_range, criteria_range1, criteria1), which argument always comes FIRST?',
-          options: ['The column of numbers to add (sum_range)', 'The text filter condition', 'The worksheet name'],
-          correct: 0,
+          options: ['The text filter condition', 'The column of numbers to add (sum_range)', 'The worksheet name'],
+          correct: 1,
+          hint: 'Look at the first parameter inside =SUMIFS(Sales[Revenue_NGN], ...) — unlike SUMIF, SUMIFS puts the numeric range up front.',
           explain: 'Correct! Unlike SUMIF, SUMIFS always puts sum_range first so you can add unlimited criteria pairs after it.'
         }
       },
@@ -39,7 +40,7 @@
         { name: 'Tunde Adeyemi', role: 'Finance Associate, Abuja', text: 'The live practice workbook with instant "Correct!" checks forced me to actually apply XLOOKUP and SUMIFS instead of just watching slides.' }
       ]
     },
-    'excel-dashboard-beginners.html': {
+    'excel-dashboard-beginners': {
       courseKey: 'excel_dashboard',
       regKey: 'excel_dashboard',
       title: 'Excel Dashboard for Beginners',
@@ -59,8 +60,9 @@
         ],
         quiz: {
           q: 'Which Excel setting lets one Region Slicer control multiple PivotCharts simultaneously?',
-          options: ['Slicer → Report Connections', 'Conditional Formatting', 'Freeze Panes'],
-          correct: 0,
+          options: ['Conditional Formatting', 'Freeze Panes', 'Slicer → Report Connections'],
+          correct: 2,
+          hint: 'Re-read Step 3 above: right-click the Slicer to connect it to all PivotTables in your workbook.',
           explain: 'Spot on! Report Connections links a single Slicer to every PivotTable sharing the same data cache.'
         }
       },
@@ -69,7 +71,7 @@
         { name: 'Ibrahim Musa', role: 'Inventory Analyst, Kano', text: 'Worth far more than ₦4,000. The 5-second visual hierarchy rule completely transformed how I present numbers to leadership.' }
       ]
     },
-    'excel-advanced.html': {
+    'excel-advanced': {
       courseKey: 'excel_advanced',
       regKey: 'excel_advanced',
       title: 'Excel Advanced & Analytics',
@@ -91,6 +93,7 @@
           q: 'Why is XLOOKUP safer than VLOOKUP in automated financial models?',
           options: ['It returns direct column references and never breaks when columns are inserted', 'It only works on numbers', 'It requires sorting the table alphabetically'],
           correct: 0,
+          hint: 'Think about what breaks VLOOKUP when a teammate inserts a new column in the middle of a lookup table.',
           explain: 'Exactly! VLOOKUP hard-codes a column number that silently breaks when someone inserts a column; XLOOKUP does not.'
         }
       },
@@ -99,7 +102,7 @@
         { name: 'Grace Eze', role: 'Supply Chain Planner, Port Harcourt', text: 'Practical, fast-paced, and directly relevant to real corporate Excel models. The interactive studio made debugging nested formulas painless.' }
       ]
     },
-    'power-bi-beginners.html': {
+    'power-bi-beginners': {
       courseKey: 'power_bi',
       regKey: 'power_bi',
       title: 'Power BI for Business Intelligence',
@@ -119,8 +122,9 @@
         ],
         quiz: {
           q: 'Why do Power BI pros prefer DIVIDE(A, B, 0) over A / B in DAX measures?',
-          options: ['It safely handles division by zero without returning Infinity or blank errors', 'It makes charts render in 3D', 'It replaces the need for a Date table'],
-          correct: 0,
+          options: ['It makes charts render in 3D', 'It safely handles division by zero without returning Infinity or blank errors', 'It replaces the need for a Date table'],
+          correct: 1,
+          hint: 'Check Step 2 above: what happens when [Revenue PY] is zero if you use the plain "/" operator?',
           explain: 'Correct! DIVIDE safely returns your fallback (0 or BLANK) whenever the denominator is zero.'
         }
       },
@@ -129,7 +133,7 @@
         { name: 'Amina Yusuf', role: 'Commercial Reporting Lead, Lagos', text: 'I built and published my first interactive executive Power BI portfolio dashboard in Week 4 and used it in two job interviews.' }
       ]
     },
-    'sql-beginners.html': {
+    'sql-beginners': {
       courseKey: 'sql',
       regKey: 'sql_beginners',
       title: 'SQL for Beginners & Data Analytics',
@@ -149,8 +153,9 @@
         ],
         quiz: {
           q: 'Which SQL clause filters aggregated groups (such as SUM(revenue) > 1000000) AFTER GROUP BY?',
-          options: ['HAVING', 'WHERE', 'ORDER BY'],
-          correct: 0,
+          options: ['WHERE', 'ORDER BY', 'HAVING'],
+          correct: 2,
+          hint: 'Look at Step 3 above: WHERE runs on raw rows before grouping; another clause runs on aggregate totals after GROUP BY.',
           explain: 'Nailed it! WHERE runs before GROUP BY on raw rows; HAVING runs after GROUP BY on aggregate totals.'
         }
       },
@@ -159,7 +164,7 @@
         { name: 'Ngozi Umeh', role: 'Product Analyst, Enugu', text: 'The Window Functions & CTE lessons in Week 4 directly helped me pass my technical SQL assessment.' }
       ]
     },
-    'statistics-data-analysts.html': {
+    'statistics-data-analysts': {
       courseKey: 'statistics',
       regKey: 'statistics',
       title: 'Statistics for Data Analysts',
@@ -179,8 +184,9 @@
         ],
         quiz: {
           q: 'In an A/B test using significance level α = 0.05, a p-value of 0.012 means:',
-          options: ['Reject the null hypothesis — the observed difference is statistically significant', 'The experiment failed and had zero lift', 'You must delete 1.2% of the dataset'],
-          correct: 0,
+          options: ['The experiment failed and had zero lift', 'Reject the null hypothesis — the observed difference is statistically significant', 'You must delete 1.2% of the dataset'],
+          correct: 1,
+          hint: 'Compare 0.012 against α = 0.05 using the Decision Rule in the snippet above.',
           explain: 'Correct! Because 0.012 < 0.05, random chance alone is very unlikely to explain the observed lift.'
         }
       },
@@ -189,7 +195,7 @@
         { name: 'Chuka Okonkwo', role: 'Risk Analyst, Abuja', text: 'I now defend every forecast and experiment to stakeholders with real confidence intervals instead of rough averages.' }
       ]
     },
-    'python-beginners.html': {
+    'python-beginners': {
       courseKey: 'python',
       regKey: 'python',
       title: 'Python for Beginners',
@@ -211,6 +217,7 @@
           q: 'What will print(f"NGN {355000:,}") output in Python?',
           options: ['NGN 355,000', 'NGN 355000:,', 'A syntax error'],
           correct: 0,
+          hint: 'Check Step 3 above: what does the :, format specifier inside an f-string do to large numbers?',
           explain: 'Exactly! The :, format specifier inside a Python f-string adds thousand separators cleanly.'
         }
       },
@@ -221,7 +228,10 @@
     }
   };
 
-  const slug = (window.location.pathname.split('/').pop() || '').toLowerCase();
+  // Supports both Vercel cleanUrls (/excel-beginners) and local .html (/excel-beginners.html)
+  const slug = (window.location.pathname.replace(/\/+$/, '').split('/').pop() || '')
+    .toLowerCase()
+    .replace(/\.html$/i, '');
   const COURSE = COURSES[slug];
   if (!COURSE) return;
 
@@ -390,7 +400,7 @@
         } else {
           btn.classList.add('wrong');
           fb.style.color = '#dc2626';
-          fb.textContent = 'Not quite — try option A! Hint: look closely at the lesson steps above.';
+          fb.textContent = 'Not quite — ' + (sl.quiz.hint || 're-read the lesson steps above and try another option.');
         }
         fb.style.display = 'block';
       });
