@@ -1291,6 +1291,26 @@ body.gi-thankyou-page a:hover {
 [data-theme="dark"] .whatsapp-float-group .channel i {
   color: #ffffff !important;
 }
+
+/* Round-8/9 Dark Mode Specificity Fixes (/blog & /registration) */
+[data-theme="dark"] .blog-card .card-image-placeholder {
+  background: linear-gradient(135deg, #0d1b3e 0%, #1d3557 100%) !important;
+}
+[data-theme="dark"] .blog-card .card-image-placeholder i {
+  color: #64C7D4 !important;
+}
+[data-theme="dark"] .blog-card .card-image-placeholder .tag {
+  background: #64C7D4 !important;
+  color: #050821 !important;
+  font-weight: 800 !important;
+}
+[data-theme="dark"] .course-card-option .price-actual,
+[data-theme="dark"] .course-card-pricing .price-actual {
+  color: #4ade80 !important;
+}
+[data-theme="dark"] .course-card-option .price-slashed {
+  color: #94a3b8 !important;
+}
 @media (max-width: 900px) {
   .sticky-banner,
   .sticky-course-banner {

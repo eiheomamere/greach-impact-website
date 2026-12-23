@@ -402,8 +402,12 @@
       /* Responsive Mobile Curriculum Drawer (< 960px) for all 5 standard studios */
       '@media (max-width: 960px) {',
       '  .gi-mobile-lessons-btn { display: inline-flex !important; }',
-      '  .top-nav, header.top-bar { flex-wrap: wrap; gap: 8px; height: auto !important; padding: 10px 12px !important; }',
-      '  .nav-actions, .top-actions { flex-wrap: wrap; gap: 6px; }',
+      '  .top-nav, header.top-bar { flex-wrap: wrap !important; gap: 8px !important; height: auto !important; padding: 10px 12px !important; }',
+      '  .brand-group, .nav-actions, .top-actions { flex-wrap: wrap !important; gap: 6px !important; max-width: 100% !important; }',
+      '  .lesson-header { flex-direction: column !important; align-items: flex-start !important; gap: 10px !important; padding: 1rem !important; }',
+      '  .lesson-actions { display: flex !important; flex-wrap: wrap !important; gap: 6px !important; width: 100% !important; }',
+      '  .btn-nav-step { padding: 0.45rem 0.72rem !important; font-size: 0.78rem !important; }',
+      '  .filter-bar, .slicer-bar, .controls-bar, .lab-toolbar { flex-wrap: wrap !important; gap: 6px !important; max-width: 100% !important; }',
       '  .classroom-body, .layout { display: block !important; grid-template-columns: 1fr !important; height: auto !important; }',
       '  aside.curriculum-sidebar.gi-mobile-drawer-enabled, aside.sidebar.gi-mobile-drawer-enabled {',
       '    display: flex !important; flex-direction: column !important; position: fixed !important;',
@@ -416,10 +420,11 @@
       '    transform: translateX(0) !important;',
       '  }',
       '  aside.gi-mobile-drawer-enabled .gi-drawer-close-bar { display: flex !important; }',
-      '  .workspace-area, .workspace { width: 100% !important; max-width: 100% !important; padding: 1rem !important; }',
+      '  .workspace-area, .workspace { width: 100% !important; max-width: 100% !important; padding: 0.9rem !important; padding-bottom: 72px !important; overflow-x: hidden !important; }',
+      '  .gi-notes-fab { right: 12px !important; bottom: 12px !important; padding: 8px 13px !important; font-size: 0.76rem !important; }',
       '}',
 
-      /* Night Study Dark Mode across all 6 classrooms */
+      /* Night Study Dark Mode across all 6 classrooms (covers headers, simulators, filters & quizzes) */
       'html[data-theme="dark"] body { background: #0b1120 !important; color: #e2e8f0 !important; }',
       'html[data-theme="dark"] .curriculum-sidebar, html[data-theme="dark"] .sidebar, html[data-theme="dark"] #curriculumSidebar { background: #111827 !important; border-color: #1f2937 !important; color: #e2e8f0 !important; }',
       'html[data-theme="dark"] .sidebar-header, html[data-theme="dark"] .progress-box, html[data-theme="dark"] .gi-sidebar-search-wrap { background: #131c2e !important; border-color: #1f2937 !important; color: #f1f5f9 !important; }',
@@ -428,13 +433,20 @@
       'html[data-theme="dark"] .lesson-item:hover { background: #1e293b !important; color: #ffffff !important; }',
       'html[data-theme="dark"] .lesson-item.active { background: rgba(14,154,167,0.22) !important; color: #64C7D4 !important; }',
       'html[data-theme="dark"] .workspace-area, html[data-theme="dark"] .workspace, html[data-theme="dark"] .platform-main-col { background: #0b1120 !important; color: #e2e8f0 !important; }',
-      'html[data-theme="dark"] .lesson-card, html[data-theme="dark"] .concept-card, html[data-theme="dark"] .quiz-box, html[data-theme="dark"] .platform-tab-content-panel, html[data-theme="dark"] .modal-content, html[data-theme="dark"] .gate-modal-card { background: #131c2e !important; border-color: #26334d !important; color: #e2e8f0 !important; }',
-      'html[data-theme="dark"] .lesson-card h2, html[data-theme="dark"] .lesson-card h3, html[data-theme="dark"] .lesson-card h4, html[data-theme="dark"] #lessonTitle, html[data-theme="dark"] .lesson-headline { color: #f8fafc !important; }',
-      'html[data-theme="dark"] .lesson-card p, html[data-theme="dark"] .lesson-card li { color: #cbd5e1 !important; }',
+      'html[data-theme="dark"] .lesson-header { background: #111827 !important; border-color: #1f2937 !important; color: #f8fafc !important; }',
+      'html[data-theme="dark"] .lesson-headline, html[data-theme="dark"] #lessonTitle { color: #f8fafc !important; }',
+      'html[data-theme="dark"] .btn-nav-step { background: #1e293b !important; border-color: #334155 !important; color: #f1f5f9 !important; }',
+      'html[data-theme="dark"] .lesson-card, html[data-theme="dark"] .concept-card, html[data-theme="dark"] .quiz-box, html[data-theme="dark"] .platform-tab-content-panel, html[data-theme="dark"] .modal-content, html[data-theme="dark"] .gate-modal-card, html[data-theme="dark"] .simulator-container, html[data-theme="dark"] .dashboard-sim-card, html[data-theme="dark"] .kpi-card, html[data-theme="dark"] .chart-panel, html[data-theme="dark"] .schema-card, html[data-theme="dark"] .results-container, html[data-theme="dark"] .pbi-canvas, html[data-theme="dark"] .filter-bar, html[data-theme="dark"] .slicer-bar { background: #131c2e !important; border-color: #26334d !important; color: #e2e8f0 !important; }',
+      'html[data-theme="dark"] .lesson-card h2, html[data-theme="dark"] .lesson-card h3, html[data-theme="dark"] .lesson-card h4, html[data-theme="dark"] .quiz-title, html[data-theme="dark"] .kpi-card strong, html[data-theme="dark"] .kpi-value { color: #f8fafc !important; }',
+      'html[data-theme="dark"] .lesson-card p, html[data-theme="dark"] .lesson-card li, html[data-theme="dark"] .quiz-box p, html[data-theme="dark"] .kpi-label { color: #cbd5e1 !important; }',
+      'html[data-theme="dark"] .quiz-option { background: #0f172a !important; border-color: #334155 !important; color: #f1f5f9 !important; }',
+      'html[data-theme="dark"] .quiz-option:hover { border-color: #64C7D4 !important; }',
       'html[data-theme="dark"] .gi-sidebar-search-box { background: #0b1120 !important; border-color: #334155 !important; }',
       'html[data-theme="dark"] .gi-sidebar-search-box input { color: #f8fafc !important; }',
       'html[data-theme="dark"] .gi-notes-drawer, html[data-theme="dark"] .gi-notes-textarea { background: #131c2e !important; color: #f1f5f9 !important; border-color: #334155 !important; }',
-      'html[data-theme="dark"] .gi-notes-lesson-bar, html[data-theme="dark"] .gi-notes-foot { background: #0f172a !important; color: #cbd5e1 !important; border-color: #1f2937 !important; }'
+      'html[data-theme="dark"] .gi-notes-lesson-bar, html[data-theme="dark"] .gi-notes-foot { background: #0f172a !important; color: #cbd5e1 !important; border-color: #1f2937 !important; }',
+      '.gi-rubric-pill { display: inline-flex; align-items: center; gap: 6px; padding: 0.42rem 0.8rem; border-radius: 8px; background: rgba(100,199,212,0.18); border: 1px solid #64C7D4; color: #e0f2fe; font-weight: 800; font-size: 0.76rem; cursor: pointer; white-space: nowrap; }',
+      '.gi-rubric-pill:hover { background: rgba(100,199,212,0.32); }'
     ].join('\n');
     document.head.appendChild(style);
   }
@@ -546,12 +558,12 @@
     wrap.innerHTML =
       '<div class="gi-sidebar-search-box">' +
         '<i class="fas fa-search" style="color:#64748b; font-size:0.78rem;"></i>' +
-        '<input type="search" id="giSidebarSearchInput" placeholder="Search lessons..." aria-label="Search course lessons" />' +
+        '<input type="text" id="giSidebarSearchInput" placeholder="Search lessons..." aria-label="Search course lessons" />' +
         '<button type="button" class="gi-sidebar-search-clear" id="giSidebarSearchClear" aria-label="Clear search">&times;</button>' +
       '</div>' +
       '<div class="gi-sidebar-search-meta">' +
         '<span id="giSidebarSearchStatus">Filter curriculum</span>' +
-        '<span class="gi-kbd-hint" title="Use Left and Right Arrow keys to switch lessons">Keys: ← / →</span>' +
+        '<span id="giQuizMasteryPill" class="gi-kbd-hint" style="font-weight:700; color:#0E9AA7;">Quizzes: 0 passed</span>' +
       '</div>';
 
     listEl.parentNode.insertBefore(wrap, listEl);
@@ -1239,11 +1251,209 @@
     }
   }
 
+  // =========================================================================
+  // 12. SAFE FORMULA COPY, SHUFFLED QUIZZES, QUIZ MASTERY & CAPSTONE RUBRICS
+  // =========================================================================
+  const QUIZ_MASTERY_KEY = 'greach_quiz_mastery_' + STUDIO.courseKey;
+
+  function copyFromAttr(btn) {
+    if (!btn) return;
+    const text = btn.getAttribute('data-copy-formula') || '';
+    if (!text) return;
+    navigator.clipboard.writeText(text).then(function () {
+      toast('Copied formula/code to clipboard!', 'success');
+    }).catch(function () {
+      toast('Could not access clipboard.', 'warning');
+    });
+  }
+
+  function shuffleQuizOptions(lessonId, quiz) {
+    if (!quiz || !Array.isArray(quiz.options)) return { options: [], correctIndex: 0 };
+    const tagged = quiz.options.map(function (text, idx) {
+      return { text: text, isCorrect: idx === Number(quiz.correctIndex || 0) };
+    });
+    // Deterministic seeded Fisher-Yates shuffle (FNV-1a + Mulberry32 high-entropy PRNG)
+    let seed = 2166136261;
+    const s = String(lessonId || 'lesson');
+    for (let i = 0; i < s.length; i++) {
+      seed ^= s.charCodeAt(i);
+      seed = Math.imul(seed, 16777619);
+    }
+    seed = (seed >>> 0) || 1;
+    function nextRand() {
+      seed = (seed + 0x6D2B79F5) >>> 0;
+      let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    }
+    for (let i = tagged.length - 1; i > 0; i--) {
+      const j = Math.floor(nextRand() * (i + 1));
+      const tmp = tagged[i];
+      tagged[i] = tagged[j];
+      tagged[j] = tmp;
+    }
+    return {
+      options: tagged.map(function (t) { return t.text; }),
+      correctIndex: tagged.findIndex(function (t) { return t.isCorrect; })
+    };
+  }
+
+  function updateQuizMasteryDisplay() {
+    const el = document.getElementById('giQuizMasteryPill');
+    if (!el) return;
+    let passed = [];
+    try { passed = JSON.parse(localStorage.getItem(QUIZ_MASTERY_KEY) || '[]'); } catch (_) {}
+    if (!Array.isArray(passed)) passed = [];
+    el.textContent = 'Quizzes: ' + passed.length + ' passed';
+  }
+
+  function recordQuizPass(lessonId) {
+    if (!lessonId) return;
+    let passed = [];
+    try { passed = JSON.parse(localStorage.getItem(QUIZ_MASTERY_KEY) || '[]'); } catch (_) {}
+    if (!Array.isArray(passed)) passed = [];
+    if (passed.indexOf(String(lessonId)) === -1) {
+      passed.push(String(lessonId));
+      try { localStorage.setItem(QUIZ_MASTERY_KEY, JSON.stringify(passed)); } catch (_) {}
+    }
+    updateQuizMasteryDisplay();
+  }
+
+  const CAPSTONE_RUBRICS = {
+    excel_beginners: {
+      project: 'Regional Retail Sales & Expense Reporting Workbook',
+      summary: 'Clean a raw sales table with Ctrl+T, calculate multi-criteria totals (SUMIFS/COUNTIFS), build 2 PivotTables, and summarize KPIs on a clean dashboard tab.',
+      criteria: [
+        'Data Hygiene & Table Structure (25 pts): Zero blank rows, proper number/date types, structured Excel Table (Ctrl+T).',
+        'Formula Accuracy (30 pts): Working SUMIFS, COUNTIFS, IF/IFERROR with dynamic cell references (no hard-coded totals).',
+        'PivotTables & Charts (25 pts): At least 2 clean PivotTables + 1 linked Slicer filtering regional performance.',
+        'Executive Clarity (20 pts): Readable formatting, clear titles, and 3 written business takeaways.'
+      ]
+    },
+    excel_advanced: {
+      project: 'Automated Financial Model & Power Query Reporting Suite',
+      summary: 'Connect raw monthly CSV drops via Power Query, replace lookups with XLOOKUP/INDEX-MATCH, add dynamic scenario toggles, and document your automation workflow.',
+      criteria: [
+        'Power Query Pipeline (30 pts): Repeatable Get & Transform cleanup steps that refresh cleanly in 1 click.',
+        'Advanced Formulas (30 pts): Error-proof XLOOKUP/INDEX-MATCH and dynamic array aggregations.',
+        'Model Resilience & Automation (20 pts): Zero #REF!/#N/A errors, protected input/output structure, or recorded Macro.',
+        'Decision Summary (20 pts): Clear variance analysis & executive recommendations.'
+      ]
+    },
+    excel_dashboard: {
+      project: '1-Page Executive KPI Scorecard & Interactive Slicer Dashboard',
+      summary: 'Using the starter KPI dataset (or your own dataset), build a 1-screen executive Excel dashboard passing the 5-Second Glance Rule.',
+      criteria: [
+        'Visual Hierarchy & Z-Pattern (25 pts): Gridlines OFF, 4–5 top KPI cards linked via formula bar, clean 2-color brand palette.',
+        'Dynamic Slicer Connections (30 pts): Region/Channel/Date Slicers linked via Report Connections to every PivotChart.',
+        'KPI Variance Formatting (25 pts): Custom +0.0% ▲ / -0.0% ▼ deltas and accurate Target vs. Actual calculations.',
+        'Actionable Insights (20 pts): 3 concise bullet insights highlighting top region, bottleneck, and next action.'
+      ]
+    },
+    sql_beginners: {
+      project: 'End-to-End Business Database Audit (SQL Script + Insights Report)',
+      summary: 'Write a documented .sql analysis file querying students/orders/courses (or a public retail DB) answering 5 executive questions using JOINs, GROUP BY/HAVING, CASE WHEN, and CTEs.',
+      criteria: [
+        'Query Correctness & Cleanliness (30 pts): Runnable ANSI SQL with proper aliases, indentation, and comments.',
+        'JOINs & Aggregations (30 pts): Accurate INNER/LEFT JOINs, GROUP BY, and HAVING filters without row duplication.',
+        'Analytical Depth (20 pts): Includes at least 1 CASE WHEN customer/deal tier and 1 CTE or Window Function.',
+        'Executive Summary (20 pts): Plain-English business recommendations backed by query output tables.'
+      ]
+    },
+    power_bi: {
+      project: 'Interactive Star-Schema Power BI Executive Report',
+      summary: 'Import the starter Sales dataset into Power BI Desktop, model a clean Star Schema with a marked Date Table, write core & YoY DAX measures, and publish/share screenshots or PBIX link.',
+      criteria: [
+        'Star Schema Data Model (25 pts): Separate Fact & Dimension tables with clean 1-to-Many single-direction relationships.',
+        'DAX Measure Mastery (30 pts): Working SUM, DIVIDE Margin %, CALCULATE filter, and YoY Growth % measures.',
+        'Interactive Canvas UX (25 pts): Cross-filtering slicers, clear KPI cards, consistent layout, zero clutter.',
+        'Business Storytelling (20 pts): Clear narrative explaining what changed YoY and where leadership should act.'
+      ]
+    },
+    statistics: {
+      project: 'Statistical Business Audit & A/B Experiment Decision Memo',
+      summary: 'Analyze a business dataset using Mean vs. Median, Standard Deviation, exact linear-interpolated IQR outlier fences, and a two-proportion A/B hypothesis test with p-value & confidence interval.',
+      criteria: [
+        'Descriptive & Outlier Rigor (30 pts): Correct Mean, Median, Sample SD (n-1), Q1/Q3/IQR, and 1.5×IQR outlier audit.',
+        'Hypothesis Testing Accuracy (30 pts): Correctly stated H0/H1, Z/t-test statistic, p-value, and α = 0.05 decision.',
+        'Visual Diagnostics (20 pts): Distribution histogram or boxplot clearly illustrating skewness/outliers.',
+        'Decision Recommendation (20 pts): Distinguishes statistical significance from real Naira business impact.'
+      ]
+    },
+    python: {
+      project: 'Automated Python Data Cleaning & Regional KPI Reporting Script',
+      summary: 'Write a clean, reusable Python script (hosted on GitHub or Google Drive) that ingests raw CSV sales data, cleans missing rows, computes regional/channel KPIs, and exports a formatted summary.',
+      criteria: [
+        'Code Clarity & Functions (30 pts): Well-structured functions, descriptive variable names, clean loops/comprehensions.',
+        'Data Cleaning & Accuracy (30 pts): Handles missing/invalid values gracefully and calculates accurate revenue/margin totals.',
+        'Automation & Formatting (20 pts): Formatted f-string console report or clean CSV/Excel summary export.',
+        'Documentation (20 pts): Clear README or comments explaining how to run the script and sample output.'
+      ]
+    }
+  };
+
+  function openCapstoneRubricModal() {
+    let overlay = document.getElementById('giRubricOverlay');
+    if (!overlay) {
+      const r = CAPSTONE_RUBRICS[STUDIO.courseKey] || CAPSTONE_RUBRICS.excel_beginners;
+      overlay = document.createElement('div');
+      overlay.id = 'giRubricOverlay';
+      overlay.className = 'gi-live-overlay';
+      overlay.setAttribute('role', 'dialog');
+      overlay.setAttribute('aria-modal', 'true');
+      const itemsHtml = r.criteria.map(function (c) {
+        return '<li style="margin-bottom:8px; line-height:1.55;">' + c + '</li>';
+      }).join('');
+      overlay.innerHTML =
+        '<div class="gi-live-modal" style="max-width:680px;">' +
+          '<div class="gi-live-head">' +
+            '<strong style="font-size:1.05rem;"><i class="fas fa-clipboard-check" style="color:#64C7D4; margin-right:6px;"></i> Official Capstone Brief &amp; Grading Rubric</strong>' +
+            '<button type="button" id="giCloseRubric" aria-label="Close rubric" style="background:rgba(255,255,255,0.18); border:none; color:#fff; width:32px; height:32px; border-radius:50%; font-size:1.15rem; cursor:pointer;">&times;</button>' +
+          '</div>' +
+          '<div class="gi-live-body">' +
+            '<div style="font-size:0.75rem; font-weight:800; text-transform:uppercase; color:#0E9AA7; margin-bottom:4px;">' + STUDIO.courseTitle + ' · Passing Score: 70 / 100</div>' +
+            '<h3 style="margin:0 0 8px; font-size:1.22rem;">' + r.project + '</h3>' +
+            '<p style="font-size:0.9rem; line-height:1.6; opacity:0.88; margin:0 0 16px;">' + r.summary + '</p>' +
+            '<div style="background:rgba(14,154,167,0.08); border:1px solid rgba(14,154,167,0.28); border-radius:12px; padding:14px 16px; margin-bottom:18px;">' +
+              '<strong style="display:block; font-size:0.84rem; color:#0E9AA7; margin-bottom:8px;">INSTRUCTOR GRADING RUBRIC (100 POINTS)</strong>' +
+              '<ol style="margin:0 0 0 18px; font-size:0.86rem;">' + itemsHtml + '</ol>' +
+            '</div>' +
+            '<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">' +
+              '<span style="font-size:0.8rem; opacity:0.8;">Host your deliverable on GitHub, Google Drive, OneDrive, or Power BI.</span>' +
+              '<a href="claim-certificate.html?course=' + encodeURIComponent(STUDIO.courseKey) + '" style="background:#F59E0B; color:#0b1a2d; text-decoration:none; padding:10px 18px; border-radius:999px; font-weight:800; font-size:0.85rem; display:inline-flex; align-items:center; gap:6px;"><i class="fas fa-award"></i> Submit Capstone &amp; Claim Certificate &rarr;</a>' +
+            '</div>' +
+          '</div>' +
+        '</div>';
+      document.body.appendChild(overlay);
+      document.getElementById('giCloseRubric').addEventListener('click', function () { overlay.classList.remove('open'); });
+      overlay.addEventListener('click', function (e) { if (e.target === overlay) overlay.classList.remove('open'); });
+    }
+    overlay.classList.add('open');
+  }
+
+  function mountRubricButton() {
+    const actions = document.querySelector('.nav-actions, .top-actions, #platformNavbar .u-nav-right');
+    if (!actions || document.getElementById('giStudioRubricBtn')) return;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.id = 'giStudioRubricBtn';
+    btn.className = 'gi-rubric-pill';
+    btn.innerHTML = '<i class="fas fa-clipboard-check"></i> Capstone Rubric';
+    btn.addEventListener('click', openCapstoneRubricModal);
+    const certEl = document.getElementById('giStudioCertLink');
+    if (certEl) actions.insertBefore(btn, certEl);
+    else actions.appendChild(btn);
+  }
+
   // Expose public API
   window.GreachStudioCore = {
     courseKey: STUDIO.courseKey,
     completedKey: STUDIO.completedKey,
     downloadResource: downloadResource,
+    copyFromAttr: copyFromAttr,
+    shuffleQuizOptions: shuffleQuizOptions,
+    recordQuizPass: recordQuizPass,
+    openCapstoneRubric: openCapstoneRubricModal,
     openLiveRoom: openLiveRoomModal,
     syncNow: syncProgressToCloud,
     pullNow: pullProgressFromCloud
@@ -1254,7 +1464,9 @@
     mountThemeToggle();
     mountMobileDrawer();
     mountSidebarSearch();
+    updateQuizMasteryDisplay();
     mountCertificateLink();
+    mountRubricButton();
     observeProgress();
     mountKeyboardNav();
     tidyStudentGateAdminButton();

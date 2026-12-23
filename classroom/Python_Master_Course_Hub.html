@@ -149,14 +149,15 @@
       <section class="lab-card">
         <div class="lab-toolbar">
           <div>
-            <h3 style="font-size:1.08rem; color:#ffffff; display:flex; align-items:center; gap:8px;"><i class="fas fa-terminal" style="color:#2dd4bf;"></i> Interactive Python Practice Lab</h3>
-            <p style="font-size:0.78rem; color:#cbd5e1;">Load any starter exercise or type basic Python print/math/list expressions and click <strong>Run Python</strong>.</p>
+            <h3 style="font-size:1.08rem; color:#ffffff; display:flex; align-items:center; gap:8px; flex-wrap:wrap;"><i class="fas fa-terminal" style="color:#2dd4bf;"></i> Real Python 3.12 Practice Lab <span id="pyEngineBadge" style="font-size:0.68rem; background:rgba(45,212,191,0.16); color:#5eead4; border:1px solid rgba(45,212,191,0.35); padding:2px 8px; border-radius:999px; font-weight:700;">Pyodide WebAssembly</span></h3>
+            <p style="font-size:0.78rem; color:#cbd5e1;">Write real Python 3 (loops, functions, dictionaries, f-strings, <code>statistics</code>, <code>math</code>, <code>json</code>) and click <strong>Run Python</strong>.</p>
           </div>
           <div style="display:flex; gap:6px; flex-wrap:wrap;">
             <button type="button" onclick="loadPyPreset('hello')" style="background:#0d9488; color:white; border:none; padding:0.4rem 0.75rem; border-radius:6px; font-size:0.74rem; font-weight:700; cursor:pointer;">Variables</button>
+            <button type="button" onclick="loadPyPreset('loops')" style="background:#7c3aed; color:white; border:none; padding:0.4rem 0.75rem; border-radius:6px; font-size:0.74rem; font-weight:700; cursor:pointer;">Loops &amp; Dicts</button>
             <button type="button" onclick="loadPyPreset('sales')" style="background:#0284c7; color:white; border:none; padding:0.4rem 0.75rem; border-radius:6px; font-size:0.74rem; font-weight:700; cursor:pointer;">Sales Summary</button>
-            <button type="button" onclick="loadPyPreset('pandas')" style="background:#d97706; color:white; border:none; padding:0.4rem 0.75rem; border-radius:6px; font-size:0.74rem; font-weight:700; cursor:pointer;">Pandas Preview</button>
-            <button type="button" onclick="runPythonLab()" style="background:#10b981; color:white; border:none; padding:0.45rem 1rem; border-radius:6px; font-size:0.78rem; font-weight:800; cursor:pointer;"><i class="fas fa-play"></i> Run Python</button>
+            <button type="button" onclick="loadPyPreset('pandas')" style="background:#d97706; color:white; border:none; padding:0.4rem 0.75rem; border-radius:6px; font-size:0.74rem; font-weight:700; cursor:pointer;">Region Report</button>
+            <button type="button" id="btnRunPy" onclick="runPythonLab()" style="background:#10b981; color:white; border:none; padding:0.45rem 1rem; border-radius:6px; font-size:0.78rem; font-weight:800; cursor:pointer;"><i class="fas fa-play"></i> Run Python</button>
           </div>
         </div>
         <textarea id="pyCodeEditor" class="py-editor">academy = "Greach Impact Academy"
@@ -319,31 +320,60 @@ print("Average Sale: NGN", avg_sales)</textarea>
     function loadPyPreset(name) {
       const ed = document.getElementById('pyCodeEditor');
       if (name === 'hello') {
-        ed.value = 'name = "Future Data Analyst"\ncourse = "Python for Beginners"\nprint("Hello,", name)\nprint("Enrolled Track:", course)';
+        ed.value = 'name = "Future Data Analyst"\ncourse = "Python for Beginners"\nprint(f"Hello, {name}!")\nprint(f"Enrolled Track: {course}")';
+      } else if (name === 'loops') {
+        ed.value = 'import statistics\n\norders = [\n    {"region": "Lagos", "revenue": 420000},\n    {"region": "Abuja", "revenue": 285000},\n    {"region": "Enugu", "revenue": 195000},\n    {"region": "Lagos", "revenue": 310000},\n]\n\ntotals = {}\nfor row in orders:\n    reg = row["region"]\n    totals[reg] = totals.get(reg, 0) + row["revenue"]\n\nfor reg, rev in sorted(totals.items(), key=lambda x: x[1], reverse=True):\n    tier = "Top Tier" if rev >= 300000 else "Growth"\n    print(f"{reg:<8} | NGN {rev:>9,} | {tier}")\n\nprint("Median Order:", statistics.median([r["revenue"] for r in orders]))';
       } else if (name === 'sales') {
-        ed.value = 'sales = [15000, 22000, 18500, 31000, 27500]\ntotal = sum(sales)\navg = total / len(sales)\nprint("Orders:", len(sales))\nprint("Total Revenue: NGN", total)\nprint("Average Order: NGN", avg)';
+        ed.value = 'sales = [15000, 22000, 18500, 31000, 27500]\ntotal = sum(sales)\navg = total / len(sales)\nprint("Orders:", len(sales))\nprint(f"Total Revenue: NGN {total:,}")\nprint(f"Average Order: NGN {avg:,.2f}")';
       } else if (name === 'pandas') {
-        ed.value = '# Pandas DataFrame Preview Simulation\nregions = ["Lagos", "Abuja", "Enugu"]\nrevenues = [420000, 285000, 195000]\nprint("Top Region:", regions[0], "- NGN", revenues[0])\nprint("Combined Revenue: NGN", sum(revenues))';
+        ed.value = '# Regional Revenue Summary Function\ndef summarize_regions(data):\n    grand_total = sum(data.values())\n    for region, rev in sorted(data.items(), key=lambda kv: kv[1], reverse=True):\n        share = (rev / grand_total) * 100\n        print(f"{region:<8} -> NGN {rev:>9,} ({share:.1f}%)")\n    print(f"Total    -> NGN {grand_total:>9,} (100.0%)")\n\nrevenues = {"Lagos": 420000, "Abuja": 285000, "Enugu": 195000}\nsummarize_regions(revenues)';
       }
       runPythonLab();
     }
 
-    // Safe lightweight Python-expression sandbox interpreter for beginner exercises
-    function runPythonLab() {
-      const code = document.getElementById('pyCodeEditor').value;
-      const out = document.getElementById('pyConsoleOutput');
+    let __pyodideLoadingPromise = null;
+    async function ensurePyodideRuntime() {
+      if (window.__greachPyodide) return window.__greachPyodide;
+      if (__pyodideLoadingPromise) return __pyodideLoadingPromise;
+      __pyodideLoadingPromise = new Promise((resolve, reject) => {
+        const init = async () => {
+          try {
+            const py = await window.loadPyodide({ indexURL: 'https://cdn.jsdelivr.net/pyodide/v0.26.2/full/' });
+            window.__greachPyodide = py;
+            const badge = document.getElementById('pyEngineBadge');
+            if (badge) badge.textContent = 'Python 3.12 Live (Pyodide)';
+            resolve(py);
+          } catch (e) {
+            __pyodideLoadingPromise = null;
+            reject(e);
+          }
+        };
+        if (typeof window.loadPyodide === 'function') {
+          init();
+          return;
+        }
+        const s = document.createElement('script');
+        s.src = 'https://cdn.jsdelivr.net/pyodide/v0.26.2/full/pyodide.js';
+        s.onload = init;
+        s.onerror = () => {
+          __pyodideLoadingPromise = null;
+          reject(new Error('Pyodide CDN unavailable'));
+        };
+        document.head.appendChild(s);
+      });
+      return __pyodideLoadingPromise;
+    }
+
+    function runLightweightPythonFallback(code) {
       const lines = code.split('\n');
       const env = {};
       const logs = [];
-
       function evalExpr(expr) {
         const e = expr.trim();
         if (!e) return '';
         if ((e.startsWith('"') && e.endsWith('"')) || (e.startsWith("'") && e.endsWith("'"))) return e.slice(1, -1);
         if (/^-?\d+(\.\d+)?$/.test(e)) return Number(e);
-        if (e.startsWith('[') && e.endsWith(']')) {
-          return e.slice(1, -1).split(',').map(s => evalExpr(s));
-        }
+        if (e.startsWith('[') && e.endsWith(']')) return e.slice(1, -1).split(',').map(s => evalExpr(s));
         const sumM = e.match(/^sum\(([^)]+)\)$/);
         if (sumM) { const arr = evalExpr(sumM[1]); return Array.isArray(arr) ? arr.reduce((a, b) => a + Number(b), 0) : 0; }
         const lenM = e.match(/^len\(([^)]+)\)$/);
@@ -351,44 +381,84 @@ print("Average Sale: NGN", avg_sales)</textarea>
         const idxM = e.match(/^([a-zA-Z_]\w*)\[(\d+)\]$/);
         if (idxM && Array.isArray(env[idxM[1]])) return env[idxM[1]][Number(idxM[2])];
         if (e in env) return env[e];
-        // Simple arithmetic on known variables
         const arith = e.replace(/\b([a-zA-Z_]\w*)\b/g, (m) => (m in env && typeof env[m] === 'number') ? String(env[m]) : m);
-        if (/^[0-9+\-*/().\s]+$/.test(arith)) {
-          return Function('"use strict"; return (' + arith + ');')();
-        }
+        if (/^[0-9+\-*/().\s]+$/.test(arith)) return Function('"use strict"; return (' + arith + ');')();
         return e;
       }
+      lines.forEach(raw => {
+        const line = raw.trim();
+        if (!line || line.startsWith('#')) return;
+        const pMatch = line.match(/^print\((.*)\)$/);
+        if (pMatch) {
+          const args = [];
+          let cur = '', inQ = false, qChar = '';
+          for (const ch of pMatch[1]) {
+            if ((ch === '"' || ch === "'") && !inQ) { inQ = true; qChar = ch; cur += ch; }
+            else if (inQ && ch === qChar) { inQ = false; cur += ch; }
+            else if (ch === ',' && !inQ) { args.push(cur); cur = ''; }
+            else cur += ch;
+          }
+          if (cur.trim()) args.push(cur);
+          logs.push(args.map(a => {
+            const v = evalExpr(a);
+            return typeof v === 'number' && !Number.isInteger(v) ? v.toFixed(2) : String(v);
+          }).join(' '));
+          return;
+        }
+        const aMatch = line.match(/^([a-zA-Z_]\w*)\s*=\s*(.+)$/);
+        if (aMatch) env[aMatch[1]] = evalExpr(aMatch[2]);
+      });
+      return logs.length ? logs.join('\n') : '✓ Script executed (no print output).';
+    }
 
+    // Real in-browser CPython 3.12 execution via Pyodide WebAssembly (with offline fallback)
+    async function runPythonLab() {
+      const code = document.getElementById('pyCodeEditor').value;
+      const out = document.getElementById('pyConsoleOutput');
+      const btn = document.getElementById('btnRunPy');
+      if (btn) { btn.disabled = true; btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Running...'; }
       try {
-        lines.forEach(raw => {
-          const line = raw.trim();
-          if (!line || line.startsWith('#')) return;
-          const pMatch = line.match(/^print\((.*)\)$/);
-          if (pMatch) {
-            // Split top-level commas
-            const args = [];
-            let cur = '', inQ = false, qChar = '';
-            for (const ch of pMatch[1]) {
-              if ((ch === '"' || ch === "'") && !inQ) { inQ = true; qChar = ch; cur += ch; }
-              else if (inQ && ch === qChar) { inQ = false; cur += ch; }
-              else if (ch === ',' && !inQ) { args.push(cur); cur = ''; }
-              else cur += ch;
-            }
-            if (cur.trim()) args.push(cur);
-            logs.push(args.map(a => {
-              const v = evalExpr(a);
-              return typeof v === 'number' && !Number.isInteger(v) ? v.toFixed(2) : String(v);
-            }).join(' '));
-            return;
-          }
-          const aMatch = line.match(/^([a-zA-Z_]\w*)\s*=\s*(.+)$/);
-          if (aMatch) {
-            env[aMatch[1]] = evalExpr(aMatch[2]);
-          }
-        });
-        out.textContent = logs.length ? logs.join('\n') : '✓ Script executed (no print output).';
-      } catch (err) {
-        out.textContent = 'Syntax Hint: ' + err.message;
+        if (!window.__greachPyodide) {
+          out.textContent = '⏳ Loading real Python 3.12 WebAssembly runtime (first run only, ~3–5 seconds)...';
+        }
+        const py = await ensurePyodideRuntime();
+        py.globals.set('__greach_user_code__', code);
+        const result = await py.runPythonAsync(`
+import sys, io, traceback
+_buf = io.StringIO()
+_err = io.StringIO()
+_old_out, _old_err = sys.stdout, sys.stderr
+sys.stdout, sys.stderr = _buf, _err
+try:
+    _ns = {"__name__": "__main__"}
+    exec(__greach_user_code__, _ns)
+except Exception:
+    traceback.print_exc(file=_err)
+finally:
+    sys.stdout, sys.stderr = _old_out, _old_err
+(_buf.getvalue(), _err.getvalue())
+`);
+        const [stdoutText, stderrText] = result.toJs();
+        if (result.destroy) result.destroy();
+        if (stderrText && stderrText.trim()) {
+          out.style.color = '#fca5a5';
+          out.textContent = (stdoutText ? stdoutText + '\n' : '') + stderrText.trim();
+        } else {
+          out.style.color = '#86efac';
+          out.textContent = stdoutText && stdoutText.trim()
+            ? stdoutText.replace(/\s+$/, '')
+            : '✓ Executed in Python 3.12 (no print output).';
+        }
+      } catch (runtimeErr) {
+        try {
+          out.style.color = '#fde68a';
+          out.textContent = '[Offline Fallback] ' + runLightweightPythonFallback(code);
+        } catch (err) {
+          out.style.color = '#fca5a5';
+          out.textContent = 'Python Error: ' + err.message;
+        }
+      } finally {
+        if (btn) { btn.disabled = false; btn.innerHTML = '<i class="fas fa-play"></i> Run Python'; }
       }
     }
 
@@ -586,6 +656,9 @@ print("Average Sale: NGN", avg_sales)</textarea>
       const done = completedLessons.includes(lesson.id);
       document.getElementById('btnCompleteLesson').innerHTML = done ? '<i class="fas fa-check-double"></i> Completed' : '<i class="fas fa-check"></i> Mark Complete';
       renderCurriculumSidebar();
+      const qData = (window.GreachStudioCore && window.GreachStudioCore.shuffleQuizOptions)
+        ? window.GreachStudioCore.shuffleQuizOptions(lesson.id, lesson.quiz)
+        : { options: lesson.quiz.options, correctIndex: lesson.quiz.correctIndex };
       document.getElementById('lessonContentCard').innerHTML = `
         <h3><i class="fas fa-lightbulb" style="color:#0d9488;"></i> Core Python Concept</h3>
         <p>${lesson.concept}</p>
@@ -594,7 +667,7 @@ print("Average Sale: NGN", avg_sales)</textarea>
         <div class="quiz-box">
           <div style="font-weight:800; color:#0f766e; margin-bottom:0.6rem;"><i class="fas fa-question-circle"></i> Quick Knowledge Check</div>
           <p style="font-weight:700; margin-bottom:0.75rem;">${lesson.quiz.q}</p>
-          <div>${lesson.quiz.options.map((opt, i) => `<div class="quiz-option" onclick="checkQuiz(${i}, ${lesson.quiz.correctIndex}, '${lesson.quiz.explanation.replace(/'/g, "\\'")}', this)"><i class="far fa-circle"></i><span>${escapeHtml(opt)}</span></div>`).join('')}</div>
+          <div>${qData.options.map((opt, i) => `<div class="quiz-option" data-lesson-id="${escapeStudioHtml(lesson.id)}" data-quiz-explain="${escapeStudioHtml(lesson.quiz.explanation)}" onclick="checkQuiz(${i}, ${qData.correctIndex}, this.getAttribute('data-quiz-explain'), this)"><i class="far fa-circle"></i><span>${escapeHtml(opt)}</span></div>`).join('')}</div>
           <div id="quizFeedbackBox" style="margin-top:0.6rem; font-size:0.86rem; font-weight:600; display:none;"></div>
         </div>
       `;
@@ -604,8 +677,18 @@ print("Average Sale: NGN", avg_sales)</textarea>
       el.parentElement.querySelectorAll('.quiz-option').forEach(o => o.classList.remove('correct', 'wrong'));
       const fb = document.getElementById('quizFeedbackBox');
       fb.style.display = 'block';
-      if (sel === cor) { el.classList.add('correct'); fb.style.color = '#065f46'; fb.innerHTML = '✅ Correct! ' + exp; }
-      else { el.classList.add('wrong'); fb.style.color = '#991b1b'; fb.innerHTML = '❌ Try again: ' + exp; }
+      if (sel === cor) {
+        el.classList.add('correct');
+        fb.style.color = '#065f46';
+        fb.innerHTML = '✅ Correct! ' + exp;
+        if (window.GreachStudioCore && window.GreachStudioCore.recordQuizPass) {
+          window.GreachStudioCore.recordQuizPass(el.getAttribute('data-lesson-id'));
+        }
+      } else {
+        el.classList.add('wrong');
+        fb.style.color = '#991b1b';
+        fb.innerHTML = '❌ Try again: ' + exp;
+      }
     }
 
     function toggleCompleteCurrentLesson() {

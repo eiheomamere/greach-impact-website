@@ -1461,14 +1461,18 @@
           : '<i class="fas fa-check"></i> Mark Complete';
       }
 
+      const qData = (window.GreachStudioCore && window.GreachStudioCore.shuffleQuizOptions)
+        ? window.GreachStudioCore.shuffleQuizOptions(lesson.id, lesson.quiz)
+        : { options: lesson.quiz.options, correctIndex: lesson.quiz.correctIndex };
+
       const card = document.getElementById('lessonContentCard');
       card.innerHTML = `
         <h3><i class="fas fa-lightbulb" style="color:var(--accent-dash);"></i> Core Principle</h3>
         <p>${lesson.concept}</p>
 
         <h3 style="margin-top:1.5rem;"><i class="fas fa-columns" style="color:var(--accent-dash);"></i> Dashboard Architecture Pattern</h3>
-        <div style="background:#0f172a; border-radius:8px; padding:1.2rem; position:relative; margin:1.2rem 0;">
-          <button onclick="navigator.clipboard.writeText(\`${escapeForAttr(lesson.formula)}\`).then(()=>window.GreachToast && window.GreachToast('Copied to clipboard!', 'success'))" style="position:absolute; top:0.6rem; right:0.6rem; background:#334155; color:#cbd5e1; border:none; padding:0.35rem 0.7rem; border-radius:6px; font-size:0.75rem; cursor:pointer;">
+        <div style="background:#0f172a; border-radius:8px; padding:1.2rem 5.2rem 1.2rem 1.2rem; position:relative; margin:1.2rem 0;">
+          <button type="button" data-copy-formula="${escapeHtml(lesson.formula)}" onclick="window.GreachStudioCore && window.GreachStudioCore.copyFromAttr(this)" style="position:absolute; top:0.6rem; right:0.6rem; background:#334155; color:#cbd5e1; border:none; padding:0.35rem 0.7rem; border-radius:6px; font-size:0.75rem; cursor:pointer;">
             <i class="fas fa-copy"></i> Copy
           </button>
           <pre style="color:#818cf8; font-family:'JetBrains Mono',monospace; font-size:0.9rem; line-height:1.6; overflow-x:auto;"><code>${escapeHtml(lesson.formula)}</code></pre>
@@ -1482,8 +1486,8 @@
             ${lesson.quiz.q}
           </p>
           <div>
-            ${lesson.quiz.options.map((opt, i) => `
-              <div class="quiz-option" onclick="checkQuizAnswer(${i}, ${lesson.quiz.correctIndex}, \`${escapeForAttr(lesson.quiz.explanation)}\`, this)">
+            ${qData.options.map((opt, i) => `
+              <div class="quiz-option" data-quiz-explain="${escapeHtml(lesson.quiz.explanation)}" data-lesson-id="${escapeHtml(lesson.id)}" onclick="checkQuizAnswer(${i}, ${qData.correctIndex}, this.getAttribute('data-quiz-explain'), this)">
                 <i class="far fa-circle"></i>
                 <span>${opt}</span>
               </div>
@@ -1535,6 +1539,9 @@
         feedback.style.display = 'block';
         feedback.style.color = '#15803d';
         feedback.innerHTML = `<strong><i class="fas fa-check-circle"></i> Correct!</strong> ${explanation}`;
+        if (window.GreachStudioCore && window.GreachStudioCore.recordQuizPass) {
+          window.GreachStudioCore.recordQuizPass(el.getAttribute('data-lesson-id'));
+        }
       } else {
         el.classList.add('wrong');
         feedback.style.display = 'block';

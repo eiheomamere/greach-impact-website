@@ -159,25 +159,63 @@
       <section class="lab-card">
         <div class="lab-toolbar">
           <div>
-            <h3 style="font-size:1.08rem; color:#ffffff; display:flex; align-items:center; gap:8px;"><i class="fas fa-calculator" style="color:#a78bfa;"></i> Live Statistical Analysis &amp; Distribution Lab</h3>
-            <p style="font-size:0.78rem; color:#cbd5e1;">Enter any comma-separated dataset or choose a sample business dataset to compute live metrics and distribution bars.</p>
+            <h3 style="font-size:1.08rem; color:#ffffff; display:flex; align-items:center; gap:8px;"><i class="fas fa-calculator" style="color:#a78bfa;"></i> Live Statistical Analysis &amp; Hypothesis Lab</h3>
+            <p style="font-size:0.78rem; color:#cbd5e1;">Compute exact linear-interpolated quartiles (QUARTILE.INC), IQR outlier fences, histograms, and two-proportion A/B test p-values.</p>
           </div>
           <div style="display:flex; gap:6px; flex-wrap:wrap;">
-            <button type="button" onclick="loadDatasetPreset('sales')" style="background:#7c3aed; color:white; border:none; padding:0.4rem 0.75rem; border-radius:6px; font-size:0.74rem; font-weight:700; cursor:pointer;">Sales Revenue (₦k)</button>
-            <button type="button" onclick="loadDatasetPreset('scores')" style="background:#0284c7; color:white; border:none; padding:0.4rem 0.75rem; border-radius:6px; font-size:0.74rem; font-weight:700; cursor:pointer;">Exam Scores</button>
-            <button type="button" onclick="loadDatasetPreset('abtest')" style="background:#059669; color:white; border:none; padding:0.4rem 0.75rem; border-radius:6px; font-size:0.74rem; font-weight:700; cursor:pointer;">A/B Conversion %</button>
+            <button type="button" id="tabBtnDesc" onclick="switchStatsLabTab('desc')" style="background:#7c3aed; color:white; border:1px solid #a78bfa; padding:0.4rem 0.78rem; border-radius:6px; font-size:0.74rem; font-weight:800; cursor:pointer;">📊 Descriptive &amp; Outliers</button>
+            <button type="button" id="tabBtnAb" onclick="switchStatsLabTab('ab')" style="background:#1e293b; color:#cbd5e1; border:1px solid #475569; padding:0.4rem 0.78rem; border-radius:6px; font-size:0.74rem; font-weight:800; cursor:pointer;">🧪 A/B Test p-Value</button>
           </div>
         </div>
-        <input id="statsDataInput" class="lab-input" value="42, 48, 51, 55, 55, 60, 62, 65, 68, 72, 75, 81, 88, 94" oninput="runStatsCalculator()" placeholder="Enter numbers separated by commas, e.g. 12, 18, 22, 25, 30..." />
-        <div class="stats-kpi-grid">
-          <div class="stats-kpi"><small>Count (n)</small><strong id="kpiCount">14</strong></div>
-          <div class="stats-kpi"><small>Mean (x̄)</small><strong id="kpiMean">65.57</strong></div>
-          <div class="stats-kpi"><small>Median</small><strong id="kpiMedian">63.50</strong></div>
-          <div class="stats-kpi"><small>Mode</small><strong id="kpiMode">55</strong></div>
-          <div class="stats-kpi"><small>Std Dev (s)</small><strong id="kpiStd">15.52</strong></div>
-          <div class="stats-kpi"><small>IQR (Q3−Q1)</small><strong id="kpiIqr">21.50</strong></div>
+
+        <div id="statsLabDescPane">
+          <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:0.75rem;">
+            <button type="button" onclick="loadDatasetPreset('sales')" style="background:#7c3aed; color:white; border:none; padding:0.35rem 0.7rem; border-radius:6px; font-size:0.72rem; font-weight:700; cursor:pointer;">Sales Revenue (₦k)</button>
+            <button type="button" onclick="loadDatasetPreset('scores')" style="background:#0284c7; color:white; border:none; padding:0.35rem 0.7rem; border-radius:6px; font-size:0.72rem; font-weight:700; cursor:pointer;">Exam Scores</button>
+            <button type="button" onclick="loadDatasetPreset('outliers')" style="background:#d97706; color:white; border:none; padding:0.35rem 0.7rem; border-radius:6px; font-size:0.72rem; font-weight:700; cursor:pointer;">Skewed Retail + Outlier</button>
+            <button type="button" onclick="loadDatasetPreset('abtest')" style="background:#059669; color:white; border:none; padding:0.35rem 0.7rem; border-radius:6px; font-size:0.72rem; font-weight:700; cursor:pointer;">A/B Conversion %</button>
+          </div>
+          <input id="statsDataInput" class="lab-input" value="42, 48, 51, 55, 55, 60, 62, 65, 68, 72, 75, 81, 88, 94" oninput="runStatsCalculator()" placeholder="Enter numbers separated by commas, e.g. 12, 18, 22, 25, 30..." />
+          <div class="stats-kpi-grid">
+            <div class="stats-kpi"><small>Count (n)</small><strong id="kpiCount">14</strong></div>
+            <div class="stats-kpi"><small>Mean (x̄)</small><strong id="kpiMean">65.43</strong></div>
+            <div class="stats-kpi"><small>Median</small><strong id="kpiMedian">63.50</strong></div>
+            <div class="stats-kpi"><small>Mode</small><strong id="kpiMode">55</strong></div>
+            <div class="stats-kpi"><small>Std Dev (s)</small><strong id="kpiStd">15.16</strong></div>
+            <div class="stats-kpi"><small>IQR (Q3−Q1)</small><strong id="kpiIqr">19.25</strong></div>
+          </div>
+          <div id="statsOutlierStrip" style="margin-top:0.85rem; padding:0.7rem 0.9rem; border-radius:8px; background:#0f172a; border:1px solid #334155; font-size:0.78rem; color:#cbd5e1; display:flex; flex-wrap:wrap; gap:10px; justify-content:space-between; align-items:center;"></div>
+          <div id="statsHistogram" class="hist-wrap"></div>
         </div>
-        <div id="statsHistogram" class="hist-wrap"></div>
+
+        <div id="statsLabAbPane" style="display:none; background:#0f172a; border:1px solid #334155; border-radius:10px; padding:1rem;">
+          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(175px, 1fr)); gap:0.75rem; margin-bottom:0.9rem;">
+            <div>
+              <label style="display:block; font-size:0.72rem; color:#94a3b8; font-weight:700; margin-bottom:4px;">Control Visitors (n₁)</label>
+              <input id="abNA" type="number" min="1" value="1200" oninput="runAbTestCalculator()" class="lab-input" style="margin:0;" />
+            </div>
+            <div>
+              <label style="display:block; font-size:0.72rem; color:#94a3b8; font-weight:700; margin-bottom:4px;">Control Conversions (c₁)</label>
+              <input id="abCA" type="number" min="0" value="48" oninput="runAbTestCalculator()" class="lab-input" style="margin:0;" />
+            </div>
+            <div>
+              <label style="display:block; font-size:0.72rem; color:#94a3b8; font-weight:700; margin-bottom:4px;">Variant Visitors (n₂)</label>
+              <input id="abNB" type="number" min="1" value="1200" oninput="runAbTestCalculator()" class="lab-input" style="margin:0;" />
+            </div>
+            <div>
+              <label style="display:block; font-size:0.72rem; color:#94a3b8; font-weight:700; margin-bottom:4px;">Variant Conversions (c₂)</label>
+              <input id="abCB" type="number" min="0" value="72" oninput="runAbTestCalculator()" class="lab-input" style="margin:0;" />
+            </div>
+          </div>
+          <div class="stats-kpi-grid" style="grid-template-columns:repeat(auto-fit, minmax(120px, 1fr));">
+            <div class="stats-kpi"><small>Control Rate (p₁)</small><strong id="abRateA">4.00%</strong></div>
+            <div class="stats-kpi"><small>Variant Rate (p₂)</small><strong id="abRateB">6.00%</strong></div>
+            <div class="stats-kpi"><small>Relative Lift</small><strong id="abLift">+50.0%</strong></div>
+            <div class="stats-kpi"><small>Z-Statistic</small><strong id="abZScore">2.25</strong></div>
+            <div class="stats-kpi"><small>Two-Tailed p-Value</small><strong id="abPValue">0.0245</strong></div>
+          </div>
+          <div id="abVerdictBox" style="margin-top:0.85rem; padding:0.75rem 0.95rem; border-radius:8px; font-size:0.82rem; font-weight:700;"></div>
+        </div>
       </section>
 
       <!-- LESSON CONTENT CARD -->
@@ -328,16 +366,95 @@
       renderCurriculumSidebar();
       loadLesson(0, 0);
       runStatsCalculator();
+      runAbTestCalculator();
       initPresenceHeartbeat();
     });
+
+    function switchStatsLabTab(tab) {
+      const desc = document.getElementById('statsLabDescPane');
+      const ab = document.getElementById('statsLabAbPane');
+      const bDesc = document.getElementById('tabBtnDesc');
+      const bAb = document.getElementById('tabBtnAb');
+      if (!desc || !ab) return;
+      const isAb = tab === 'ab';
+      desc.style.display = isAb ? 'none' : 'block';
+      ab.style.display = isAb ? 'block' : 'none';
+      if (bDesc) {
+        bDesc.style.background = isAb ? '#1e293b' : '#7c3aed';
+        bDesc.style.color = isAb ? '#cbd5e1' : '#ffffff';
+        bDesc.style.borderColor = isAb ? '#475569' : '#a78bfa';
+      }
+      if (bAb) {
+        bAb.style.background = isAb ? '#7c3aed' : '#1e293b';
+        bAb.style.color = isAb ? '#ffffff' : '#cbd5e1';
+        bAb.style.borderColor = isAb ? '#a78bfa' : '#475569';
+      }
+      if (isAb) runAbTestCalculator();
+    }
 
     function loadDatasetPreset(type) {
       const inp = document.getElementById('statsDataInput');
       if (!inp) return;
       if (type === 'sales') inp.value = '120, 135, 140, 145, 150, 150, 165, 180, 195, 210, 225, 240';
       if (type === 'scores') inp.value = '58, 64, 68, 72, 74, 76, 78, 80, 82, 85, 88, 92, 95';
+      if (type === 'outliers') inp.value = '18, 22, 24, 25, 28, 30, 32, 35, 38, 42, 850';
       if (type === 'abtest') inp.value = '2.4, 2.8, 3.1, 3.3, 3.5, 3.5, 3.9, 4.1, 4.4, 4.8';
       runStatsCalculator();
+    }
+
+    // Exact linear-interpolated percentile (matches Excel QUARTILE.INC & NumPy default)
+    function percentile(sorted, p) {
+      if (!sorted.length) return 0;
+      const idx = (sorted.length - 1) * p;
+      const lo = Math.floor(idx);
+      const hi = Math.ceil(idx);
+      if (lo === hi) return sorted[lo];
+      return sorted[lo] + (sorted[hi] - sorted[lo]) * (idx - lo);
+    }
+
+    // Standard normal complementary error function (Abramowitz & Stegun 7.1.26)
+    function normalTwoTailedP(z) {
+      const x = Math.abs(z) / Math.SQRT2;
+      const t = 1 / (1 + 0.3275911 * x);
+      const poly = t * (0.254829592 + t * (-0.284496736 + t * (1.421413741 + t * (-1.453152027 + t * 1.061405429))));
+      const erfc = poly * Math.exp(-x * x);
+      return Math.min(1, Math.max(0, erfc));
+    }
+
+    function runAbTestCalculator() {
+      const nA = Math.max(1, Number(document.getElementById('abNA')?.value || 0));
+      const cA = Math.min(nA, Math.max(0, Number(document.getElementById('abCA')?.value || 0)));
+      const nB = Math.max(1, Number(document.getElementById('abNB')?.value || 0));
+      const cB = Math.min(nB, Math.max(0, Number(document.getElementById('abCB')?.value || 0)));
+
+      const pA = cA / nA;
+      const pB = cB / nB;
+      const pPool = (cA + cB) / (nA + nB);
+      const se = Math.sqrt(pPool * (1 - pPool) * (1 / nA + 1 / nB));
+      const z = se > 0 ? (pB - pA) / se : 0;
+      const pVal = normalTwoTailedP(z);
+      const lift = pA > 0 ? ((pB - pA) / pA) * 100 : 0;
+
+      const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+      setTxt('abRateA', (pA * 100).toFixed(2) + '%');
+      setTxt('abRateB', (pB * 100).toFixed(2) + '%');
+      setTxt('abLift', (lift >= 0 ? '+' : '') + lift.toFixed(1) + '%');
+      setTxt('abZScore', z.toFixed(2));
+      setTxt('abPValue', pVal < 0.0001 ? '< 0.0001' : pVal.toFixed(4));
+
+      const box = document.getElementById('abVerdictBox');
+      if (!box) return;
+      if (pVal < 0.05) {
+        box.style.background = 'rgba(16, 185, 129, 0.16)';
+        box.style.border = '1px solid rgba(52, 211, 153, 0.45)';
+        box.style.color = '#6ee7b7';
+        box.innerHTML = `<i class="fas fa-check-circle"></i> Statistically Significant (p = ${pVal < 0.0001 ? '< 0.0001' : pVal.toFixed(4)} &lt; α = 0.05) — Reject H₀. Variant ${pB >= pA ? 'outperforms' : 'underperforms'} Control with 95% confidence.`;
+      } else {
+        box.style.background = 'rgba(245, 158, 11, 0.14)';
+        box.style.border = '1px solid rgba(251, 191, 36, 0.4)';
+        box.style.color = '#fde68a';
+        box.innerHTML = `<i class="fas fa-info-circle"></i> Not Statistically Significant (p = ${pVal.toFixed(4)} ≥ α = 0.05) — Fail to reject H₀. Collect more observations before rolling out.`;
+      }
     }
 
     function runStatsCalculator() {
@@ -347,7 +464,7 @@
 
       const n = nums.length;
       const mean = nums.reduce((a, b) => a + b, 0) / n;
-      const median = n % 2 === 1 ? nums[(n - 1) / 2] : (nums[n / 2 - 1] + nums[n / 2]) / 2;
+      const median = percentile(nums, 0.5);
       const freq = {};
       nums.forEach(x => { freq[x] = (freq[x] || 0) + 1; });
       const maxF = Math.max(...Object.values(freq));
@@ -355,9 +472,12 @@
       const modeStr = maxF > 1 ? modes.slice(0, 2).join(', ') : 'None';
       const variance = n > 1 ? nums.reduce((acc, x) => acc + Math.pow(x - mean, 2), 0) / (n - 1) : 0;
       const std = Math.sqrt(variance);
-      const q1 = nums[Math.floor((n - 1) * 0.25)];
-      const q3 = nums[Math.floor((n - 1) * 0.75)];
+      const q1 = percentile(nums, 0.25);
+      const q3 = percentile(nums, 0.75);
       const iqr = q3 - q1;
+      const lowerFence = q1 - 1.5 * iqr;
+      const upperFence = q3 + 1.5 * iqr;
+      const outliers = nums.filter(x => x < lowerFence || x > upperFence);
 
       document.getElementById('kpiCount').textContent = n;
       document.getElementById('kpiMean').textContent = mean.toFixed(2);
@@ -365,6 +485,14 @@
       document.getElementById('kpiMode').textContent = modeStr;
       document.getElementById('kpiStd').textContent = std.toFixed(2);
       document.getElementById('kpiIqr').textContent = iqr.toFixed(2);
+
+      const outlierStrip = document.getElementById('statsOutlierStrip');
+      if (outlierStrip) {
+        const outBadge = outliers.length
+          ? `<span style="color:#fca5a5; font-weight:800;"><i class="fas fa-exclamation-triangle"></i> Outliers Flagged (${outliers.length}): ${outliers.join(', ')}</span>`
+          : `<span style="color:#6ee7b7; font-weight:700;"><i class="fas fa-check-circle"></i> No outliers outside 1.5×IQR fences</span>`;
+        outlierStrip.innerHTML = `<span><strong>Q1:</strong> ${q1.toFixed(2)} &nbsp;|&nbsp; <strong>Q3:</strong> ${q3.toFixed(2)} &nbsp;|&nbsp; <strong>Fences:</strong> [${lowerFence.toFixed(2)}, ${upperFence.toFixed(2)}]</span>${outBadge}`;
+      }
 
       // Histogram (5 bins)
       const hist = document.getElementById('statsHistogram');
@@ -580,6 +708,9 @@
       const done = completedLessons.includes(lesson.id);
       document.getElementById('btnCompleteLesson').innerHTML = done ? '<i class="fas fa-check-double"></i> Completed' : '<i class="fas fa-check"></i> Mark Complete';
       renderCurriculumSidebar();
+      const qData = (window.GreachStudioCore && window.GreachStudioCore.shuffleQuizOptions)
+        ? window.GreachStudioCore.shuffleQuizOptions(lesson.id, lesson.quiz)
+        : { options: lesson.quiz.options, correctIndex: lesson.quiz.correctIndex };
       document.getElementById('lessonContentCard').innerHTML = `
         <h3><i class="fas fa-lightbulb" style="color:#7c3aed;"></i> Core Statistical Concept</h3>
         <p>${lesson.concept}</p>
@@ -588,7 +719,7 @@
         <div class="quiz-box">
           <div style="font-weight:800; color:#5b21b6; margin-bottom:0.6rem;"><i class="fas fa-question-circle"></i> Quick Knowledge Check</div>
           <p style="font-weight:700; margin-bottom:0.75rem;">${lesson.quiz.q}</p>
-          <div>${lesson.quiz.options.map((opt, i) => `<div class="quiz-option" onclick="checkQuiz(${i}, ${lesson.quiz.correctIndex}, '${lesson.quiz.explanation.replace(/'/g, "\\'")}', this)"><i class="far fa-circle"></i><span>${opt}</span></div>`).join('')}</div>
+          <div>${qData.options.map((opt, i) => `<div class="quiz-option" data-lesson-id="${escapeStudioHtml(lesson.id)}" data-quiz-explain="${escapeStudioHtml(lesson.quiz.explanation)}" onclick="checkQuiz(${i}, ${qData.correctIndex}, this.getAttribute('data-quiz-explain'), this)"><i class="far fa-circle"></i><span>${opt}</span></div>`).join('')}</div>
           <div id="quizFeedbackBox" style="margin-top:0.6rem; font-size:0.86rem; font-weight:600; display:none;"></div>
         </div>
       `;
@@ -598,8 +729,18 @@
       el.parentElement.querySelectorAll('.quiz-option').forEach(o => o.classList.remove('correct', 'wrong'));
       const fb = document.getElementById('quizFeedbackBox');
       fb.style.display = 'block';
-      if (sel === cor) { el.classList.add('correct'); fb.style.color = '#065f46'; fb.innerHTML = '✅ Correct! ' + exp; }
-      else { el.classList.add('wrong'); fb.style.color = '#991b1b'; fb.innerHTML = '❌ Try again: ' + exp; }
+      if (sel === cor) {
+        el.classList.add('correct');
+        fb.style.color = '#065f46';
+        fb.innerHTML = '✅ Correct! ' + exp;
+        if (window.GreachStudioCore && window.GreachStudioCore.recordQuizPass) {
+          window.GreachStudioCore.recordQuizPass(el.getAttribute('data-lesson-id'));
+        }
+      } else {
+        el.classList.add('wrong');
+        fb.style.color = '#991b1b';
+        fb.innerHTML = '❌ Try again: ' + exp;
+      }
     }
 
     function toggleCompleteCurrentLesson() {

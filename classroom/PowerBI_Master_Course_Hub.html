@@ -898,7 +898,7 @@
               <i class="fas fa-calculator"></i>
               <span>DAX Formula Studio &amp; Measure Builder</span>
             </div>
-            <div style="display:flex; gap:0.5rem;">
+            <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
               <select id="daxSelectorDropdown" onchange="loadDaxFormula(this.value)" style="background:#334155; color:white; border:none; padding:0.4rem 0.6rem; border-radius:6px; font-size:0.78rem;">
                 <option value="m1">Measure 1: Total Revenue (SUMX)</option>
                 <option value="m2">Measure 2: Filter Context (CALCULATE)</option>
@@ -906,7 +906,10 @@
                 <option value="m4">Measure 4: Safe Division (DIVIDE)</option>
                 <option value="m5">Measure 5: Prior Year Sales (SAMEPERIODLASTYEAR)</option>
               </select>
-              <button onclick="copyCurrentDax()" style="background:var(--accent-pbi); color:#0f172a; border:none; padding:0.4rem 0.8rem; border-radius:6px; font-weight:700; font-size:0.78rem; cursor:pointer;">
+              <button type="button" onclick="evaluateCurrentDax()" style="background:#10b981; color:#ffffff; border:none; padding:0.4rem 0.8rem; border-radius:6px; font-weight:700; font-size:0.78rem; cursor:pointer;">
+                <i class="fas fa-play"></i> Evaluate DAX
+              </button>
+              <button type="button" onclick="copyCurrentDax()" style="background:var(--accent-pbi); color:#0f172a; border:none; padding:0.4rem 0.8rem; border-radius:6px; font-weight:700; font-size:0.78rem; cursor:pointer;">
                 <i class="fas fa-copy"></i> Copy DAX
               </button>
             </div>
@@ -917,6 +920,7 @@ SUMX (
     Fact_Orders,
     Fact_Orders[Quantity] * RELATED ( Dim_Course[Fee] )
 )</div>
+            <div id="daxEvalOutput" style="margin-top:0.75rem; padding:0.75rem 0.95rem; border-radius:8px; background:rgba(16,185,129,0.12); border:1px solid rgba(52,211,153,0.35); color:#a7f3d0; font-family:'JetBrains Mono',monospace; font-size:0.82rem; display:none;"></div>
           </div>
         </div>
 
@@ -1748,14 +1752,18 @@ SUMX (
           : '<i class="fas fa-check"></i> Mark Complete';
       }
 
+      const qData = (window.GreachStudioCore && window.GreachStudioCore.shuffleQuizOptions)
+        ? window.GreachStudioCore.shuffleQuizOptions(lesson.id, lesson.quiz)
+        : { options: lesson.quiz.options, correctIndex: lesson.quiz.correctIndex };
+
       const card = document.getElementById('lessonContentCard');
       card.innerHTML = `
         <h3><i class="fas fa-lightbulb" style="color:var(--accent-pbi);"></i> Core Concept</h3>
         <p>${lesson.concept}</p>
 
         <h3 style="margin-top:1.5rem;"><i class="fas fa-calculator" style="color:var(--accent-pbi);"></i> DAX / Architecture Pattern</h3>
-        <div style="background:#0f172a; border-radius:8px; padding:1.2rem; position:relative; margin:1.2rem 0;">
-          <button onclick="navigator.clipboard.writeText(\`${escapeForAttr(lesson.formula)}\`).then(()=>window.GreachToast && window.GreachToast('Copied to clipboard!', 'success'))" style="position:absolute; top:0.6rem; right:0.6rem; background:#334155; color:#cbd5e1; border:none; padding:0.35rem 0.7rem; border-radius:6px; font-size:0.75rem; cursor:pointer;">
+        <div style="background:#0f172a; border-radius:8px; padding:1.2rem 5.2rem 1.2rem 1.2rem; position:relative; margin:1.2rem 0;">
+          <button type="button" data-copy-formula="${escapeHtml(lesson.formula)}" onclick="window.GreachStudioCore && window.GreachStudioCore.copyFromAttr(this)" style="position:absolute; top:0.6rem; right:0.6rem; background:#334155; color:#cbd5e1; border:none; padding:0.35rem 0.7rem; border-radius:6px; font-size:0.75rem; cursor:pointer;">
             <i class="fas fa-copy"></i> Copy
           </button>
           <pre style="color:#fde047; font-family:'JetBrains Mono',monospace; font-size:0.9rem; line-height:1.6; overflow-x:auto;"><code>${escapeHtml(lesson.formula)}</code></pre>
@@ -1769,8 +1777,8 @@ SUMX (
             ${lesson.quiz.q}
           </p>
           <div>
-            ${lesson.quiz.options.map((opt, i) => `
-              <div class="quiz-option" onclick="checkQuizAnswer(${i}, ${lesson.quiz.correctIndex}, \`${escapeForAttr(lesson.quiz.explanation)}\`, this)">
+            ${qData.options.map((opt, i) => `
+              <div class="quiz-option" data-quiz-explain="${escapeHtml(lesson.quiz.explanation)}" data-lesson-id="${escapeHtml(lesson.id)}" onclick="checkQuizAnswer(${i}, ${qData.correctIndex}, this.getAttribute('data-quiz-explain'), this)">
                 <i class="far fa-circle"></i>
                 <span>${opt}</span>
               </div>
@@ -1822,6 +1830,9 @@ SUMX (
         feedback.style.display = 'block';
         feedback.style.color = '#15803d';
         feedback.innerHTML = `<strong><i class="fas fa-check-circle"></i> Correct!</strong> ${explanation}`;
+        if (window.GreachStudioCore && window.GreachStudioCore.recordQuizPass) {
+          window.GreachStudioCore.recordQuizPass(el.getAttribute('data-lesson-id'));
+        }
       } else {
         el.classList.add('wrong');
         feedback.style.display = 'block';
@@ -1864,7 +1875,60 @@ CALCULATE (
     function loadDaxFormula(key) {
       if (DAX_PRESETS[key]) {
         document.getElementById('daxCodeBox').textContent = DAX_PRESETS[key];
+        evaluateCurrentDax();
       }
+    }
+
+    function evaluateCurrentDax() {
+      const key = document.getElementById('daxSelectorDropdown')?.value || 'm1';
+      const out = document.getElementById('daxEvalOutput');
+      if (!out) return;
+      const filtered = RAW_DATA.filter(r => {
+        if (filterYear !== 'All' && r.year !== filterYear) return false;
+        if (filterRegion !== 'All' && r.region !== filterRegion) return false;
+        if (filterSegment !== 'All' && r.segment !== filterSegment) return false;
+        return true;
+      });
+      const sumRev = rows => rows.reduce((a, r) => a + r.revenue, 0);
+      const sumStu = rows => rows.reduce((a, r) => a + r.students, 0);
+      const ctxLabel = `Slicers: Year=${filterYear}, Region=${filterRegion}, Segment=${filterSegment}`;
+      let title = '', value = '', note = '';
+
+      if (key === 'm1') {
+        const rev = sumRev(filtered);
+        title = '[Total Revenue]';
+        value = '₦' + rev.toLocaleString();
+        note = `SUMX iterated ${filtered.length} matching fact row(s) (${sumStu(filtered)} total enrollments).`;
+      } else if (key === 'm2') {
+        // CALCULATE overrides Region & Segment filters to Lagos + Executive while honoring Year slicer
+        const calcRows = RAW_DATA.filter(r => (filterYear === 'All' || r.year === filterYear) && r.region === 'Lagos' && r.segment === 'Executive');
+        title = '[Lagos Executive Revenue]';
+        value = '₦' + sumRev(calcRows).toLocaleString();
+        note = `CALCULATE overrode Region="Lagos" & Track="Executive" (matched ${calcRows.length} row(s)).`;
+      } else if (key === 'm3') {
+        const yr = filterYear === 'All' ? '2026' : filterYear;
+        const ytdRows = RAW_DATA.filter(r => r.year === yr && (filterRegion === 'All' || r.region === filterRegion) && (filterSegment === 'All' || r.segment === filterSegment));
+        title = `[Revenue YTD (${yr})]`;
+        value = '₦' + sumRev(ytdRows).toLocaleString();
+        note = `TOTALYTD accumulated ${ytdRows.length} row(s) for calendar year ${yr}.`;
+      } else if (key === 'm4') {
+        const rev = sumRev(filtered);
+        const grossProfit = Math.round(rev * 0.68);
+        const margin = rev > 0 ? ((grossProfit / rev) * 100).toFixed(1) + '%' : '0.0% (safe fallback)';
+        title = '[Profit Margin %]';
+        value = margin;
+        note = `DIVIDE(₦${grossProfit.toLocaleString()}, ₦${rev.toLocaleString()}, 0) avoids #DIV/0! errors.`;
+      } else if (key === 'm5') {
+        const cur2026 = sumRev(RAW_DATA.filter(r => r.year === '2026' && (filterRegion === 'All' || r.region === filterRegion) && (filterSegment === 'All' || r.segment === filterSegment)));
+        const py2025 = sumRev(RAW_DATA.filter(r => r.year === '2025' && (filterRegion === 'All' || r.region === filterRegion) && (filterSegment === 'All' || r.segment === filterSegment)));
+        const yoy = py2025 > 0 ? (((cur2026 - py2025) / py2025) * 100).toFixed(1) + '%' : 'N/A';
+        title = '[Revenue Prior Year (2025)]';
+        value = '₦' + py2025.toLocaleString();
+        note = `vs 2026 (₦${cur2026.toLocaleString()}) → YoY Growth: ${yoy}.`;
+      }
+
+      out.style.display = 'block';
+      out.innerHTML = `<strong>▶ ${title} = ${value}</strong><div style="color:#cbd5e1; font-size:0.76rem; margin-top:4px;">${note} <span style="color:#94a3b8;">(${ctxLabel})</span></div>`;
     }
 
     function copyCurrentDax() {

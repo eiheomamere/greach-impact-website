@@ -14,6 +14,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <script src="../js/greach-db.js"></script>
   <script src="../js/greach-sync.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/alasql@4.4.0/dist/alasql.min.js"></script>
 
   <style>
     :root {
@@ -814,7 +815,7 @@ LIMIT 10;</textarea>
           <div class="results-container" id="resultsContainer">
             <div class="results-header-info">
               <span id="resultsCount">Results: Click "Run Query" or press Ctrl+Enter</span>
-              <span id="resultsTime">Engine: SQLite In-Memory Mock Relational</span>
+              <span id="resultsTime">Engine: Live In-Browser SQL (AlaSQL)</span>
             </div>
             <div id="resultsTableWrapper">
               <table class="sql-results-table">
@@ -1647,16 +1648,19 @@ LIMIT 10;</textarea>
 
       // Render Lesson Narrative
       const card = document.getElementById('lessonContentCard');
+      const qData = (window.GreachStudioCore && window.GreachStudioCore.shuffleQuizOptions)
+        ? window.GreachStudioCore.shuffleQuizOptions(lesson.id, lesson.quiz)
+        : { options: lesson.quiz.options, correctIndex: lesson.quiz.correctIndex };
       card.innerHTML = `
         <h3><i class="fas fa-lightbulb" style="color:var(--accent-sql);"></i> Core Concept</h3>
         <p>${lesson.concept}</p>
 
         <h3 style="margin-top:1.5rem;"><i class="fas fa-code" style="color:var(--accent-sql);"></i> SQL Syntax Pattern</h3>
         <div class="code-sample-box">
-          <button class="btn-load-studio" onclick="loadSnippetToEditor(\`${escapeForAttr(lesson.sampleSql)}\`)">
+          <button type="button" class="btn-load-studio" data-sql="${escapeHtml(lesson.sampleSql)}" onclick="loadSnippetToEditor(this.getAttribute('data-sql'))">
             <i class="fas fa-play"></i> Try in Studio
           </button>
-          <button class="btn-copy-code" onclick="copySnippet(\`${escapeForAttr(lesson.syntax)}\`)">
+          <button type="button" class="btn-copy-code" data-copy-formula="${escapeHtml(lesson.syntax)}" onclick="window.GreachStudioCore ? window.GreachStudioCore.copyFromAttr(this) : copySnippet(this.getAttribute('data-copy-formula'))">
             <i class="fas fa-copy"></i> Copy
           </button>
           <pre><code>${escapeHtml(lesson.syntax)}</code></pre>
@@ -1670,8 +1674,8 @@ LIMIT 10;</textarea>
             ${lesson.quiz.q}
           </p>
           <div id="quizOptionsContainer">
-            ${lesson.quiz.options.map((opt, i) => `
-              <div class="quiz-option" onclick="checkQuizAnswer(${i}, ${lesson.quiz.correctIndex}, \`${escapeForAttr(lesson.quiz.explanation)}\`, this)">
+            ${qData.options.map((opt, i) => `
+              <div class="quiz-option" data-lesson-id="${escapeHtml(lesson.id)}" data-quiz-explain="${escapeHtml(lesson.quiz.explanation)}" onclick="checkQuizAnswer(${i}, ${qData.correctIndex}, this.getAttribute('data-quiz-explain'), this)">
                 <i class="far fa-circle"></i>
                 <span>${opt}</span>
               </div>
@@ -1718,7 +1722,26 @@ LIMIT 10;</textarea>
       }
     }
 
-    // 6. Interactive In-Browser SQL Engine
+    // 6. Real Interactive In-Browser SQL Engine (AlaSQL + offline fallback)
+    function ensureAlaSqlDatabase() {
+      if (typeof window.alasql !== 'function') return false;
+      if (!window.__greachAlaReady) {
+        window.alasql('CREATE TABLE IF NOT EXISTS students');
+        window.alasql('CREATE TABLE IF NOT EXISTS courses');
+        window.alasql('CREATE TABLE IF NOT EXISTS orders');
+        window.__greachAlaReady = true;
+      }
+      window.alasql.tables.students.data = DB.students.map(r => Object.assign({}, r));
+      window.alasql.tables.courses.data = DB.courses.map(r => Object.assign({}, r));
+      window.alasql.tables.orders.data = DB.orders.map(r => Object.assign({}, r));
+      return true;
+    }
+
+    function normalizeSqlLiterals(rawSql) {
+      // Convert double-quoted string literals like status = "Completed" to standard SQL single quotes
+      return rawSql.replace(/"([^"\\]*)"/g, "'$1'");
+    }
+
     function executeCurrentQuery() {
       const sql = document.getElementById('sqlEditor').value.trim();
       const countEl = document.getElementById('resultsCount');
@@ -1732,94 +1755,69 @@ LIMIT 10;</textarea>
       }
 
       try {
-        const cleanSql = sql.toLowerCase().replace(/;/g, '');
         let rows = [];
+        let engineLabel = 'Real In-Browser SQL (AlaSQL)';
 
-        // Simple mock relational parser
-        if (cleanSql.includes('from students') && cleanSql.includes('from courses') || cleanSql.includes('join')) {
-          // Join students and orders
-          rows = DB.orders.map(o => {
-            const stu = DB.students.find(s => s.id === o.student_id) || {};
-            const crs = DB.courses.find(c => c.course_id === o.course_id) || {};
-            return {
-              order_id: o.order_id,
-              student_name: stu.name || 'Unknown',
-              course_name: crs.name || o.course_id,
-              amount: '₦' + Number(o.amount).toLocaleString(),
-              status: o.status,
-              date: o.date
-            };
-          });
-        } else if (cleanSql.includes('from courses')) {
-          rows = DB.courses.map(c => ({
-            course_id: c.course_id,
-            course_name: c.name,
-            fee: '₦' + Number(c.fee).toLocaleString(),
-            instructor: c.instructor
-          }));
-        } else if (cleanSql.includes('from orders')) {
-          rows = DB.orders.map(o => ({
-            order_id: o.order_id,
-            student_id: o.student_id,
-            course_id: o.course_id,
-            amount: '₦' + Number(o.amount).toLocaleString(),
-            status: o.status,
-            date: o.date
-          }));
+        if (ensureAlaSqlDatabase()) {
+          const normalized = normalizeSqlLiterals(sql);
+          const result = window.alasql(normalized);
+          if (Array.isArray(result)) {
+            rows = result;
+          } else if (typeof result === 'number') {
+            rows = [{ result: `${result} row(s) affected` }];
+          } else if (result && typeof result === 'object') {
+            rows = [result];
+          }
         } else {
-          // Default to students
-          rows = DB.students.map(s => ({
-            id: s.id,
-            name: s.name,
-            email: s.email,
-            course: s.course,
-            cohort: s.cohort,
-            paid: s.paid ? 'TRUE' : 'FALSE'
-          }));
-        }
-
-        // Apply simple WHERE filter simulation
-        if (cleanSql.includes('where')) {
-          if (cleanSql.includes('paid')) {
-            rows = rows.filter(r => r.paid === 'TRUE' || (r.status && r.status === 'Completed'));
-          } else if (cleanSql.includes('excel')) {
-            rows = rows.filter(r => String(r.course || r.course_name).toLowerCase().includes('excel'));
-          } else if (cleanSql.includes('sql')) {
-            rows = rows.filter(r => String(r.course || r.course_name).toLowerCase().includes('sql'));
+          // Offline fallback only if CDN did not load
+          engineLabel = 'Offline Fallback Parser';
+          const cleanSql = sql.toLowerCase().replace(/;/g, '');
+          if (cleanSql.includes('join')) {
+            rows = DB.orders.map(o => {
+              const stu = DB.students.find(s => s.id === o.student_id) || {};
+              const crs = DB.courses.find(c => c.course_id === o.course_id) || {};
+              return { order_id: o.order_id, student_name: stu.name || 'Unknown', course_name: crs.name || o.course_id, amount: o.amount, status: o.status, date: o.date };
+            });
+          } else if (cleanSql.includes('from courses')) {
+            rows = DB.courses.slice();
+          } else if (cleanSql.includes('from orders')) {
+            rows = DB.orders.slice();
+          } else {
+            rows = DB.students.slice();
           }
         }
 
-        // Apply LIMIT simulation
-        if (cleanSql.includes('limit 5')) {
-          rows = rows.slice(0, 5);
-        } else if (cleanSql.includes('limit 10')) {
-          rows = rows.slice(0, 10);
-        }
-
-        const duration = Math.round(performance.now() - start);
+        const duration = Math.max(1, Math.round(performance.now() - start));
         countEl.textContent = `Returned ${rows.length} record(s)`;
-        timeEl.textContent = `Executed in ${duration}ms • In-Memory Mock Database`;
+        timeEl.textContent = `Executed in ${duration}ms • ${engineLabel}`;
 
-        if (rows.length === 0) {
-          wrapper.innerHTML = '<div style="padding:1rem; color:#94a3b8; font-family:monospace;">Query returned 0 rows.</div>';
+        if (!rows || rows.length === 0) {
+          wrapper.innerHTML = '<div style="padding:1rem; color:#94a3b8; font-family:monospace;">Query executed successfully — returned 0 rows.</div>';
           return;
         }
 
         const headers = Object.keys(rows[0]);
         let html = '<table class="sql-results-table"><thead><tr>';
-        headers.forEach(h => html += `<th>${h}</th>`);
+        headers.forEach(h => html += `<th>${escapeHtml(h)}</th>`);
         html += '</tr></thead><tbody>';
 
         rows.forEach(r => {
           html += '<tr>';
-          headers.forEach(h => html += `<td>${escapeHtml(String(r[h]))}</td>`);
+          headers.forEach(h => {
+            const val = r[h];
+            const display = (val === null || val === undefined) ? '<span style="color:#64748b;font-style:italic;">NULL</span>' : escapeHtml(String(val));
+            html += `<td>${display}</td>`;
+          });
           html += '</tr>';
         });
         html += '</tbody></table>';
 
         wrapper.innerHTML = html;
       } catch (err) {
-        wrapper.innerHTML = `<div style="padding:1rem; color:#f87171; font-family:monospace;"><strong>SQL Error:</strong> ${escapeHtml(err.message)}</div>`;
+        const duration = Math.max(1, Math.round(performance.now() - start));
+        countEl.textContent = 'Query Error';
+        timeEl.textContent = `Failed in ${duration}ms • SQL Syntax / Runtime Check`;
+        wrapper.innerHTML = `<div style="padding:1rem; color:#fca5a5; background:rgba(127,29,29,0.28); border-radius:6px; font-family:'JetBrains Mono',monospace; font-size:0.82rem; line-height:1.5;"><strong>SQL Error:</strong> ${escapeHtml(err.message)}</div>`;
       }
     }
 
@@ -1849,8 +1847,8 @@ LIMIT 10;</textarea>
     function loadSelectedSampleQuery(key) {
       const queries = {
         q1: 'SELECT course, COUNT(*) AS student_count FROM students GROUP BY course ORDER BY student_count DESC;',
-        q2: 'SELECT student_id, SUM(amount) AS total_paid FROM orders WHERE status = "Completed" GROUP BY student_id ORDER BY total_paid DESC LIMIT 5;',
-        q3: 'SELECT * FROM orders WHERE status = "Completed" ORDER BY amount DESC;',
+        q2: "SELECT student_id, SUM(amount) AS total_paid FROM orders WHERE status = 'Completed' GROUP BY student_id ORDER BY total_paid DESC LIMIT 5;",
+        q3: "SELECT * FROM orders WHERE status = 'Completed' ORDER BY amount DESC;",
         q4: 'SELECT o.order_id, s.name, o.amount, o.status FROM orders o JOIN students s ON o.student_id = s.id;',
         q5: 'SELECT date, SUM(amount) AS daily_revenue FROM orders GROUP BY date ORDER BY date ASC;'
       };
@@ -1909,6 +1907,9 @@ LIMIT 10;</textarea>
         feedback.style.display = 'block';
         feedback.style.color = '#15803d';
         feedback.innerHTML = `<strong><i class="fas fa-check-circle"></i> Correct!</strong> ${explanation}`;
+        if (window.GreachStudioCore && window.GreachStudioCore.recordQuizPass) {
+          window.GreachStudioCore.recordQuizPass(el.getAttribute('data-lesson-id'));
+        }
       } else {
         el.classList.add('wrong');
         feedback.style.display = 'block';
