@@ -2058,7 +2058,7 @@
           hubUrl: 'Excel_Dashboard_Hub.html',
           icon: 'fa-tachometer-alt',
           color: '#4f46e5',
-          slidesCount: '30 Studio Slides',
+          slidesCount: '16 Studio Lessons',
           defaultStartOffsetMins: 48
         },
         {
@@ -2070,7 +2070,7 @@
           hubUrl: 'SQL_Master_Course_Hub.html',
           icon: 'fa-database',
           color: '#ea580c',
-          slidesCount: '30 SQL Lab Slides',
+          slidesCount: '24 SQL Lab Lessons',
           defaultStartOffsetMins: 35
         },
         {
@@ -2082,7 +2082,7 @@
           hubUrl: 'PowerBI_Master_Course_Hub.html',
           icon: 'fa-chart-pie',
           color: '#d97706',
-          slidesCount: '30 BI Studio Slides',
+          slidesCount: '24 BI Studio Lessons',
           defaultStartOffsetMins: 27
         },
         {
@@ -2118,7 +2118,7 @@
           hubUrl: 'Excel_Master_Course_Hub.html?track=all',
           icon: 'fa-layer-group',
           color: '#0A0A5E',
-          slidesCount: '202 All-Access Slides',
+          slidesCount: '176 All-Access Lessons',
           defaultStartOffsetMins: 110
         }
       ];
@@ -2175,41 +2175,53 @@
 
       switch(norm) {
         case 'excel_beginners':
-          scheduledDays = [0, 6]; // Sat, Sun
-          startMin = 10 * 60; // 10:00 AM
-          endMin = 12 * 60 + 30; // 12:30 PM
-          scheduleText = 'Saturdays & Sundays, 10:00 AM – 12:30 PM WAT';
+          scheduledDays = [5, 6]; // Fri, Sat
+          startMin = 19 * 60; // 07:00 PM
+          endMin = 20 * 60; // 08:00 PM
+          scheduleText = 'Fridays & Saturdays, 07:00 PM – 08:00 PM WAT';
           break;
         case 'excel_advanced':
-          scheduledDays = [0, 6]; // Sat, Sun
-          startMin = 14 * 60; // 02:00 PM
-          endMin = 16 * 60 + 30; // 04:30 PM
-          scheduleText = 'Saturdays & Sundays, 02:00 PM – 04:30 PM WAT';
+          scheduledDays = [5, 6]; // Fri, Sat
+          startMin = 21 * 60; // 09:00 PM
+          endMin = 22 * 60; // 10:00 PM
+          scheduleText = 'Fridays & Saturdays, 09:00 PM – 10:00 PM WAT';
           break;
         case 'excel_dashboard':
-          scheduledDays = [6]; // Saturday
-          startMin = 11 * 60; // 11:00 AM
-          endMin = 14 * 60; // 02:00 PM
-          scheduleText = 'Saturdays, 11:00 AM – 02:00 PM WAT';
+          scheduledDays = [2]; // Tuesday
+          startMin = 20 * 60; // 08:00 PM
+          endMin = 20 * 60 + 30; // 08:30 PM
+          scheduleText = 'Tuesdays, 08:00 PM – 08:30 PM WAT';
           break;
         case 'sql_beginners':
           scheduledDays = [1, 3]; // Mon, Wed
-          startMin = 19 * 60; // 07:00 PM
+          startMin = 20 * 60; // 08:00 PM
           endMin = 21 * 60; // 09:00 PM
-          scheduleText = 'Mondays & Wednesdays, 07:00 PM – 09:00 PM WAT';
+          scheduleText = 'Mondays & Wednesdays, 08:00 PM – 09:00 PM WAT';
           break;
         case 'power_bi':
-          scheduledDays = [2, 4]; // Tue, Thu
+          scheduledDays = [4]; // Thursday
+          startMin = 18 * 60; // 06:00 PM
+          endMin = 19 * 60 + 40; // 07:40 PM
+          scheduleText = 'Thursdays, 06:00 PM – 07:40 PM WAT';
+          break;
+        case 'statistics':
+          scheduledDays = [4, 5]; // Thu, Fri
           startMin = 19 * 60; // 07:00 PM
           endMin = 21 * 60; // 09:00 PM
-          scheduleText = 'Tuesdays & Thursdays, 07:00 PM – 09:00 PM WAT';
+          scheduleText = 'Thursdays & Fridays, 07:00 PM – 09:00 PM WAT';
+          break;
+        case 'python':
+          scheduledDays = [0, 6]; // Sat, Sun
+          startMin = 17 * 60; // 05:00 PM
+          endMin = 19 * 60; // 07:00 PM
+          scheduleText = 'Saturdays & Sundays, 05:00 PM – 07:00 PM WAT';
           break;
         case 'complete_package':
         default:
-          scheduledDays = [0, 6]; // Sat, Sun
-          startMin = 10 * 60;
-          endMin = 16 * 60 + 30;
-          scheduleText = 'Saturdays & Sundays, 10:00 AM – 04:30 PM WAT';
+          scheduledDays = [5, 6]; // Fri, Sat
+          startMin = 19 * 60; // 07:00 PM
+          endMin = 21 * 60; // 09:00 PM
+          scheduleText = 'Fridays & Saturdays, 07:00 PM – 09:00 PM WAT (3 Months)';
           break;
       }
 
@@ -2292,7 +2304,10 @@
     isClassroomOpen: function(courseKey) {
       const norm = this.normalizeCourseKey(courseKey);
       const st = this.getClassroomState(norm);
-      return st ? !!st.isLive : false;
+      // Enrolled students always keep 24/7 access to self-paced lessons, labs, notes, and replays
+      // unless a Super Admin explicitly locks the classroom via Stop Class (mode === 'force_off').
+      if (!st) return true;
+      return st.mode !== 'force_off';
     },
 
     setClassroomState: async function(courseKey, isLiveOrMode) {
