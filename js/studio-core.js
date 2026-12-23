@@ -385,6 +385,19 @@
       '.gi-notes-btn.export { background: #0E9AA7; color: #ffffff; }',
       '.gi-sync-badge { font-size: 0.7rem; font-weight: 700; color: #0f766e; display: inline-flex; align-items: center; gap: 4px; }',
       '.gi-kbd-hint { font-size: 0.68rem; color: #64748b; }',
+      /* Unified Cloud Live Class Room Styles */
+      '.gi-live-now-pill { display: inline-flex; align-items: center; gap: 6px; padding: 0.42rem 0.9rem; border-radius: 999px; background: linear-gradient(135deg, #dc2626, #991b1b); color: #ffffff !important; border: 1.5px solid #fca5a5; font-weight: 800; font-size: 0.78rem; cursor: pointer; white-space: nowrap; box-shadow: 0 4px 14px rgba(220,38,38,0.38); animation: giLivePulse 2s infinite; }',
+      '@keyframes giLivePulse { 0%,100% { box-shadow: 0 0 0 0 rgba(239,68,68,0.45); } 50% { box-shadow: 0 0 0 8px rgba(239,68,68,0); } }',
+      '.gi-live-overlay { position: fixed; inset: 0; background: rgba(5,8,33,0.82); backdrop-filter: blur(6px); z-index: 9750; display: none; align-items: center; justify-content: center; padding: 16px; }',
+      '.gi-live-overlay.open { display: flex; }',
+      '.gi-live-modal { width: min(860px, 100%); max-height: 92vh; overflow-y: auto; background: #ffffff; color: #0f172a; border-radius: 20px; border: 1.5px solid #cbd5e1; box-shadow: 0 28px 70px rgba(0,0,0,0.45); }',
+      'html[data-theme="dark"] .gi-live-modal { background: #131c2e; color: #f1f5f9; border-color: #334155; }',
+      '.gi-live-head { background: linear-gradient(135deg, #0A0A5E, #162454); color: #ffffff; padding: 18px 22px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }',
+      '.gi-live-body { padding: 20px 22px 24px; }',
+      '.gi-live-iframe-box { position: relative; width: 100%; padding-top: 56.25%; border-radius: 14px; overflow: hidden; background: #050821; border: 1.5px solid #334155; margin-bottom: 16px; }',
+      '.gi-live-iframe-box iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }',
+      '.gi-live-meeting-card { background: linear-gradient(135deg, #0b1a2d, #1e3a5f); color: #ffffff; border-radius: 14px; padding: 22px; margin-bottom: 16px; border: 1.5px solid #38bdf8; }',
+      '.gi-live-tools-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; padding-top: 14px; border-top: 1px solid rgba(148,163,184,0.28); }',
 
       /* Responsive Mobile Curriculum Drawer (< 960px) for all 5 standard studios */
       '@media (max-width: 960px) {',
@@ -1024,11 +1037,214 @@
     }, 2500);
   }
 
+  // =========================================================================
+  // 11. UNIFIED CLOUD-SYNCED LIVE CLASS ROOM ENGINE (ALL 6 STUDIOS)
+  // Supports YouTube Live / Vimeo / Loom embeds AND Zoom / Google Meet / Teams smart launch cards
+  // =========================================================================
+  let currentLiveBroadcast = null;
+
+  function parseLiveEmbedInfo(rawUrl) {
+    const url = String(rawUrl || '').trim();
+    if (!url || !/^https?:\/\//i.test(url)) return { mode: 'none', url: '' };
+    const lower = url.toLowerCase();
+    // YouTube watch / live / youtu.be / embed
+    let ytId = '';
+    const mWatch = url.match(/[?&]v=([a-zA-Z0-9_-]{6,})/);
+    const mShort = url.match(/youtu\.be\/([a-zA-Z0-9_-]{6,})/);
+    const mLive = url.match(/youtube\.com\/live\/([a-zA-Z0-9_-]{6,})/);
+    const mEmbed = url.match(/youtube\.com\/embed\/([a-zA-Z0-9_-]{6,})/);
+    if (mWatch) ytId = mWatch[1];
+    else if (mShort) ytId = mShort[1];
+    else if (mLive) ytId = mLive[1];
+    else if (mEmbed) ytId = mEmbed[1];
+    if (ytId) {
+      return { mode: 'embed', platform: 'YouTube Live', embedUrl: 'https://www.youtube.com/embed/' + encodeURIComponent(ytId) + '?rel=0', url: url };
+    }
+    if (lower.includes('vimeo.com/')) {
+      const vm = url.match(/vimeo\.com\/(?:video\/)?(\d+)/);
+      if (vm) return { mode: 'embed', platform: 'Vimeo Live', embedUrl: 'https://player.vimeo.com/video/' + vm[1], url: url };
+    }
+    if (lower.includes('loom.com/share/')) {
+      return { mode: 'embed', platform: 'Loom Replay', embedUrl: url.replace('/share/', '/embed/'), url: url };
+    }
+    if (lower.includes('zoom.us')) return { mode: 'external', platform: 'Zoom Live Class', url: url };
+    if (lower.includes('meet.google.com')) return { mode: 'external', platform: 'Google Meet Live Class', url: url };
+    if (lower.includes('teams.microsoft.com') || lower.includes('teams.live.com')) return { mode: 'external', platform: 'Microsoft Teams Live Class', url: url };
+    return { mode: 'external', platform: 'Live Class Room', url: url };
+  }
+
+  function renderLiveRoomModalContent() {
+    const body = document.getElementById('giLiveRoomBody');
+    const statusPill = document.getElementById('giLiveModalStatus');
+    if (!body) return;
+
+    const b = currentLiveBroadcast || {};
+    const isLive = Boolean(b.isLive && b.url);
+    const activeUrl = isLive ? b.url : (b.replayUrl || '');
+    const parsed = parseLiveEmbedInfo(activeUrl);
+    const lessonName = getActiveLessonLabel();
+    const waQuestion = encodeURIComponent('Hello Instructor! I have a question during ' + STUDIO.courseTitle + ' (' + lessonName + '): ');
+
+    if (statusPill) {
+      statusPill.textContent = isLive ? '● LIVE NOW' : (activeUrl ? 'REPLAY AVAILABLE' : 'OFFLINE');
+      statusPill.style.background = isLive ? '#dc2626' : (activeUrl ? '#0E9AA7' : '#475569');
+    }
+
+    let mainHtml = '';
+    if (parsed.mode === 'embed') {
+      mainHtml =
+        '<div style="margin-bottom:10px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">' +
+          '<div><strong style="font-size:1.05rem;">' + (b.title || STUDIO.courseTitle + ' — Live Session') + '</strong>' +
+          '<div style="font-size:0.78rem; opacity:0.75;">' + parsed.platform + (isLive ? ' · Instructor Broadcasting Live' : ' · Recorded Session Replay') + '</div></div>' +
+          '<a href="' + parsed.url + '" target="_blank" rel="noopener noreferrer" style="font-size:0.78rem; font-weight:700; color:#0E9AA7; text-decoration:none;">Open in New Tab &nearr;</a>' +
+        '</div>' +
+        '<div class="gi-live-iframe-box"><iframe src="' + parsed.embedUrl + '" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen title="Greach Impact Live Class Stream"></iframe></div>';
+    } else if (parsed.mode === 'external') {
+      mainHtml =
+        '<div class="gi-live-meeting-card">' +
+          '<div style="display:inline-block; background:' + (isLive ? '#dc2626' : '#0E9AA7') + '; color:#fff; padding:4px 12px; border-radius:999px; font-size:0.72rem; font-weight:800; margin-bottom:10px;">' +
+            (isLive ? '● INSTRUCTOR IS LIVE NOW' : 'LATEST CLASS LINK') + ' · ' + parsed.platform +
+          '</div>' +
+          '<h3 style="margin:0 0 8px; font-size:1.3rem;">' + (b.title || STUDIO.courseTitle + ' — Interactive Live Session') + '</h3>' +
+          '<p style="margin:0 0 16px; font-size:0.88rem; color:#cbd5e1; line-height:1.55;">' + parsed.platform + ' opens directly in its native app or secure browser tab for crystal-clear audio, screen sharing, and Q&amp;A. Keep this studio open beside it (<strong>Win + &larr; / &rarr;</strong>) to follow along in the lab.</p>' +
+          (b.passcode ? '<div style="background:rgba(255,255,255,0.1); border-radius:10px; padding:10px 14px; margin-bottom:14px; display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; font-size:0.84rem;"><span><strong>Passcode / Meeting ID:</strong> <code style="color:#fde68a; font-weight:800;">' + b.passcode.replace(/</g, '&lt;') + '</code></span><button type="button" id="giCopyLivePass" style="background:#0E9AA7; color:#fff; border:none; border-radius:6px; padding:5px 11px; font-size:0.76rem; font-weight:700; cursor:pointer;"><i class="fas fa-copy"></i> Copy</button></div>' : '') +
+          '<a href="' + parsed.url + '" target="_blank" rel="noopener noreferrer" style="display:inline-flex; align-items:center; gap:8px; background:#22c55e; color:#052e16; padding:12px 24px; border-radius:999px; font-weight:800; font-size:0.96rem; text-decoration:none; box-shadow:0 6px 18px rgba(34,197,94,0.35);"><i class="fas fa-video"></i> Join ' + parsed.platform + ' &rarr;</a>' +
+        '</div>';
+    } else {
+      mainHtml =
+        '<div style="background:rgba(14,154,167,0.08); border:1.5px dashed rgba(14,154,167,0.4); border-radius:14px; padding:24px; text-align:center; margin-bottom:16px;">' +
+          '<i class="fas fa-satellite-dish" style="font-size:2rem; color:#0E9AA7; margin-bottom:8px;"></i>' +
+          '<h3 style="margin:0 0 6px; font-size:1.15rem;">No Live Broadcast Active Right Now</h3>' +
+          '<p style="margin:0 auto; max-width:520px; font-size:0.86rem; opacity:0.82; line-height:1.6;">When your instructor starts the scheduled live class for <strong>' + STUDIO.courseTitle + '</strong>, the live video stream or Zoom/Google Meet join card will appear here automatically.</p>' +
+        '</div>';
+    }
+
+    body.innerHTML =
+      mainHtml +
+      '<div class="gi-live-tools-row">' +
+        '<div style="display:flex; flex-wrap:wrap; gap:8px;">' +
+          '<a href="https://wa.me/2349072250869?text=' + waQuestion + '" target="_blank" rel="noopener noreferrer" style="background:#16a34a; color:#fff; padding:8px 14px; border-radius:999px; font-size:0.8rem; font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:6px;"><i class="fab fa-whatsapp"></i> Ask Instructor Live Question</a>' +
+          '<button type="button" id="giOpenLocalRecorder" style="background:#0A0A5E; color:#fff; border:none; padding:8px 14px; border-radius:999px; font-size:0.8rem; font-weight:700; cursor:pointer; display:inline-flex; align-items:center; gap:6px;"><i class="fas fa-record-vinyl" style="color:#f87171;"></i> Screen Recorder</button>' +
+        '</div>' +
+        '<button type="button" id="giRefreshLiveNow" style="background:transparent; border:1.5px solid #cbd5e1; color:inherit; padding:7px 12px; border-radius:999px; font-size:0.76rem; font-weight:700; cursor:pointer;"><i class="fas fa-sync-alt"></i> Check Live Status</button>' +
+      '</div>';
+
+    const copyBtn = document.getElementById('giCopyLivePass');
+    if (copyBtn && b.passcode) {
+      copyBtn.addEventListener('click', function () {
+        navigator.clipboard.writeText(b.passcode).then(function () {
+          toast('Copied meeting passcode/ID!', 'success');
+        }).catch(function () {});
+      });
+    }
+    const recBtn = document.getElementById('giOpenLocalRecorder');
+    if (recBtn) {
+      recBtn.addEventListener('click', function () {
+        closeLiveRoomModal();
+        const legacyModal = document.getElementById('liveStudioModal');
+        if (legacyModal) legacyModal.classList.add('active');
+        else if (typeof window.triggerStudioRecord === 'function') window.triggerStudioRecord();
+      });
+    }
+    const refBtn = document.getElementById('giRefreshLiveNow');
+    if (refBtn) {
+      refBtn.addEventListener('click', function () {
+        pollLiveBroadcast().then(function () { toast('Live class status refreshed.', 'info'); });
+      });
+    }
+  }
+
+  function ensureLiveRoomModal() {
+    if (document.getElementById('giLiveRoomOverlay')) return;
+    const overlay = document.createElement('div');
+    overlay.id = 'giLiveRoomOverlay';
+    overlay.className = 'gi-live-overlay';
+    overlay.setAttribute('role', 'dialog');
+    overlay.setAttribute('aria-modal', 'true');
+    overlay.innerHTML =
+      '<div class="gi-live-modal">' +
+        '<div class="gi-live-head">' +
+          '<div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">' +
+            '<i class="fas fa-satellite-dish" style="color:#64C7D4; font-size:1.2rem;"></i>' +
+            '<strong style="font-size:1.05rem;">' + STUDIO.courseTitle + ' · Live Class Room</strong>' +
+            '<span id="giLiveModalStatus" style="font-size:0.7rem; font-weight:800; padding:3px 10px; border-radius:999px; background:#475569; color:#fff;">CHECKING...</span>' +
+          '</div>' +
+          '<button type="button" id="giCloseLiveRoom" aria-label="Close live room" style="background:rgba(255,255,255,0.18); border:none; color:#fff; width:32px; height:32px; border-radius:50%; font-size:1.15rem; cursor:pointer;">&times;</button>' +
+        '</div>' +
+        '<div class="gi-live-body" id="giLiveRoomBody"></div>' +
+      '</div>';
+    document.body.appendChild(overlay);
+    document.getElementById('giCloseLiveRoom').addEventListener('click', closeLiveRoomModal);
+    overlay.addEventListener('click', function (e) { if (e.target === overlay) closeLiveRoomModal(); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && overlay.classList.contains('open')) closeLiveRoomModal(); });
+  }
+
+  function openLiveRoomModal() {
+    ensureLiveRoomModal();
+    renderLiveRoomModalContent();
+    document.getElementById('giLiveRoomOverlay').classList.add('open');
+  }
+
+  function closeLiveRoomModal() {
+    const ov = document.getElementById('giLiveRoomOverlay');
+    if (ov) ov.classList.remove('open');
+  }
+
+  function updateNavbarLivePill() {
+    const actions = document.querySelector('.nav-actions, .top-actions, #platformNavbar .u-nav-right');
+    if (!actions) return;
+    let pill = document.getElementById('giStudioLiveNowPill');
+    const isLive = Boolean(currentLiveBroadcast && currentLiveBroadcast.isLive && currentLiveBroadcast.url);
+    if (isLive) {
+      if (!pill) {
+        pill = document.createElement('button');
+        pill.type = 'button';
+        pill.id = 'giStudioLiveNowPill';
+        pill.className = 'gi-live-now-pill';
+        pill.innerHTML = '<i class="fas fa-satellite-dish"></i> LIVE NOW · Join Class';
+        pill.addEventListener('click', openLiveRoomModal);
+        actions.insertBefore(pill, actions.firstChild);
+      }
+    } else if (pill) {
+      pill.remove();
+    }
+  }
+
+  async function pollLiveBroadcast() {
+    try {
+      const res = await fetch('/api/site-data', { cache: 'no-store' });
+      if (!res.ok) return;
+      const json = await res.json();
+      const map = (json && json.data && json.data.liveBroadcasts) ? json.data.liveBroadcasts : {};
+      const keyAlt = STUDIO.courseKey === 'sql_beginners' ? 'sql' : STUDIO.courseKey;
+      currentLiveBroadcast = map[STUDIO.courseKey] || map[keyAlt] || map.complete_course || null;
+      updateNavbarLivePill();
+      const ov = document.getElementById('giLiveRoomOverlay');
+      if (ov && ov.classList.contains('open')) renderLiveRoomModalContent();
+    } catch (_) {}
+  }
+
+  function hijackLegacyLiveStudioButtons() {
+    document.querySelectorAll('.btn-live-studio, button.top-btn.live').forEach(function (btn) {
+      btn.removeAttribute('onclick');
+      btn.addEventListener('click', function (e) {
+        e.preventDefault();
+        openLiveRoomModal();
+      });
+    });
+    if (new URLSearchParams(window.location.search).get('live') === '1') {
+      setTimeout(function () {
+        if (!isSecurityGateVisible()) openLiveRoomModal();
+      }, 1100);
+    }
+  }
+
   // Expose public API
   window.GreachStudioCore = {
     courseKey: STUDIO.courseKey,
     completedKey: STUDIO.completedKey,
     downloadResource: downloadResource,
+    openLiveRoom: openLiveRoomModal,
     syncNow: syncProgressToCloud,
     pullNow: pullProgressFromCloud
   };
@@ -1043,6 +1259,9 @@
     mountKeyboardNav();
     tidyStudentGateAdminButton();
     mountStudyNotes();
+    hijackLegacyLiveStudioButtons();
+    pollLiveBroadcast();
+    setInterval(pollLiveBroadcast, 25000);
     setTimeout(function () {
       pullProgressFromCloud().then(function () {
         watchLocalProgressMutations();

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Course Hub &amp; Launchpad · Microsoft Excel Masterclass</title>
+  <title>Student Learning Portal · Greach Impact Academy</title>
   <script>
     if (window.location.pathname === '/classroom') {
       var classroomBase = document.createElement('base');
@@ -449,31 +449,21 @@
         <div style="width: 52px; height: 52px; margin: 0 auto 0.9rem; background: linear-gradient(135deg, #0A0A5E, #1b365d); color: white; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 1.4rem; box-shadow: 0 8px 16px rgba(10, 10, 94, 0.15);">
           <i class="fas fa-graduation-cap"></i>
         </div>
-        <h2 style="font-size: 1.5rem; font-weight: 800; color: #0f172a; margin-bottom: 0.35rem; font-family:'Outfit', sans-serif;">Classroom Portal</h2>
+        <h2 style="font-size: 1.5rem; font-weight: 800; color: #0f172a; margin-bottom: 0.35rem; font-family:'Outfit', sans-serif;">Greach Impact Student Portal</h2>
         <p style="font-size: 0.86rem; color: #64748b; line-height: 1.45; margin: 0;">
-          Enter your unique access code or account credentials to access your course.
+          Enter your personal course access code to open your interactive studio, live classes, and certificates.
         </p>
       </div>
 
-      <!-- Segmented Mode Control -->
-      <div id="portalModeTabs" style="display: flex; background: #f1f5f9; border-radius: 10px; padding: 0.25rem; margin-bottom: 1.4rem; gap: 0.25rem; border: 1px solid #e2e8f0;">
-        <button type="button" id="tabModeCode" onclick="switchLoginMode('code')" style="flex: 1; border: none; padding: 0.65rem 0.5rem; border-radius: 8px; font-weight: 700; font-size: 0.86rem; background: white; color: #0f172a; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.4rem; box-shadow: 0 2px 4px rgba(0,0,0,0.06); transition: all 0.2s ease;">
-          <i class="fas fa-key" style="color: #107c41;"></i> Access Code
-        </button>
-        <button type="button" id="tabModeEmail" onclick="switchLoginMode('email')" style="flex: 1; border: none; padding: 0.65rem 0.5rem; border-radius: 8px; font-weight: 700; font-size: 0.86rem; background: transparent; color: #64748b; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.4rem; transition: all 0.2s ease;">
-          <i class="fas fa-envelope" style="color: #0284c7;"></i> Email & Password
-        </button>
-      </div>
-
-      <!-- Form 1: Unique Access Code (Primary Flow) -->
+      <!-- Form 1: Unique Access Code (Single Authoritative Student Login Flow) -->
       <form id="codeGateForm" onsubmit="handleCodeLogin(event)">
         <div style="margin-bottom: 1.1rem; text-align: left;">
-          <label style="display: block; font-size: 0.82rem; font-weight: 700; color: #334155; margin-bottom: 0.4rem;">
+          <label for="gateInputCode" style="display: block; font-size: 0.82rem; font-weight: 700; color: #334155; margin-bottom: 0.4rem;">
             Course Access Code
           </label>
-          <input type="text" id="gateInputCode" placeholder="e.g. your personal access code or your student ID" style="width: 100%; padding: 0.85rem 1rem; border: 1.5px solid #cbd5e1; border-radius: 10px; font-size: 1.05rem; font-weight: 700; outline: none; letter-spacing: 0.03em; text-transform: uppercase;" required autofocus />
+          <input type="text" id="gateInputCode" placeholder="e.g. GRC-PY-4821 or your Student ID" style="width: 100%; padding: 0.85rem 1rem; border: 1.5px solid #cbd5e1; border-radius: 10px; font-size: 1.05rem; font-weight: 700; outline: none; letter-spacing: 0.03em; text-transform: uppercase;" required autofocus />
           <p style="font-size: 0.76rem; color: #64748b; margin-top: 0.4rem; line-height: 1.4;">
-            <i class="fas fa-info-circle" style="color:#0284c7;"></i> Enter the unique code generated upon payment confirmation.
+            <i class="fas fa-info-circle" style="color:#0284c7;"></i> Delivered by email after your registration payment is verified.
           </p>
         </div>
 
@@ -482,44 +472,18 @@
         </div>
 
         <button type="submit" class="gate-submit-btn" style="width:100%; background:linear-gradient(135deg, #107c41, #0b5e31); color:white; padding:0.85rem; border-radius:10px; font-weight:800; font-size:1rem; border:none; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:0.5rem; box-shadow:0 4px 12px rgba(16,124,65,0.25);">
-          <span>Enter Classroom</span> <i class="fas fa-arrow-right"></i>
+          <span>Enter Student Portal</span> <i class="fas fa-arrow-right"></i>
         </button>
 
-        <div style="margin-top:1rem; text-align:center;">
-          <button type="button" onclick="autoFillInstructorKeyClassroom()" style="background:#fef3c7; border:1.5px solid #fde68a; color:#92400e; padding:0.6rem 0.9rem; border-radius:10px; font-size:0.84rem; font-weight:800; cursor:pointer; width:100%; display:flex; align-items:center; justify-content:center; gap:0.5rem;">
-            👑 Admin / Lead Instructor Access (Password Required) &rarr;
-          </button>
+        <div style="margin-top:0.95rem; background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:0.7rem 0.9rem; font-size:0.78rem; color:#475569; text-align:left; line-height:1.5;">
+          <strong style="color:#0f172a;"><i class="fas fa-life-ring" style="color:#0E9AA7;"></i> Lost your access code?</strong>
+          <a href="https://wa.me/2349072250869?text=Hello%20Greach%20Impact!%20Please%20help%20me%20retrieve%20my%20classroom%20access%20code." target="_blank" rel="noopener noreferrer" style="color:#15803d; font-weight:700; text-decoration:none; margin-left:4px;">Request resend on WhatsApp &rarr;</a>
+          or email <a href="mailto:greachimpact+help@gmail.com?subject=Access%20Code%20Help%20-%20Greach%20Impact" style="color:#0284c7; font-weight:700; text-decoration:none;">greachimpact+help@gmail.com</a>.
         </div>
       </form>
 
-      <!-- Form 2: Email & Password (Alternative Flow) -->
-      <form id="emailGateForm" onsubmit="handleEmailPasswordLogin(event)" style="display: none;">
-        <div style="margin-bottom: 0.9rem; text-align: left;">
-          <label style="display: block; font-size: 0.82rem; font-weight: 700; color: #334155; margin-bottom: 0.35rem;">
-            Registered Email Address or Student ID
-          </label>
-          <input type="text" id="gateInputEmail" placeholder="e.g. name@example.com" style="width: 100%; padding: 0.75rem 1rem; border: 1.5px solid #cbd5e1; border-radius: 10px; font-size: 0.95rem; outline: none;" />
-        </div>
-        <div style="margin-bottom: 1.1rem; text-align: left;">
-          <label style="display: block; font-size: 0.82rem; font-weight: 700; color: #334155; margin-bottom: 0.35rem;">
-            Account Password
-          </label>
-          <div style="position: relative;">
-            <input type="password" id="gateInputPassword" placeholder="Enter your password" style="width: 100%; padding: 0.75rem 2.8rem 0.75rem 1rem; border: 1.5px solid #cbd5e1; border-radius: 10px; font-size: 0.95rem; outline: none; box-sizing: border-box;" />
-            <button type="button" onclick="toggleClassroomPassword('gateInputPassword', this)" style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); background: none; border: none; color: #64748b; cursor: pointer; font-size: 1rem; padding: 4px;" title="Show/Hide Password">
-              <i class="fas fa-eye"></i>
-            </button>
-          </div>
-        </div>
-
-        <div class="gate-error-msg" id="emailErrorBox" style="display:none; background:#fef2f2; border-left:4px solid #ef4444; color:#991b1b; padding:0.65rem 0.85rem; border-radius:6px; font-size:0.82rem; margin-bottom:1rem; text-align:left;">
-          <i class="fas fa-exclamation-circle"></i> <span id="emailErrorText">Invalid credentials.</span>
-        </div>
-
-        <button type="submit" class="gate-submit-btn" style="width:100%; background:linear-gradient(135deg, #0A0A5E, #1b365d); color:white; padding:0.85rem; border-radius:10px; font-weight:800; font-size:1rem; border:none; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:0.5rem; box-shadow:0 4px 12px rgba(10,10,94,0.2);">
-          <span>Sign In to Classroom</span> <i class="fas fa-arrow-right"></i>
-        </button>
-      </form>
+      <!-- Hidden compatibility shim for legacy references -->
+      <form id="emailGateForm" style="display:none;"></form>
 
       <!-- Form 3: Instructor & Super Admin Sign-in Form (Universal Password Required) -->
       <form id="instructorGateForm" onsubmit="handleInstructorLogin(event)" style="display: none;">
@@ -565,86 +529,71 @@
         <a href="mailto:greachimpact+help@gmail.com?subject=Classroom%20Support%20-%20Greach%20Impact" style="color: #64748b; text-decoration: none;">
           Need help? Contact support
         </a>
-        <button type="button" id="linkInstructorToggle" onclick="autoFillInstructorKeyClassroom()" style="background:#fef3c7; border:1px solid #fde68a; color:#92400e; padding:0.35rem 0.75rem; border-radius:8px; font-weight:800; font-size:0.78rem; cursor:pointer;">
-          👑 Super Admin Access (Password) &rarr;
+        <button type="button" id="linkInstructorToggle" onclick="autoFillInstructorKeyClassroom()" style="background:transparent; border:none; color:#64748b; font-weight:700; font-size:0.76rem; cursor:pointer; text-decoration:underline;">
+          Instructor Sign-In
         </button>
       </div>
     </div>
   </div>
 
-  <!-- Top Connected Navigation Bar -->
+  <!-- Clean Multi-Course Academy Portal Header -->
   <div class="top-nav">
     <div class="nav-brand">
-      <div class="brand-icon"><i class="fas fa-file-excel"></i></div>
+      <div class="brand-icon" style="background:linear-gradient(135deg,#0E9AA7,#0A0A5E);"><i class="fas fa-graduation-cap"></i></div>
       <div class="brand-text">
-        <h2>MICROSOFT EXCEL MASTERCLASS</h2>
-        <p>Greach Impact · Official Online Classroom Hub</p>
+        <h2>GREACH IMPACT ACADEMY</h2>
+        <p>Student Learning Portal · All 7 Data Analytics Tracks</p>
       </div>
     </div>
     <div class="nav-links">
-      <a href="../index.html" class="nav-btn" style="background:#0a0a5e; border-color:#64c7d4;">
-        <i class="fas fa-globe"></i> <strong>Main Website</strong>
+      <a href="../index.html" class="nav-btn">
+        <i class="fas fa-globe"></i> Main Website
       </a>
-      <!-- Classroom Switcher Dropdown -->
+      <!-- Quick Studio Switcher Dropdown -->
       <div style="position:relative; display:inline-block;" id="topClassroomSwitcher">
         <button type="button" onclick="document.getElementById('idxSwitcherMenu').classList.toggle('active'); event.stopPropagation();" class="nav-btn" style="background:rgba(255,255,255,0.12); border-color:rgba(255,255,255,0.25); color:white; cursor:pointer;">
-          <i class="fas fa-th-large" style="color:#64c7d4;"></i> <strong>All Classrooms</strong> <i class="fas fa-chevron-down" style="font-size:0.7rem; margin-left:3px;"></i>
+          <i class="fas fa-th-large" style="color:#64c7d4;"></i> <strong>All Studios</strong> <i class="fas fa-chevron-down" style="font-size:0.7rem; margin-left:3px;"></i>
         </button>
-        <div id="idxSwitcherMenu" style="position:absolute; top:115%; left:0; background:white; color:#0f172a; border-radius:10px; box-shadow:0 10px 25px rgba(0,0,0,0.25); border:1px solid #e2e8f0; width:260px; padding:0.5rem; display:none; z-index:1000; text-align:left;">
-          <div style="font-size:0.72rem; font-weight:800; color:#94a3b8; text-transform:uppercase; padding:0.4rem 0.8rem;">Greach Classrooms</div>
+        <div id="idxSwitcherMenu" style="position:absolute; top:115%; left:0; background:white; color:#0f172a; border-radius:10px; box-shadow:0 10px 25px rgba(0,0,0,0.25); border:1px solid #e2e8f0; width:265px; padding:0.5rem; display:none; z-index:1000; text-align:left;">
+          <div style="font-size:0.72rem; font-weight:800; color:#94a3b8; text-transform:uppercase; padding:0.4rem 0.8rem;">Interactive Course Studios</div>
           <a href="Excel_Master_Course_Hub.html" style="display:flex; align-items:center; gap:0.6rem; padding:0.55rem 0.8rem; border-radius:6px; text-decoration:none; color:#15803d; font-weight:600; font-size:0.82rem;">
             <i class="fas fa-file-excel" style="color:#107c41;"></i> Excel Masterclass (64 Lessons)
           </a>
           <a href="Excel_Dashboard_Hub.html" style="display:flex; align-items:center; gap:0.6rem; padding:0.55rem 0.8rem; border-radius:6px; text-decoration:none; color:#3730a3; font-weight:600; font-size:0.82rem;">
-            <i class="fas fa-chart-line" style="color:#4f46e5;"></i> Executive Dashboard Studio
+            <i class="fas fa-chart-line" style="color:#4f46e5;"></i> Executive Dashboard Studio (16)
           </a>
           <a href="SQL_Master_Course_Hub.html" style="display:flex; align-items:center; gap:0.6rem; padding:0.55rem 0.8rem; border-radius:6px; text-decoration:none; color:#c2410c; font-weight:600; font-size:0.82rem;">
-            <i class="fas fa-database" style="color:#ea580c;"></i> SQL Analytics Studio
+            <i class="fas fa-database" style="color:#ea580c;"></i> SQL Analytics Studio (24)
           </a>
           <a href="PowerBI_Master_Course_Hub.html" style="display:flex; align-items:center; gap:0.6rem; padding:0.55rem 0.8rem; border-radius:6px; text-decoration:none; color:#b45309; font-weight:600; font-size:0.82rem;">
-            <i class="fas fa-chart-pie" style="color:#f59e0b;"></i> Power BI Business Intelligence
+            <i class="fas fa-chart-pie" style="color:#f59e0b;"></i> Power BI Studio (24)
           </a>
           <a href="Statistics_Master_Course_Hub.html" style="display:flex; align-items:center; gap:0.6rem; padding:0.55rem 0.8rem; border-radius:6px; text-decoration:none; color:#6d28d9; font-weight:600; font-size:0.82rem;">
-            <i class="fas fa-chart-area" style="color:#7c3aed;"></i> Statistics for Data Analysts
+            <i class="fas fa-chart-area" style="color:#7c3aed;"></i> Statistics Studio (24)
           </a>
           <a href="Python_Master_Course_Hub.html" style="display:flex; align-items:center; gap:0.6rem; padding:0.55rem 0.8rem; border-radius:6px; text-decoration:none; color:#0f766e; font-weight:600; font-size:0.82rem;">
-            <i class="fab fa-python" style="color:#0d9488;"></i> Python for Beginners
+            <i class="fab fa-python" style="color:#0d9488;"></i> Python Studio (24)
           </a>
         </div>
       </div>
-      <a href="../admin.html" class="nav-btn" style="background:rgba(245,158,11,0.15); border-color:#f59e0b; color:#f59e0b;">
-        <i class="fas fa-user-shield"></i> <strong>Admin Console</strong>
+      <a href="claim-certificate.html" class="nav-btn" style="background:rgba(245,158,11,0.18); border-color:#f59e0b; color:#fde68a;">
+        <i class="fas fa-award"></i> Certificates
       </a>
-      <a href="verify-certificate.html" class="nav-btn" style="background:#b45309; border-color:#f59e0b;">
-        <i class="fas fa-award"></i> <strong>Verify Certificate</strong>
+      <a href="STUDENT_JOIN_GUIDE.html" class="nav-btn">
+        <i class="fas fa-book-open"></i> Join Guide
       </a>
       <div class="student-badge-pill" id="studentStatusPill" style="display:none;">
         <i class="fas fa-check-circle" style="color:#22c55e;"></i>
         <span id="verifiedStudentName">Verified Student</span>
         <button onclick="logoutStudent()" title="Logout" style="background:none; border:none; color:#f87171; cursor:pointer; margin-left:0.3rem;"><i class="fas fa-sign-out-alt"></i></button>
       </div>
-
-      <a href="Excel_Master_Course_Hub.html?mode=course" class="nav-btn primary">
-        <i class="fas fa-play-circle"></i> <strong>Course Player (64 Lessons)</strong>
-      </a>
-      <a href="Excel_Master_Course_Hub.html?mode=live" class="nav-btn record">
-        <i class="fas fa-satellite-dish"></i> <strong>Live Broadcast Studio (Unlimited Capacity)</strong>
-      </a>
-      <a href="Excel_Master_Course_Hub.html#batches" class="nav-btn" style="background:linear-gradient(135deg, #4f46e5, #4338ca); border-color:#818cf8;">
-        <i class="fas fa-link"></i> <strong>Batch Manager</strong>
-      </a>
-      <a href="Master_Excel_Course_Exercises.xlsx" download class="nav-btn">
-        <i class="fas fa-file-excel"></i> Exercise Workbook (.xlsx)
-      </a>
-      <a href="Master_Excel_Student_Handbook.docx" download class="nav-btn">
-        <i class="fas fa-file-word"></i> Student Handbook (.docx)
-      </a>
     </div>
   </div>
 
   <div class="container">
 
-    <!-- Hero Banner -->
+    <!-- LIVE CLOUD BROADCAST ALERT STRIP (Auto-populates when instructor goes live on any course) -->
+    <section id="liveBroadcastBanner" aria-live="polite" style="display:none; background:linear-gradient(135deg,#7f1d1d,#dc2626); color:#ffffff; border-radius:1.1rem; padding:1.1rem 1.5rem; margin-bottom:1.4rem; border:1.5px solid #fca5a5; box-shadow:0 12px 28px rgba(220,38,38,0.28);"></section>
     
     <!-- Dynamic Enrolled Course Action Banner -->
     <div id="enrolledCourseBanner" style="background: linear-gradient(135deg, #07073b, #1e1b4b); color: white; border-radius: 1.3rem; padding: 1.8rem 2.2rem; margin-bottom: 1.5rem; border: 1.5px solid rgba(100,199,212,0.3); box-shadow: 0 15px 35px rgba(7,7,59,0.25); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1.2rem;">
@@ -720,7 +669,7 @@
             <span id="badgeDashboard" style="font-size:0.74rem; font-weight:800; padding:0.2rem 0.65rem; border-radius:20px; background:#e0e7ff; color:#3730a3;">🟢 Class ON</span>
           </div>
           <h3 style="color:#0f172a;">Executive Dashboard Studio</h3>
-          <p>30 specialist studio slides, interactive KPI cards, dynamic Slicers, timeline scrubbers, and executive templates.</p>
+          <p>16 hands-on lessons covering KPI cards, dynamic Slicers, PivotTable layout grids, and executive reporting templates.</p>
         </div>
         <a id="cardBtnDashboard" href="Excel_Dashboard_Hub.html" class="btn-action web" style="background:#4f46e5; border-color:#6366f1; width:100%; justify-content:center;">
           <i class="fas fa-columns"></i> Enter Dashboard Studio
@@ -735,7 +684,7 @@
             <span id="badgeSql" style="font-size:0.74rem; font-weight:800; padding:0.2rem 0.65rem; border-radius:20px; background:#ffedd5; color:#c2410c;">🟢 Class ON</span>
           </div>
           <h3 style="color:#0f172a;">SQL Analytics Studio</h3>
-          <p>30 modular lessons, in-browser live SQL query runner, schema explorer, sample datasets, and analytics capstone.</p>
+          <p>24 modular lessons with an in-browser SQL query runner, 4-table sample schema, joins, CTEs, and window functions.</p>
         </div>
         <a id="cardBtnSql" href="SQL_Master_Course_Hub.html" class="btn-action" style="background:#ea580c; color:white; width:100%; justify-content:center;">
           <i class="fas fa-terminal"></i> Enter SQL Studio
@@ -750,7 +699,7 @@
             <span id="badgePbi" style="font-size:0.74rem; font-weight:800; padding:0.2rem 0.65rem; border-radius:20px; background:#fef3c7; color:#b45309;">🟢 Class ON</span>
           </div>
           <h3 style="color:#0f172a;">Power BI Business Intelligence</h3>
-          <p>30 modular lessons, Star Schema visualizer, DAX formula studio, interactive slicer canvas, and starter .pbix.</p>
+          <p>24 modular lessons covering Star Schema modeling, DAX measures, time intelligence, and interactive report canvases.</p>
         </div>
         <a id="cardBtnPbi" href="PowerBI_Master_Course_Hub.html" class="btn-action gold" style="width:100%; justify-content:center;">
           <i class="fas fa-chart-pie"></i> Enter Power BI Hub
@@ -794,255 +743,160 @@
             <div class="dl-icon" style="color:#0A0A5E; margin-bottom:0;"><i class="fas fa-layer-group"></i></div>
             <span id="badgeComplete" style="font-size:0.74rem; font-weight:800; padding:0.2rem 0.65rem; border-radius:20px; background:#e0e7ff; color:#1e1b4b;">🟢 Class ON</span>
           </div>
-          <h3 style="color:#0f172a;">Complete Analytics Suite (VIP)</h3>
-          <p>All-inclusive 202-lesson master suite: Excel, Dashboards, SQL, Power BI, Statistics for Data Analysts &amp; Python.</p>
+          <h3 style="color:#0f172a;">Complete Analytics Suite (3 Months)</h3>
+          <p>Full 176-lesson data analyst path across Excel, Dashboards, SQL, Power BI, Statistics for Data Analysts, and Python.</p>
         </div>
         <a id="cardBtnComplete" href="Excel_Master_Course_Hub.html?track=all" class="btn-action" style="background:#0A0A5E; color:white; width:100%; justify-content:center;">
-          <i class="fas fa-crown"></i> Enter Complete Suite
+          <i class="fas fa-layer-group"></i> Open All-Access Track
         </a>
       </div>
     </div>
-    
+
+    <!-- Multi-Track Academy Overview -->
     <div class="hero-banner">
-      <div class="hero-badge"><i class="fas fa-chalkboard-teacher"></i> COMPLETE ZERO-TO-HERO WORKPLACE CURRICULUM</div>
-      <h1 class="hero-title">Master Microsoft Excel</h1>
+      <div class="hero-badge"><i class="fas fa-graduation-cap"></i> GREACH IMPACT ACADEMY · ALL-TRACK LEARNING HUB</div>
+      <h1 class="hero-title">One Portal for All 7 Data Analytics Tracks</h1>
       <p class="hero-sub">
-        Access the complete online classroom, download your guided exercise workbooks with automated formula checks, and record your live training sessions directly inside your browser.
+        Launch your enrolled interactive studio, join live instructor sessions, save per-lesson study notes synced to your account, and submit capstone projects for QR-verified certificates.
       </p>
       <div class="hero-stats">
         <div class="stat-box">
           <i class="fas fa-layer-group"></i>
           <div class="stat-text">
-            <h4>6 Modules</h4>
-            <p>From Basics to Executive Dashboards</p>
+            <h4>7 Career Tracks</h4>
+            <p>Excel, Dashboards, SQL, Power BI, Stats &amp; Python</p>
           </div>
         </div>
         <div class="stat-box">
           <i class="fas fa-chalkboard"></i>
           <div class="stat-text">
-            <h4>64 Interactive Lessons</h4>
-            <p>With Live Quizzes &amp; Copyable Formulas</p>
+            <h4>176 Hands-On Lessons</h4>
+            <p>Interactive Labs, Quizzes &amp; Real Datasets</p>
           </div>
         </div>
         <div class="stat-box">
-          <i class="fas fa-table"></i>
+          <i class="fas fa-satellite-dish"></i>
           <div class="stat-text">
-            <h4>16 Guided Exercises</h4>
-            <p>Yellow Entry &amp; Green Auto-Check</p>
+            <h4>Live Instructor Classes</h4>
+            <p>YouTube Live, Zoom &amp; Google Meet Synced</p>
           </div>
         </div>
         <div class="stat-box">
-          <i class="fas fa-video"></i>
+          <i class="fas fa-award"></i>
           <div class="stat-text">
-            <h4>Live Class Recorder</h4>
-            <p>1-Click Screen &amp; Audio Video Export</p>
+            <h4>Verified QR Certificates</h4>
+            <p>Instructor-Reviewed Capstone Credentials</p>
           </div>
         </div>
       </div>
     </div>
 
-    <!-- Live Class Recording Callout -->
-    <div class="live-class-banner">
-      <div class="live-class-info">
-        <div class="live-class-icon"><i class="fas fa-video"></i></div>
-        <div class="live-class-desc">
-          <h3>Built-in Live Class Screen &amp; Audio Recorder</h3>
-          <p>Instructors and students can record lectures, screen shares, and audio directly inside the Online Classroom without any 3rd-party software (no Zoom/OBS required). Instant .webm video download!</p>
-        </div>
-      </div>
-      <a href="Excel_Master_Course_Hub.html" class="nav-btn record" style="padding:0.75rem 1.4rem; font-size:0.95rem;">
-        <i class="fas fa-circle"></i> Open Recorder in Classroom
-      </a>
-    </div>
-
-    <!-- Download Center Grid -->
-    <h2 class="section-title"><i class="fas fa-download"></i> Official Student Resource Packs &amp; Workbooks</h2>
+    <!-- Multi-Track Student Resource Packs -->
+    <h2 class="section-title"><i class="fas fa-download"></i> Official Student Resource Packs (All Tracks)</h2>
     <div class="grid-downloads">
 
-      <!-- Card 1: Excel Exercise Workbook -->
       <div class="dl-card">
         <div>
           <div class="dl-icon" style="color:#107c41;"><i class="fas fa-file-excel"></i></div>
-          <h3>16-Sheet Excel Workbook</h3>
-          <p>Every Excel module (M1 to M6) with yellow practice columns and green automated checkmarks (<code>✅ Correct!</code>).</p>
+          <h3>Excel Guided Exercise Workbook</h3>
+          <p>16-sheet workbook for Excel Beginners &amp; Advanced with practice columns and automatic formula verification.</p>
         </div>
         <a href="Master_Excel_Course_Exercises.xlsx" download="Master_Excel_Course_Exercises.xlsx" class="btn-action excel">
           <i class="fas fa-download"></i> Download Workbook (.xlsx)
         </a>
       </div>
 
-      <!-- Card 2: Executive Dashboard Template -->
       <div class="dl-card">
         <div>
           <div class="dl-icon" style="color:#4f46e5;"><i class="fas fa-chart-line"></i></div>
-          <h3>Dashboard Template (.xlsx)</h3>
-          <p>Pre-built executive scorecard template with interactive slicers, KPI widgets, and dark mode palette.</p>
+          <h3>Dashboard KPI Dataset &amp; Guide</h3>
+          <p>Download the starter KPI retail dataset and 5-second executive layout checklist inside Dashboard Studio.</p>
         </div>
-        <a href="Master_Excel_Practice_Workbook.xlsx" download="Executive_Dashboard_Template.xlsx" class="btn-action web" style="background:#4f46e5; border-color:#6366f1;">
-          <i class="fas fa-download"></i> Download Template (.xlsx)
+        <a href="Excel_Dashboard_Hub.html" class="btn-action web" style="background:#4f46e5; border-color:#6366f1;">
+          <i class="fas fa-columns"></i> Open Dashboard Resources
         </a>
       </div>
 
-      <!-- Card 3: SQL Relational Database Script -->
       <div class="dl-card">
         <div>
           <div class="dl-icon" style="color:#ea580c;"><i class="fas fa-database"></i></div>
-          <h3>SQL Sample Database (.sql)</h3>
-          <p>Complete starter relational schema with students, courses, orders, and payment audit tables for hands-on querying.</p>
+          <h3>SQL Schema &amp; Cheat Sheet (.sql)</h3>
+          <p>4-table relational database script plus printable SELECT, JOIN, GROUP BY, and Window Function reference.</p>
         </div>
         <a href="SQL_Master_Course_Hub.html" class="btn-action" style="background:#ea580c; color:white;">
           <i class="fas fa-terminal"></i> Open SQL Studio
         </a>
       </div>
 
-      <!-- Card 4: Power BI Starter Template -->
       <div class="dl-card">
         <div>
           <div class="dl-icon" style="color:#f59e0b;"><i class="fas fa-chart-pie"></i></div>
-          <h3>Power BI Report Pack (.pbix)</h3>
-          <p>Starter Star Schema data model, 20+ DAX measures, synchronized slicers, and executive visual canvases.</p>
+          <h3>Power BI Dataset &amp; DAX Guide</h3>
+          <p>Multi-year Sales Fact CSV and 50+ DAX Time Intelligence &amp; Star Schema patterns ready for Power BI Desktop.</p>
         </div>
         <a href="PowerBI_Master_Course_Hub.html" class="btn-action gold">
           <i class="fas fa-chart-pie"></i> Open Power BI Hub
         </a>
       </div>
 
+      <div class="dl-card">
+        <div>
+          <div class="dl-icon" style="color:#7c3aed;"><i class="fas fa-chart-area"></i></div>
+          <h3>Statistics Retail Dataset (.csv)</h3>
+          <p>Practice mean, median, IQR outlier fences, and A/B hypothesis testing in the live Statistical Distribution Lab.</p>
+        </div>
+        <a href="Statistics_Master_Course_Hub.html" class="btn-action" style="background:#7c3aed; color:white;">
+          <i class="fas fa-calculator"></i> Open Statistics Studio
+        </a>
+      </div>
+
+      <div class="dl-card">
+        <div>
+          <div class="dl-icon" style="color:#0d9488;"><i class="fab fa-python"></i></div>
+          <h3>Python Starter Scripts (.py)</h3>
+          <p>Browser-based Python playground and downloadable starter script for sales automation and Pandas workflows.</p>
+        </div>
+        <a href="Python_Master_Course_Hub.html" class="btn-action" style="background:#0d9488; color:white;">
+          <i class="fas fa-code"></i> Open Python Studio
+        </a>
+      </div>
+
     </div>
 
-    <!-- Guided Workflow -->
+    <!-- Multi-Track Student Workflow -->
     <div class="steps-card">
-      <h2 class="section-title"><i class="fas fa-compass"></i> Student Learning Workflow (Step-by-Step)</h2>
-      <p style="color:#475569; font-size:0.95rem;">Follow this structured 4-step workflow to master each topic with confidence:</p>
+      <h2 class="section-title"><i class="fas fa-compass"></i> How to Succeed in Any Greach Impact Course</h2>
+      <p style="color:#475569; font-size:0.95rem;">Follow this 4-step rhythm across Excel, Dashboards, SQL, Power BI, Statistics, or Python:</p>
       <div class="steps-grid">
         <div class="step-box">
           <div class="step-number">01</div>
-          <h4>Study in Classroom</h4>
-          <p>Launch <a href="Excel_Master_Course_Hub.html" style="color:#0284c7; font-weight:700;">Excel_Master_Course_Hub.html</a>. Study the concepts, practical walkthroughs, and copy formulas with 1 click.</p>
+          <h4>Open Your Enrolled Studio</h4>
+          <p>Pick your course card above or use your <strong>Continue Learning</strong> progress strip to jump back into your current lesson.</p>
         </div>
         <div class="step-box">
           <div class="step-number">02</div>
-          <h4>Open Exercise Sheet</h4>
-          <p>Open <strong>Master_Excel_Course_Exercises.xlsx</strong>. Jump directly to the sheet mapped in the slide's companion bar.</p>
+          <h4>Join Live Classes</h4>
+          <p>When your cohort goes live, click the red <strong>LIVE NOW</strong> button inside your studio or on this portal to join the session.</p>
         </div>
         <div class="step-box">
           <div class="step-number">03</div>
-          <h4>Type in Yellow Cells</h4>
-          <p>Write your formulas in the yellow 🟡 <strong>[YOUR TURN]</strong> columns. The green 🟢 checkmark confirms your answer instantly!</p>
+          <h4>Practice &amp; Save Notes</h4>
+          <p>Run queries, formulas, or Python scripts in the built-in labs and capture personal notes in the floating <strong>Study Notes</strong> drawer.</p>
         </div>
         <div class="step-box">
           <div class="step-number">04</div>
-          <h4>Take Quiz &amp; Record</h4>
-          <p>Take the interactive quiz at the end of each module. Use the built-in screen recorder to save your live practice session!</p>
-        </div>
-      </div>
-    </div>
-
-    <!-- Complete Curriculum Table -->
-    <div class="table-container">
-      <div style="padding:1.5rem 1.5rem 0.8rem;">
-        <h2 class="section-title"><i class="fas fa-map-marked-alt"></i> Complete Module &amp; Exercise Worksheet Mapping</h2>
-      </div>
-      <table>
-        <thead>
-          <tr>
-            <th>Module</th>
-            <th>Workplace Topic &amp; Core Competencies</th>
-            <th>Level</th>
-            <th>Exercise Worksheet in Excel</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td><strong>Module 1</strong></td>
-            <td>Interface Anatomy, Navigation Shortcuts, Data Types &amp; Freeze Panes</td>
-            <td><span class="badge badge-beg">Beginner</span></td>
-            <td><code>M1_Basics_Navigation</code></td>
-          </tr>
-          <tr>
-            <td><strong>Module 2</strong></td>
-            <td>Professional Formatting, Math Operators, SUM, AVERAGE, MIN, MAX, AutoSum</td>
-            <td><span class="badge badge-beg">Beginner</span></td>
-            <td><code>M2_Formatting_Math</code></td>
-          </tr>
-          <tr>
-            <td><strong>Module 3</strong></td>
-            <td>Decision Logic (IF, AND, OR, IFS, IFERROR) &amp; Text Functions (TRIM, PROPER, LEFT, CONCAT)</td>
-            <td><span class="badge badge-int">Intermediate</span></td>
-            <td><code>M3_Logic_IF_AND_OR</code> &amp; <code>M3_Text_Cleaning</code></td>
-          </tr>
-          <tr>
-            <td><strong>Module 4</strong></td>
-            <td>Deduplication, Dropdown Lists, Whole Number Validation, Excel Tables (Ctrl+T)</td>
-            <td><span class="badge badge-int">Intermediate</span></td>
-            <td><code>M4_Cleaning_Tables</code></td>
-          </tr>
-          <tr>
-            <td><strong>Module 5</strong></td>
-            <td>Dynamic Lookups (VLOOKUP, XLOOKUP, INDEX+MATCH), Date Functions &amp; Conditional Formatting</td>
-            <td><span class="badge badge-adv">Advanced</span></td>
-            <td><code>M5_Lookups_V_X_Index</code> &amp; <code>M5_Dates_Formatting</code></td>
-          </tr>
-          <tr>
-            <td><strong>Module 5</strong></td>
-            <td>Multi-Criteria Aggregation: COUNTIF, COUNTIFS, SUMIF, SUMIFS, AVERAGEIF</td>
-            <td><span class="badge badge-adv">Advanced</span></td>
-            <td><code>M5_COUNTIFS_SUMIFS</code></td>
-          </tr>
-          <tr>
-            <td><strong>Module 6</strong></td>
-            <td>Data Visualizations (Clustered Column, Trend Lines &amp; Sparklines)</td>
-            <td><span class="badge badge-adv">Advanced</span></td>
-            <td><code>M6_Charts_Visuals</code></td>
-          </tr>
-          <tr>
-            <td><strong>Module 6</strong></td>
-            <td>PivotTables, PivotCharts, Interactive Slicers (100+ Transaction Records)</td>
-            <td><span class="badge badge-adv">Advanced</span></td>
-            <td><code>M6_PivotTables_Slicers</code></td>
-          </tr>
-          <tr>
-            <td><strong>Module 6</strong></td>
-            <td>Executive 1-Page Dashboard Canvas (KPI Summary Cards, Chart Zones, Slicer Dock)</td>
-            <td><span class="badge badge-adv">Advanced</span></td>
-            <td><code>M6_Mini_Dashboard</code></td>
-          </tr>
-          <tr>
-            <td><strong>Module 6</strong></td>
-            <td>Macro Recording (.xlsm) &amp; Sheet Protection with Password Security</td>
-            <td><span class="badge badge-adv">Advanced</span></td>
-            <td><code>M6_Macros_Security</code></td>
-          </tr>
-          <tr>
-            <td><strong>Capstone</strong></td>
-            <td>Employee Performance, Bonus Quota &amp; Compensation Management Master System</td>
-            <td><span class="badge badge-adv">Mastery</span></td>
-            <td><code>Capstone_Tracker</code></td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-
-    <!-- Instructor Delivery & Recording Guide -->
-    <div class="steps-card">
-      <h2 class="section-title"><i class="fas fa-chalkboard-teacher"></i> Instructor Live Delivery &amp; Recording Guide</h2>
-      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(280px, 1fr)); gap:1.2rem; margin-top:1rem;">
-        <div style="background:#f8fafc; padding:1.2rem; border-radius:10px; border:1px solid #e2e8f0;">
-          <h4 style="color:#1b365d; margin-bottom:0.4rem;"><i class="fas fa-video"></i> 1. Live Screen &amp; Audio Recording</h4>
-          <p style="font-size:0.88rem; color:#475569;">Click <strong>Record Live Class</strong> in the classroom navbar. Select your screen and microphone. When you stop, preview and download the video (.webm) immediately!</p>
-        </div>
-        <div style="background:#f8fafc; padding:1.2rem; border-radius:10px; border:1px solid #e2e8f0;">
-          <h4 style="color:#1b365d; margin-bottom:0.4rem;"><i class="fas fa-stopwatch"></i> 2. In-Class Lab Exercise Timer</h4>
-          <p style="font-size:0.88rem; color:#475569;">Use the built-in <strong>Lab Timer</strong> on the classroom toolbar to run 5-minute hands-on practice intervals for students to solve formulas in the workbook.</p>
-        </div>
-        <div style="background:#f8fafc; padding:1.2rem; border-radius:10px; border:1px solid #e2e8f0;">
-          <h4 style="color:#1b365d; margin-bottom:0.4rem;"><i class="fas fa-pen"></i> 3. Live Annotation Pen / Chalkboard</h4>
-          <p style="font-size:0.88rem; color:#475569;">Click <strong>Pen</strong> on the top bar to circle table cells, draw arrows, and highlight key syntax live on the slides during your lecture.</p>
+          <h4>Submit Capstone &amp; Claim Certificate</h4>
+          <p>Once you finish your lessons, submit your project link at <a href="claim-certificate.html" style="color:#0E9AA7; font-weight:700;">Certificate Services</a> for instructor review and QR verification.</p>
         </div>
       </div>
     </div>
 
     <footer>
-      <p>Microsoft Excel Masterclass · Online Classroom &amp; Live Recording Suite · Powered by Greach Impact</p>
+      <p>&copy; 2027 Greach Impact Academy &bull; Official Student Learning Portal &bull;
+        <a href="verify-certificate.html" style="color:#0E9AA7; font-weight:700; text-decoration:none;">Verify Certificate</a> &bull;
+        <a href="mailto:greachimpact+help@gmail.com?subject=Student%20Portal%20Help" style="color:#0E9AA7; font-weight:700; text-decoration:none;">Help Desk</a> &bull;
+        <a href="../admin.html" style="color:#94a3b8; font-weight:600; text-decoration:none;">Instructor Admin</a>
+      </p>
     </footer>
 
   </div>
@@ -1052,72 +906,33 @@
   <script>
     const INSTRUCTOR_LOGIN_KEY = 'excel_instructor_session_active_v1';
     const ACTIVE_SESSION_KEY = 'greach_active_user_session_v2';
-    // Global Mode Switcher Function (Access Code vs Email & Password vs Instructor)
+    // Global Mode Switcher Function (Student Access Code vs Instructor Sign-In)
     window.switchLoginMode = function(mode) {
-      const tabCode = document.getElementById('tabModeCode');
-      const tabEmail = document.getElementById('tabModeEmail');
       const formCode = document.getElementById('codeGateForm');
-      const formEmail = document.getElementById('emailGateForm');
       const formInst = document.getElementById('instructorGateForm');
-      const tabs = document.getElementById('portalModeTabs');
       const instLink = document.getElementById('linkInstructorToggle');
 
       // Clear all error boxes
       const errs = document.querySelectorAll('.gate-error-msg');
       errs.forEach(e => e.style.display = 'none');
 
-      if (mode === 'code') {
-        if (tabs) tabs.style.display = 'flex';
-        if (formCode) formCode.style.display = 'block';
-        if (formEmail) formEmail.style.display = 'none';
-        if (formInst) formInst.style.display = 'none';
-        if (tabCode) {
-          tabCode.style.background = 'white';
-          tabCode.style.color = '#0f172a';
-          tabCode.style.boxShadow = '0 2px 4px rgba(0,0,0,0.06)';
-        }
-        if (tabEmail) {
-          tabEmail.style.background = 'transparent';
-          tabEmail.style.color = '#64748b';
-          tabEmail.style.boxShadow = 'none';
-        }
-        if (instLink) {
-          instLink.innerHTML = 'Instructor Access &rarr;';
-          instLink.setAttribute('onclick', "switchLoginMode('instructor')");
-        }
-        const inp = document.getElementById('gateInputCode');
-        if (inp) inp.focus();
-      } else if (mode === 'email') {
-        if (tabs) tabs.style.display = 'flex';
+      if (mode === 'instructor') {
         if (formCode) formCode.style.display = 'none';
-        if (formEmail) formEmail.style.display = 'block';
-        if (formInst) formInst.style.display = 'none';
-        if (tabEmail) {
-          tabEmail.style.background = 'white';
-          tabEmail.style.color = '#0f172a';
-          tabEmail.style.boxShadow = '0 2px 4px rgba(0,0,0,0.06)';
-        }
-        if (tabCode) {
-          tabCode.style.background = 'transparent';
-          tabCode.style.color = '#64748b';
-          tabCode.style.boxShadow = 'none';
-        }
-        if (instLink) {
-          instLink.innerHTML = 'Instructor Access &rarr;';
-          instLink.setAttribute('onclick', "switchLoginMode('instructor')");
-        }
-        const inp = document.getElementById('gateInputEmail');
-        if (inp) inp.focus();
-      } else if (mode === 'instructor') {
-        if (tabs) tabs.style.display = 'none';
-        if (formCode) formCode.style.display = 'none';
-        if (formEmail) formEmail.style.display = 'none';
         if (formInst) formInst.style.display = 'block';
         if (instLink) {
           instLink.innerHTML = '&larr; Return to Student Sign-In';
           instLink.setAttribute('onclick', "switchLoginMode('code')");
         }
         const inp = document.getElementById('gateInstructorEmail');
+        if (inp) inp.focus();
+      } else {
+        if (formCode) formCode.style.display = 'block';
+        if (formInst) formInst.style.display = 'none';
+        if (instLink) {
+          instLink.innerHTML = 'Instructor Sign-In';
+          instLink.setAttribute('onclick', "autoFillInstructorKeyClassroom()");
+        }
+        const inp = document.getElementById('gateInputCode');
         if (inp) inp.focus();
       }
     };
@@ -1641,6 +1456,60 @@
         el.append(titleRow, barBg, sub, link);
         grid.appendChild(el);
       });
+    })();
+
+    // Render Live Cloud Broadcast Alert Strip on Student Portal (/classroom)
+    (async function renderPortalLiveBroadcastBanner() {
+      const banner = document.getElementById('liveBroadcastBanner');
+      if (!banner) return;
+      const HUB_LINKS = {
+        excel_beginners: { label: 'Excel for Beginners', href: 'Excel_Master_Course_Hub.html?track=beginners&live=1' },
+        excel_advanced:  { label: 'Excel Advanced & Analytics', href: 'Excel_Master_Course_Hub.html?track=advanced&live=1' },
+        excel_dashboard: { label: 'Executive Dashboard Studio', href: 'Excel_Dashboard_Hub.html?live=1' },
+        sql:             { label: 'SQL Analytics Studio', href: 'SQL_Master_Course_Hub.html?live=1' },
+        sql_beginners:   { label: 'SQL Analytics Studio', href: 'SQL_Master_Course_Hub.html?live=1' },
+        power_bi:        { label: 'Power BI Business Intelligence', href: 'PowerBI_Master_Course_Hub.html?live=1' },
+        statistics:      { label: 'Statistics for Data Analysts', href: 'Statistics_Master_Course_Hub.html?live=1' },
+        python:          { label: 'Python for Beginners', href: 'Python_Master_Course_Hub.html?live=1' },
+        complete_course: { label: 'Complete Analytics Suite', href: 'Excel_Master_Course_Hub.html?track=all&live=1' },
+        complete_package:{ label: 'Complete Analytics Suite', href: 'Excel_Master_Course_Hub.html?track=all&live=1' }
+      };
+      async function refreshBanner() {
+        try {
+          const broadcasts = (window.GreachDB && window.GreachDB.fetchCloudLiveBroadcasts)
+            ? await window.GreachDB.fetchCloudLiveBroadcasts()
+            : {};
+          const activeEntries = Object.entries(broadcasts || {}).filter(([, b]) => b && b.isLive && b.url);
+          if (!activeEntries.length) {
+            banner.style.display = 'none';
+            return;
+          }
+          banner.style.display = 'block';
+          banner.innerHTML = '';
+          const wrap = document.createElement('div');
+          wrap.style.cssText = 'display:flex; flex-direction:column; gap:10px;';
+          activeEntries.forEach(([key, b]) => {
+            const info = HUB_LINKS[key] || { label: key, href: 'Excel_Master_Course_Hub.html?live=1' };
+            const row = document.createElement('div');
+            row.style.cssText = 'display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px;';
+            const left = document.createElement('div');
+            left.innerHTML = `<span style="background:rgba(255,255,255,0.2); padding:3px 10px; border-radius:999px; font-size:0.72rem; font-weight:800; letter-spacing:0.05em; margin-right:8px;">● LIVE NOW</span>` +
+              `<strong style="font-size:1rem;"></strong>` +
+              `<div style="font-size:0.82rem; color:#fee2e2; margin-top:3px;"></div>`;
+            left.querySelector('strong').textContent = info.label + (b.title ? ' — ' + b.title : '');
+            left.querySelector('div').textContent = 'Instructor is live right now. Open your studio to watch the stream or join the meeting.';
+            const cta = document.createElement('a');
+            cta.href = info.href;
+            cta.style.cssText = 'background:#ffffff; color:#991b1b; padding:9px 18px; border-radius:999px; font-weight:800; font-size:0.85rem; text-decoration:none; display:inline-flex; align-items:center; gap:6px; box-shadow:0 4px 12px rgba(0,0,0,0.18);';
+            cta.innerHTML = '<i class="fas fa-satellite-dish"></i> Join Live Class &rarr;';
+            row.append(left, cta);
+            wrap.appendChild(row);
+          });
+          banner.appendChild(wrap);
+        } catch (_) {}
+      }
+      refreshBanner();
+      setInterval(refreshBanner, 30000);
     })();
   </script>
     

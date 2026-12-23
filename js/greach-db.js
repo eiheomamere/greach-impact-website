@@ -2431,6 +2431,77 @@
     },
 
     // ==============================================================
+    // CLOUD-SYNCED LIVE CLASS BROADCAST LINKS (YouTube Live / Zoom / Meet)
+    // ==============================================================
+    getLiveBroadcasts: function() {
+      try {
+        const raw = JSON.parse(localStorage.getItem('greach_live_broadcasts_v1') || '{}');
+        return (raw && typeof raw === 'object' && !Array.isArray(raw)) ? raw : {};
+      } catch (_) {
+        return {};
+      }
+    },
+
+    getLiveBroadcast: function(courseKey) {
+      const all = this.getLiveBroadcasts();
+      const norm = this.normalizeCourseKey ? this.normalizeCourseKey(courseKey) : String(courseKey || '').toLowerCase();
+      return all[norm] || all[courseKey] || null;
+    },
+
+    fetchCloudLiveBroadcasts: async function() {
+      try {
+        const res = await fetch('/api/site-data', { cache: 'no-store' });
+        if (!res.ok) return this.getLiveBroadcasts();
+        const json = await res.json();
+        const broadcasts = (json && json.data && json.data.liveBroadcasts) ? json.data.liveBroadcasts : null;
+        if (broadcasts && typeof broadcasts === 'object') {
+          try { localStorage.setItem('greach_live_broadcasts_v1', JSON.stringify(broadcasts)); } catch (_) {}
+          return broadcasts;
+        }
+      } catch (_) {}
+      return this.getLiveBroadcasts();
+    },
+
+    saveLiveBroadcast: async function(courseKey, cfg) {
+      const verifiedAdmin = await this.getVerifiedAdminClassroomSession();
+      if (!verifiedAdmin) {
+        return { success: false, error: 'Verified Super Admin authorization with TOTP MFA is required.' };
+      }
+      const norm = this.normalizeCourseKey ? this.normalizeCourseKey(courseKey) : String(courseKey || '').toLowerCase();
+      const all = this.getLiveBroadcasts();
+      all[norm] = {
+        isLive: Boolean(cfg && cfg.isLive),
+        title: String((cfg && cfg.title) || '').trim().slice(0, 140),
+        url: String((cfg && cfg.url) || '').trim().slice(0, 400),
+        replayUrl: String((cfg && cfg.replayUrl) || '').trim().slice(0, 400),
+        platform: String((cfg && cfg.platform) || 'auto').toLowerCase(),
+        meetingId: String((cfg && cfg.meetingId) || '').trim().slice(0, 60),
+        passcode: String((cfg && cfg.passcode) || '').trim().slice(0, 60),
+        updatedAt: new Date().toISOString(),
+        updatedBy: verifiedAdmin.email || verifiedAdmin.name || 'Super Admin'
+      };
+      try { localStorage.setItem('greach_live_broadcasts_v1', JSON.stringify(all)); } catch (_) {}
+
+      try {
+        const headers = { 'Content-Type': 'application/json' };
+        if (verifiedAdmin.token) headers['Authorization'] = `Bearer ${verifiedAdmin.token}`;
+        const res = await fetch('/api/site-data', {
+          method: 'POST',
+          credentials: 'include',
+          headers,
+          body: JSON.stringify({ liveBroadcasts: all, updatedBy: verifiedAdmin.email || 'Super Admin' })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || data.success === false) {
+          return { success: false, error: data.error || 'Could not publish broadcast to cloud.' };
+        }
+        return { success: true, broadcast: all[norm], synced: data.synced };
+      } catch (err) {
+        return { success: false, error: 'Network error publishing broadcast: ' + err.message };
+      }
+    },
+
+    // ==============================================================
     // Classroom admin state is derived only from a server-verified Super Admin token or HttpOnly gi_session cookie.
     getVerifiedAdminClassroomSession: async function() {
       try {

@@ -35,9 +35,10 @@
           explain: 'Correct! Unlike SUMIF, SUMIFS always puts sum_range first so you can add unlimited criteria pairs after it.'
         }
       },
-      reviews: [
-        { name: 'Chidinma Okafor', role: 'Operations Officer, Lagos', text: 'I went from avoiding spreadsheets at work to building weekly Pivot Table reports for my manager in under 3 weeks. Emmanuel breaks every formula down clearly.' },
-        { name: 'Tunde Adeyemi', role: 'Finance Associate, Abuja', text: 'The live practice workbook with instant "Correct!" checks forced me to actually apply XLOOKUP and SUMIFS instead of just watching slides.' }
+      outcomes: [
+        { title: 'Clean & Structure Raw Business Data', detail: 'Turn messy CSV exports into structured Excel Tables (Ctrl + T) with zero broken references.' },
+        { title: 'Write Multi-Criteria Business Formulas', detail: 'Build dynamic regional and channel summaries using SUMIFS, COUNTIFS, IF/IFS, and IFERROR.' },
+        { title: 'Capstone Deliverable & QR Certificate', detail: 'Complete the guided 16-sheet workbook, submit your final report for instructor review, and earn a publicly verifiable certificate.' }
       ]
     },
     'excel-dashboard-beginners': {
@@ -66,9 +67,10 @@
           explain: 'Spot on! Report Connections links a single Slicer to every PivotTable sharing the same data cache.'
         }
       },
-      reviews: [
-        { name: 'Bolanle Salami', role: 'Sales Supervisor, Lagos', text: 'My director thought I built my monthly KPI dashboard in Power BI — it was 100% Excel PivotTables, Slicers, and the exact layout grid from Week 3.' },
-        { name: 'Ibrahim Musa', role: 'Inventory Analyst, Kano', text: 'Worth far more than ₦4,000. The 5-second visual hierarchy rule completely transformed how I present numbers to leadership.' }
+      outcomes: [
+        { title: 'Build a 1-Page Executive KPI Dashboard', detail: 'Design clean KPI summary cards with custom variance arrows (+0.0% ▲ / -0.0% ▼) linked dynamically to PivotTables.' },
+        { title: 'Wire Multi-Chart Interactive Slicers', detail: 'Connect Region, Channel, and Date timelines across every chart so executives filter an entire report in one click.' },
+        { title: 'Portfolio-Ready Workbook & Certificate', detail: 'Finish with a real multi-region retail dashboard you can showcase in interviews and submit for instructor-reviewed certification.' }
       ]
     },
     'excel-advanced': {
@@ -97,9 +99,10 @@
           explain: 'Exactly! VLOOKUP hard-codes a column number that silently breaks when someone inserts a column; XLOOKUP does not.'
         }
       },
-      reviews: [
-        { name: 'Oluwaseun Balogun', role: 'Senior Financial Analyst, Lagos', text: 'Power Query alone saved my team 6 hours every Monday morning. Combining folder imports with XLOOKUP paid for this course ten times over.' },
-        { name: 'Grace Eze', role: 'Supply Chain Planner, Port Harcourt', text: 'Practical, fast-paced, and directly relevant to real corporate Excel models. The interactive studio made debugging nested formulas painless.' }
+      outcomes: [
+        { title: 'Modern Lookups & Automated Cleaning', detail: 'Replace fragile VLOOKUPs with XLOOKUP, INDEX/MATCH, Dynamic Arrays, and repeatable Power Query pipelines.' },
+        { title: 'Financial Models & Macro Automation', detail: 'Build scenario-tested reporting models, PivotTable analytics, and recorded macros that cut weekly manual work.' },
+        { title: 'Capstone Tracker & QR Certificate', detail: 'Submit your completed automated workbook for Lead Instructor review and earn a publicly verifiable credential.' }
       ]
     },
     'power-bi-beginners': {
@@ -128,9 +131,10 @@
           explain: 'Correct! DIVIDE safely returns your fallback (0 or BLANK) whenever the denominator is zero.'
         }
       },
-      reviews: [
-        { name: 'Kelechi Nwosu', role: 'BI Analyst, Abuja', text: 'Before Greach Impact, Star Schema and CALCULATE felt intimidating. The DAX Sandbox in the studio made filter context click in one evening.' },
-        { name: 'Amina Yusuf', role: 'Commercial Reporting Lead, Lagos', text: 'I built and published my first interactive executive Power BI portfolio dashboard in Week 4 and used it in two job interviews.' }
+      outcomes: [
+        { title: 'Design Proper Star Schema Models', detail: 'Structure Fact and Dimension tables with clean 1-to-Many relationships and dedicated Date tables.' },
+        { title: 'Write Core & Time-Intelligence DAX', detail: 'Build CALCULATE, DIVIDE, TOTALYTD, and YoY Growth % measures inside the interactive DAX Studio and Power BI Desktop.' },
+        { title: 'Publish an Interactive BI Report', detail: 'Deliver a multi-page executive Power BI report with cross-filtering slicers for your portfolio and certificate review.' }
       ]
     },
     'sql-beginners': {
@@ -159,9 +163,10 @@
           explain: 'Nailed it! WHERE runs before GROUP BY on raw rows; HAVING runs after GROUP BY on aggregate totals.'
         }
       },
-      reviews: [
-        { name: 'Samuel Ojo', role: 'Junior Data Analyst, Lagos', text: 'Having a live SQL Sandbox right inside the classroom meant I wrote and ran over 60 real queries without struggling with local database installs.' },
-        { name: 'Ngozi Umeh', role: 'Product Analyst, Enugu', text: 'The Window Functions & CTE lessons in Week 4 directly helped me pass my technical SQL assessment.' }
+      outcomes: [
+        { title: 'Query Multi-Table Databases Live', detail: 'Practice SELECT, WHERE, GROUP BY, HAVING, and INNER/LEFT JOIN directly inside the built-in browser SQL Sandbox.' },
+        { title: 'Write Interview-Ready CTEs & Windows', detail: 'Use Common Table Expressions, CASE WHEN tiering, RANK(), and running totals to answer complex business questions.' },
+        { title: 'SQL Analytics Capstone & Certificate', detail: 'Analyze the 4-table starter database, document your findings, and submit for instructor-approved certification.' }
       ]
     },
     'statistics-data-analysts': {
@@ -190,9 +195,10 @@
           explain: 'Correct! Because 0.012 < 0.05, random chance alone is very unlikely to explain the observed lift.'
         }
       },
-      reviews: [
-        { name: 'Damilola Fashola', role: 'Growth Analyst, Lagos', text: 'Finally a statistics course taught for working data analysts instead of dry university proofs. The live distribution lab made IQR, skewness, and p-values crystal clear.' },
-        { name: 'Chuka Okonkwo', role: 'Risk Analyst, Abuja', text: 'I now defend every forecast and experiment to stakeholders with real confidence intervals instead of rough averages.' }
+      outcomes: [
+        { title: 'Summarize & Audit Real Distributions', detail: 'Use Mean, Median, Standard Deviation, IQR outlier fences, and skewness diagnostics inside the live Stats Calculator Lab.' },
+        { title: 'Run Defensible A/B Tests & Forecasts', detail: 'Apply 95% confidence intervals, hypothesis tests, p-values, and linear regression without memorizing dry proofs.' },
+        { title: 'Statistical Audit Capstone & Certificate', detail: 'Produce a business decision report backed by statistical evidence and earn a verified certificate.' }
       ]
     },
     'python-beginners': {
@@ -221,9 +227,10 @@
           explain: 'Exactly! The :, format specifier inside a Python f-string adds thousand separators cleanly.'
         }
       },
-      reviews: [
-        { name: 'Esther Adebayo', role: 'Operations Analyst, Ibadan', text: 'I had never written a single line of code before Week 1. By Week 4 I wrote a Python script that cleans our weekly CSV exports in 3 seconds.' },
-        { name: 'Victor Bassey', role: 'Data Enthusiast, Port Harcourt', text: 'The browser-based Python lab let me practice functions, loops, and Pandas concepts immediately without installation headaches.' }
+      outcomes: [
+        { title: 'Write Clean Python From Scratch', detail: 'Practice variables, lists, dictionaries, loops, and reusable functions directly inside the browser-based Python Playground.' },
+        { title: 'Clean Data & Automate Weekly Reports', detail: 'Use Pandas and Python scripts to filter messy CSV exports, compute KPIs, and eliminate repetitive spreadsheet chores.' },
+        { title: 'Automation Script Capstone & Certificate', detail: 'Submit your working Python analytics script on GitHub or Drive for instructor review and QR certification.' }
       ]
     }
   };
@@ -434,18 +441,20 @@
     heroBtns.appendChild(btn);
   }
 
-  // 3. Inject Instructor Bio & Verified Social Proof Section
+  // 3. Inject Instructor Bio & Real Hands-On Course Outcomes (Zero Fabricated Reviews)
   function mountInstructorAndReviews() {
     if (document.getElementById('giInstructorProofSection')) return;
     const anchor = document.querySelector('.cta-banner') || document.querySelector('footer');
     if (!anchor || !anchor.parentNode) return;
 
-    const reviewsHtml = COURSE.reviews.map(function (r) {
+    const outcomesHtml = (COURSE.outcomes || []).map(function (o, idx) {
       return (
         '<article class="gi-review-card">' +
-          '<div class="gi-review-stars" aria-label="5 out of 5 stars"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div>' +
-          '<p class="gi-review-text">&ldquo;' + r.text + '&rdquo;</p>' +
-          '<div class="gi-review-author">' + r.name + ' <span>&bull; ' + r.role + '</span></div>' +
+          '<div style="display:flex; align-items:center; gap:8px; margin-bottom:6px;">' +
+            '<span style="width:24px; height:24px; border-radius:50%; background:rgba(14,154,167,0.14); color:#0E9AA7; font-size:0.75rem; font-weight:800; display:inline-flex; align-items:center; justify-content:center;">' + (idx + 1) + '</span>' +
+            '<strong style="font-size:0.95rem; color:var(--text,#0A0A5E);">' + o.title + '</strong>' +
+          '</div>' +
+          '<p style="font-size:0.88rem; line-height:1.6; color:var(--text,#334155); opacity:0.88; margin:0;">' + o.detail + '</p>' +
         '</article>'
       );
     }).join('');
@@ -455,8 +464,8 @@
     section.className = 'gi-proof-section';
     section.innerHTML =
       '<div class="container">' +
-        '<h2 class="section-title">Meet Your <span>Instructor</span> &amp; Alumni Reviews</h2>' +
-        '<p class="section-sub">Learn directly from a working analytics practitioner — try our free sample lesson above before you enroll.</p>' +
+        '<h2 class="section-title">Meet Your <span>Instructor</span> &amp; What You Will Build</h2>' +
+        '<p class="section-sub">Practical, hands-on analytics training led directly by Emmanuel Iheomamere — try the free sample lesson before you enroll.</p>' +
         '<div class="gi-proof-grid">' +
           '<div class="gi-instructor-card">' +
             '<div class="gi-instructor-head">' +
@@ -467,17 +476,17 @@
               '</div>' +
             '</div>' +
             '<div class="gi-instructor-stats">' +
-              '<div><strong>4.9 ★</strong><span>Alumni Rating</span></div>' +
-              '<div><strong>150+</strong><span>Students Trained</span></div>' +
-              '<div><strong>7 Tracks</strong><span>Live Studios</span></div>' +
+              '<div><strong>7 Tracks</strong><span>Data Stack</span></div>' +
+              '<div><strong>Live Labs</strong><span>In-Browser</span></div>' +
+              '<div><strong>QR Verified</strong><span>Certificates</span></div>' +
             '</div>' +
-            '<p class="gi-instructor-bio">Emmanuel specializes in turning complete beginners and busy professionals into confident Excel, SQL, Power BI, Statistics, and Python analysts using real Nigerian and international business datasets — never dry textbook theory.</p>' +
+            '<p class="gi-instructor-bio">Emmanuel teaches practical Excel, SQL, Power BI, Statistics, and Python using real business datasets — guiding students step by step from raw files to executive-ready reports and portfolios.</p>' +
             '<div class="gi-trust-note">' +
               '<span><i class="fas fa-play-circle" style="color:#107C41; margin-right:6px;"></i>Want to test the teaching style first?</span>' +
               '<button type="button" id="giProofPreviewBtn" style="background:#0A0A5E; color:#fff; border:none; border-radius:999px; padding:7px 14px; font-size:0.78rem; font-weight:700; cursor:pointer;">Try Free Sample Lesson &rarr;</button>' +
             '</div>' +
           '</div>' +
-          '<div class="gi-reviews-col">' + reviewsHtml + '</div>' +
+          '<div class="gi-reviews-col">' + outcomesHtml + '</div>' +
         '</div>' +
       '</div>';
 
@@ -499,7 +508,7 @@
       '<div class="gi-sticky-inner">' +
         '<div class="gi-sticky-info">' +
           '<div class="gi-sticky-title">' + COURSE.title + '</div>' +
-          '<div class="gi-sticky-meta"><span>4.9 ★ Alumni Rated</span> &bull; <span>' + COURSE.badge + '</span></div>' +
+          '<div class="gi-sticky-meta"><span>Live Studio + Recordings</span> &bull; <span>' + COURSE.badge + '</span></div>' +
         '</div>' +
         '<div class="gi-sticky-actions">' +
           '<div class="gi-sticky-price">' +

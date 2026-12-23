@@ -487,12 +487,17 @@ export default async function handler(req, res) {
       responseData.schedules = configMap.course_schedules;
       source = 'supabase_postgres';
     }
+    if (configMap.live_broadcasts) {
+      responseData.liveBroadcasts = configMap.live_broadcasts;
+      source = 'supabase_postgres';
+    }
 
     if (Object.keys(responseData).length > 0) {
       if (inMemorySiteData) {
         if (!responseData.schedules && inMemorySiteData.schedules) responseData.schedules = inMemorySiteData.schedules;
         if (!responseData.impactStats && inMemorySiteData.impactStats) responseData.impactStats = inMemorySiteData.impactStats;
         if (!responseData.classroomStates && inMemorySiteData.classroomStates) responseData.classroomStates = inMemorySiteData.classroomStates;
+        if (!responseData.liveBroadcasts && inMemorySiteData.liveBroadcasts) responseData.liveBroadcasts = inMemorySiteData.liveBroadcasts;
       }
       return res.status(200).json({ success: true, source, data: responseData });
     }
@@ -615,9 +620,9 @@ export default async function handler(req, res) {
     const adminPayload = await requireSuperAdmin(req, res);
     if (!adminPayload) return;
 
-    const { prices, schedules, blogPosts, impactStats, classroomStates, updatedBy } = req.body || {};
+    const { prices, schedules, blogPosts, impactStats, classroomStates, liveBroadcasts, updatedBy } = req.body || {};
 
-    if (!prices && !schedules && !blogPosts && !impactStats && !classroomStates) {
+    if (!prices && !schedules && !blogPosts && !impactStats && !classroomStates && !liveBroadcasts) {
       return res.status(400).json({ success: false, error: 'No update data provided.' });
     }
 
@@ -628,10 +633,42 @@ export default async function handler(req, res) {
     if (blogPosts) inMemorySiteData.blogPosts = blogPosts;
     if (impactStats) inMemorySiteData.impactStats = impactStats;
     if (classroomStates) inMemorySiteData.classroomStates = classroomStates;
+
+    let cleanLiveBroadcasts = null;
+    if (liveBroadcasts && typeof liveBroadcasts === 'object' && !Array.isArray(liveBroadcasts)) {
+      cleanLiveBroadcasts = {};
+      const sanitizeHttpsUrl = (raw) => {
+        const s = String(raw || '').trim().slice(0, 400);
+        if (!s) return '';
+        try {
+          const u = new URL(s);
+          return (u.protocol === 'https:' || u.protocol === 'http:') ? u.toString() : '';
+        } catch (_) {
+          return '';
+        }
+      };
+      for (const [k, v] of Object.entries(liveBroadcasts)) {
+        const ck = sanitizeText(k, 50).toLowerCase();
+        if (!ck || !v || typeof v !== 'object') continue;
+        cleanLiveBroadcasts[ck] = {
+          isLive: Boolean(v.isLive),
+          title: sanitizeText(v.title || '', 140),
+          url: sanitizeHttpsUrl(v.url),
+          replayUrl: sanitizeHttpsUrl(v.replayUrl),
+          platform: sanitizeText(v.platform || 'auto', 30).toLowerCase(),
+          meetingId: sanitizeText(v.meetingId || '', 60),
+          passcode: sanitizeText(v.passcode || '', 60),
+          updatedAt: new Date().toISOString(),
+          updatedBy: actor
+        };
+      }
+      inMemorySiteData.liveBroadcasts = cleanLiveBroadcasts;
+    }
+
     inMemorySiteData.lastUpdated = new Date().toISOString();
     inMemorySiteData.updatedBy = actor;
 
-    const synced = { prices: false, schedules: false, impactStats: false, classroomStates: false };
+    const synced = { prices: false, schedules: false, impactStats: false, classroomStates: false, liveBroadcasts: false };
 
     try {
       if (prices && Array.isArray(prices)) {
@@ -659,6 +696,9 @@ export default async function handler(req, res) {
       }
       if (classroomStates) {
         synced.classroomStates = await upsertSiteConfig('classroom_states', classroomStates, actor);
+      }
+      if (cleanLiveBroadcasts) {
+        synced.liveBroadcasts = await upsertSiteConfig('live_broadcasts', cleanLiveBroadcasts, actor);
       }
     } catch (err) {
       console.warn('Supabase post sync warning:', err.message);

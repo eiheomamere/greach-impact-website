@@ -1451,10 +1451,37 @@
           </div>
 
           <!-- Course Timetable & Mode Info -->
-          <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:0.5rem 0.75rem; margin-bottom:0.75rem; font-size:0.76rem;">
+          <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:0.5rem 0.75rem; margin-bottom:0.6rem; font-size:0.76rem;">
             <div style="color:#334155; margin-bottom:2px;"><i class="fas fa-calendar-check" style="color:#0284c7;"></i> <strong>Scheduled Hours (WAT):</strong> ${escapeHtml(cls.scheduleText || 'Weekly Sessions')}</div>
             <div style="color:#64748b;"><strong>Current Mode:</strong> <span style="font-weight:800; color:${cls.mode === 'auto' ? '#0284c7' : (cls.mode === 'force_on' ? '#15803d' : '#dc2626')};">${cls.mode === 'auto' ? 'Auto-Schedule (Timetable)' : (cls.mode === 'force_on' ? 'Forced ON (Admin Override)' : 'Stopped (Admin Override)')}</span></div>
           </div>
+
+          <!-- Cloud Live Broadcast Link Publisher (YouTube Live / Zoom / Google Meet) -->
+          ${(() => {
+            const b = (window.GreachDB && window.GreachDB.getLiveBroadcast) ? (window.GreachDB.getLiveBroadcast(cls.key) || {}) : {};
+            const isBcastLive = Boolean(b.isLive && b.url);
+            return `
+              <div style="background:${isBcastLive ? '#fef2f2' : '#f8fafc'}; border:1.5px solid ${isBcastLive ? '#fca5a5' : '#e2e8f0'}; border-radius:10px; padding:0.65rem 0.75rem; margin-bottom:0.7rem; font-size:0.76rem;">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:6px;">
+                  <strong style="color:${isBcastLive ? '#991b1b' : '#0f172a'};"><i class="fas fa-satellite-dish" style="color:${isBcastLive ? '#dc2626' : '#0E9AA7'};"></i> Live Stream / Meeting Link</strong>
+                  <span style="font-size:0.68rem; font-weight:800; padding:2px 8px; border-radius:999px; background:${isBcastLive ? '#dc2626' : '#e2e8f0'}; color:${isBcastLive ? '#fff' : '#475569'};">${isBcastLive ? '● BROADCASTING' : 'OFFLINE'}</span>
+                </div>
+                <input type="url" id="bcastUrl_${cls.key}" value="${escapeHtml(b.url || '')}" placeholder="YouTube Live, Zoom, or Google Meet HTTPS URL" style="width:100%; padding:6px 8px; border:1px solid #cbd5e1; border-radius:6px; font-size:0.76rem; margin-bottom:5px;" />
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:5px; margin-bottom:5px;">
+                  <input type="text" id="bcastTitle_${cls.key}" value="${escapeHtml(b.title || '')}" placeholder="Session Topic (optional)" style="padding:5px 7px; border:1px solid #cbd5e1; border-radius:6px; font-size:0.74rem;" />
+                  <input type="text" id="bcastPass_${cls.key}" value="${escapeHtml(b.passcode || '')}" placeholder="Passcode / ID (optional)" style="padding:5px 7px; border:1px solid #cbd5e1; border-radius:6px; font-size:0.74rem;" />
+                </div>
+                <div style="display:flex; gap:5px;">
+                  <button type="button" class="btn-action" onclick="handlePublishLiveBroadcast('${cls.key}', true, this)" style="flex:1; justify-content:center; background:#dc2626; color:#fff; border-color:#dc2626; font-size:0.72rem; font-weight:800; padding:5px 6px;">
+                    <i class="fas fa-broadcast-tower"></i> Go Live &amp; Publish
+                  </button>
+                  <button type="button" class="btn-action" onclick="handlePublishLiveBroadcast('${cls.key}', false, this)" style="justify-content:center; background:#ffffff; color:#475569; border-color:#cbd5e1; font-size:0.72rem; font-weight:700; padding:5px 8px;">
+                    End Live
+                  </button>
+                </div>
+              </div>
+            `;
+          })()}
 
           <div style="display:flex; flex-wrap:wrap; gap:5px; padding-top:0.75rem; border-top:1px solid #f1f5f9;">
             <button class="btn-action" style="flex:1; background:${cls.mode === 'auto' ? '#e0f2fe' : '#f8fafc'}; color:${cls.mode === 'auto' ? '#0369a1' : '#475569'}; border-color:${cls.mode === 'auto' ? '#38bdf8' : '#cbd5e1'}; font-weight:800; font-size:0.73rem; justify-content:center; padding:6px 6px;" onclick="handleSetClassroomState('${cls.key}', 'auto', this)" title="Automate class live status based on official schedule">
@@ -1495,9 +1522,39 @@
 
       if (!skipCloudFetch && window.GreachDB.fetchCloudClassroomPresence && (Date.now() - _lastCloudClassroomFetch > 8000)) {
         _lastCloudClassroomFetch = Date.now();
-        window.GreachDB.fetchCloudClassroomPresence().then(cloud => {
+        Promise.all([
+          window.GreachDB.fetchCloudClassroomPresence().catch(() => null),
+          window.GreachDB.fetchCloudLiveBroadcasts ? window.GreachDB.fetchCloudLiveBroadcasts().catch(() => null) : null
+        ]).then(([cloud]) => {
           if (cloud && cloud.success) renderClassroomsControlCenter(true);
-        }).catch(() => {});
+        });
+      }
+    }
+
+    async function handlePublishLiveBroadcast(courseKey, goLive, btn) {
+      if (!window.GreachDB || !window.GreachDB.saveLiveBroadcast) return;
+      const urlEl = document.getElementById('bcastUrl_' + courseKey);
+      const titleEl = document.getElementById('bcastTitle_' + courseKey);
+      const passEl = document.getElementById('bcastPass_' + courseKey);
+      const url = urlEl ? urlEl.value.trim() : '';
+      if (goLive && (!url || !/^https?:\/\//i.test(url))) {
+        showAdminToast('Enter a valid https:// YouTube Live, Zoom, or Google Meet link first.', 'error');
+        return;
+      }
+      if (btn) btn.disabled = true;
+      const res = await window.GreachDB.saveLiveBroadcast(courseKey, {
+        isLive: Boolean(goLive),
+        url: url,
+        title: titleEl ? titleEl.value.trim() : '',
+        passcode: passEl ? passEl.value.trim() : '',
+        replayUrl: !goLive && url ? url : ''
+      });
+      if (btn) btn.disabled = false;
+      if (res && res.success) {
+        showAdminToast(goLive ? '🔴 Live broadcast published to all enrolled students!' : 'Live broadcast ended and saved as replay.', 'success');
+        renderClassroomsControlCenter(true);
+      } else {
+        showAdminToast((res && res.error) ? res.error : 'Could not publish broadcast.', 'error');
       }
     }
 
