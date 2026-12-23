@@ -949,10 +949,10 @@ LIMIT 10;</textarea>
 
         <div style="border:1px solid var(--border); padding:1rem; border-radius:10px; display:flex; justify-content:space-between; align-items:center;">
           <div>
-            <strong style="color:var(--dark); font-size:0.9rem;">SQL_Analytics_Cheat_Sheet_2026.pdf</strong>
-            <p style="color:#64748b; font-size:0.75rem;">Fast reference for SELECT, GROUP BY, JOINs, and Window Functions</p>
+            <strong style="color:var(--dark); font-size:0.9rem;">Greach_SQL_Analytics_Cheat_Sheet_2027.sql</strong>
+            <p style="color:#64748b; font-size:0.75rem;">Runnable reference for SELECT, GROUP BY, JOINs, CTEs, and Window Functions</p>
           </div>
-          <button onclick="window.GreachToast && window.GreachToast('Downloading SQL Cheat Sheet...', 'info')" style="background:var(--accent-sql); color:white; border:none; padding:0.4rem 0.8rem; border-radius:6px; font-weight:700; font-size:0.78rem; cursor:pointer;">
+          <button onclick="window.GreachStudioCore && window.GreachStudioCore.downloadResource('sql_cheatsheet')" style="background:var(--accent-sql); color:white; border:none; padding:0.4rem 0.8rem; border-radius:6px; font-weight:700; font-size:0.78rem; cursor:pointer;">
             Download
           </button>
         </div>
@@ -2063,5 +2063,6 @@ CREATE TABLE orders (
       return String(text).replace(/\\/g, '\\\\').replace(/`/g, '\\`').replace(/\$/g, '\\$');
     }
   </script>
+  <script src="../js/studio-core.js"></script>
 </body>
 </html>

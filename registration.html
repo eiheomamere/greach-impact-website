@@ -116,37 +116,6 @@ h1, h2, h3, h4, .brand-title, .hero-title, .price-big {
   overflow: hidden;
 }
 
-/* TAB SELECTOR */
-.reg-tabs {
-  display: flex;
-  background: #f1f5f9;
-  border-bottom: 2px solid var(--border-slate);
-}
-.reg-tab-btn {
-  flex: 1;
-  padding: 14px 18px;
-  font-size: 0.95rem;
-  font-weight: 700;
-  border: none;
-  background: none;
-  color: var(--text-muted);
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  transition: all 0.2s;
-}
-.reg-tab-btn.active {
-  background: #ffffff;
-  color: var(--navy-900);
-  border-bottom: 3px solid var(--navy-900);
-}
-.reg-tab-btn:hover:not(.active) {
-  background: rgba(255,255,255,0.5);
-  color: var(--navy-900);
-}
-
 /* FORM WRAPPER */
 .form-content {
   padding: 32px 36px;
@@ -437,18 +406,6 @@ h1, h2, h3, h4, .brand-title, .hero-title, .price-big {
   gap: 6px;
 }
 
-/* CLASSIC IFRAME TAB */
-#tabClassicIframe {
-  display: none;
-  padding: 10px;
-}
-#tabClassicIframe iframe {
-  display: block;
-  width: 100%;
-  height: 760px;
-  border: 0;
-}
-
 /* FOOTER */
 footer {
   text-align: center;
@@ -628,17 +585,7 @@ footer .socials a:hover {
 
 <!-- ===== MAIN REGISTRATION CARD ===== -->
 <main id="main-content" class="card">
-  <!-- Tabs Navigation -->
-  <div class="reg-tabs">
-    <button type="button" class="reg-tab-btn active" id="tabBtnDirect" onclick="switchRegTab('direct')">
-      <i class="fas fa-bolt" style="color:var(--gold-500);"></i> ⚡ Instant Online Registration (Automated Access)
-    </button>
-    <button type="button" class="reg-tab-btn" id="tabBtnClassic" onclick="switchRegTab('classic')">
-      <i class="fas fa-file-alt"></i> 📋 Classic Embedded Form
-    </button>
-  </div>
-
-  <!-- TAB 1: DIRECT AUTOMATED ON-SITE REGISTRATION & ORDER -->
+  <!-- DIRECT AUTOMATED ON-SITE REGISTRATION & ORDER -->
   <div id="tabDirectForm" class="form-content">
     <form id="greachOrderForm" onsubmit="handleRegistrationSubmit(event)">
       
@@ -671,11 +618,11 @@ footer .socials a:hover {
 
         <div class="form-group">
           <label for="cohortSelect"><i class="fas fa-calendar-check" style="color:var(--navy-900);"></i> Training Cohort *</label>
-          <select id="cohortSelect" class="form-control">
-            <option value="Batch 2: 2026 Masterclass">Batch 2: 2026 Masterclass (Saturdays 10:00 AM WAT)</option>
-            <option value="Accelerated Self-Paced Track">Accelerated Self-Paced Track (Instant 24/7 Access)</option>
+          <select id="cohortSelect" class="form-control" onchange="updateSummaryScheduleText()">
+            <option value="2027 Live Cohort: Feb 12 – Mar 12, 2027 (Fridays &amp; Saturdays · 07:00 PM – 08:00 PM WAT)">2027 Live Cohort: Feb 12 – Mar 12, 2027 (Fridays &amp; Saturdays · 07:00 PM WAT)</option>
+            <option value="Accelerated Self-Paced Track (Instant 24/7 Studio Access)">Accelerated Self-Paced Track (Instant 24/7 Studio Access)</option>
           </select>
-          <div class="hint">Access code expires 1 month after your class schedule ends.</div>
+          <div class="hint" id="cohortScheduleHint">Live schedule automatically updates for your selected course. Access stays active 1 month after class ends.</div>
         </div>
       </div>
 
@@ -744,7 +691,7 @@ footer .socials a:hover {
         <!-- Dashboard Beginners -->
         <label class="course-card-option" onclick="selectCourseCard('excel_dashboard', 4000, 10000, 'Executive Interactive Dashboard Design')">
           <input type="radio" name="course_pick" value="excel_dashboard">
-          <span class="course-card-tag tag-discount">50% DISCOUNT</span>
+          <span class="course-card-tag tag-discount">60% DISCOUNT</span>
           <div class="course-card-name">Executive Interactive Dashboard Design</div>
           <div class="course-card-pricing">
             <span class="price-actual">₦4,000</span>
@@ -916,7 +863,7 @@ footer .socials a:hover {
 
         <div class="form-group">
           <label for="transactionRefInput"><i class="fas fa-receipt" style="color:var(--navy-900);"></i> Transaction / Payment Reference *</label>
-          <input type="text" id="transactionRefInput" class="form-control" required placeholder="e.g. GTB/2026/0987654 or Session ID or Transfer Description" />
+          <input type="text" id="transactionRefInput" class="form-control" required placeholder="e.g. GTB/2027/0987654 or Session ID or Transfer Description" />
           <div class="hint">Enter the unique session ID, reference, or description used in your transfer.</div>
         </div>
 
@@ -958,14 +905,6 @@ footer .socials a:hover {
       </div>
 
     </form>
-  </div>
-
-  <!-- TAB 2: CLASSIC IFRAME (BREVO SIBFORMS EMBED) -->
-  <div id="tabClassicIframe">
-    <div style="padding:14px; text-align:center; background:#f8fafc; border-bottom:1px solid #e2e8f0; font-size:0.85rem; color:#64748b;">
-      Note: Submitting via the classic form will register you with our Brevo newsletter system. For instant classroom access codes, we recommend using the <strong>Instant Online Registration</strong> tab above.
-    </div>
-    <iframe src="https://85bbefaa.sibforms.com/v2/serve/MUIFAKZaubl7haB-Pnhc-03WoU1budn2V3_IPNTFBA1_i50kdNyRP7RUWGHnZVjQWhBnfsLugLEUjUm-FRA-g3r8g22ZBnziYlV5ZzxX2aCH6JPQcNsr4rnVEKcipaup9f9dSnX0e4L70bSIVl7zLtOrJECsVbByJE0wsJTDmA8KnNmJ_rwP17527FxSmg-9dLIu5_rg1geXF8A52A==" frameborder="0" scrolling="auto" allowfullscreen title="Greach Impact Training Registration Form"></iframe>
   </div>
 
 </main>
@@ -1012,24 +951,95 @@ footer .socials a:hover {
     EUR: { number: '5081531366', symbol: '€', name: 'Euros' }
   };
 
-  // 1. Switch between Direct Form and Classic Form
-  function switchRegTab(mode) {
-    const directTab = document.getElementById('tabDirectForm');
-    const classicTab = document.getElementById('tabClassicIframe');
-    const btnDirect = document.getElementById('tabBtnDirect');
-    const btnClassic = document.getElementById('tabBtnClassic');
+  const COHORT_SCHEDULE_KEY_MAP = {
+    excel_beginners: 'excel_beginners',
+    excel_dashboard: 'excel_dashboard',
+    excel_advanced: 'excel_advanced',
+    sql_beginners: 'sql',
+    sql: 'sql',
+    power_bi: 'power_bi',
+    statistics: 'statistics',
+    python: 'python',
+    complete_package: 'complete_course',
+    complete_course: 'complete_course'
+  };
 
-    if (mode === 'direct') {
-      directTab.style.display = 'block';
-      classicTab.style.display = 'none';
-      btnDirect.classList.add('active');
-      btnClassic.classList.remove('active');
-    } else {
-      directTab.style.display = 'none';
-      classicTab.style.display = 'block';
-      btnDirect.classList.remove('active');
-      btnClassic.classList.add('active');
+  const DEFAULT_2027_COHORTS = {
+    excel_beginners: { startDate: '2027-02-12', endDate: '2027-03-12', days: 'Fridays & Saturdays', time: '07:00 PM – 08:00 PM WAT' },
+    excel_dashboard: { startDate: '2027-03-02', endDate: '2027-03-30', days: 'Tuesdays', time: '08:00 PM – 08:30 PM WAT' },
+    excel_advanced:  { startDate: '2027-03-12', endDate: '2027-04-09', days: 'Fridays & Saturdays', time: '09:00 PM – 10:00 PM WAT' },
+    sql:             { startDate: '2027-04-05', endDate: '2027-05-03', days: 'Mondays & Wednesdays', time: '08:00 PM – 09:00 PM WAT' },
+    power_bi:        { startDate: '2027-04-29', endDate: '2027-05-27', days: 'Thursdays', time: '06:00 PM – 07:40 PM WAT' },
+    statistics:      { startDate: '2027-01-14', endDate: '2027-02-12', days: 'Thursdays & Fridays', time: '07:00 PM – 09:00 PM WAT' },
+    python:          { startDate: '2027-01-16', endDate: '2027-02-14', days: 'Saturdays & Sundays', time: '05:00 PM – 07:00 PM WAT' },
+    complete_course: { startDate: '2027-02-12', endDate: '2027-05-15', days: 'Fridays & Saturdays (3 Months)', time: '07:00 PM – 09:00 PM WAT' }
+  };
+
+  function formatCohortRange(startStr, endStr) {
+    if (!startStr) return '2027 Upcoming Cohort';
+    try {
+      const s = new Date(startStr + 'T00:00:00');
+      const opts = { month: 'short', day: 'numeric' };
+      const sText = s.toLocaleDateString('en-US', opts);
+      if (!endStr) return `${sText}, ${s.getFullYear()}`;
+      const e = new Date(endStr + 'T00:00:00');
+      if (e.getTime() < s.getTime()) return `${sText}, ${s.getFullYear()}`;
+      const eText = e.toLocaleDateString('en-US', opts);
+      return `${sText} – ${eText}, ${e.getFullYear()}`;
+    } catch (_) {
+      return '2027 Upcoming Cohort';
     }
+  }
+
+  function updateSummaryScheduleText() {
+    const subEl = document.getElementById('summaryDiscountText');
+    const selEl = document.getElementById('cohortSelect');
+    if (!subEl) return;
+    const chosen = selEl && selEl.value ? selEl.value : '';
+    const shortCohort = chosen.length > 68 ? chosen.slice(0, 65) + '…' : chosen;
+    subEl.textContent = shortCohort
+      ? `${shortCohort} • Manual Bank Transfer Verification`
+      : 'Manual Bank Transfer • Administrative Verification Required';
+  }
+
+  function syncCohortDropdownForCourse(courseKey) {
+    const selEl = document.getElementById('cohortSelect');
+    const hintEl = document.getElementById('cohortScheduleHint');
+    if (!selEl) return;
+
+    const schedKey = COHORT_SCHEDULE_KEY_MAP[courseKey] || 'excel_beginners';
+    const liveSchedules = (window.GreachDB && typeof window.GreachDB.getSchedules === 'function')
+      ? window.GreachDB.getSchedules()
+      : {};
+    const liveSched = (liveSchedules && liveSchedules[schedKey]) ? liveSchedules[schedKey] : null;
+    const defSched = DEFAULT_2027_COHORTS[schedKey] || DEFAULT_2027_COHORTS.excel_beginners;
+
+    const startDate = (liveSched && liveSched.startDate) ? liveSched.startDate : defSched.startDate;
+    const endDate = (liveSched && liveSched.endDate) ? liveSched.endDate : defSched.endDate;
+    const days = (liveSched && liveSched.days) ? liveSched.days : defSched.days;
+    const time = (liveSched && liveSched.time) ? liveSched.time : defSched.time;
+    const dateRange = formatCohortRange(startDate, endDate);
+
+    const liveLabel = `2027 Live Cohort: ${dateRange} (${days} · ${time})`;
+    const selfPacedLabel = 'Accelerated Self-Paced Track (Instant 24/7 Studio Access)';
+    const wasSelfPaced = selEl.value && selEl.value.toLowerCase().includes('self-paced');
+
+    selEl.innerHTML = '';
+    const optLive = document.createElement('option');
+    optLive.value = liveLabel;
+    optLive.textContent = liveLabel;
+    selEl.appendChild(optLive);
+
+    const optSelf = document.createElement('option');
+    optSelf.value = selfPacedLabel;
+    optSelf.textContent = selfPacedLabel;
+    selEl.appendChild(optSelf);
+
+    selEl.selectedIndex = wasSelfPaced ? 1 : 0;
+    if (hintEl) {
+      hintEl.textContent = `Next live batch runs ${dateRange} (${days}, ${time}). Access stays active 1 month after class ends.`;
+    }
+    updateSummaryScheduleText();
   }
 
   // 2. Select Course Card
@@ -1050,8 +1060,9 @@ footer .socials a:hover {
       if (card) card.classList.add('selected');
     }
 
-    // Update Summary
+    // Update Summary & Dynamic 2027 Cohort Dropdown
     document.getElementById('summaryCourseName').innerHTML = name;
+    syncCohortDropdownForCourse(key);
     updatePricingDisplay();
   }
 
@@ -1255,8 +1266,8 @@ footer .socials a:hover {
       submitBtn.disabled = !isChecked;
       submitBtn.title = isChecked ? '' : 'Accept the Enrollment Agreement & No-Refund Policy in Step 3 first';
     }
-    if (typeof updateSummaryDisplays === 'function') {
-      updateSummaryDisplays();
+    if (typeof updatePricingDisplay === 'function') {
+      updatePricingDisplay();
     }
     if (isChecked) {
       showRegToast('Agreement accepted — Official bank transfer details unlocked!', 'success');

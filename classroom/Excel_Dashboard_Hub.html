@@ -837,8 +837,8 @@
       <div style="display:flex; flex-direction:column; gap:0.8rem;">
         <div style="border:1px solid var(--border); padding:1rem; border-radius:10px; display:flex; justify-content:space-between; align-items:center;">
           <div>
-            <strong style="color:var(--dark); font-size:0.9rem;">Master_Executive_KPI_Dashboard_Template.xlsx</strong>
-            <p style="color:#64748b; font-size:0.75rem;">Fully responsive Excel dashboard with dynamic Slicers, KPI Cards, and dark mode palette</p>
+            <strong style="color:var(--dark); font-size:0.9rem;">Greach_Executive_KPI_Starter_Dataset.csv</strong>
+            <p style="color:#64748b; font-size:0.75rem;">24-row Nigerian retail &amp; enterprise dataset ready for PivotTables, KPI Cards, and Slicers</p>
           </div>
           <button onclick="downloadDashSampleFile()" style="background:var(--accent-dash); color:white; border:none; padding:0.4rem 0.8rem; border-radius:6px; font-weight:700; font-size:0.78rem; cursor:pointer;">
             Download
@@ -847,10 +847,10 @@
 
         <div style="border:1px solid var(--border); padding:1rem; border-radius:10px; display:flex; justify-content:space-between; align-items:center;">
           <div>
-            <strong style="color:var(--dark); font-size:0.9rem;">Dashboard_Design_Principles_Executive_Guide.pdf</strong>
-            <p style="color:#64748b; font-size:0.75rem;">Layout rules, color theory, font sizing, and 5-second executive glance rule</p>
+            <strong style="color:var(--dark); font-size:0.9rem;">Greach_Executive_Dashboard_Design_Guide.md</strong>
+            <p style="color:#64748b; font-size:0.75rem;">Layout rules, color theory, KPI formula patterns, and 5-second executive glance checklist</p>
           </div>
-          <button onclick="window.GreachToast && window.GreachToast('Downloading Dashboard Guide...', 'info')" style="background:var(--accent-dash); color:white; border:none; padding:0.4rem 0.8rem; border-radius:6px; font-weight:700; font-size:0.78rem; cursor:pointer;">
+          <button onclick="window.GreachStudioCore && window.GreachStudioCore.downloadResource('dashboard_guide')" style="background:var(--accent-dash); color:white; border:none; padding:0.4rem 0.8rem; border-radius:6px; font-weight:700; font-size:0.78rem; cursor:pointer;">
             Download
           </button>
         </div>
@@ -1593,7 +1593,9 @@
     function closeDownloadsModal() { document.getElementById('downloadsModal').classList.remove('active'); }
 
     function downloadDashSampleFile() {
-      if (window.GreachToast) window.GreachToast('Downloading Master_Executive_KPI_Dashboard_Template.xlsx...', 'info');
+      if (window.GreachStudioCore) {
+        window.GreachStudioCore.downloadResource('kpi_template');
+      }
     }
 
     function toggleSwitcher(e) {
@@ -1625,5 +1627,6 @@
       return String(text).replace(/\\/g, '\\\\').replace(/`/g, '\\`').replace(/\$/g, '\\$');
     }
   </script>
+  <script src="../js/studio-core.js"></script>
 </body>
 </html>

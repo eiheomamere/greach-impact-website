@@ -2734,6 +2734,98 @@ export default async function handler(req, res) {
       }
     }
 
+    // ==============================================================
+    // ACTION: STUDENT CROSS-DEVICE PROGRESS & STUDY NOTES SYNC
+    // Requires a valid HMAC-signed student session token
+    // ==============================================================
+    if (action === 'get_student_progress' || action === 'save_student_progress') {
+      const token = certificateBearer(req);
+      const payload = verifyToken(token, AUTH_SECRET);
+      if (!payload || payload.role !== 'student' || !payload.sub) {
+        return res.status(401).json({ success: false, error: 'An active signed student session is required.' });
+      }
+
+      const ALLOWED_PROGRESS_COURSES = new Set([
+        'excel_beginners', 'excel_advanced', 'excel_dashboard',
+        'sql_beginners', 'sql', 'power_bi', 'statistics', 'python',
+        'complete_package', 'complete_course'
+      ]);
+      const courseKey = typeof req.body?.courseKey === 'string' ? req.body.courseKey.trim().toLowerCase() : '';
+      if (!ALLOWED_PROGRESS_COURSES.has(courseKey)) {
+        return res.status(400).json({ success: false, error: 'Unsupported courseKey for progress sync.' });
+      }
+
+      const studentId = String(payload.sub).trim().slice(0, 120);
+      const studentEmail = typeof payload.email === 'string' ? payload.email.trim().toLowerCase().slice(0, 160) : null;
+
+      try {
+        if (action === 'get_student_progress') {
+          const getRes = await certificateDb(
+            `student_progress?student_id=eq.${encodeURIComponent(studentId)}&course_key=eq.${encodeURIComponent(courseKey)}&select=course_key,completed_lessons,notes,last_lesson,updated_at`
+          );
+          if (!getRes.ok) {
+            return res.status(200).json({ success: false, code: 'progress_table_unavailable' });
+          }
+          const rows = await getRes.json();
+          const row = Array.isArray(rows) && rows.length > 0 ? rows[0] : null;
+          return res.status(200).json({
+            success: true,
+            progress: row || { course_key: courseKey, completed_lessons: [], notes: {}, last_lesson: null }
+          });
+        }
+
+        // save_student_progress
+        const rawCompleted = Array.isArray(req.body?.completedLessons) ? req.body.completedLessons : [];
+        const completedLessons = Array.from(new Set(
+          rawCompleted
+            .filter(v => typeof v === 'string' || typeof v === 'number')
+            .map(v => String(v).trim().slice(0, 80))
+            .filter(Boolean)
+        )).slice(0, 200);
+
+        const rawNotes = (req.body?.notes && typeof req.body.notes === 'object' && !Array.isArray(req.body.notes))
+          ? req.body.notes
+          : {};
+        const cleanNotes = {};
+        const noteKeys = Object.keys(rawNotes).slice(0, 120);
+        for (const k of noteKeys) {
+          const cleanKey = certificateText(k, 140);
+          const cleanVal = typeof rawNotes[k] === 'string' ? rawNotes[k].slice(0, 4000) : '';
+          if (cleanKey && cleanVal.trim()) {
+            cleanNotes[cleanKey] = cleanVal;
+          }
+        }
+        if (Buffer.byteLength(JSON.stringify(cleanNotes), 'utf8') > 65536) {
+          return res.status(413).json({ success: false, error: 'Study notes payload exceeds 64KB limit.' });
+        }
+
+        const lastLesson = certificateText(req.body?.lastLesson || '', 140) || null;
+        const upsertRes = await certificateDb('student_progress?on_conflict=student_id,course_key', {
+          method: 'POST',
+          headers: { 'Prefer': 'resolution=merge-duplicates,return=representation' },
+          body: JSON.stringify({
+            student_id: studentId,
+            student_email: studentEmail,
+            course_key: courseKey,
+            completed_lessons: completedLessons,
+            notes: cleanNotes,
+            last_lesson: lastLesson,
+            updated_at: new Date().toISOString()
+          })
+        });
+        if (!upsertRes.ok) {
+          return res.status(200).json({ success: false, code: 'progress_table_unavailable' });
+        }
+        const saved = await upsertRes.json().catch(() => []);
+        return res.status(200).json({
+          success: true,
+          progress: Array.isArray(saved) && saved[0] ? saved[0] : { course_key: courseKey, completed_lessons: completedLessons, notes: cleanNotes, last_lesson: lastLesson }
+        });
+      } catch (e) {
+        return res.status(200).json({ success: false, code: 'progress_table_unavailable' });
+      }
+    }
+
     return res.status(400).json({ success: false, error: 'Unknown action requested.' });
 
   } catch (error) {

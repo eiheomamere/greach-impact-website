@@ -1018,8 +1018,8 @@ SUMX (
       <div style="display:flex; flex-direction:column; gap:0.8rem;">
         <div style="border:1px solid var(--border); padding:1rem; border-radius:10px; display:flex; justify-content:space-between; align-items:center;">
           <div>
-            <strong style="color:var(--dark); font-size:0.9rem;">Greach_Executive_Report_Starter.pbix</strong>
-            <p style="color:#64748b; font-size:0.75rem;">Complete pre-built Power BI template file with theme palette &amp; canvas layout</p>
+            <strong style="color:var(--dark); font-size:0.9rem;">Greach_PowerBI_Executive_Starter_Data.csv</strong>
+            <p style="color:#64748b; font-size:0.75rem;">Multi-year (2025–2026) Sales Fact starter dataset ready to import into Power BI Desktop</p>
           </div>
           <button onclick="downloadPbiSampleFile()" style="background:var(--accent-pbi); color:#0f172a; border:none; padding:0.4rem 0.8rem; border-radius:6px; font-weight:700; font-size:0.78rem; cursor:pointer;">
             Download
@@ -1028,10 +1028,10 @@ SUMX (
 
         <div style="border:1px solid var(--border); padding:1rem; border-radius:10px; display:flex; justify-content:space-between; align-items:center;">
           <div>
-            <strong style="color:var(--dark); font-size:0.9rem;">Master_DAX_Formulas_Cheat_Sheet_2026.pdf</strong>
-            <p style="color:#64748b; font-size:0.75rem;">Comprehensive printable PDF guide to 50+ DAX measures and functions</p>
+            <strong style="color:var(--dark); font-size:0.9rem;">Greach_PowerBI_DAX_Cheat_Sheet_2027.md</strong>
+            <p style="color:#64748b; font-size:0.75rem;">Comprehensive reference guide to CALCULATE, Time Intelligence, and Star Schema DAX patterns</p>
           </div>
-          <button onclick="window.GreachToast && window.GreachToast('Downloading DAX Cheat Sheet...', 'info')" style="background:var(--accent-pbi); color:#0f172a; border:none; padding:0.4rem 0.8rem; border-radius:6px; font-weight:700; font-size:0.78rem; cursor:pointer;">
+          <button onclick="window.GreachStudioCore && window.GreachStudioCore.downloadResource('dax_cheatsheet')" style="background:var(--accent-pbi); color:#0f172a; border:none; padding:0.4rem 0.8rem; border-radius:6px; font-weight:700; font-size:0.78rem; cursor:pointer;">
             Download
           </button>
         </div>
@@ -1924,7 +1924,9 @@ CALCULATE (
     function closeDownloadsModal() { document.getElementById('downloadsModal').classList.remove('active'); }
 
     function downloadPbiSampleFile() {
-      if (window.GreachToast) window.GreachToast('Downloading Greach_Executive_Report_Starter.pbix template pack...', 'info');
+      if (window.GreachStudioCore) {
+        window.GreachStudioCore.downloadResource('pbix_starter');
+      }
     }
 
     function toggleSwitcher(e) {
@@ -1956,5 +1958,6 @@ CALCULATE (
       return String(text).replace(/\\/g, '\\\\').replace(/`/g, '\\`').replace(/\$/g, '\\$');
     }
   </script>
+  <script src="../js/studio-core.js"></script>
 </body>
 </html>

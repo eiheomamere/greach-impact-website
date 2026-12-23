@@ -261,6 +261,30 @@
     };
 
     document.querySelector('#refresh').onclick = init;
+
+    // Pre-select course track when navigated from a studio via ?course=<key>
+    (function preselectCourseFromQuery() {
+      const param = (new URLSearchParams(window.location.search).get('course') || '').toLowerCase().trim();
+      const sel = document.querySelector('#course');
+      if (!param || !sel) return;
+      const alias = {
+        excel_beginners: 'excel_beginners',
+        excel_advanced: 'excel_advanced',
+        excel_dashboard: 'excel_dashboard',
+        dashboard: 'excel_dashboard',
+        sql: 'sql_beginners',
+        sql_beginners: 'sql_beginners',
+        power_bi: 'power_bi',
+        statistics: 'statistics',
+        python: 'python',
+        complete_course: 'complete_package',
+        complete_package: 'complete_package'
+      }[param];
+      if (alias && sel.querySelector('option[value="' + alias + '"]')) {
+        sel.value = alias;
+      }
+    })();
+
     init();
   </script>
   <script src="../js/greach-sync.js"></script>
