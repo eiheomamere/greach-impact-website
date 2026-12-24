@@ -1357,7 +1357,7 @@
         'Query Correctness & Cleanliness (30 pts): Runnable ANSI SQL with proper aliases, indentation, and comments.',
         'JOINs & Aggregations (30 pts): Accurate INNER/LEFT JOINs, GROUP BY, and HAVING filters without row duplication.',
         'Analytical Depth (20 pts): Includes at least 1 CASE WHEN customer/deal tier and 1 CTE or Window Function.',
-        'Executive Summary (20 pts): Plain-English business recommendations backed by query output tables.'
+        'Executive Summary (20 pts): Clear, actionable business recommendations backed by query output tables.'
       ]
     },
     power_bi: {
@@ -1392,6 +1392,177 @@
     }
   };
 
+  const LOCAL_PRACTICE_TOOLS = {
+    excel_beginners: {
+      subtitle: 'Microsoft Excel for Beginners — Practice on Your Own Computer',
+      summary: 'Prefer practicing directly on your laptop instead of only in the browser? Install one of the tools below and open any downloaded .xlsx or .csv workbook.',
+      tools: [
+        { name: 'Microsoft Excel (Microsoft 365 / Excel 2021 / 2019)', cost: 'Recommended Desktop', url: 'https://www.microsoft.com/en-us/microsoft-365/excel', desc: 'Industry-standard spreadsheet software for Windows & Mac. Supports every formula, formatting rule, Table (Ctrl+T), and PivotTable taught in class.' },
+        { name: 'Excel for the Web (Office.com)', cost: '100% Free Online', url: 'https://www.office.com/launch/excel', desc: 'Free official Microsoft Excel in your browser with any free Microsoft/Outlook account. Upload our .xlsx workbooks to OneDrive and practice anywhere.' },
+        { name: 'LibreOffice Calc', cost: '100% Free Offline', url: 'https://www.libreoffice.org/download/download-libreoffice/', desc: 'Free, open-source desktop spreadsheet app for Windows, Mac, and Linux. Opens .xlsx and .csv files offline with almost identical formulas.' },
+        { name: 'Google Sheets', cost: '100% Free Online', url: 'https://sheets.google.com', desc: 'Free browser spreadsheet with a Google account. Use File -> Import -> Upload to open our .xlsx and .csv datasets.' }
+      ],
+      setupSteps: [
+        'Download the module .xlsx or .csv file from the Downloads / Resources button in this studio.',
+        'Open Microsoft Excel (or LibreOffice Calc / Google Sheets) and click File -> Open to load the workbook.',
+        'Click "Enable Editing" in the top yellow bar if Excel opens in Protected View, then save your own practice copy (Ctrl+S).'
+      ]
+    },
+    excel_advanced: {
+      subtitle: 'Excel Advanced & Analytics — Practice on Your Own Computer',
+      summary: 'For XLOOKUP, Dynamic Arrays, Power Query, PivotTables, and Macro/Data Modeling exercises, Desktop Excel gives you the fullest experience.',
+      tools: [
+        { name: 'Microsoft Excel Desktop (Microsoft 365 / Excel 2021+)', cost: 'Recommended Desktop', url: 'https://www.microsoft.com/en-us/microsoft-365/excel', desc: 'Full support for XLOOKUP, FILTER, UNIQUE, Power Query (Data -> Get & Transform), Power Pivot, and PivotTables.' },
+        { name: 'Excel for the Web (Office.com)', cost: '100% Free Online', url: 'https://www.office.com/launch/excel', desc: 'Supports modern functions including XLOOKUP, SUMIFS, INDEX/MATCH, and Dynamic Arrays directly in your browser for free.' },
+        { name: 'LibreOffice Calc (Latest Version)', cost: '100% Free Offline', url: 'https://www.libreoffice.org/download/download-libreoffice/', desc: 'Free offline desktop alternative that supports XLOOKUP, PivotTables, and standard analytical formulas.' }
+      ],
+      setupSteps: [
+        'Download the exercise workbook (.xlsx) from the classroom Downloads button.',
+        'Open it in Microsoft Excel Desktop (Windows recommended for Power Query & Power Pivot).',
+        'If practicing Power Query, go to the Data tab -> Get Data -> From File -> From Excel Workbook to connect and transform tables cleanly.'
+      ]
+    },
+    excel_dashboard: {
+      subtitle: 'Executive Excel Dashboard Design — Practice on Your Own Computer',
+      summary: 'All 4 module workbooks (.xlsx) contain real native Excel charts, Tables (tbl_Sales), and formulas ready to edit directly on your system.',
+      tools: [
+        { name: 'Microsoft Excel Desktop (Microsoft 365 / Excel 2021 / 2019)', cost: 'Best for Dashboards', url: 'https://www.microsoft.com/en-us/microsoft-365/excel', desc: 'Full support for hiding Gridlines, PivotTables, Slicers, Timelines, Report Connections, Sparklines, Form Controls (Option Buttons), and Sheet Protection.' },
+        { name: 'Excel for the Web (Office.com)', cost: '100% Free Online', url: 'https://www.office.com/launch/excel', desc: 'Free official web version — opens our 4 module .xlsx dashboards and recalculates formulas & charts (note: Timelines and Form Controls require Desktop Excel).' },
+        { name: 'LibreOffice Calc', cost: '100% Free Offline', url: 'https://www.libreoffice.org/download/download-libreoffice/', desc: 'Free offline desktop alternative to inspect sheets, edit raw data, and build KPI tables & charts without a Microsoft 365 license.' }
+      ],
+      setupSteps: [
+        'Download the specific Module 1, 2, 3, or 4 Excel (.xlsx) workbook from this studio.',
+        'Open the file in Microsoft Excel Desktop and click "Enable Editing" if prompted — all formulas and charts calculate automatically.',
+        'Keep this studio open side-by-side with Excel and tick off each numbered step in the lesson guide as you build.'
+      ]
+    },
+    power_bi: {
+      subtitle: 'Power BI Business Intelligence — Practice on Your Own Computer',
+      summary: 'Power BI Desktop is completely free to download and use on Windows for data modeling, Power Query, DAX measures, and interactive dashboards.',
+      tools: [
+        { name: 'Microsoft Power BI Desktop', cost: '100% Free (Windows)', url: 'https://powerbi.microsoft.com/en-us/downloads/', desc: 'Official free desktop application from Microsoft (install via Microsoft Store or direct .exe download). Supports Power Query, Star Schema modeling, and full DAX.' },
+        { name: 'Power BI Service (app.powerbi.com)', cost: 'Free Account (Web)', url: 'https://app.powerbi.com/', desc: 'Cloud workspace for publishing, viewing, and editing reports in any browser (works on Mac and Windows with a work or school Microsoft account).' },
+        { name: 'Microsoft Excel (Power Query & Power Pivot)', cost: 'Alternative on Windows', url: 'https://www.microsoft.com/en-us/microsoft-365/excel', desc: 'Uses the exact same Power Query (M) and DAX engine inside Excel if you cannot install Power BI Desktop yet.' }
+      ],
+      setupSteps: [
+        'On Windows, open the Microsoft Store, search for "Power BI Desktop", and click Install (free, auto-updates monthly).',
+        'Download the starter Sales dataset (.csv / .xlsx) from this studio.',
+        'In Power BI Desktop, click Home -> Get Data -> Excel Workbook or Text/CSV, load your tables, and begin building measures.'
+      ]
+    },
+    statistics: {
+      subtitle: 'Statistics for Data Analysts — Practice on Your Own Computer',
+      summary: 'You can practice every statistical calculation (Mean, Median, IQR, 95% CI, A/B p-Value, Linear Regression) using Excel, free dedicated stats apps, or Python.',
+      tools: [
+        { name: 'Microsoft Excel + Analysis ToolPak Add-in', cost: 'Recommended', url: 'https://www.microsoft.com/en-us/microsoft-365/excel', desc: 'Opens all 6 module Statistics .xlsx workbooks with live AVERAGE, STDEV.S, QUARTILE.INC, CONFIDENCE.NORM, SLOPE, and RSQ formulas plus native charts.' },
+        { name: 'Jamovi (or JASP)', cost: '100% Free Desktop', url: 'https://www.jamovi.org/download.html', desc: 'Beginner-friendly, point-and-click statistical software (Windows, Mac, Linux) built on R — ideal for descriptives, t-tests, chi-square, ANOVA, and regression.' },
+        { name: 'Google Sheets', cost: '100% Free Online', url: 'https://sheets.google.com', desc: 'Supports AVERAGE, MEDIAN, STDEV.S, QUARTILE.INC, CORREL, SLOPE, and INTERCEPT right in your browser.' },
+        { name: 'Google Colab (Python statistics / scipy / statsmodels)', cost: '100% Free Online', url: 'https://colab.research.google.com/', desc: 'Run statistical analyses and hypothesis tests in Python directly in Chrome without installing anything.' }
+      ],
+      setupSteps: [
+        'Download the active Module 1–6 Statistics Excel (.xlsx) workbook from this studio.',
+        'To enable Excel\'s built-in Analysis ToolPak: click File -> Options -> Add-ins -> Manage: Excel Add-ins -> Go -> tick "Analysis ToolPak" -> OK (it appears under Data -> Data Analysis).',
+        'Or install free Jamovi from jamovi.org and import any CSV/Excel dataset to run point-and-click hypothesis tests and regression.'
+      ]
+    },
+    sql_beginners: {
+      subtitle: 'SQL for Beginners & Data Analytics — Practice on Your Own Computer',
+      summary: 'Download our 6 module .sql scripts and relational database workbook, then run queries locally using any of these free SQL tools.',
+      tools: [
+        { name: 'DB Browser for SQLite', cost: '100% Free & Easiest', url: 'https://sqlitebrowser.org/dl/', desc: 'Lightweight, zero-server SQL database tool for Windows & Mac. Open or create a local .db file, import CSVs as tables, and run .sql scripts in 2 minutes.' },
+        { name: 'PostgreSQL + pgAdmin 4', cost: '100% Free Industry Standard', url: 'https://www.postgresql.org/download/', desc: 'The world\'s most popular open-source enterprise relational database. Ideal once you are ready for full production SQL, CTEs, and Window Functions.' },
+        { name: 'DBeaver Community Edition', cost: '100% Free Universal Client', url: 'https://dbeaver.io/download/', desc: 'Clean, professional SQL editor that connects to SQLite, PostgreSQL, MySQL, and SQL Server from one interface.' },
+        { name: 'MySQL Community Server + MySQL Workbench', cost: '100% Free Desktop', url: 'https://dev.mysql.com/downloads/workbench/', desc: 'Widely used in Nigerian & global tech companies for web and analytics databases.' }
+      ],
+      setupSteps: [
+        'For the fastest start, install "DB Browser for SQLite" (Windows/Mac) from sqlitebrowser.org — no server setup or passwords required.',
+        'Download SQL_Greach_Database_Tables.xlsx and your Module 1–6 .sql script from this studio\'s Resources / Downloads button.',
+        'In DB Browser, click "New Database", import the sheets (saved as CSV) via File -> Import -> Table from CSV, open the "Execute SQL" tab, paste your .sql script, and press F5 to run!'
+      ]
+    },
+    python: {
+      subtitle: 'Python for Beginners — Practice on Your Own Computer',
+      summary: 'Every module .py script and Python_Greach_Sales_Dataset.csv works seamlessly in Google Colab (zero install) or locally in VS Code / Anaconda.',
+      tools: [
+        { name: 'Google Colab (Browser Notebook)', cost: '100% Free • Zero Install', url: 'https://colab.research.google.com/', desc: 'Free cloud Jupyter Notebook by Google — Python 3, NumPy, Pandas, Matplotlib, and Seaborn come pre-installed! Upload our CSV and run code immediately.' },
+        { name: 'Python 3.12+ & Visual Studio Code (VS Code)', cost: '100% Free Industry Standard', url: 'https://code.visualstudio.com/', desc: 'Install Python from python.org (tick "Add python.exe to PATH"), install VS Code, and add Microsoft\'s official "Python" extension to run .py scripts locally.' },
+        { name: 'Anaconda Distribution (Jupyter Notebook + Spyder)', cost: '100% Free Data Bundle', url: 'https://www.anaconda.com/download', desc: 'One-click installer for Windows & Mac bundling Python, Jupyter Notebook, NumPy, Pandas, Matplotlib, and Seaborn together.' }
+      ],
+      setupSteps: [
+        'Fastest start (no install): go to colab.research.google.com, click "New Notebook", paste any downloaded Module 1–6 .py script, and press Shift+Enter.',
+        'For local Windows/Mac setup: download Python 3 from python.org (IMPORTANT: check the box "Add Python to PATH" on the first screen!), then install VS Code.',
+        'Open VS Code -> File -> Open Folder (where you saved our .py scripts & Python_Greach_Sales_Dataset.csv), install the Python extension, and click the Run button (or run "python filename.py" in Terminal).'
+      ]
+    }
+  };
+
+  function getLocalToolsForCurrentStudio() {
+    return LOCAL_PRACTICE_TOOLS[STUDIO.courseKey] || LOCAL_PRACTICE_TOOLS.excel_beginners;
+  }
+
+  function openPracticeToolsModal() {
+    let overlay = document.getElementById('giPracticeToolsOverlay');
+    if (!overlay) {
+      const cfg = getLocalToolsForCurrentStudio();
+      overlay = document.createElement('div');
+      overlay.id = 'giPracticeToolsOverlay';
+      overlay.className = 'gi-live-overlay';
+      overlay.setAttribute('role', 'dialog');
+      overlay.setAttribute('aria-modal', 'true');
+      const toolsHtml = cfg.tools.map(function (t) {
+        return '<div style="border:1px solid rgba(148,163,184,0.35); border-radius:10px; padding:12px 14px; margin-bottom:10px; display:flex; justify-content:space-between; align-items:flex-start; gap:12px; flex-wrap:wrap;">' +
+          '<div style="flex:1; min-width:220px;">' +
+            '<div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:4px;">' +
+              '<strong style="font-size:0.92rem;">' + t.name + '</strong>' +
+              '<span style="font-size:0.7rem; font-weight:800; padding:2px 8px; border-radius:999px; background:rgba(14,154,167,0.14); color:#0E9AA7;">' + t.cost + '</span>' +
+            '</div>' +
+            '<div style="font-size:0.83rem; line-height:1.55; opacity:0.86;">' + t.desc + '</div>' +
+          '</div>' +
+          '<a href="' + t.url + '" target="_blank" rel="noopener noreferrer" style="background:#0A0A5E; color:#ffffff; text-decoration:none; padding:7px 13px; border-radius:8px; font-size:0.78rem; font-weight:700; white-space:nowrap;">Get Tool &rarr;</a>' +
+        '</div>';
+      }).join('');
+      const stepsHtml = cfg.setupSteps.map(function (s) {
+        return '<li style="margin-bottom:6px; line-height:1.55;">' + s + '</li>';
+      }).join('');
+      overlay.innerHTML =
+        '<div class="gi-live-modal" style="max-width:720px; max-height:90vh; overflow-y:auto;">' +
+          '<div class="gi-live-head">' +
+            '<strong style="font-size:1.05rem;">Software &amp; Tools to Practice on Your Computer</strong>' +
+            '<button type="button" id="giCloseToolsModal" aria-label="Close practice tools" style="background:rgba(255,255,255,0.18); border:none; color:#fff; width:32px; height:32px; border-radius:50%; font-size:1.15rem; cursor:pointer;">&times;</button>' +
+          '</div>' +
+          '<div class="gi-live-body">' +
+            '<div style="font-size:0.76rem; font-weight:800; text-transform:uppercase; color:#0E9AA7; margin-bottom:4px;">' + cfg.subtitle + '</div>' +
+            '<p style="font-size:0.88rem; line-height:1.6; opacity:0.88; margin:0 0 14px;">' + cfg.summary + '</p>' +
+            '<div style="margin-bottom:14px;">' + toolsHtml + '</div>' +
+            '<div style="background:rgba(14,154,167,0.08); border:1px solid rgba(14,154,167,0.28); border-radius:10px; padding:13px 16px;">' +
+              '<strong style="display:block; font-size:0.82rem; color:#0E9AA7; margin-bottom:6px; text-transform:uppercase;">Quick 3-Step Local Setup</strong>' +
+              '<ol style="margin:0 0 0 18px; font-size:0.84rem;">' + stepsHtml + '</ol>' +
+            '</div>' +
+          '</div>' +
+        '</div>';
+      document.body.appendChild(overlay);
+      document.getElementById('giCloseToolsModal').addEventListener('click', function () { overlay.classList.remove('open'); });
+      overlay.addEventListener('click', function (e) { if (e.target === overlay) overlay.classList.remove('open'); });
+    }
+    overlay.classList.add('open');
+  }
+
+  function mountPracticeToolsButton() {
+    const actions = document.querySelector('.nav-actions, .top-actions, #platformNavbar .u-nav-right');
+    if (!actions || document.getElementById('giStudioToolsBtn')) return;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.id = 'giStudioToolsBtn';
+    btn.className = 'gi-rubric-pill';
+    btn.style.borderColor = '#38bdf8';
+    btn.style.color = '#e0f2fe';
+    btn.textContent = 'Practice Tools (My PC)';
+    btn.addEventListener('click', openPracticeToolsModal);
+    const rubricEl = document.getElementById('giStudioRubricBtn') || document.getElementById('giStudioCertLink');
+    if (rubricEl) actions.insertBefore(btn, rubricEl);
+    else actions.appendChild(btn);
+  }
+
   function openCapstoneRubricModal() {
     let overlay = document.getElementById('giRubricOverlay');
     if (!overlay) {
@@ -1407,7 +1578,7 @@
       overlay.innerHTML =
         '<div class="gi-live-modal" style="max-width:680px;">' +
           '<div class="gi-live-head">' +
-            '<strong style="font-size:1.05rem;"><i class="fas fa-clipboard-check" style="color:#64C7D4; margin-right:6px;"></i> Official Capstone Brief &amp; Grading Rubric</strong>' +
+            '<strong style="font-size:1.05rem;">Official Capstone Brief &amp; Grading Rubric</strong>' +
             '<button type="button" id="giCloseRubric" aria-label="Close rubric" style="background:rgba(255,255,255,0.18); border:none; color:#fff; width:32px; height:32px; border-radius:50%; font-size:1.15rem; cursor:pointer;">&times;</button>' +
           '</div>' +
           '<div class="gi-live-body">' +
@@ -1420,7 +1591,7 @@
             '</div>' +
             '<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">' +
               '<span style="font-size:0.8rem; opacity:0.8;">Host your deliverable on GitHub, Google Drive, OneDrive, or Power BI.</span>' +
-              '<a href="claim-certificate.html?course=' + encodeURIComponent(STUDIO.courseKey) + '" style="background:#F59E0B; color:#0b1a2d; text-decoration:none; padding:10px 18px; border-radius:999px; font-weight:800; font-size:0.85rem; display:inline-flex; align-items:center; gap:6px;"><i class="fas fa-award"></i> Submit Capstone &amp; Claim Certificate &rarr;</a>' +
+              '<a href="claim-certificate.html?course=' + encodeURIComponent(STUDIO.courseKey) + '" style="background:#F59E0B; color:#0b1a2d; text-decoration:none; padding:10px 18px; border-radius:999px; font-weight:800; font-size:0.85rem; display:inline-flex; align-items:center; gap:6px;">Submit Capstone &amp; Claim Certificate &rarr;</a>' +
             '</div>' +
           '</div>' +
         '</div>';
@@ -1438,7 +1609,7 @@
     btn.type = 'button';
     btn.id = 'giStudioRubricBtn';
     btn.className = 'gi-rubric-pill';
-    btn.innerHTML = '<i class="fas fa-clipboard-check"></i> Capstone Rubric';
+    btn.textContent = 'Capstone Rubric';
     btn.addEventListener('click', openCapstoneRubricModal);
     const certEl = document.getElementById('giStudioCertLink');
     if (certEl) actions.insertBefore(btn, certEl);
@@ -1453,6 +1624,8 @@
     copyFromAttr: copyFromAttr,
     shuffleQuizOptions: shuffleQuizOptions,
     recordQuizPass: recordQuizPass,
+    openPracticeTools: openPracticeToolsModal,
+    getLocalTools: getLocalToolsForCurrentStudio,
     openCapstoneRubric: openCapstoneRubricModal,
     openLiveRoom: openLiveRoomModal,
     syncNow: syncProgressToCloud,
@@ -1467,6 +1640,7 @@
     updateQuizMasteryDisplay();
     mountCertificateLink();
     mountRubricButton();
+    mountPracticeToolsButton();
     observeProgress();
     mountKeyboardNav();
     tidyStudentGateAdminButton();

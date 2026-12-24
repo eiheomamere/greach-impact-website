@@ -127,7 +127,7 @@
       lessons: [
         makeLesson(
           'PY_1', '1. Welcome to Python & Writing Your Very First Script', '12 min self-paced',
-          'Python is the #1 programming language for data analytics, Excel automation, and AI — because it reads almost like plain English! Unlike older programming languages full of cryptic curly braces and semicolons, Python lets a complete beginner print a formatted business message in ONE single line: print("Hello, Data Analyst!").\n\nAnything starting with the # symbol is a Comment — Python completely ignores comments when running, so you use them to leave helpful notes explaining what your script does.',
+          'Python is the #1 programming language for data analytics, Excel automation, and AI — because its syntax is clean, direct, and easy to read! Unlike older programming languages full of cryptic curly braces and semicolons, Python lets a complete beginner print a formatted business message in ONE single line: print("Hello, Data Analyst!").\n\nAnything starting with the # symbol is a Comment — Python completely ignores comments when running, so you use them to leave helpful notes explaining what your script does.',
           'Learning Python turns tedious 3-hour weekly spreadsheet copy-paste chores into 2-second automated scripts you run with one click.',
           [
             { term: 'print(...)', meaning: 'Python\'s built-in command to display text, numbers, or calculation results in the output console.' },
@@ -587,18 +587,356 @@
           [
             { title: 'Run the live Capstone Pipeline in Module 6 Lab', detail: 'Click "View How It Looks (Module 6 Capstone Pipeline Lab)" and click the green "Run Python" button!', result: 'Pyodide Python 3.12 catches duplicate ORD-03 and prints your complete Executive Brief live!' },
             { title: 'Download Module 6 Script (.py) & Sales CSV', detail: 'Download Python_M6_Capstone_Automated_Sales_Pipeline.py and Python_Greach_Sales_Dataset.csv to customize and extend on your computer or Google Colab.', result: 'You have a portfolio-ready script you can run and extend anytime.' },
-            { title: 'Self-Grade via Capstone Rubric & Claim Certificate', detail: 'Click "📋 Capstone Rubric" in the top toolbar to check the 100-point rubric, pass your final Knowledge Check below, and claim your verified Python Certificate!', result: 'Your Python for Beginners Capstone is complete!' }
+            { title: 'Self-Grade via Capstone Rubric & Claim Certificate', detail: 'Click "Capstone Rubric" in the top toolbar to check the 100-point rubric, pass your final Knowledge Check below, and claim your verified Python Certificate.', result: 'Your Python for Beginners Capstone is complete.' }
           ],
           '# Automated Capstone Pipeline Stages:\n# 1. Ingest raw transactions (CSV or list of dicts)\n# 2. Deduplicate by Order ID using a set() & clean values with try/except\n# 3. Compute Revenue, Gross Profit, Margin % & Median Order Value\n# 4. Print Executive Brief & Export Summary (.xlsx / .png)',
-          ['Review all 4 rubric criteria via "📋 Capstone Rubric" in the top bar before submitting!'],
-          'Try extending the Module 6 live script right in the browser to also print a sorted Regional Revenue breakdown!',
-          'Submitting an untested script with syntax errors — always click Run Python first to confirm clean green output!',
-          'Run the Module 6 Capstone script in the live lab, add one extra region breakdown loop, complete the final Knowledge Check below, and claim your certificate!',
+          ['Review all 4 rubric criteria via "Capstone Rubric" in the top bar before submitting.'],
+          'Try extending the Module 6 live script right in the browser to also print a sorted Regional Revenue breakdown.',
+          'Submitting an untested script with syntax errors — always click Run Python first to confirm clean green output.',
+          'Run the Module 6 Capstone script in the live lab, add one extra region breakdown loop, complete the final Knowledge Check below, and claim your certificate.',
           { q: 'What earns your verified Python for Beginners Certificate at Greach Impact?', options: ['Completing & submitting your Automated Analytics Pipeline Capstone', 'Memorizing syntax only', 'Skipping Pandas labs', 'Copying empty files'], correctIndex: 0, explanation: 'Completing and submitting your working Automated Analytics Pipeline Capstone unlocks your verified certificate.' }
         )
       ]
     }
   ];
+
+  const PY_DEEP_ENRICHMENT = {
+    PY_1: {
+      extraConcept: 'Python executes your script strictly from top to bottom, one line at a time — just like following numbered instructions in a cooking recipe! Every time you run a script, Python reads line 1, performs that action, moves to line 2, and prints results to the Console so you can immediately verify what happened.',
+      workedExample: {
+        title: 'Printing a Multi-Line Executive Welcome Banner',
+        scenario: 'Write a 3-line script that labels a weekly analytics run cleanly.',
+        walkthrough: 'print("=== GREACH WEEKLY SALES REPORT ===")\nprint("Region: Lagos & Abuja")\nprint("Status: Ready")',
+        result: 'Console prints all 3 formatted lines cleanly in exact top-to-bottom order.'
+      }
+    },
+    PY_2: {
+      extraConcept: 'Think of a variable like a labeled storage box in memory: `revenue = 250000` creates a box named `revenue` and puts the integer `250000` inside. Python automatically detects the data type (`int`, `float`, `str`, `bool`), which you can always inspect using `type(variable)`. Never put quotes around numbers you plan to add — `"100" + "50"` glues text into `"10050"` instead of calculating `150`!',
+      workedExample: {
+        title: 'Why Text Numbers ("250") Differ from Real Numbers (250)',
+        scenario: 'You accidentally store two order amounts as strings instead of integers.',
+        walkthrough: '• As strings: "25000" + "15000" -> "2500015000" (concatenation bug!).\n• As ints: 25000 + 15000 -> 40000 (true math).\n• Fix text input: int("25000") + int("15000") -> 40000.',
+        result: 'Always verify numeric columns are `int` or `float` before running sums or profit margins.'
+      },
+      extraSteps: [
+        { title: 'Inspect Variable Types in Module 1 Lab', detail: 'In Module 1 Lab, add print(type(revenue), type(margin), type(student_name)) and click Run Python.', result: "Prints <class 'int'> <class 'float'> <class 'str'> cleanly." },
+        { title: 'Practice Locally in Google Colab or VS Code', detail: 'Download Python_M1_Variables_Types_Formatting.py and run it in Google Colab or VS Code (see Practice Tools -> My PC).', result: 'Same output runs identically on your own system.' }
+      ]
+    },
+    PY_3: {
+      extraConcept: 'Messy real-world spreadsheets are full of hidden trailing spaces (`"Lagos   "`), inconsistent casing (`"ABUJA"`, `"abuja"`), and currency symbols (`"₦25,000"`). Chaining Python string methods — `raw.strip().title()` — cleans hundreds of thousands of messy text values in milliseconds, while modern f-strings (`f"NGN {profit:,.2f}"`) format numbers with commas and exact decimals cleanly.',
+      workedExample: {
+        title: 'Cleaning Messy CRM City Names & Formatting Naira KPIs',
+        scenario: 'Raw input arrives as `city = "  port harcourt  "` and `rev = 1250000.5`.',
+        walkthrough: 'clean_city = city.strip().title()   # -> "Port Harcourt"\nprint(f"{clean_city} Sales: NGN {rev:,.2f}")',
+        result: 'Console outputs: `Port Harcourt Sales: NGN 1,250,000.50` — clean, standardized, and presentation-ready.'
+      },
+      extraSteps: [
+        { title: 'Test .strip(), .title(), and .replace() in Module 1 Lab', detail: 'Change student_name to "   chinedu_okafor  ".strip().replace("_", " ").title() and run.', result: 'Outputs clean "Chinedu Okafor".' },
+        { title: 'Format Numbers with Commas & Decimals', detail: 'Compare print(margin) vs print(f"{margin:.1f}%") and print(f"{revenue:,}").', result: 'Eliminates messy 42.0000000001 floating-point tails.' }
+      ]
+    },
+    PY_4: {
+      extraConcept: 'Python follows standard BODMAS/PEMDAS math precedence — always use parentheses `((revenue - cost) / revenue) * 100` so subtraction happens BEFORE division! Also remember the crucial operator distinction: single `=` assigns a value (`x = 10`), whereas double `==` tests equality (`x == 10` returns `True` or `False`).',
+      workedExample: {
+        title: 'Computing Gross Profit, Margin % & Target Check',
+        scenario: 'Revenue = ₦320,000, Cost = ₦192,000, Target Margin = 35%.',
+        walkthrough: 'profit = 320000 - 192000               # 128000\nmargin = (profit / 320000) * 100       # 40.0\nhit_target = margin >= 35.0            # True',
+        result: 'Prints Profit = NGN 128,000, Margin = 40.0%, and Target Achieved = True.'
+      },
+      extraSteps: [
+        { title: 'Test Arithmetic & Comparison Operators Live', detail: 'In Module 1 Lab, add target_met = margin >= 40 and print("Target Met:", target_met), then click Run Python.', result: 'Prints True when margin >= 40% and False when you raise cost.' },
+        { title: 'Test Floor Division (//) vs Normal Division (/)', detail: 'Run print(10 / 3, 10 // 3, 10 % 3) to see decimal division, whole quotient, and remainder.', result: 'Prints 3.3333... , 3 , and 1.' }
+      ]
+    },
+    PY_5: {
+      extraConcept: 'Conditional logic (`if / elif / else`) lets your script make automated business decisions — grading students, flagging suspicious transactions, or assigning customer loyalty tiers. Remember Python checks conditions from TOP to BOTTOM and exits as soon as the FIRST condition is `True`, so always order numeric thresholds from highest to lowest (or lowest to highest) consistently!',
+      workedExample: {
+        title: 'Assigning Automatic Customer Discount Tiers',
+        scenario: 'Orders ≥ ₦50k get 15% off, ≥ ₦20k get 10% off, otherwise 0%. Test with order = ₦35,000.',
+        walkthrough: 'order = 35000\nif order >= 50000:\n    disc = 0.15\nelif order >= 20000:\n    disc = 0.10\nelse:\n    disc = 0.0\nprint(f"Net Payable: NGN {order * (1 - disc):,.0f}")',
+        result: '35,000 skips >= 50000, matches >= 20000 -> applies 10% -> prints `Net Payable: NGN 31,500`.'
+      },
+      extraSteps: [
+        { title: 'Open Module 2 Loops & Logic Lab', detail: 'Click View How It Looks (Module 2 Lab) and click Run Python.', result: 'Every order in the list automatically receives a VIP, Standard, or Small badge.' },
+        { title: 'Edit the Threshold Rule', detail: 'Change the VIP cutoff from 30000 to 20000 and click Run Python.', result: 'Notice how additional orders immediately upgrade to VIP.' },
+        { title: 'Download Module 2 Script (.py)', detail: 'Download Python_M2_ControlFlow_Conditionals_Loops.py to practice branching logic locally.', result: 'Ready for Google Colab or VS Code.' }
+      ]
+    },
+    PY_6: {
+      extraConcept: 'A `for` loop is how Python automates repetitive spreadsheet work: write the calculation ONCE inside the indented loop body, and Python repeats it automatically across 5 items or 5,000,000 items without getting tired! Using `enumerate(items, start=1)` even hands you a clean 1, 2, 3 row counter automatically alongside each value.',
+      workedExample: {
+        title: 'Calculating Cumulative Running Revenue Across 4 Months',
+        scenario: 'Monthly sales: `[120000, 155000, 140000, 210000]`. Print each month\'s sale and running YTD total.',
+        walkthrough: 'running = 0\nfor m, amt in enumerate([120000, 155000, 140000, 210000], start=1):\n    running += amt\n    print(f"Month {m}: NGN {amt:,} | YTD: NGN {running:,}")',
+        result: 'Prints 4 clean lines ending at `Month 4: NGN 210,000 | YTD: NGN 625,000`.'
+      },
+      extraSteps: [
+        { title: 'Run the Live for Loop in Module 2 Lab', detail: 'Open Module 2 Lab and inspect how `for idx, amt in enumerate(orders, start=1):` processes every order.', result: 'Each numbered order prints cleanly with its tier.' },
+        { title: 'Add Two New Orders to the List', detail: 'Append `, 55000, 12000` inside `orders = [...]` and re-run.', result: 'Loop automatically scales to 8 orders with zero extra code.' },
+        { title: 'Test range(1, 6)', detail: 'Write `for n in range(1, 6): print("Batch", n)` and run.', result: 'Prints Batch 1 through Batch 5.' }
+      ]
+    },
+    PY_7: {
+      extraConcept: 'Use a `for` loop when you already know what collection you are looping over, and use a `while` loop when you want to keep repeating UNTIL a condition changes (like retrying a network download up to 3 times or collecting items until a budget hits ₦100,000). Always guarantee your loop variable updates on every pass — otherwise you create an infinite loop!',
+      workedExample: {
+        title: 'Adding Orders Until Reaching a ₦50,000 Daily Quota',
+        scenario: 'Process queued orders `[18000, 22000, 15000, 30000]` and stop (`break`) as soon as cumulative total reaches ₦50,000.',
+        walkthrough: 'total = 0\nfor amt in [18000, 22000, 15000, 30000]:\n    total += amt\n    if total >= 50000:\n        print(f"Quota reached at NGN {total:,}!")\n        break',
+        result: 'Stops cleanly after the 3rd order (18k+22k+15k = 55k) without processing the 4th.'
+      },
+      extraSteps: [
+        { title: 'Test a Safe while Loop with Counter', detail: 'In Module 2 Lab, run `attempts = 0` with `while attempts < 3: attempts += 1; print("Attempt", attempts)`.', result: 'Executes exactly 3 times and exits cleanly.' },
+        { title: 'Test continue to Skip Invalid Zeros', detail: 'Loop over `[15000, 0, 22000, -500, 18000]` using `if x <= 0: continue` to skip bad values.', result: 'Only valid positive orders are processed.' },
+        { title: 'Test break to Stop Early', detail: 'Add `if x > 20000: break` and watch the loop halt immediately on 22000.', result: 'Full control over loop execution.' }
+      ]
+    },
+    PY_8: {
+      extraConcept: 'List Comprehensions (`[transform for item in data if condition]`) are one of Python\'s most beloved superpowers: they replace a 4-line `for` + `if` + `.append()` block with ONE crystal-clear, faster line! Read them left-to-right like a sentence: "Give me `x * 1.10` for every `x` in `orders` if `x >= 15000`."',
+      workedExample: {
+        title: 'Filtering High-Value Orders & Applying 7.5% VAT in One Line',
+        scenario: 'From `orders = [8500, 22000, 15000, 48000, 6000]`, keep orders ≥ ₦15k and add 7.5% VAT.',
+        walkthrough: 'with_vat = [round(x * 1.075, 2) for x in orders if x >= 15000]\nprint(with_vat)',
+        result: 'Outputs `[23650.0, 16125.0, 51600.0]` in a single readable line!'
+      },
+      extraSteps: [
+        { title: 'Inspect the Live List Comprehension in Module 2 Lab', detail: 'Run Module 2 Lab and inspect `high_value = [x for x in orders if x >= 15000]`.', result: 'Prints the filtered high-value list and its sum.' },
+        { title: 'Add a Calculation Inside the Comprehension', detail: 'Change `[x for x in orders if x >= 15000]` to `[int(x * 1.075) for x in orders if x >= 15000]` and re-run.', result: 'Filters and transforms simultaneously in one step.' },
+        { title: 'Compare with a Classic for Loop', detail: 'Confirm the comprehension gives the exact same output as initializing `res = []` and calling `res.append(...)`.', result: 'Cleaner, shorter, faster Python.' }
+      ]
+    },
+    PY_9: {
+      extraConcept: 'Python lists are **zero-indexed** — meaning the very first item sits at `[0]`, the second at `[1]`, and the LAST item sits at `[-1]`! Slicing (`scores[:3]` for first 3, `scores[-2:]` for last 2) grabs sub-lists safely without modifying your original data. Combine `sorted(scores, reverse=True)[:3]` to pull a Top-3 leaderboard in one line.',
+      workedExample: {
+        title: 'Extracting Top-3 & Bottom-2 Performing Regions',
+        scenario: 'Weekly revenues (₦k): `revs = [180, 420, 290, 510, 145, 360]`.',
+        walkthrough: 'ranked = sorted(revs, reverse=True)   # [510, 420, 360, 290, 180, 145]\ntop_3 = ranked[:3]                    # [510, 420, 360]\nlowest = ranked[-1]                   # 145',
+        result: 'Top 3 revenue totals ₦1,290k while the lowest region (₦145k) is flagged immediately using `[-1]`.'
+      },
+      extraSteps: [
+        { title: 'Open Module 3 Lists & Dicts Lab', detail: 'Switch to View How It Looks (Module 3 Lab) and run the starter script.', result: 'Live Python 3.12 outputs unique contacts and grouped city revenue.' },
+        { title: 'Practice Indexing & Slicing', detail: 'Add `nums = [10, 25, 40, 55, 70]` and print `nums[0], nums[-1], nums[:3]` in the editor.', result: 'Outputs `10 70 [10, 25, 40]`.' },
+        { title: 'Download Module 3 Script (.py)', detail: 'Download Python_M3_Lists_Dicts_Sets_Structures.py for offline practice.', result: 'Saved locally for VS Code / Colab.' }
+      ]
+    },
+    PY_10: {
+      extraConcept: 'While lists store items by numeric position (`[0]`, `[1]`), Dictionaries (`{"key": value}`) store structured business records by meaningful field names — just like a JSON API response or an Excel row with column headers! Always use `.get("phone", "N/A")` instead of `student["phone"]` whenever a key might be missing so your script never crashes with a `KeyError`.',
+      workedExample: {
+        title: 'Safely Reading & Updating a Student Profile Dictionary',
+        scenario: 'A student record is missing an optional `"discount_code"` field.',
+        walkthrough: 'student = {"name": "Amaka", "city": "Lagos", "paid": 25000}\ncode = student.get("discount_code", "NONE")\nstudent["status"] = "Active"\nprint(student["name"], code, student["status"])',
+        result: 'Safely returns `"NONE"` instead of crashing with `KeyError`, and adds `"status": "Active"` cleanly.'
+      },
+      extraSteps: [
+        { title: 'Inspect Dictionary Grouping in Module 3 Lab', detail: 'Look closely at `totals[r["city"]] = totals.get(r["city"], 0) + r["rev"]` in Module 3 Lab.', result: 'See how `.get(key, 0)` initializes unseen cities to 0 automatically!' },
+        { title: 'Add a New City Record', detail: 'Add `{"city": "Port Harcourt", "rev": 260000}` to `records` and click Run Python.', result: 'Port Harcourt automatically joins the sorted revenue leaderboard.' },
+        { title: 'Loop Over .items()', detail: 'Notice how `for city, rev in totals.items():` unpacks both key and value cleanly in one step.', result: 'Core pattern used in nearly every Python data script.' }
+      ]
+    },
+    PY_11: {
+      extraConcept: 'Why does Python give you Tuples `(...)` and Sets `{...}` in addition to Lists `[...]`? Tuples are **immutable** (locked after creation), making them ideal for fixed coordinates or constant settings you never want accidentally edited. Sets store ONLY **unique unordered elements** and support instant mathematical comparisons (`set_a & set_b` for common customers, `set_a - set_b` for churned customers!).',
+      workedExample: {
+        title: 'Finding Repeat vs. Churned Customers with Set Math',
+        scenario: 'Jan buyers: `{"Ada", "Bola", "Chidi"}`. Feb buyers: `{"Bola", "Chidi", "Dami"}`.',
+        walkthrough: 'jan = {"Ada", "Bola", "Chidi"}\nfeb = {"Bola", "Chidi", "Dami"}\nretained = jan & feb     # {"Bola", "Chidi"}\nchurned = jan - feb      # {"Ada"}\nnew_buyers = feb - jan   # {"Dami"}',
+        result: 'In 3 one-line set operations, you have built a complete customer retention and churn audit!'
+      },
+      extraSteps: [
+        { title: 'Run set() Email Deduplication in Module 3 Lab', detail: 'Inspect `sorted(set(emails))` in Module 3 Lab and notice the duplicate `amaka@greach.ng` disappears.', result: '4 raw emails collapse cleanly to 3 unique contacts.' },
+        { title: 'Test Set Intersection (&) and Difference (-)', detail: 'Add the Jan vs. Feb customer sets above into the lab editor and print retained & churned buyers.', result: 'Instant retention analytics with zero loops.' },
+        { title: 'Verify Tuple Immutability', detail: 'Create `coords = (6.5244, 3.3792)` (Lagos lat/lon) and unpack it with `lat, lon = coords`.', result: 'Clean, protected fixed values.' }
+      ]
+    },
+    PY_12: {
+      extraConcept: 'A **List of Dictionaries** (`[{"city": "Lagos", "rev": 420000}, ...]`) is the exact shape of JSON data returned by web APIs and rows loaded by Python\'s `csv.DictReader` — and it is the direct bridge to Pandas DataFrames! Mastering how to filter, sum, and group a List of Dictionaries in pure Python means you can analyze structured tables anywhere even without external libraries.',
+      workedExample: {
+        title: 'Computing Total Revenue & Lagos Share from Table Records',
+        scenario: '4 order dictionaries across Lagos, Abuja, and Enugu total ₦1,210,000.',
+        walkthrough: 'total = sum(r["rev"] for r in records)\nlagos_rev = sum(r["rev"] for r in records if r["city"] == "Lagos")\nprint(f"Lagos Share: {(lagos_rev / total) * 100:.1f}%")',
+        result: 'Lagos accounts for ₦730,000 / ₦1,210,000 = 60.3% of total revenue!'
+      },
+      extraSteps: [
+        { title: 'Run the List-of-Dicts Aggregator in Module 3 Lab', detail: 'Execute Module 3 Lab and verify Lagos sums BOTH Lagos rows (420,000 + 310,000 = 730,000).', result: 'Matches SQL GROUP BY city completely.' },
+        { title: 'Filter Records Inside sum(...)', detail: 'Add the Lagos Share generator expression above and run it.', result: 'Outputs exact 60.3% regional share.' },
+        { title: 'Sort Results Largest to Smallest', detail: 'Inspect `sorted(totals.items(), key=lambda kv: kv[1], reverse=True)` to see how Python ranks by value.', result: 'Ranked executive leaderboard.' }
+      ]
+    },
+    PY_13: {
+      extraConcept: 'Whenever you copy-paste the same formula 3 times in a script, stop and turn it into a reusable Function (`def`)! A function takes inputs (parameters), performs a clean calculation, and sends back an output with `return` — NOT `print()`. Remember: `print()` only shows text on screen (returning `None`), whereas `return` hands the actual number back so the rest of your program can keep calculating with it!',
+      workedExample: {
+        title: 'Writing a Reusable Profit Margin Function with Default Tax',
+        scenario: 'Calculate net profit margin for 3 products cleanly without repeating formulas.',
+        walkthrough: 'def net_margin(rev, cost, fee_pct=0.05):\n    net = rev * (1 - fee_pct) - cost\n    return round((net / rev) * 100, 1)\n\nprint(net_margin(250000, 145000))       # uses default 5% fee -> 37.0%\nprint(net_margin(250000, 145000, 0.02)) # custom 2% fee -> 40.0%',
+        result: 'One single well-tested function cleanly powers every product in your pipeline.'
+      },
+      extraSteps: [
+        { title: 'Open Module 4 Functions & try/except Lab', detail: 'Switch to View How It Looks (Module 4 Lab) and inspect `def safe_float(raw, fallback=0.0):`.', result: 'See parameters, default fallback value, and `return` working together.' },
+        { title: 'Write and Call Your Own Function', detail: 'Add `def calc_vat(amount, rate=0.075): return amount * rate` and call it on ₦25,000.', result: 'Returns ₦1,875.0 cleanly.' },
+        { title: 'Download Module 4 Script (.py)', detail: 'Download Python_M4_Functions_Modules_CSV_Files.py to practice modular functions locally.', result: 'Ready for Google Colab or VS Code.' }
+      ]
+    },
+    PY_14: {
+      extraConcept: 'Python comes "batteries included" — meaning dozens of battle-tested standard modules (`math`, `statistics`, `datetime`, `csv`, `json`, `collections`) are already built right into Python 3.12 with ZERO `pip install` needed! Importing `statistics` gives you instant `mean()`, `median()`, and `stdev()` with rock-solid accuracy.',
+      workedExample: {
+        title: 'Auditing Order Pricing with Built-in statistics & datetime',
+        scenario: 'Stamp today\'s date onto a summary report showing Mean, Median, and Sample SD of 5 orders.',
+        walkthrough: 'import statistics, datetime\norders = [15000, 22000, 18500, 31000, 27500]\nprint("Report Date:", datetime.date.today())\nprint(f"Mean: {statistics.mean(orders):,.0f} | Median: {statistics.median(orders):,.0f} | SD: {statistics.stdev(orders):,.1f}")',
+        result: 'Outputs today\'s ISO date plus Mean (22,800), Median (22,000), and Sample SD (6,524.9) in 4 lines!'
+      },
+      extraSteps: [
+        { title: 'Run import statistics in Module 4 Lab', detail: 'Click Run Python in Module 4 Lab and inspect `statistics.mean(clean)` and `statistics.median(clean)`.', result: 'Real Python 3.12 standard library computes exact values live.' },
+        { title: 'Add statistics.stdev(clean)', detail: 'Add `print("SD:", round(statistics.stdev(clean), 2))` and click Run Python.', result: 'Prints exact sample standard deviation.' },
+        { title: 'Try import math', detail: 'Test `import math; print(math.sqrt(144), math.ceil(4.2))`.', result: 'Outputs `12.0 5`.' }
+      ]
+    },
+    PY_15: {
+      extraConcept: 'In real analytics jobs, data lives in CSV and JSON files on disk — not typed manually inside your script! Python\'s `with open("sales.csv", mode="r", encoding="utf-8") as f:` context manager opens the file safely and guarantees it closes automatically even if an error occurs halfway through. Using `csv.DictReader(f)` turns every CSV row straight into a dictionary keyed by the column header!',
+      workedExample: {
+        title: 'Loading Python_Greach_Sales_Dataset.csv with csv.DictReader',
+        scenario: 'Read our downloaded CSV file on your computer and sum all Lagos revenue in 6 lines.',
+        walkthrough: 'import csv\nwith open("Python_Greach_Sales_Dataset.csv", encoding="utf-8") as f:\n    rows = list(csv.DictReader(f))\nlagos = sum(float(r["Revenue_NGN"]) for r in rows if r["City"] == "Lagos")\nprint(f"Loaded {len(rows)} rows | Lagos Rev: NGN {lagos:,.0f}")',
+        result: 'Remember: CSV values always load as text strings, so convert numeric fields with `float(...)` or `int(...)` before summing!'
+      },
+      extraSteps: [
+        { title: 'Run csv.DictReader Locally on Python_Greach_Sales_Dataset.csv', detail: 'Save Python_Greach_Sales_Dataset.csv and Python_M4_Functions_Modules_CSV_Files.py in the same folder on your PC (or upload both to Google Colab) and run the script.', result: 'Python reads all CSV rows into dictionaries and sums regional revenue cleanly.' }
+      ]
+    },
+    PY_16: {
+      extraConcept: 'Without error handling, ONE single bad row (`"N/A"`, `"CORRUPT_ROW"`, or `"₦15,000"`) inside a 50,000-row CSV crashes your entire script with a `ValueError`! Wrapping risky conversions inside `try: ... except ValueError:` catches corrupt rows gracefully, logs or substitutes a clean fallback, and lets the other 49,999 valid rows finish cleanly.',
+      workedExample: {
+        title: 'Cleaning Dirty Currency Strings Without Crashing',
+        scenario: 'Raw prices arrive as `["15,000", "NGN 31000", "CORRUPT_ROW", "22000"]`.',
+        walkthrough: 'def safe_float(raw, fallback=0.0):\n    try:\n        return float(str(raw).replace(",", "").replace("NGN", "").strip())\n    except ValueError:\n        return fallback',
+        result: '"15,000" -> 15000.0, "NGN 31000" -> 31000.0, "CORRUPT_ROW" -> safely returns 0.0 instead of crashing!'
+      },
+      extraSteps: [
+        { title: 'Run safe_float() in Module 4 Lab', detail: 'Click Run Python in Module 4 Lab and watch `"CORRUPT_ROW"` get skipped gracefully without any Traceback crash.', result: 'Cleaned Values, Mean, and Median print smoothly.' },
+        { title: 'Inject Another Messy Value', detail: 'Add `"TBD"` and `"NGN 45,500"` into `raw_prices` and re-run.', result: '"TBD" is safely ignored while 45500.0 joins the clean numbers.' },
+        { title: 'Always Catch Specific Exceptions', detail: 'Notice we wrote `except ValueError:` (specific) rather than bare `except:` so genuine typos still alert you.', result: 'Production-grade defensive Python.' }
+      ]
+    },
+    PY_17: {
+      extraConcept: 'Standard Python lists store objects scattered across memory and process loops one element at a time. **NumPy** (`import numpy as np`) stores numeric arrays in contiguous C memory blocks, enabling **Vectorized Math** — multiplying 1,000,000 order prices by `1.075` in one single expression (`prices * 1.075`) runs 50× to 100× faster than a Python `for` loop!',
+      workedExample: {
+        title: 'Vectorized 10% Price Uplift & Boolean Filtering in NumPy',
+        scenario: 'Given `rev = np.array([15000, 22000, 31000, 12000])`, add 10% and keep only values above ₦20,000.',
+        walkthrough: 'uplifted = rev * 1.10            # [16500., 24200., 34100., 13200.]\nhigh = uplifted[uplifted > 20000] # [24200., 34100.]\nprint("Mean High:", high.mean())',
+        result: 'Zero loops needed — clean, concise mathematical syntax that powers Pandas and scikit-learn.'
+      },
+      extraSteps: [
+        { title: 'Compare Loop vs Vectorized Thinking', detail: 'In Module 5 Lab, inspect how tabular rows are aggregated across regions.', result: 'Clear bridge from pure Python loops to vectorized NumPy/Pandas.' },
+        { title: 'Download Module 5 Script & Sales CSV', detail: 'Download Python_M5_NumPy_Pandas_Analytics.py and Python_Greach_Sales_Dataset.csv.', result: 'Both files saved for Google Colab or Anaconda.' },
+        { title: 'Run Vectorized NumPy in Google Colab', detail: 'Open colab.research.google.com (Practice Tools -> My PC), paste the NumPy snippet, and press Shift+Enter.', result: 'Executes in milliseconds with NumPy pre-installed.' }
+      ]
+    },
+    PY_18: {
+      extraConcept: '**Pandas** is the Excel of the Python world — except it easily handles 5 million rows without freezing and documents every single step as reproducible code! The moment you load a file with `df = pd.read_csv("sales.csv")` or `pd.read_excel(...)`, run the "Golden Trio" inspection commands: `df.head()` (first 5 rows), `df.info()` (data types & missing counts), and `df.describe()` (Mean, SD, Min, Quartiles, Max).',
+      workedExample: {
+        title: 'Inspecting Python_Greach_Sales_Dataset.csv in 4 Lines of Pandas',
+        scenario: 'Audit the downloaded Greach Sales CSV immediately upon loading.',
+        walkthrough: 'import pandas as pd\ndf = pd.read_csv("Python_Greach_Sales_Dataset.csv")\nprint(df.info())\nprint(df.describe())',
+        result: 'In 1 second you see exact row count, column types, missing values, and full statistical quartiles for Revenue and Cost.'
+      },
+      extraSteps: [
+        { title: 'Download Python_Greach_Sales_Dataset.csv', detail: 'Click Download Sales CSV above so you have the real dataset ready.', result: 'Contains Order ID, City, Course, Revenue_NGN, Cost_NGN, and Rating.' },
+        { title: 'Upload to Google Colab or Open in VS Code', detail: 'In Google Colab, click the left Folder icon -> Upload -> select Python_Greach_Sales_Dataset.csv.', result: 'Dataset is mounted and ready for `pd.read_csv(...)`.' },
+        { title: 'Run df.head(), df.info(), and df.describe()', detail: 'Execute the 4-line inspection script above and review every column\'s summary stats.', result: 'Instant full-table exploratory audit.' }
+      ]
+    },
+    PY_19: {
+      extraConcept: 'Data analysts spend 60% of their week cleaning messy tables — duplicate rows, missing `NaN` values, and wrong filters. Pandas makes cleaning 100% repeatable: `df.drop_duplicates()` removes exact duplicates, `df["Revenue"].fillna(0)` fills missing `NaN` blanks safely, and Boolean Masking (`df[(df["Region"] == "Lagos") & (df["Revenue"] > 200000)]`) filters like Excel AutoFilter with zero clicking!',
+      workedExample: {
+        title: 'Deduplicating, Filling NaN & Filtering Lagos VIP Orders',
+        scenario: 'Clean raw orders and isolate Lagos transactions over ₦200,000.',
+        walkthrough: 'clean = df.drop_duplicates(subset=["Order_ID"]).copy()\nclean["Revenue_NGN"] = clean["Revenue_NGN"].fillna(0)\nlagos_vip = clean[(clean["City"] == "Lagos") & (clean["Revenue_NGN"] >= 200000)]',
+        result: 'Remember: inside Pandas multi-condition filters, use `&` (and), `|` (or), and wrap each condition in parentheses `(...)`!'
+      },
+      extraSteps: [
+        { title: 'Audit Missing Values First', detail: 'Run `print(df.isna().sum())` in Pandas to see exactly how many `NaN` blanks exist per column.', result: 'Targeted cleaning instead of guessing.' },
+        { title: 'Deduplicate & Fill Blanks Safely', detail: 'Chain `.drop_duplicates()` and `.fillna(0)` on numeric columns (or `.fillna("Unknown")` on text columns).', result: 'Zero duplicate inflation or NaN math breaks.' },
+        { title: 'Apply Multi-Condition Boolean Masking', detail: 'Filter Lagos rows with Revenue >= 200000 using parentheses around each condition.', result: 'Clean filtered DataFrame ready for reporting.' }
+      ]
+    },
+    PY_20: {
+      extraConcept: '`df.groupby("Region")["Revenue"].agg(["count", "sum", "mean"])` is Pandas\' direct equivalent to SQL `GROUP BY` and Excel PivotTables! In one single line it splits your DataFrame by Region, calculates Order Count, Total Revenue, and Average Ticket Size, and returns a clean summary table ready to sort with `.sort_values("sum", ascending=False)`.',
+      workedExample: {
+        title: 'Regional Revenue & Gross Margin Leaderboard in Pandas',
+        scenario: 'Summarize Revenue, Cost, and Profit Margin % by City from the Greach Sales CSV.',
+        walkthrough: 'summary = df.groupby("City").agg(orders=("Order_ID","count"), rev=("Revenue_NGN","sum"), cost=("Cost_NGN","sum"))\nsummary["margin_pct"] = ((summary["rev"] - summary["cost"]) / summary["rev"] * 100).round(1)\nprint(summary.sort_values("rev", ascending=False))',
+        result: 'Produces a ranked executive regional table identical to an Excel PivotTable — in 3 reproducible lines!'
+      },
+      extraSteps: [
+        { title: 'Run the Live GroupBy Lab in Module 5', detail: 'Click View How It Looks (Module 5 GroupBy Analytics Lab) and click Run Python.', result: 'Prints aligned Regional Orders, Revenue, and Margin % live in the browser.' },
+        { title: 'Add an Extra Abuja Row and Re-Run', detail: 'Insert another `{"region": "Abuja", "rev": 290000, "cost": 160000}` row in the editor and click Run Python.', result: 'Watch Abuja\'s Order Count, Revenue, and Margin % recalculate immediately.' },
+        { title: 'Run the Full Pandas Version Locally', detail: 'Execute Python_M5_NumPy_Pandas_Analytics.py in Google Colab or VS Code with Python_Greach_Sales_Dataset.csv.', result: 'Real Pandas GroupBy summary table generated cleanly.' }
+      ]
+    },
+    PY_21: {
+      extraConcept: '**Matplotlib** (`import matplotlib.pyplot as plt`) is Python\'s foundational plotting library — letting you turn any Pandas summary into publication-ready bar charts, trend lines, and scatter plots with exact brand colors (`#0A0A5E`), crisp axis labels, and automatic high-DPI PNG export (`plt.savefig("chart.png", dpi=300, bbox_inches="tight")`) straight into PowerPoint decks!',
+      workedExample: {
+        title: 'Exporting a Branded Revenue-by-City Bar Chart to PNG',
+        scenario: 'Save a crisp 300-DPI executive bar chart directly from your Pandas `summary` table.',
+        walkthrough: 'import matplotlib.pyplot as plt\nax = summary["rev"].plot(kind="bar", color="#0A0A5E", figsize=(8, 4))\nplt.title("Total Revenue by City (NGN)")\nplt.ylabel("Revenue (NGN)")\nplt.tight_layout()\nplt.savefig("revenue_by_city.png", dpi=300)',
+        result: 'Generates `revenue_by_city.png` cleanly cropped with zero cut-off labels!'
+      },
+      extraSteps: [
+        { title: 'Build a Bar Chart from Your GroupBy Table', detail: 'Run the Matplotlib snippet in Google Colab or Jupyter Notebook right after your Module 5 GroupBy summary.', result: 'Branded navy bar chart renders inline immediately.' },
+        { title: 'Add Title, Axis Labels & tight_layout()', detail: 'Always include `plt.title(...)`, `plt.ylabel(...)`, and `plt.tight_layout()` so text never clips at the edges.', result: 'Executive-ready chart polish.' },
+        { title: 'Save High-Resolution Image with plt.savefig()', detail: 'Call `plt.savefig("revenue_by_city.png", dpi=300)` BEFORE `plt.show()`.', result: 'Crisp 300-DPI PNG ready for slides or reports.' }
+      ]
+    },
+    PY_22: {
+      extraConcept: 'Built right on top of Matplotlib, **Seaborn** (`import seaborn as sns`) produces rich statistical visualizations — Boxplots (spotting outliers across regions), Histograms with KDE density curves, and Correlation Heatmaps (`sns.heatmap(df.corr(numeric_only=True), annot=True)`) — in just ONE single line of code with clean modern styling out of the box!',
+      workedExample: {
+        title: 'Spotting Regional Outliers with One Line of Seaborn',
+        scenario: 'Compare Revenue distributions across Lagos, Abuja, and Enugu to catch extreme outliers visually.',
+        walkthrough: 'import seaborn as sns, matplotlib.pyplot as plt\nsns.set_theme(style="whitegrid")\nsns.boxplot(data=df, x="City", y="Revenue_NGN", palette="Blues")\nplt.title("Order Value Distribution & Outliers by City")\nplt.show()',
+        result: 'Immediately reveals each city\'s Median line, IQR box, whiskers, and outlier dots side-by-side.'
+      },
+      extraSteps: [
+        { title: 'Plot a Regional Boxplot in Google Colab / Jupyter', detail: 'Run `sns.boxplot(data=df, x="City", y="Revenue_NGN")` on Python_Greach_Sales_Dataset.csv.', result: 'Clean multi-city distribution comparison in 1 line.' },
+        { title: 'Plot a Correlation Heatmap', detail: 'Run `sns.heatmap(df.corr(numeric_only=True), annot=True, cmap="coolwarm")` to visualize numeric relationships.', result: 'Color-coded correlation matrix with exact numbers inside each cell.' },
+        { title: 'Export with plt.savefig()', detail: 'Save your Seaborn figure to PNG using the exact same `plt.savefig("outliers.png", dpi=300, bbox_inches="tight")`.', result: 'Seaborn charts integrate seamlessly with Matplotlib export.' }
+      ]
+    },
+    PY_23: {
+      extraConcept: 'Your manager still lives in Microsoft Excel — and Python makes you a hero by automating their weekly Excel workbook! With `pd.ExcelWriter("Weekly_Executive_Report.xlsx", engine="openpyxl")`, one Python script can ingest raw CSVs, remove duplicates, compute regional & course KPIs, and write multiple neatly named Excel tabs (`KPI_Summary`, `Clean_Data`) in 1 second every Monday morning.',
+      workedExample: {
+        title: 'Exporting a Multi-Sheet Excel Report Automatically from Python',
+        scenario: 'Write both your Regional Summary AND your Clean Raw Data into separate tabs of one `.xlsx` file.',
+        walkthrough: 'with pd.ExcelWriter("Weekly_Executive_Report.xlsx", engine="openpyxl") as writer:\n    summary.to_excel(writer, sheet_name="Regional_KPIs")\n    clean.to_excel(writer, sheet_name="Clean_Orders", index=False)',
+        result: 'Creates a 2-sheet Microsoft Excel workbook ready to email — setting `index=False` prevents Pandas from adding an unwanted 0, 1, 2 index column!'
+      },
+      extraSteps: [
+        { title: 'Export a Single DataFrame with to_excel()', detail: 'Run `summary.to_excel("Regional_Summary.xlsx", sheet_name="KPIs")` in Colab or VS Code (ensure `openpyxl` is installed).', result: 'Downloadable `.xlsx` workbook created automatically.' },
+        { title: 'Upgrade to Multi-Sheet pd.ExcelWriter', detail: 'Use the `with pd.ExcelWriter(...)` pattern above to export both summary KPIs and cleaned rows in one file.', result: 'Professional multi-tab Excel deliverable generated by Python.' },
+        { title: 'Open Your Generated .xlsx in Microsoft Excel', detail: 'Open the output workbook locally to verify clean column headers and zero stray index columns.', result: 'End-to-end Python-to-Excel workplace automation mastered.' }
+      ]
+    },
+    PY_24: {
+      extraConcept: 'Your Capstone Pipeline proves you can write clean, resilient, real-world Python code end to end: (1) Ingest raw transaction rows, (2) Deduplicate Order IDs with a `set()`, (3) Calculate Revenue, Gross Profit, Margin %, and Median Order Value with `statistics`, and (4) Output a clear executive report. Every senior analyst starts their GitHub portfolio with a clean automation script exactly like this!',
+      workedExample: {
+        title: 'Tracing the Module 6 Automated Capstone Pipeline Output',
+        scenario: '5 raw rows include duplicate `ORD-03` (identical to `ORD-01`).',
+        walkthrough: '• Stage 1 (Deduplicate): `seen` catches duplicate `ORD-03` -> 4 valid orders kept (1 duplicate removed).\n• Stage 2 (KPIs): Revenue = ₦1,530,000 | Gross Profit = ₦648,500 (42.4% Margin) | Median Order = ₦365,000.',
+        result: 'Without deduplication, revenue would have been silently overstated by ₦420,000 — your pipeline catches it automatically!'
+      }
+    }
+  };
+
+  CURRICULUM.forEach(function (mod) {
+    (mod.lessons || []).forEach(function (les) {
+      var extra = PY_DEEP_ENRICHMENT[les.id];
+      if (!extra) return;
+      if (extra.extraConcept && les.concept && les.concept.indexOf(extra.extraConcept.slice(0, 30)) === -1) {
+        les.concept = les.concept + '\n\n' + extra.extraConcept;
+      }
+      if (extra.workedExample) les.workedExample = extra.workedExample;
+      if (Array.isArray(extra.extraSteps) && extra.extraSteps.length) {
+        les.steps = (les.steps || []).concat(extra.extraSteps);
+      }
+    });
+  });
 
   window.GreachPythonCurriculum = {
     MODULE_META: MODULE_META,

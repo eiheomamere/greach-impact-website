@@ -739,7 +739,168 @@
     }
   ];
 
-  // 5. Guided Dashboard Tour Definitions (Explains every element in plain English!)
+  // 4b. Deep Explanations & Worked Real-World Examples for all 16 Dashboard Lessons
+  const DASH_DEEP_ENRICHMENT = {
+    DASH_L1: {
+      extraConcept: 'Think of an executive dashboard like the dashboard of a car: when you drive at 100 km/h on Third Mainland Bridge, you need Speed, Fuel Level, and Engine Warning Lights immediately at eye level — not an oil viscosity table! In corporate reporting, the exact same rule applies: put your 4 headline KPIs in the top 20% of the screen, trend and channel comparisons in the middle 50%, and detailed action tables in the bottom 30% so an executive spots risks in under 5 seconds.',
+      workedExample: {
+        title: 'Turning a 36-Row Sales Sheet into a 5-Second Executive Brief',
+        scenario: 'Your CEO asks before a 9:00 AM board call: "How is our full-year revenue performing against our ₦55M target, and which quarter missed goal?"',
+        walkthrough: '1. Place Total Revenue (₦58.34M), Gross Margin (41.5%), Active Clients (1,784), and CSAT (4.71/5.0) across Row 4–7.\n2. Place the Channel Bar Chart and Q1–Q4 Target Progress Bars directly below in Rows 9–20.\n3. Keep the 36 individual transaction rows hidden on the Raw_Data tab.',
+        result: 'In 4 seconds flat, the CEO sees Revenue is +6.1% above target overall, Profit Margin is healthy at 41.5%, and Q3 is the only quarter slightly below goal — immediately triggering the right conversation.'
+      }
+    },
+    DASH_L2: {
+      extraConcept: 'Why do amateur spreadsheets feel tiring to read? Because Excel starts with visible gray gridlines, uneven column widths, and charts floating at random pixel positions. Creating a 12-column uniform grid (Columns A–L set to width 12–14 with narrow spacer columns or uniform card margins) forces every KPI card and chart edge to snap onto the same invisible vertical rail — just like a professionally typeset annual report.',
+      workedExample: {
+        title: 'Snapping 4 Equal KPI Cards Across Columns B to M',
+        scenario: 'You want 4 KPI cards side-by-side with clean breathing room between each card so none of them collide.',
+        walkthrough: '1. Turn off Gridlines (View -> uncheck Gridlines) and fill cells A1:N35 with soft light gray (#F1F5F9).\n2. Assign 3 columns per card with 1 narrow spacer column (width 2.5) between cards: B–D (Card 1), F–H (Card 2), J–L (Card 3), N–P (Card 4).\n3. Hold ALT while dragging each chart border so Excel magnetically locks every chart edge to those exact column boundaries.',
+        result: 'Every card and chart shares identical margins and alignment, eliminating visual noise and giving your workbook a clean, publication-ready finish.'
+      }
+    },
+    DASH_L3: {
+      extraConcept: 'Color in analytics is data, not decoration. When every bar in a chart is a different rainbow color, the manager\'s brain wastes energy trying to decode what yellow vs. purple means. By locking 60% of the canvas to neutral white/slate, 30% to one brand Navy (#0A0A5E), and reserving 10% strictly for performance signals (Green = above target, Amber = watch, Red = below target), red alerts jump off the screen automatically.',
+      workedExample: {
+        title: 'Fixing a Rainbow Channel Chart with 60-30-10 Highlighting',
+        scenario: 'A 5-channel revenue bar chart uses bright red, yellow, purple, green, and orange bars — making it impossible to see which channel needs attention.',
+        walkthrough: '1. Recolor all 4 normal channels to soft neutral slate (#CBD5E1) or brand navy (#0A0A5E).\n2. Highlight ONLY the #1 top revenue driver (Direct Sales: ₦18.9M) in bold accent teal (#0E9AA7) or highlight an underperforming quarter in alert red (#DC2626).\n3. Use dark charcoal (#1E293B) for text on white cards so contrast exceeds WCAG 7:1 readability.',
+        result: 'The audience\'s eye lands straight on the single insight you want them to act on without squinting through 5 competing colors.'
+      }
+    },
+    DASH_L4: {
+      extraConcept: 'A number by itself ("₦58,340,000") is incomplete because the reader immediately asks: "Compared to what? Is that good or bad?" Every executive KPI card therefore needs exactly 3 vertical layers: (1) a small uppercase label at the top, (2) the bold primary metric in the center, and (3) a compact variance badge underneath (such as "+6.1% vs ₦55M Target" in green or "-3.2% vs Q2" in red) powered by a live formula link.',
+      workedExample: {
+        title: 'Building a Self-Updating Revenue KPI Card with Target Variance',
+        scenario: 'Total Revenue is calculated in Calc_Pivots!B4 (₦58,340,000) and Full-Year Target sits in Calc_Pivots!C4 (₦55,000,000).',
+        walkthrough: '1. Main Value cell (B5): =Calc_Pivots!B4 formatted as ₦#,##0,,"M" (displays ₦58.3M).\n2. Variance cell (B6): =(Calc_Pivots!B4 - Calc_Pivots!C4) / Calc_Pivots!C4 -> equals +0.0607 (+6.1%).\n3. Apply Custom Number Format: [Color10]+0.0%" ▲";[Red]-0.0%" ▼";0.0% to B6.',
+        result: 'Whenever new sales arrive or a Slicer changes, the card automatically switches between green "+6.1% ▲" and red "-4.2% ▼" with zero manual recoloring.'
+      }
+    },
+    DASH_L5: {
+      extraConcept: 'Most broken spreadsheets collapse because someone typed formulas right next to raw data — then pasted 500 new rows next month and overwrote their charts! Separating your workbook into 3 dedicated tabs (Layer 1: Raw_Data -> Layer 2: Calc_Pivots -> Layer 3: Executive_Dashboard) creates a clean factory assembly line: new monthly CSV exports go strictly into Layer 1, Layer 2 crunches all PivotTables safely out of sight, and Layer 3 stays pristine forever.',
+      workedExample: {
+        title: 'Adding January 2027 Sales in 10 Seconds Without Touching a Formula',
+        scenario: 'Your finance team emails you 12 new January sales rows to add to last year\'s 36-row dashboard.',
+        walkthrough: '1. Open the Raw_Data tab and paste the 12 rows immediately below row 37 inside tbl_Sales.\n2. Do NOT edit Calc_Pivots or Executive_Dashboard.\n3. Press Ctrl + Alt + F5 (Data -> Refresh All).',
+        result: 'Excel expands tbl_Sales to 48 rows, recalculates every PivotTable on Calc_Pivots, and updates all 4 KPI cards and 3 charts on Executive_Dashboard in one second.'
+      }
+    },
+    DASH_L6: {
+      extraConcept: 'Why is Ctrl + T (Excel Table) the single most important keyboard shortcut for dashboard builders? With a normal range like A1:H37, Excel freezes the boundary at row 37 — meaning row 38 is silently ignored by your SUM formulas and PivotTables! Once converted into a named Excel Table (tbl_Sales), Excel dynamically tracks the exact bottom row and lets you write crystal-clear Structured References like =SUM(tbl_Sales[Revenue_NGN]).',
+      workedExample: {
+        title: 'Normal Range Bug vs. Structured Table Reference',
+        scenario: 'Row 38 is added with a ₦4,500,000 Enterprise contract in Lagos.',
+        walkthrough: '• Old fragile formula: =SUM(Raw_Data!F2:F37) -> STILL shows ₦58,340,000 (misses ₦4.5M!).\n• Structured Table formula: =SUM(tbl_Sales[Revenue_NGN]) -> automatically expands to F2:F38 and shows ₦62,840,000!',
+        result: 'You eliminate silent under-reporting errors permanently and make every formula self-documenting for teammates.'
+      }
+    },
+    DASH_L7: {
+      extraConcept: 'One PivotTable cannot feed every visual on a dashboard because a Channel Bar Chart needs Channel on rows while a Quarterly Target Chart needs Quarter on rows. Professional builders place 3 to 5 lean, single-purpose PivotTables stacked vertically (with 5 empty buffer rows between them) on the hidden Calc_Pivots sheet — giving each PivotTable a descriptive name like PT_Channel, PT_Quarter, and PT_Monthly so connecting Slicers later is effortless.',
+      workedExample: {
+        title: 'Stacking 3 Named PivotTables Safely on Calc_Pivots',
+        scenario: 'You need Channel totals, Quarterly totals, and Division summaries all controlled by the same Division Slicer.',
+        walkthrough: '1. Cell A3: Insert PivotTable from tbl_Sales -> name it PT_Channel (Rows: Channel, Values: Sum of Revenue_NGN, Sort Largest to Smallest).\n2. Cell A15 (leaving room for new channels): Insert PT_Quarter (Rows: Quarter, Values: Revenue_NGN & Target_NGN).\n3. Cell A28: Insert PT_Division (Rows: Division, Values: Revenue, Profit, Clients, Avg CSAT).',
+        result: 'Each visual pulls from its own dedicated, collision-free summary table, so expanding rows never throws an "Overlap" error.'
+      }
+    },
+    DASH_L8: {
+      extraConcept: 'When you link a KPI card directly to a PivotTable cell (like =Calc_Pivots!B5), what happens if a filter hides one category and shifts the Grand Total up from row 5 to row 4? Your KPI card breaks or displays the wrong number! GETPIVOTDATA solves this by fetching values by semantic field name ("Revenue_NGN" for "Enterprise") rather than fragile grid coordinates, and wrapping it in IFERROR(..., 0) guarantees clean zeros when a slice has no transactions.',
+      workedExample: {
+        title: 'Safely Pulling Enterprise Revenue Even When Rows Shift',
+        scenario: 'A user filters the dashboard to Q4 Online Portal where Retail had ₦0 sales, causing Pivot rows to shrink from 6 rows down to 3.',
+        walkthrough: '• Plain cell link (=Calc_Pivots!B7) now points to an empty cell or wrong row.\n• Protected formula: =IFERROR(GETPIVOTDATA("Revenue_NGN", Calc_Pivots!$A$3, "Division", "Enterprise"), 0).',
+        result: 'Even when rows shrink or reorder, Excel reliably returns Enterprise\'s exact revenue — or clean ₦0 instead of an ugly #REF! error.'
+      }
+    },
+    DASH_L9: {
+      extraConcept: 'By default, inserting a Slicer only controls the single PivotTable you clicked — which is the #1 reason beginners see only one chart move while the other charts stay frozen! Right-clicking each Slicer and opening "Report Connections" lets you tick every PivotTable on Calc_Pivots (PT_Channel, PT_Quarter, PT_Monthly, PT_Division) so one click on "Enterprise" synchronizes the entire dashboard simultaneously.',
+      workedExample: {
+        title: 'Linking Quarter & Division Slicers Across All 3 Charts',
+        scenario: 'Clicking "Retail" updates the Channel chart, but the Quarterly Target chart and KPI cards stay stuck on All Divisions.',
+        walkthrough: '1. Right-click the Division Slicer -> click Report Connections.\n2. Tick the checkboxes for PT_Channel, PT_Quarter, PT_Monthly, and PT_KPI_Summary -> click OK.\n3. Repeat once for the Quarter Slicer and set Columns = 4 on the Slicer ribbon so buttons sit horizontally across the top.',
+        result: 'Clicking "Retail" + "Q3" now filters every KPI card, bar chart, and target progress bar in perfect unison.'
+      }
+    },
+    DASH_L10: {
+      extraConcept: 'Standard Slicers work great for text categories like Division or Channel, but showing 365 individual dates as slicer buttons would clutter the screen. Excel\'s Timeline Slicer is purpose-built for true Date columns: it renders an interactive horizontal calendar bar where executives can switch seamlessly between Years, Quarters, and Months and drag handles to inspect any custom date window (like April–September).',
+      workedExample: {
+        title: 'Diagnosing a Mid-Year Revenue Dip with a Timeline Drag',
+        scenario: 'Leadership wants to compare H1 (Jan–Jun) against Q3 (Jul–Sep) to see exactly when revenue slowed down.',
+        walkthrough: '1. Confirm Raw_Data[Date] contains true Excel dates (right-aligned, format YYYY-MM-DD, not text).\n2. PivotTable Analyze -> Insert Timeline -> tick Date -> connect to all PivotTables via Report Connections.\n3. Drag the blue Timeline handle across Jul–Sep and watch monthly trend charts and KPI totals isolate Q3 immediately.',
+        result: 'Managers can slice any custom multi-month range in 2 seconds without creating separate Q1/Q2/Q3 tabs.'
+      }
+    },
+    DASH_L11: {
+      extraConcept: 'Static chart titles like "Revenue Chart" force executives to guess what filters are currently active — especially when someone screenshots the dashboard and pastes it into PowerPoint! By building a helper title formula on Calc_Pivots using the "&" concatenation operator and TEXT(..., "₦#,##0"), then linking the Chart Title box to that cell via the Formula Bar, your headline updates live to say exactly what is on screen.',
+      workedExample: {
+        title: 'Building a Self-Narrating Headline Formula',
+        scenario: 'When filtered to Retail in Q3, you want the top banner to read: "Executive Scorecard — Retail [Q3] • ₦5,120,000".',
+        walkthrough: '1. In Calc_Pivots!E2 write:\n="Executive Scorecard — " & IF(E3="", "All Divisions", E3) & " [" & E4 & "] • " & TEXT(B4, "₦#,##0")\n2. Click the Chart Title frame on Executive_Dashboard -> click the Formula Bar -> type =Calc_Pivots!$E$2 -> press Enter.',
+        result: 'Every screenshot or PDF export is permanently self-labeled with the exact active filter and total Naira figure.'
+      }
+    },
+    DASH_L12: {
+      extraConcept: 'You do not need 12 separate bulky charts to show 12-month trends across 5 sales channels — that would overwhelm the page. Sparklines pack an entire 12-month mini line chart inside a single Excel cell right next to each channel\'s total, while Data Bars turn a "% of Target" column into instant horizontal progress meters with fixed 0% to 100% bounds.',
+      workedExample: {
+        title: 'Adding Fixed-Scale Target Progress Data Bars',
+        scenario: 'Q1 hit 104% of target, Q2 hit 102%, Q3 hit 86%, and Q4 hit 110%. Without fixed bounds, Excel scales the highest value (110%) as full width, distorting the visual comparison.',
+        walkthrough: '1. Select your 4 "% Achieved" cells -> Home -> Conditional Formatting -> Data Bars -> Solid Fill.\n2. Open Manage Rules -> Edit Rule -> set Minimum = Number (0) and Maximum = Number (1).\n3. Next to each Channel row, click Insert -> Line Sparkline -> select Jan:Dec cells -> turn on High Point & Low Point markers.',
+        result: 'Any quarter at or above 100% fills the full bar cleanly, while Q3 at 86% visibly shows the exact 14% gap right next to its 12-month sparkline trend.'
+      }
+    },
+    DASH_L13: {
+      extraConcept: 'Executives rarely notice the tiny sheet tabs at the bottom of Excel — and worse, seeing 6 raw sheet names invites them to click into Calc_Pivots by mistake. Designing a clean top Navigation Bar using rounded rectangle shapes hyperlinked to "Place in This Document" turns your Excel workbook into a guided web-like app where users click "Executive Summary", "Channel Deep Dive", or "Raw Data" effortlessly.',
+      workedExample: {
+        title: 'Creating a 3-Tab App Navigation Bar',
+        scenario: 'You have 3 user-facing sheets: Executive_Dashboard, Regional_Breakdown, and Raw_Data.',
+        walkthrough: '1. Insert 3 equal Rounded Rectangles in Row 1–2 labeled "Overview", "Channels", and "Raw Data".\n2. Style the active sheet\'s button in dark Navy (#0A0A5E) with white bold text and inactive buttons in light gray (#E2E8F0).\n3. Right-click each inactive button -> Link -> Place in This Document -> pick the target sheet. Copy the bar to all 3 sheets and swap which button is highlighted Navy on each sheet.',
+        result: 'Clicking across tabs feels like navigating a real web application — and you can hide Calc_Pivots completely (Right-click tab -> Hide).'
+      }
+    },
+    DASH_L14: {
+      extraConcept: 'Sometimes a manager wants to view the EXACT same chart by Revenue first, then switch it to Gross Profit or Active Clients without crowding the page with 3 duplicate charts. Pairing Developer -> Form Controls (Option Buttons or Combo Box dropdown) with Excel\'s CHOOSE(index_num, val1, val2, val3) function lets one sleek chart morph between 3 completely different KPIs on click!',
+      workedExample: {
+        title: 'Switching One Chart Between Revenue, Profit & Clients',
+        scenario: 'Cell L5 holds the linked Option Button index: 1 = Revenue, 2 = Gross Profit, 3 = Active Clients.',
+        walkthrough: '1. Enable the Developer tab -> Insert -> Form Controls -> Option Button (create 3 buttons linked to $L$5).\n2. In your chart staging column write:\n=CHOOSE($L$5, Calc_Pivots!B5, Calc_Pivots!C5, Calc_Pivots!D5)\n3. Link the chart series to that staging column and update the chart title with =CHOOSE($L$5, "Revenue (₦)", "Gross Profit (₦)", "Active Clients").',
+        result: 'Clicking any of the 3 radio buttons smoothly switches the chart bars, Y-axis values, and headline title in place.'
+      }
+    },
+    DASH_L15: {
+      extraConcept: 'One accidental keyboard press by a coworker can delete a critical GETPIVOTDATA formula and corrupt an entire board report. Excel Sheet Protection locks every formula cell by default while still letting managers click Slicers, dropdowns, and Option Buttons freely — as long as you explicitly unlock your input/linked cells (like $L$5) and uncheck "Locked" under Slicer Size & Properties before turning on Protect Sheet!',
+      workedExample: {
+        title: 'Locking Formulas While Keeping Slicers & Metric Switcher Clickable',
+        scenario: 'You are emailing the Q4 dashboard to 12 regional managers and want zero risk of broken formulas.',
+        walkthrough: '1. Select input cell L5 -> Ctrl+1 -> Protection tab -> uncheck Locked.\n2. Select all Slicers -> Right-click -> Size and Properties -> Properties -> uncheck Locked.\n3. Go to Review -> Protect Sheet -> allow "Use PivotTable & PivotChart" and "Edit objects" -> enter optional password -> OK.',
+        result: 'Managers can click every Slicer and metric switch freely, but typing over any KPI card formula is safely blocked.'
+      }
+    },
+    DASH_L16: {
+      extraConcept: 'Your Capstone Dashboard ties every module together into a portfolio-grade asset you can demonstrate live during data analyst job interviews: clean 60-30-10 visual hierarchy (Module 1), 3-Layer tbl_Sales + Named PivotTables + IFERROR/GETPIVOTDATA engine (Module 2), connected Slicers + Timeline + Dynamic Title + Sparklines/Data Bars (Module 3), and App Navigation + CHOOSE Metric Switcher + Sheet Protection (Module 4).',
+      workedExample: {
+        title: 'Completing Your 100-Point Capstone Quality Audit',
+        scenario: 'Before submitting Module4_Complete_Executive_Capstone_Dashboard.xlsx for certification, run a final 4-point executive stress test.',
+        walkthrough: '1. Paste 1 brand-new test sale row into Raw_Data -> press Ctrl+Alt+F5 -> confirm all KPIs & charts update cleanly.\n2. Click every Slicer button and the L5 Metric Switcher -> confirm zero #REF!, #VALUE!, or #N/A errors appear.\n3. Press Ctrl+P (Print Preview) -> verify the entire dashboard fits neatly onto 1 Landscape page.',
+        result: 'Your workbook passes all 4 rubric categories (Visual Hierarchy, Slicer Connections, Variance Formatting, Actionable Insights) and is ready for certificate verification and your portfolio.'
+      }
+    }
+  };
+
+  CURRICULUM.forEach(function (mod) {
+    (mod.lessons || []).forEach(function (les) {
+      var extra = DASH_DEEP_ENRICHMENT[les.id];
+      if (!extra) return;
+      if (extra.extraConcept && les.concept && les.concept.indexOf(extra.extraConcept.slice(0, 30)) === -1) {
+        les.concept = les.concept + '\n\n' + extra.extraConcept;
+      }
+      if (extra.workedExample) {
+        les.workedExample = extra.workedExample;
+      }
+    });
+  });
+
+  // 5. Guided Dashboard Tour Definitions (Explains every element clearly)
   const DASHBOARD_TOUR_STEPS = [
     {
       id: 'formula',

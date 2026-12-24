@@ -1187,14 +1187,14 @@
         <div class="studio-mode-bar" role="tablist" aria-label="Lesson View Switcher">
           <div class="studio-mode-tabs">
             <button type="button" id="btnModeExplanation" class="studio-mode-btn active" role="tab" aria-selected="true" onclick="switchStudioMode('explanation')">
-              <i class="fas fa-book-open"></i> Explanation (Step-by-Step Guide)
+              Explanation (Step-by-Step Guide)
             </button>
             <button type="button" id="btnModeDashboard" class="studio-mode-btn" role="tab" aria-selected="false" onclick="switchStudioMode('dashboard')">
-              <i class="fas fa-chart-line"></i> View How It Looks (Live Dashboard)
+              View How It Looks (Live Dashboard)
             </button>
           </div>
           <div class="studio-mode-hint" id="studioModeHint">
-            <i class="fas fa-graduation-cap" style="color:#4f46e5;"></i> Read the plain-English steps first, then click <strong>View How It Looks</strong>!
+            Read the step-by-step guide first, then click <strong>View How It Looks</strong>.
           </div>
         </div>
 
@@ -1207,15 +1207,14 @@
         <div class="dashboard-simulator-card" id="dashboardPreviewPane" style="display:none;">
           <div class="dash-header-bar">
             <div class="dash-title-group">
-              <i class="fas fa-columns"></i>
               <strong style="font-size:1rem;" id="liveDashboardTitle">Executive Performance Scorecard 2026</strong>
             </div>
             <div style="display:flex; align-items:center; gap:0.5rem; flex-wrap:wrap;">
               <button type="button" onclick="switchStudioMode('explanation')" style="background:rgba(255,255,255,0.14); color:#ffffff; border:1px solid rgba(255,255,255,0.3); padding:0.28rem 0.7rem; border-radius:6px; font-size:0.75rem; font-weight:700; cursor:pointer;">
-                <i class="fas fa-arrow-left"></i> Back to Explanation
+                &larr; Back to Explanation
               </button>
               <span style="font-size:0.75rem; background:rgba(16,185,129,0.2); color:#6ee7b7; border:1px solid rgba(52,211,153,0.4); padding:0.25rem 0.65rem; border-radius:999px; font-weight:700;">
-                <i class="fas fa-bolt"></i> 100% Live Interactive Excel Model (<span id="dashRowCountBadge">36</span> Rows)
+                Live Interactive Excel Model (<span id="dashRowCountBadge">36</span> Rows)
               </span>
             </div>
           </div>
@@ -1224,24 +1223,24 @@
           <div class="dash-action-strip" id="dashActionStrip">
             <div class="dash-action-group">
               <button type="button" class="dash-btn excel" id="btnDashDownloadXlsx" onclick="downloadFullExcelDashboard()">
-                <i class="fas fa-file-excel"></i> Download Module 1 Excel (.xlsx)
+                Download Module 1 Excel (.xlsx)
               </button>
               <button type="button" class="dash-btn" id="btnDashDownloadCsv" onclick="downloadDashSampleFile()">
-                <i class="fas fa-file-csv" style="color:#0284c7;"></i> Module 1 CSV
+                Module 1 CSV
               </button>
               <button type="button" class="dash-btn" onclick="toggleDashDataDrawer('table')">
-                <i class="fas fa-table" style="color:#4f46e5;"></i> Inspect Raw Data
+                Inspect Raw Data
               </button>
               <button type="button" class="dash-btn amber" id="btnSimSale" onclick="toggleDashDataDrawer('add')">
-                <i class="fas fa-plus-circle"></i> Simulate New Sale
+                + Simulate New Sale
               </button>
             </div>
             <div class="dash-action-group">
               <button type="button" class="dash-btn indigo" id="btnToggleTour" onclick="toggleDashboardTour()">
-                <i class="fas fa-compass"></i> Hide Guided Walkthrough
+                Hide Guided Walkthrough
               </button>
               <button type="button" class="dash-btn" onclick="resetDashboardFilters()">
-                <i class="fas fa-undo"></i> Reset Filters
+                Reset Filters
               </button>
             </div>
           </div>
@@ -1252,13 +1251,13 @@
           <!-- MODULE-SPECIFIC INTERACTIVE STAGE (M2: 3-Layer Pivots + GETPIVOTDATA | M3: Timeline + Sparklines | M4: Nav Views) -->
           <div class="module-special-stage" id="moduleSpecialStage"></div>
 
-          <div class="zone-callout-badge">📐 ZONE 1 (TOP): Dynamic Title &amp; Filter Controls — Tells managers WHICH quarter &amp; division they are viewing.</div>
+          <div class="zone-callout-badge">ZONE 1 (TOP): Dynamic Title &amp; Filter Controls — Shows which quarter and division are active.</div>
 
           <!-- Interactive Guided Walkthrough (Explains What Every Part Stands For & What To Click) -->
           <div class="dash-tour-box" id="dashTourBox">
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
               <strong style="font-size:0.86rem; color:#312e81;">
-                <i class="fas fa-map-signs" style="color:#4f46e5;"></i> New Here? Click any numbered step below to learn what each dashboard part stands for &amp; how to build it in Excel:
+                Click any numbered step below to see what each dashboard section represents and how to build it in Excel:
               </strong>
               <span id="dashActiveFilterSummary" style="font-size:0.74rem; font-weight:700; color:#4f46e5; background:#ffffff; padding:0.22rem 0.6rem; border-radius:999px; border:1px solid #c7d2fe;">Showing: All Quarters • All Divisions • All Channels</span>
             </div>
@@ -1611,15 +1610,15 @@
       if (btnDash) {
         const modNum = (MODULE_DATASETS[getActiveModuleKey()] || {}).moduleNum || 1;
         const modShort = modNum === 1 ? 'Module 1 Layout' : modNum === 2 ? 'Module 2 Pivot Lab' : modNum === 3 ? 'Module 3 Sparklines' : 'Module 4 Capstone';
-        btnDash.innerHTML = `<i class="fas fa-chart-line"></i> View How It Looks (${modShort})`;
+        btnDash.textContent = `View How It Looks (${modShort})`;
         btnDash.classList.toggle('active', activeStudioMode === 'dashboard');
         btnDash.setAttribute('aria-selected', activeStudioMode === 'dashboard' ? 'true' : 'false');
       }
       if (hint) {
         const modNum = (MODULE_DATASETS[getActiveModuleKey()] || {}).moduleNum || 1;
         hint.innerHTML = activeStudioMode === 'explanation'
-          ? `<i class="fas fa-graduation-cap" style="color:#4f46e5;"></i> Module ${modNum}: Read the plain-English steps first, then click <strong>View How It Looks</strong>!`
-          : `<i class="fas fa-mouse-pointer" style="color:#10b981;"></i> Viewing <strong>Module ${modNum} Live Lab</strong> — switch modules in the sidebar to see each module's own dashboard!`;
+          ? `Module ${modNum}: Read the step-by-step guide first, then click <strong>View How It Looks</strong>.`
+          : `Viewing <strong>Module ${modNum} Live Lab</strong> — switch modules in the sidebar to see each module's own dashboard.`;
       }
       if (activeStudioMode === 'dashboard') {
         updateDashboardSimulator();
@@ -2395,15 +2394,34 @@
         : { options: lesson.quiz.options, correctIndex: lesson.quiz.correctIndex };
       const ds = MODULE_DATASETS[mod.datasetKey] || MODULE_DATASETS.mod1 || {};
 
-      // Format multi-paragraph beginner-friendly concept text cleanly
+      // Format multi-paragraph concept text cleanly
       const conceptParagraphs = String(lesson.concept || '')
         .split(/\n\n+/)
-        .map(p => `<p style="margin-bottom:0.8rem; line-height:1.72; font-size:0.94rem;">${escapeHtml(p).replace(/\n/g, '<br>')}</p>`)
+        .map(p => `<p style="margin-bottom:0.85rem; line-height:1.76; font-size:0.94rem;">${escapeHtml(p).replace(/\n/g, '<br>')}</p>`)
         .join('');
 
-      // Render Key Terms & What They Stand For glossary cards
+      // Render Worked Real-World Example if present
+      const ex = lesson.workedExample || null;
+      const workedExampleHtml = ex ? `
+        <div style="margin:1.15rem 0; border-radius:12px; border:1.5px solid #cbd5e1; border-left:5px solid #4f46e5; background:#f8fafc; padding:1.05rem 1.2rem;">
+          <div style="font-size:0.92rem; font-weight:800; color:#0a0a5e; margin-bottom:0.5rem;">Worked Real-World Example: ${escapeHtml(ex.title || '')}</div>
+          <div style="font-size:0.86rem; line-height:1.65; color:#334155; margin-bottom:0.7rem;">${escapeHtml(ex.scenario || '')}</div>
+          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:0.75rem;">
+            <div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:8px; padding:0.75rem 0.9rem; font-size:0.84rem; line-height:1.58; color:#334155;">
+              <strong style="display:block; font-size:0.72rem; text-transform:uppercase; letter-spacing:0.04em; color:#4f46e5; margin-bottom:4px;">Step-by-Step Walkthrough</strong>
+              ${escapeHtml(ex.walkthrough || '').replace(/\n/g, '<br>')}
+            </div>
+            <div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:8px; padding:0.75rem 0.9rem; font-size:0.84rem; line-height:1.58; color:#334155;">
+              <strong style="display:block; font-size:0.72rem; text-transform:uppercase; letter-spacing:0.04em; color:#047857; margin-bottom:4px;">Exact Result &amp; Business Meaning</strong>
+              ${escapeHtml(ex.result || '').replace(/\n/g, '<br>')}
+            </div>
+          </div>
+        </div>
+      ` : '';
+
+      // Render Key Terms & Definitions glossary cards
       const glossaryHtml = (lesson.glossary && lesson.glossary.length) ? `
-        <h3 style="margin-top:1.35rem;"><i class="fas fa-spell-check" style="color:#0284c7;"></i> Key Words &amp; What They Stand For (Plain English)</h3>
+        <h3 style="margin-top:1.35rem;">Key Terms &amp; What They Mean</h3>
         <div class="glossary-grid">
           ${lesson.glossary.map(g => `
             <div class="glossary-card">
@@ -2425,7 +2443,7 @@
             <div style="flex:1;">
               <div class="excel-step-title">${escapeHtml(st.title)}</div>
               <div class="excel-step-detail">${escapeHtml(st.detail)}</div>
-              ${st.result ? `<div class="excel-step-result"><i class="fas fa-check-circle"></i> What you should see: ${escapeHtml(st.result)}</div>` : ''}
+              ${st.result ? `<div class="excel-step-result">What you should see: ${escapeHtml(st.result)}</div>` : ''}
             </div>
           </li>
         `;
@@ -2433,7 +2451,7 @@
 
       const breakdownHtml = (lesson.formulaBreakdown && lesson.formulaBreakdown.length) ? `
         <div style="margin-top:-0.5rem; margin-bottom:1.2rem;">
-          <strong style="font-size:0.82rem; color:#4f46e5;"><i class="fas fa-search"></i> How Every Piece Works (Explained Simply):</strong>
+          <strong style="font-size:0.83rem; color:#4f46e5;">How Every Piece Works:</strong>
           <ul class="formula-breakdown-list">
             ${lesson.formulaBreakdown.map(b => `<li>${escapeHtml(b)}</li>`).join('')}
           </ul>
@@ -2444,83 +2462,89 @@
       card.innerHTML = `
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:1.1rem; padding-bottom:0.85rem; border-bottom:1px solid var(--border);">
           <div style="display:flex; align-items:center; gap:0.5rem; flex-wrap:wrap;">
-            <span style="background:#eef2ff; color:#4f46e5; padding:0.28rem 0.7rem; border-radius:999px; font-size:0.75rem; font-weight:800;"><i class="far fa-clock"></i> ${escapeHtml(lesson.duration || '15 min self-paced')}</span>
-            <span style="background:#ecfdf5; color:#047857; padding:0.28rem 0.7rem; border-radius:999px; font-size:0.75rem; font-weight:800;"><i class="fas fa-user-graduate"></i> Beginner-Friendly Self-Paced Guide</span>
+            <span style="background:#eef2ff; color:#4f46e5; padding:0.28rem 0.72rem; border-radius:999px; font-size:0.75rem; font-weight:800;">${escapeHtml(lesson.duration || '15 min self-paced')}</span>
+            <span style="background:#ecfdf5; color:#047857; padding:0.28rem 0.72rem; border-radius:999px; font-size:0.75rem; font-weight:800;">Self-Paced Study Guide</span>
           </div>
           <div style="display:flex; gap:0.45rem; flex-wrap:wrap;">
-            <button type="button" class="dash-btn indigo" onclick="switchStudioMode('dashboard')"><i class="fas fa-eye"></i> View Module ${ds.moduleNum || 1} Live Dashboard</button>
-            <button type="button" class="dash-btn excel" onclick="downloadFullExcelDashboard('${escapeHtml(mod.datasetKey || 'mod1')}')"><i class="fas fa-file-excel"></i> Download Module ${ds.moduleNum || 1} Excel (.xlsx)</button>
+            <button type="button" class="dash-btn indigo" onclick="switchStudioMode('dashboard')">View Module ${ds.moduleNum || 1} Live Dashboard</button>
+            <button type="button" class="dash-btn excel" onclick="downloadFullExcelDashboard('${escapeHtml(mod.datasetKey || 'mod1')}')">Download Module ${ds.moduleNum || 1} Excel (.xlsx)</button>
           </div>
         </div>
 
-        <h3><i class="fas fa-lightbulb" style="color:var(--accent-dash);"></i> 1. Full Plain-English Explanation</h3>
+        <h3>1. Detailed Concept Explanation</h3>
         ${conceptParagraphs}
-        ${lesson.whyItMatters ? `<div style="background:#f8fafc; border-left:4px solid #10b981; padding:0.85rem 1rem; border-radius:8px; margin-top:0.5rem; font-size:0.88rem; line-height:1.65;"><strong><i class="fas fa-briefcase" style="color:#10b981;"></i> Why This Matters in Real Life:</strong> ${escapeHtml(lesson.whyItMatters)}</div>` : ''}
+        ${lesson.whyItMatters ? `<div style="background:#f8fafc; border-left:4px solid #10b981; padding:0.85rem 1rem; border-radius:8px; margin-top:0.5rem; font-size:0.88rem; line-height:1.68;"><strong>Why This Matters in Real Workplaces:</strong> ${escapeHtml(lesson.whyItMatters)}</div>` : ''}
+
+        ${workedExampleHtml}
 
         ${glossaryHtml}
 
         <div class="lesson-dataset-bar">
           <div style="flex:1; min-width:220px;">
-            <div style="font-size:0.84rem; font-weight:800; color:#0f172a;"><i class="fas fa-file-excel" style="color:#107c41;"></i> ${escapeHtml(ds.name || 'Visual Excel Dashboard Template (.xlsx)')}</div>
-            <div style="font-size:0.78rem; color:#64748b; margin-top:3px;">${escapeHtml(ds.description || 'Real 4-sheet Microsoft Excel workbook with styled KPI cards, 3 native Excel charts, dropdown filters & 36 raw rows.')}</div>
+            <div style="font-size:0.85rem; font-weight:800; color:#0f172a;">${escapeHtml(ds.name || 'Visual Excel Dashboard Template (.xlsx)')}</div>
+            <div style="font-size:0.78rem; color:#64748b; margin-top:3px;">${escapeHtml(ds.description || 'Real 4-sheet Microsoft Excel workbook with styled KPI cards, native Excel charts, dropdown filters & 36 raw rows.')}</div>
           </div>
           <div style="display:flex; gap:0.45rem; flex-wrap:wrap;">
-            <button type="button" class="dash-btn excel" onclick="downloadFullExcelDashboard('${escapeHtml(mod.datasetKey || 'mod1')}')"><i class="fas fa-download"></i> Module ${ds.moduleNum || 1} Excel (.xlsx)</button>
-            <button type="button" class="dash-btn" onclick="downloadModuleCsv('${escapeHtml(mod.datasetKey || 'mod1')}')"><i class="fas fa-file-csv" style="color:#0284c7;"></i> Module ${ds.moduleNum || 1} CSV</button>
-            <button type="button" class="dash-btn" onclick="switchStudioMode('dashboard'); toggleDashDataDrawer('table');"><i class="fas fa-table"></i> Inspect Data</button>
+            <button type="button" class="dash-btn excel" onclick="downloadFullExcelDashboard('${escapeHtml(mod.datasetKey || 'mod1')}')">Module ${ds.moduleNum || 1} Excel (.xlsx)</button>
+            <button type="button" class="dash-btn" onclick="downloadModuleCsv('${escapeHtml(mod.datasetKey || 'mod1')}')">Module ${ds.moduleNum || 1} CSV</button>
+            <button type="button" class="dash-btn" onclick="switchStudioMode('dashboard'); toggleDashDataDrawer('table');">Inspect Data</button>
           </div>
         </div>
 
-        <h3 style="margin-top:1.45rem;"><i class="fas fa-list-ol" style="color:#107c41;"></i> 2. Step-by-Step Guide: How To Do This Yourself in Microsoft Excel</h3>
-        <p style="font-size:0.82rem; color:#64748b; margin-top:0.25rem;">Open your downloaded Excel workbook side by side with this page. Click any step box below to tick it off green as you finish it!</p>
+        <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:0.75rem; padding:0.85rem 1.05rem; border-radius:10px; background:#f0f9ff; border:1.5px solid #bae6fd; margin:0.9rem 0 1.1rem; font-size:0.82rem; color:#0c4a6e;">
+          <div style="flex:1; min-width:220px;">
+            <strong style="display:block; font-size:0.82rem; margin-bottom:2px;">Practicing on Your Own Computer (Outside the Browser Lab)?</strong>
+            <span style="font-size:0.78rem;">Tools you can use: Microsoft Excel Desktop (365 / 2021 / 2019) • Excel for the Web (Free) • LibreOffice Calc (Free Offline)</span>
+          </div>
+          <button type="button" class="dash-btn indigo" onclick="window.GreachStudioCore && window.GreachStudioCore.openPracticeTools()">View Install &amp; Setup Guide</button>
+        </div>
+
+        <h3 style="margin-top:1.45rem;">2. Step-by-Step Guide: How To Do This Yourself in Microsoft Excel</h3>
+        <p style="font-size:0.82rem; color:#64748b; margin-top:0.25rem;">Open your downloaded Excel workbook side by side with this page. Click any step box below to mark it done as you finish it.</p>
         <ol class="excel-step-list">${stepsHtml}</ol>
 
-        <h3 style="margin-top:1.4rem;"><i class="fas fa-code" style="color:var(--accent-dash);"></i> 3. Exact Excel Formula &amp; Setup Reference</h3>
+        <h3 style="margin-top:1.4rem;">3. Exact Excel Formula &amp; Setup Reference</h3>
         <div style="background:#0f172a; border-radius:8px; padding:1.2rem 5.2rem 1.2rem 1.2rem; position:relative; margin:0.9rem 0 1rem;">
-          <button type="button" data-copy-formula="${escapeHtml(lesson.formula)}" onclick="window.GreachStudioCore && window.GreachStudioCore.copyFromAttr(this)" style="position:absolute; top:0.6rem; right:0.6rem; background:#334155; color:#cbd5e1; border:none; padding:0.35rem 0.7rem; border-radius:6px; font-size:0.75rem; cursor:pointer;">
-            <i class="fas fa-copy"></i> Copy
-          </button>
+          <button type="button" data-copy-formula="${escapeHtml(lesson.formula)}" onclick="window.GreachStudioCore && window.GreachStudioCore.copyFromAttr(this)" style="position:absolute; top:0.6rem; right:0.6rem; background:#334155; color:#cbd5e1; border:none; padding:0.35rem 0.7rem; border-radius:6px; font-size:0.75rem; cursor:pointer;">Copy</button>
           <pre style="color:#a5b4fc; font-family:'JetBrains Mono',monospace; font-size:0.86rem; line-height:1.6; overflow-x:auto;"><code>${escapeHtml(lesson.formula)}</code></pre>
         </div>
         ${breakdownHtml}
 
         <div class="lesson-callout-grid">
           <div class="callout-card tip">
-            <strong><i class="fas fa-star"></i> Instructor Pro Tip</strong>
+            <strong>Instructor Pro Tip</strong>
             <div style="margin-top:4px;">${escapeHtml(lesson.proTip || '')}</div>
           </div>
           <div class="callout-card mistake">
-            <strong><i class="fas fa-exclamation-triangle"></i> Common Beginner Mistake (And How to Avoid It)</strong>
+            <strong>Common Beginner Mistake (And How to Avoid It)</strong>
             <div style="margin-top:4px;">${escapeHtml(lesson.commonMistake || '')}</div>
           </div>
         </div>
 
         <div class="callout-card task" style="margin-bottom:1.2rem;">
-          <strong><i class="fas fa-laptop-code"></i> 4. Try It Yourself (Hands-On Practice Task)</strong>
+          <strong>4. Try It Yourself (Hands-On Practice Task)</strong>
           <div style="margin-top:4px;">${escapeHtml(lesson.practiceTask || '')}</div>
         </div>
 
         <div class="mode-switch-banner">
           <div>
-            <strong style="font-size:0.9rem; color:#312e81;"><i class="fas fa-chart-bar" style="color:#4f46e5;"></i> Want to see how all of this looks in a finished live dashboard?</strong>
-            <div style="font-size:0.8rem; color:#475569; margin-top:2px;">Switch to the Interactive Dashboard view to click Slicers, explore the 6-step Guided Walkthrough, and test live data!</div>
+            <strong style="font-size:0.9rem; color:#312e81;">Want to see how all of this looks in a finished live dashboard?</strong>
+            <div style="font-size:0.8rem; color:#475569; margin-top:2px;">Switch to the Interactive Dashboard view to click Slicers, explore the Guided Walkthrough, and test live data.</div>
           </div>
           <button type="button" class="dash-btn indigo" style="padding:0.6rem 1.05rem; font-size:0.82rem;" onclick="switchStudioMode('dashboard'); window.scrollTo({top: 0, behavior: 'smooth'});">
-            <i class="fas fa-chart-line"></i> View How It Looks &rarr;
+            View How It Looks &rarr;
           </button>
         </div>
 
         <div class="quiz-box">
-          <div class="quiz-title">
-            <i class="fas fa-question-circle"></i> 5. Quick Knowledge Check
-          </div>
+          <div class="quiz-title">5. Quick Knowledge Check</div>
           <p style="font-size:0.9rem; font-weight:700; color:#334155; margin-bottom:0.8rem;">
             ${escapeHtml(lesson.quiz.q)}
           </p>
           <div>
             ${qData.options.map((opt, i) => `
               <div class="quiz-option" data-quiz-explain="${escapeHtml(lesson.quiz.explanation)}" data-lesson-id="${escapeHtml(lesson.id)}" onclick="checkQuizAnswer(${i}, ${qData.correctIndex}, this.getAttribute('data-quiz-explain'), this)">
-                <i class="far fa-circle"></i>
+                <span style="font-weight:800; color:#64748b;">${String.fromCharCode(65 + i)}.</span>
                 <span>${escapeHtml(opt)}</span>
               </div>
             `).join('')}

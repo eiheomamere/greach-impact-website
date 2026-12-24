@@ -1,9 +1,9 @@
 /**
  * Greach Impact Academy — Shared Self-Paced Studio UI Engine
  * Powers the unified 2-Button Switcher (Explanation vs View How It Looks),
- * Plain-English Glossaries, Checkable Step-by-Step Build Guides,
- * Module-Specific Downloads, and Interactive Lab Guided Tours across
- * Statistics, SQL, and Python Studios (matching Excel Dashboard Studio!).
+ * Term Glossaries, Worked Real-World Examples, Checkable Step-by-Step Guides,
+ * Local PC Practice Tools, Module-Specific Downloads, and Guided Tours across
+ * Statistics, SQL, and Python Studios (matching Excel Dashboard Studio).
  */
 (function () {
   'use strict';
@@ -157,6 +157,66 @@
       .gi-sp-callout.mistake { background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; }
       .gi-sp-callout.task { background: #eff6ff; border: 1px solid #bfdbfe; color: #1e3a8a; }
 
+      .gi-sp-example-card {
+        margin: 1.15rem 0;
+        border-radius: 12px;
+        border: 1.5px solid #cbd5e1;
+        border-left: 5px solid var(--sp-accent, #4f46e5);
+        background: #f8fafc;
+        padding: 1.05rem 1.2rem;
+      }
+      .gi-sp-example-title {
+        font-size: 0.92rem;
+        font-weight: 800;
+        color: #0a0a5e;
+        margin-bottom: 0.55rem;
+      }
+      .gi-sp-example-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 0.75rem;
+        margin-top: 0.65rem;
+      }
+      .gi-sp-example-box {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        padding: 0.75rem 0.9rem;
+        font-size: 0.84rem;
+        line-height: 1.58;
+        color: #334155;
+      }
+      .gi-sp-example-box strong {
+        display: block;
+        font-size: 0.72rem;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--sp-accent, #4f46e5);
+        margin-bottom: 4px;
+      }
+      .gi-sp-tools-strip {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        padding: 0.85rem 1.05rem;
+        border-radius: 10px;
+        background: #f0f9ff;
+        border: 1.5px solid #bae6fd;
+        margin: 0.9rem 0 1.1rem;
+        font-size: 0.82rem;
+        color: #0c4a6e;
+      }
+      html[data-theme="dark"] .gi-sp-example-card,
+      html[data-theme="dark"] .gi-sp-example-box,
+      html[data-theme="dark"] .gi-sp-tools-strip {
+        background: #1e293b !important;
+        border-color: #334155 !important;
+        color: #e2e8f0 !important;
+      }
+      html[data-theme="dark"] .gi-sp-example-title { color: #f8fafc !important; }
+
       .gi-sp-switch-banner {
         display: flex;
         flex-wrap: wrap;
@@ -280,17 +340,29 @@
     const labBtnLabel = opts.labBtnLabel || ('View How It Looks (Module ' + (modMeta.moduleNum || 1) + ' Lab)');
     const quizHandlerName = opts.quizHandlerName || 'checkQuiz';
     const tryInLabBtn = opts.tryInLabOnclick
-      ? `<button type="button" class="gi-sp-btn primary" onclick="${opts.tryInLabOnclick}" style="position:absolute; top:0.6rem; right:5.1rem;"><i class="fas fa-play"></i> Try in Lab</button>`
+      ? `<button type="button" class="gi-sp-btn primary" onclick="${opts.tryInLabOnclick}" style="position:absolute; top:0.6rem; right:5.1rem;">Try in Lab</button>`
       : '';
 
     const paragraphs = String(lesson.concept || '')
       .split(/\n\n+/)
       .map(function (p) {
-        return '<p style="margin-bottom:0.8rem; line-height:1.72; font-size:0.93rem;">' + esc(p).replace(/\n/g, '<br>') + '</p>';
+        return '<p style="margin-bottom:0.85rem; line-height:1.76; font-size:0.94rem;">' + esc(p).replace(/\n/g, '<br>') + '</p>';
       }).join('');
 
+    const ex = lesson.workedExample || null;
+    const workedExampleHtml = ex ? (
+      '<div class="gi-sp-example-card" style="--sp-accent:' + accent + ';">' +
+        '<div class="gi-sp-example-title">Worked Real-World Example: ' + esc(ex.title || '') + '</div>' +
+        '<div style="font-size:0.86rem; line-height:1.65; color:#334155;">' + esc(ex.scenario || '') + '</div>' +
+        '<div class="gi-sp-example-grid">' +
+          '<div class="gi-sp-example-box"><strong>Step-by-Step Calculation / Logic</strong>' + esc(ex.walkthrough || '').replace(/\n/g, '<br>') + '</div>' +
+          '<div class="gi-sp-example-box"><strong>Exact Result &amp; Business Meaning</strong>' + esc(ex.result || '').replace(/\n/g, '<br>') + '</div>' +
+        '</div>' +
+      '</div>'
+    ) : '';
+
     const glossaryHtml = (lesson.glossary && lesson.glossary.length) ? (
-      '<h3 style="margin-top:1.3rem;"><i class="fas fa-spell-check" style="color:' + accent + ';"></i> Key Words &amp; What They Stand For (Plain English)</h3>' +
+      '<h3 style="margin-top:1.3rem;">Key Terms &amp; What They Mean</h3>' +
       '<div class="gi-sp-glossary-grid" style="--sp-accent:' + accent + ';">' +
         lesson.glossary.map(function (g) {
           return '<div class="gi-sp-glossary-card"><strong>' + esc(g.term) + '</strong><div>' + esc(g.meaning) + '</div></div>';
@@ -304,97 +376,110 @@
         '<div style="flex:1;">' +
           '<div class="gi-sp-step-title">' + esc(st.title) + '</div>' +
           '<div class="gi-sp-step-detail">' + esc(st.detail) + '</div>' +
-          (st.result ? '<div class="gi-sp-step-result"><i class="fas fa-check-circle"></i> What you should see: ' + esc(st.result) + '</div>' : '') +
+          (st.result ? '<div class="gi-sp-step-result">What you should see: ' + esc(st.result) + '</div>' : '') +
         '</div>' +
       '</li>';
     }).join('');
 
     const breakdownHtml = (lesson.breakdown && lesson.breakdown.length) ? (
-      '<div style="margin:-0.35rem 0 1.15rem;"><strong style="font-size:0.82rem; color:' + accent + ';"><i class="fas fa-search"></i> How Every Piece Works (Explained Simply):</strong>' +
-      '<ul style="margin:0.45rem 0 0 1.25rem; font-size:0.84rem; line-height:1.6;">' +
-        lesson.breakdown.map(function (b) { return '<li style="margin-bottom:4px;">' + esc(b) + '</li>'; }).join('') +
+      '<div style="margin:-0.35rem 0 1.15rem;"><strong style="font-size:0.83rem; color:' + accent + ';">How Every Piece Works:</strong>' +
+      '<ul style="margin:0.45rem 0 0 1.25rem; font-size:0.85rem; line-height:1.65;">' +
+        lesson.breakdown.map(function (b) { return '<li style="margin-bottom:5px;">' + esc(b) + '</li>'; }).join('') +
       '</ul></div>'
     ) : '';
 
     const primaryDlBtn = modMeta.filePath
-      ? `<button type="button" class="gi-sp-btn green" onclick="window.GreachSelfPacedUI.downloadFile('${esc(modMeta.filePath)}', '${esc(modMeta.fileName)}', '${esc(modMeta.shortName || modMeta.fileName)}')"><i class="fas fa-download"></i> Download Module ${modMeta.moduleNum} ${esc(modMeta.extLabel || 'File')}</button>`
+      ? `<button type="button" class="gi-sp-btn green" onclick="window.GreachSelfPacedUI.downloadFile('${esc(modMeta.filePath)}', '${esc(modMeta.fileName)}', '${esc(modMeta.shortName || modMeta.fileName)}')">Download Module ${modMeta.moduleNum} ${esc(modMeta.extLabel || 'File')}</button>`
       : '';
     const secondaryDlBtn = modMeta.extraPath
-      ? `<button type="button" class="gi-sp-btn" onclick="window.GreachSelfPacedUI.downloadFile('${esc(modMeta.extraPath)}', '${esc(modMeta.extraName)}', '${esc(modMeta.extraName)}')"><i class="fas fa-table" style="color:#0284c7;"></i> ${esc(modMeta.extraLabel || 'Dataset')}</button>`
+      ? `<button type="button" class="gi-sp-btn" onclick="window.GreachSelfPacedUI.downloadFile('${esc(modMeta.extraPath)}', '${esc(modMeta.extraName)}', '${esc(modMeta.extraName)}')">Download ${esc(modMeta.extraLabel || 'Dataset')}</button>`
       : '';
+
+    const localToolsInfo = (window.GreachStudioCore && window.GreachStudioCore.getLocalTools) ? window.GreachStudioCore.getLocalTools() : null;
+    const toolNamesText = localToolsInfo && localToolsInfo.tools
+      ? localToolsInfo.tools.slice(0, 3).map(function (t) { return t.name; }).join(' • ')
+      : 'Recommended desktop software for local practice';
 
     return `
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:1.05rem; padding-bottom:0.8rem; border-bottom:1px solid #e2e8f0; --sp-accent:${accent};">
         <div style="display:flex; align-items:center; gap:0.5rem; flex-wrap:wrap;">
-          <span style="background:rgba(99,102,241,0.1); color:${accent}; padding:0.26rem 0.68rem; border-radius:999px; font-size:0.74rem; font-weight:800;"><i class="far fa-clock"></i> ${esc(lesson.duration || '15 min self-paced')}</span>
-          <span style="background:#ecfdf5; color:#047857; padding:0.26rem 0.68rem; border-radius:999px; font-size:0.74rem; font-weight:800;"><i class="fas fa-user-graduate"></i> Beginner-Friendly Self-Paced Guide</span>
+          <span style="background:rgba(99,102,241,0.1); color:${accent}; padding:0.26rem 0.72rem; border-radius:999px; font-size:0.74rem; font-weight:800;">${esc(lesson.duration || '15 min self-paced')}</span>
+          <span style="background:#ecfdf5; color:#047857; padding:0.26rem 0.72rem; border-radius:999px; font-size:0.74rem; font-weight:800;">Self-Paced Study Guide</span>
         </div>
         <div style="display:flex; gap:0.45rem; flex-wrap:wrap;">
-          <button type="button" class="gi-sp-btn primary" onclick="switchStudioMode('lab')"><i class="fas fa-play-circle"></i> ${esc(labBtnLabel)}</button>
+          <button type="button" class="gi-sp-btn primary" onclick="switchStudioMode('lab')">${esc(labBtnLabel)}</button>
           ${primaryDlBtn}
         </div>
       </div>
 
-      <h3><i class="fas fa-lightbulb" style="color:${accent};"></i> 1. Full Plain-English Explanation</h3>
+      <h3>1. Detailed Concept Explanation</h3>
       ${paragraphs}
-      ${lesson.whyItMatters ? `<div style="background:#f8fafc; border-left:4px solid #10b981; padding:0.85rem 1rem; border-radius:8px; margin-top:0.5rem; font-size:0.87rem; line-height:1.65;"><strong><i class="fas fa-briefcase" style="color:#10b981;"></i> Why This Matters in Real Life:</strong> ${esc(lesson.whyItMatters)}</div>` : ''}
+      ${lesson.whyItMatters ? `<div style="background:#f8fafc; border-left:4px solid #10b981; padding:0.85rem 1rem; border-radius:8px; margin-top:0.5rem; font-size:0.88rem; line-height:1.68;"><strong>Why This Matters in Real Workplaces:</strong> ${esc(lesson.whyItMatters)}</div>` : ''}
+
+      ${workedExampleHtml}
 
       ${glossaryHtml}
 
       ${modMeta.name ? `
         <div class="gi-sp-dataset-bar" style="--sp-accent:${accent};">
           <div style="flex:1; min-width:210px;">
-            <div style="font-size:0.84rem; font-weight:800; color:#0f172a;"><i class="fas fa-folder-open" style="color:${accent};"></i> ${esc(modMeta.name)}</div>
-            <div style="font-size:0.77rem; color:#64748b; margin-top:3px;">${esc(modMeta.description || '')}</div>
+            <div style="font-size:0.85rem; font-weight:800; color:#0f172a;">${esc(modMeta.name)}</div>
+            <div style="font-size:0.78rem; color:#64748b; margin-top:3px;">${esc(modMeta.description || '')}</div>
           </div>
           <div style="display:flex; gap:0.45rem; flex-wrap:wrap;">
             ${primaryDlBtn}
             ${secondaryDlBtn}
-            <button type="button" class="gi-sp-btn primary" onclick="switchStudioMode('lab')"><i class="fas fa-flask"></i> Open Module ${modMeta.moduleNum} Lab</button>
+            <button type="button" class="gi-sp-btn primary" onclick="switchStudioMode('lab')">Open Module ${modMeta.moduleNum} Lab</button>
           </div>
         </div>
       ` : ''}
 
-      <h3 style="margin-top:1.35rem;"><i class="fas fa-list-ol" style="color:#107c41;"></i> ${esc(stepsTitle)}</h3>
-      <p style="font-size:0.81rem; color:#64748b; margin-top:0.2rem;">Follow each numbered step below — click any box to tick it off green as you finish!</p>
+      <div class="gi-sp-tools-strip">
+        <div style="flex:1; min-width:220px;">
+          <strong style="display:block; font-size:0.82rem; margin-bottom:2px;">Practicing on Your Own Computer (Outside the Browser Lab)?</strong>
+          <span style="font-size:0.78rem;">Tools you can use: ${esc(toolNamesText)}</span>
+        </div>
+        <button type="button" class="gi-sp-btn primary" style="--sp-accent:${accent};" onclick="window.GreachStudioCore && window.GreachStudioCore.openPracticeTools()">View Install &amp; Setup Guide</button>
+      </div>
+
+      <h3 style="margin-top:1.35rem;">${esc(stepsTitle)}</h3>
+      <p style="font-size:0.82rem; color:#64748b; margin-top:0.2rem;">Follow each numbered step below — click any box to mark it done as you complete it.</p>
       <ol class="gi-sp-step-list">${stepsHtml}</ol>
 
-      <h3 style="margin-top:1.35rem;"><i class="fas fa-code" style="color:${accent};"></i> ${esc(codeTitle)}</h3>
+      <h3 style="margin-top:1.35rem;">${esc(codeTitle)}</h3>
       <div style="background:#0f172a; border-radius:8px; padding:1.2rem 5.4rem 1.2rem 1.2rem; position:relative; margin:0.85rem 0 1rem; --sp-accent:${accent};">
         ${tryInLabBtn}
-        <button type="button" data-copy-formula="${esc(codeText)}" onclick="window.GreachStudioCore && window.GreachStudioCore.copyFromAttr(this)" style="position:absolute; top:0.6rem; right:0.6rem; background:#334155; color:#cbd5e1; border:none; padding:0.36rem 0.72rem; border-radius:6px; font-size:0.75rem; cursor:pointer;">
-          <i class="fas fa-copy"></i> Copy
-        </button>
+        <button type="button" data-copy-formula="${esc(codeText)}" onclick="window.GreachStudioCore && window.GreachStudioCore.copyFromAttr(this)" style="position:absolute; top:0.6rem; right:0.6rem; background:#334155; color:#cbd5e1; border:none; padding:0.36rem 0.72rem; border-radius:6px; font-size:0.75rem; cursor:pointer;">Copy</button>
         <pre style="color:#93c5fd; font-family:'JetBrains Mono',monospace; font-size:0.86rem; line-height:1.6; overflow-x:auto; margin:0;"><code>${esc(codeText)}</code></pre>
       </div>
       ${breakdownHtml}
 
       <div class="gi-sp-callout-grid">
-        <div class="gi-sp-callout tip"><strong><i class="fas fa-star"></i> Instructor Pro Tip</strong><div style="margin-top:4px;">${esc(lesson.proTip || '')}</div></div>
-        <div class="gi-sp-callout mistake"><strong><i class="fas fa-exclamation-triangle"></i> Common Beginner Mistake</strong><div style="margin-top:4px;">${esc(lesson.commonMistake || '')}</div></div>
+        <div class="gi-sp-callout tip"><strong>Instructor Pro Tip</strong><div style="margin-top:4px;">${esc(lesson.proTip || '')}</div></div>
+        <div class="gi-sp-callout mistake"><strong>Common Beginner Mistake</strong><div style="margin-top:4px;">${esc(lesson.commonMistake || '')}</div></div>
       </div>
 
       <div class="gi-sp-callout task" style="margin-bottom:1.15rem;">
-        <strong><i class="fas fa-laptop-code"></i> 4. Try It Yourself (Hands-On Practice Task)</strong>
+        <strong>4. Try It Yourself (Hands-On Practice Task)</strong>
         <div style="margin-top:4px;">${esc(lesson.practiceTask || '')}</div>
       </div>
 
       <div class="gi-sp-switch-banner" style="--sp-accent:${accent};">
         <div>
-          <strong style="font-size:0.89rem; color:#0a0a5e;"><i class="fas fa-flask" style="color:${accent};"></i> Ready to test this live in Module ${modMeta.moduleNum || 1}'s Interactive Lab?</strong>
-          <div style="font-size:0.79rem; color:#475569; margin-top:2px;">Switch to <strong>View How It Looks</strong> to run live calculations, inspect the Guided Walkthrough, and download Module ${modMeta.moduleNum || 1}'s practice file!</div>
+          <strong style="font-size:0.89rem; color:#0a0a5e;">Ready to test this live in Module ${modMeta.moduleNum || 1}'s Interactive Lab?</strong>
+          <div style="font-size:0.79rem; color:#475569; margin-top:2px;">Switch to <strong>View How It Looks</strong> to run live calculations, explore the Guided Walkthrough, and download Module ${modMeta.moduleNum || 1}'s practice file.</div>
         </div>
         <button type="button" class="gi-sp-btn primary" style="padding:0.58rem 1rem; font-size:0.81rem;" onclick="switchStudioMode('lab'); window.scrollTo({top:0, behavior:'smooth'});">
-          <i class="fas fa-eye"></i> ${esc(labBtnLabel)} &rarr;
+          ${esc(labBtnLabel)} &rarr;
         </button>
       </div>
 
       <div class="quiz-box">
-        <div style="font-weight:800; color:${accent}; margin-bottom:0.6rem;"><i class="fas fa-question-circle"></i> 5. Quick Knowledge Check</div>
+        <div style="font-weight:800; color:${accent}; margin-bottom:0.6rem;">5. Quick Knowledge Check</div>
         <p style="font-weight:700; margin-bottom:0.75rem;">${esc(lesson.quiz.q)}</p>
         <div>
           ${qData.options.map(function (opt, i) {
-            return `<div class="quiz-option" data-lesson-id="${esc(lesson.id)}" data-quiz-explain="${esc(lesson.quiz.explanation)}" onclick="${quizHandlerName}(${i}, ${qData.correctIndex}, this.getAttribute('data-quiz-explain'), this)"><i class="far fa-circle"></i><span>${esc(opt)}</span></div>`;
+            return `<div class="quiz-option" data-lesson-id="${esc(lesson.id)}" data-quiz-explain="${esc(lesson.quiz.explanation)}" onclick="${quizHandlerName}(${i}, ${qData.correctIndex}, this.getAttribute('data-quiz-explain'), this)"><span style="font-weight:800; color:#64748b;">${String.fromCharCode(65 + i)}.</span><span>${esc(opt)}</span></div>`;
           }).join('')}
         </div>
         <div id="quizFeedbackBox" class="quiz-feedback" style="margin-top:0.65rem; font-size:0.86rem; font-weight:600; display:none;"></div>
@@ -408,7 +493,7 @@
     const active = steps.find(function (s) { return s.id === activeId; }) || steps[0];
     return `
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
-        <strong style="font-size:0.83rem;"><i class="fas fa-map-signs" style="color:${accent};"></i> Module Guided Walkthrough — Click any step to understand what each part stands for &amp; what to try:</strong>
+        <strong style="font-size:0.83rem;">Module Guided Walkthrough — Click any step to understand what each part stands for &amp; what to try:</strong>
       </div>
       <div class="gi-sp-tour-pills" style="--sp-accent:${accent};">
         ${steps.map(function (s) {

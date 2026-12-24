@@ -161,14 +161,14 @@
       <div class="gi-sp-mode-bar" role="tablist" aria-label="Statistics Lesson View Switcher" style="--sp-accent:#7c3aed;">
         <div class="gi-sp-mode-tabs">
           <button type="button" id="btnModeExplanation" class="gi-sp-mode-btn active" role="tab" aria-selected="true" onclick="switchStudioMode('explanation')">
-            <i class="fas fa-book-open"></i> Explanation (Step-by-Step Guide)
+            Explanation (Step-by-Step Guide)
           </button>
           <button type="button" id="btnModeLab" class="gi-sp-mode-btn" role="tab" aria-selected="false" onclick="switchStudioMode('lab')">
-            <i class="fas fa-calculator"></i> View How It Looks (Module 1 EDA Lab)
+            View How It Looks (Module 1 EDA Lab)
           </button>
         </div>
         <div class="gi-sp-mode-hint" id="studioModeHint">
-          <i class="fas fa-graduation-cap" style="color:#7c3aed;"></i> Module 1: Read the plain-English steps first, then click <strong>View How It Looks</strong>!
+          Module 1: Read the step-by-step guide first, then click <strong>View How It Looks</strong>.
         </div>
       </div>
 
@@ -180,14 +180,13 @@
         <div class="lab-toolbar">
           <div>
             <h3 style="font-size:1.06rem; color:#ffffff; display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-              <i class="fas fa-calculator" style="color:#a78bfa;"></i>
               <span id="statsLabBadgeTitle">MODULE 1 LIVE LAB • Data Foundations &amp; EDA</span>
             </h3>
             <p style="font-size:0.78rem; color:#cbd5e1;">Exact QUARTILE.INC math, 1.5×IQR Outlier Fences, 95% Confidence Intervals, Two-Proportion A/B p-Values &amp; Linear Regression Forecasting.</p>
           </div>
           <div style="display:flex; gap:6px; flex-wrap:wrap;">
-            <button type="button" onclick="switchStudioMode('explanation')" style="background:rgba(255,255,255,0.14); color:#ffffff; border:1px solid rgba(255,255,255,0.3); padding:0.4rem 0.78rem; border-radius:6px; font-size:0.74rem; font-weight:700; cursor:pointer;"><i class="fas fa-arrow-left"></i> Back to Explanation</button>
-            <button type="button" id="btnStatsLabDownload" onclick="downloadActiveStatsWorkbook()" style="background:#107c41; color:white; border:none; padding:0.4rem 0.78rem; border-radius:6px; font-size:0.74rem; font-weight:800; cursor:pointer;"><i class="fas fa-file-excel"></i> Download Module 1 Excel (.xlsx)</button>
+            <button type="button" onclick="switchStudioMode('explanation')" style="background:rgba(255,255,255,0.14); color:#ffffff; border:1px solid rgba(255,255,255,0.3); padding:0.4rem 0.78rem; border-radius:6px; font-size:0.74rem; font-weight:700; cursor:pointer;">&larr; Back to Explanation</button>
+            <button type="button" id="btnStatsLabDownload" onclick="downloadActiveStatsWorkbook()" style="background:#107c41; color:white; border:none; padding:0.4rem 0.78rem; border-radius:6px; font-size:0.74rem; font-weight:800; cursor:pointer;">Download Module 1 Excel (.xlsx)</button>
           </div>
         </div>
 
@@ -196,9 +195,9 @@
 
         <!-- 3 Live Lab Sub-Tabs (Auto-Selected by Active Module!) -->
         <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:0.85rem;">
-          <button type="button" id="tabBtnDesc" onclick="switchStatsLabTab('desc')" style="background:#7c3aed; color:white; border:1px solid #a78bfa; padding:0.42rem 0.82rem; border-radius:6px; font-size:0.75rem; font-weight:800; cursor:pointer;">📊 Descriptive, IQR Outliers &amp; 95% CI</button>
-          <button type="button" id="tabBtnAb" onclick="switchStatsLabTab('ab')" style="background:#1e293b; color:#cbd5e1; border:1px solid #475569; padding:0.42rem 0.82rem; border-radius:6px; font-size:0.75rem; font-weight:800; cursor:pointer;">🧪 A/B Test &amp; p-Value (Module 5)</button>
-          <button type="button" id="tabBtnReg" onclick="switchStatsLabTab('reg')" style="background:#1e293b; color:#cbd5e1; border:1px solid #475569; padding:0.42rem 0.82rem; border-radius:6px; font-size:0.75rem; font-weight:800; cursor:pointer;">📈 Regression Forecast (Module 6)</button>
+          <button type="button" id="tabBtnDesc" onclick="switchStatsLabTab('desc')" style="background:#7c3aed; color:white; border:1px solid #a78bfa; padding:0.42rem 0.82rem; border-radius:6px; font-size:0.75rem; font-weight:800; cursor:pointer;">Descriptive, IQR Outliers &amp; 95% CI</button>
+          <button type="button" id="tabBtnAb" onclick="switchStatsLabTab('ab')" style="background:#1e293b; color:#cbd5e1; border:1px solid #475569; padding:0.42rem 0.82rem; border-radius:6px; font-size:0.75rem; font-weight:800; cursor:pointer;">A/B Test &amp; p-Value (Module 5)</button>
+          <button type="button" id="tabBtnReg" onclick="switchStatsLabTab('reg')" style="background:#1e293b; color:#cbd5e1; border:1px solid #475569; padding:0.42rem 0.82rem; border-radius:6px; font-size:0.75rem; font-weight:800; cursor:pointer;">Regression Forecast (Module 6)</button>
         </div>
 
         <div id="statsLabDescPane">
@@ -401,7 +400,7 @@
       const titleEl = document.getElementById('statsLabBadgeTitle');
       const dlBtn = document.getElementById('btnStatsLabDownload');
       if (titleEl) titleEl.textContent = meta.badge;
-      if (dlBtn) dlBtn.innerHTML = `<i class="fas fa-file-excel"></i> Download Module ${meta.moduleNum} Excel (.xlsx)`;
+      if (dlBtn) dlBtn.textContent = `Download Module ${meta.moduleNum} Excel (.xlsx)`;
       const inp = document.getElementById('statsDataInput');
       if (inp && meta.presetData) inp.value = meta.presetData;
       switchStatsLabTab(meta.defaultTab || 'desc');
@@ -427,14 +426,14 @@
         btnExp.setAttribute('aria-selected', activeStudioMode === 'explanation' ? 'true' : 'false');
       }
       if (btnLab) {
-        btnLab.innerHTML = `<i class="fas fa-calculator"></i> View How It Looks (${meta.shortLabLabel})`;
+        btnLab.textContent = `View How It Looks (${meta.shortLabLabel})`;
         btnLab.classList.toggle('active', activeStudioMode === 'lab');
         btnLab.setAttribute('aria-selected', activeStudioMode === 'lab' ? 'true' : 'false');
       }
       if (hint) {
         hint.innerHTML = activeStudioMode === 'explanation'
-          ? `<i class="fas fa-graduation-cap" style="color:#7c3aed;"></i> Module ${meta.moduleNum}: Read the plain-English steps first, then click <strong>View How It Looks</strong>!`
-          : `<i class="fas fa-flask" style="color:#10b981;"></i> Viewing <strong>${meta.shortLabLabel}</strong> — switch modules in the sidebar for each module's own lab!`;
+          ? `Module ${meta.moduleNum}: Read the step-by-step guide first, then click <strong>View How It Looks</strong>.`
+          : `Viewing <strong>${meta.shortLabLabel}</strong> — switch modules in the sidebar for each module's own lab.`;
       }
       if (activeStudioMode === 'lab') syncStatsLabForModule();
     }

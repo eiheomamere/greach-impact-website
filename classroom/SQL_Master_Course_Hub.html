@@ -767,14 +767,14 @@
         <div class="gi-sp-mode-bar" role="tablist" aria-label="SQL Lesson View Switcher" style="--sp-accent:#ea580c;">
           <div class="gi-sp-mode-tabs">
             <button type="button" id="btnModeExplanation" class="gi-sp-mode-btn active" role="tab" aria-selected="true" onclick="switchStudioMode('explanation')">
-              <i class="fas fa-book-open"></i> Explanation (Step-by-Step Guide)
+              Explanation (Step-by-Step Guide)
             </button>
             <button type="button" id="btnModeLab" class="gi-sp-mode-btn" role="tab" aria-selected="false" onclick="switchStudioMode('lab')">
-              <i class="fas fa-database"></i> View How It Looks (Module 1 Schema &amp; SELECT Lab)
+              View How It Looks (Module 1 Schema &amp; SELECT Lab)
             </button>
           </div>
           <div class="gi-sp-mode-hint" id="studioModeHint">
-            <i class="fas fa-graduation-cap" style="color:#ea580c;"></i> Module 1: Read the plain-English steps first, then click <strong>View How It Looks</strong>!
+            Module 1: Read the step-by-step guide first, then click <strong>View How It Looks</strong>.
           </div>
         </div>
 
@@ -789,15 +789,14 @@
           <div class="sql-studio-card">
             <div class="studio-toolbar">
               <div class="studio-title">
-                <i class="fas fa-terminal"></i>
                 <span id="sqlLabBadgeTitle">MODULE 1 LIVE SQL LAB • Relational Tables &amp; Basic SELECT</span>
               </div>
               <div class="studio-buttons">
                 <button type="button" onclick="switchStudioMode('explanation')" style="background:rgba(255,255,255,0.14); color:#ffffff; border:1px solid rgba(255,255,255,0.3); padding:0.38rem 0.72rem; border-radius:6px; font-size:0.75rem; font-weight:700; cursor:pointer;">
-                  <i class="fas fa-arrow-left"></i> Back to Explanation
+                  &larr; Back to Explanation
                 </button>
                 <button type="button" id="btnSqlLabDownload" onclick="downloadActiveSqlScript()" style="background:#107c41; color:white; border:none; padding:0.38rem 0.75rem; border-radius:6px; font-size:0.75rem; font-weight:800; cursor:pointer;">
-                  <i class="fas fa-download"></i> Module 1 SQL (.sql)
+                  Module 1 SQL (.sql)
                 </button>
                 <select id="sampleQueriesDropdown" onchange="loadSelectedSampleQuery(this.value)" style="background:#334155; color:#f8fafc; border:none; padding:0.4rem 0.6rem; border-radius:6px; font-size:0.78rem;">
                   <option value="">Load Sample Business Query...</option>
@@ -809,7 +808,7 @@
                 </select>
                 <button class="btn-clear-sql" onclick="clearSqlEditor()">Clear</button>
                 <button class="btn-run-sql" onclick="executeCurrentQuery()">
-                  <i class="fas fa-play"></i> Run Query (Ctrl+Enter)
+                  Run Query (Ctrl+Enter)
                 </button>
               </div>
             </div>
@@ -1484,20 +1483,20 @@ LIMIT 10;</textarea>
         btnExp.setAttribute('aria-selected', activeStudioMode === 'explanation' ? 'true' : 'false');
       }
       if (btnLab) {
-        btnLab.innerHTML = `<i class="fas fa-database"></i> View How It Looks (${meta.shortLabLabel})`;
+        btnLab.textContent = `View How It Looks (${meta.shortLabLabel})`;
         btnLab.classList.toggle('active', activeStudioMode === 'lab');
         btnLab.setAttribute('aria-selected', activeStudioMode === 'lab' ? 'true' : 'false');
       }
       if (hint) {
         hint.innerHTML = activeStudioMode === 'explanation'
-          ? `<i class="fas fa-graduation-cap" style="color:#ea580c;"></i> Module ${meta.moduleNum}: Read the plain-English steps first, then click <strong>View How It Looks</strong>!`
-          : `<i class="fas fa-terminal" style="color:#10b981;"></i> Viewing <strong>${meta.shortLabLabel}</strong> — edit &amp; run real SQL live!`;
+          ? `Module ${meta.moduleNum}: Read the step-by-step guide first, then click <strong>View How It Looks</strong>.`
+          : `Viewing <strong>${meta.shortLabLabel}</strong> — edit &amp; run real SQL live.`;
       }
       if (activeStudioMode === 'lab') {
         const tEl = document.getElementById('sqlLabBadgeTitle');
         const dlBtn = document.getElementById('btnSqlLabDownload');
         if (tEl && meta.badge) tEl.textContent = meta.badge;
-        if (dlBtn) dlBtn.innerHTML = `<i class="fas fa-download"></i> Module ${meta.moduleNum} SQL (.sql)`;
+        if (dlBtn) dlBtn.textContent = `Module ${meta.moduleNum} SQL (.sql)`;
         const editor = document.getElementById('sqlEditor');
         if (editor) {
           const lesson = CURRICULUM[currentModuleIdx]?.lessons[currentLessonIdx];

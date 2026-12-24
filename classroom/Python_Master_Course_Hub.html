@@ -151,14 +151,14 @@
       <div class="gi-sp-mode-bar" role="tablist" aria-label="Python Studio View Switcher" style="--sp-accent:#0d9488;">
         <div class="gi-sp-mode-tabs">
           <button type="button" id="btnModeExplanation" class="gi-sp-mode-btn active" role="tab" aria-selected="true" onclick="switchStudioMode('explanation')">
-            <i class="fas fa-book-open"></i> Explanation (Step-by-Step Guide)
+            Explanation (Step-by-Step Guide)
           </button>
           <button type="button" id="btnModeLab" class="gi-sp-mode-btn" role="tab" aria-selected="false" onclick="switchStudioMode('lab')">
-            <i class="fas fa-terminal"></i> <span id="btnModeLabLabel">View How It Looks (Module 1 Variables &amp; f-Strings Lab)</span>
+            <span id="btnModeLabLabel">View How It Looks (Module 1 Variables &amp; f-Strings Lab)</span>
           </button>
         </div>
         <div class="gi-sp-mode-hint" id="studioModeHint">
-          <i class="fas fa-graduation-cap" style="color:#0d9488;"></i> Module 1: Read the plain-English steps first, then click <strong>View How It Looks</strong>!
+          Module 1: Read the step-by-step guide first, then click <strong>View How It Looks</strong>.
         </div>
       </div>
 
@@ -170,13 +170,13 @@
         <div id="pyModuleBanner" style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; background:rgba(45,212,191,0.12); border:1px solid rgba(45,212,191,0.32); border-radius:10px; padding:0.55rem 0.9rem; margin-bottom:0.9rem; font-size:0.78rem; color:#99f6e4; font-weight:700;">
           <span id="pyModuleBannerText">MODULE 1 LIVE PYTHON LAB • Variables, Core Types, String Cleaning &amp; f-Strings</span>
           <div style="display:flex; gap:6px; flex-wrap:wrap;">
-            <button type="button" onclick="switchStudioMode('explanation')" style="background:rgba(255,255,255,0.12); color:white; border:1px solid rgba(255,255,255,0.28); padding:0.35rem 0.7rem; border-radius:6px; font-size:0.74rem; font-weight:700; cursor:pointer;"><i class="fas fa-arrow-left"></i> Back to Explanation</button>
-            <button type="button" id="btnDownloadModPy" onclick="downloadActivePyScript()" style="background:#0d9488; color:white; border:none; padding:0.35rem 0.75rem; border-radius:6px; font-size:0.74rem; font-weight:800; cursor:pointer;"><i class="fas fa-download"></i> Module 1 Script (.py)</button>
+            <button type="button" onclick="switchStudioMode('explanation')" style="background:rgba(255,255,255,0.12); color:white; border:1px solid rgba(255,255,255,0.28); padding:0.35rem 0.7rem; border-radius:6px; font-size:0.74rem; font-weight:700; cursor:pointer;">&larr; Back to Explanation</button>
+            <button type="button" id="btnDownloadModPy" onclick="downloadActivePyScript()" style="background:#0d9488; color:white; border:none; padding:0.35rem 0.75rem; border-radius:6px; font-size:0.74rem; font-weight:800; cursor:pointer;">Module 1 Script (.py)</button>
           </div>
         </div>
         <div class="lab-toolbar">
           <div>
-            <h3 style="font-size:1.08rem; color:#ffffff; display:flex; align-items:center; gap:8px; flex-wrap:wrap;"><i class="fas fa-terminal" style="color:#2dd4bf;"></i> Real Python 3.12 Practice Lab <span id="pyEngineBadge" style="font-size:0.68rem; background:rgba(45,212,191,0.16); color:#5eead4; border:1px solid rgba(45,212,191,0.35); padding:2px 8px; border-radius:999px; font-weight:700;">Pyodide WebAssembly</span></h3>
+            <h3 style="font-size:1.08rem; color:#ffffff; display:flex; align-items:center; gap:8px; flex-wrap:wrap;">Real Python 3.12 Practice Lab <span id="pyEngineBadge" style="font-size:0.68rem; background:rgba(45,212,191,0.16); color:#5eead4; border:1px solid rgba(45,212,191,0.35); padding:2px 8px; border-radius:999px; font-weight:700;">Pyodide WebAssembly</span></h3>
             <p style="font-size:0.78rem; color:#cbd5e1;">Write real Python 3 (loops, functions, dictionaries, f-strings, <code>statistics</code>, <code>math</code>, <code>json</code>) and click <strong>Run Python</strong>.</p>
           </div>
           <div style="display:flex; gap:6px; flex-wrap:wrap;">
@@ -449,11 +449,11 @@ print(f"Profit Margin: {margin:.1f}%")</textarea>
       const bannerText = document.getElementById('pyModuleBannerText');
       if (bannerText) bannerText.textContent = meta.badge || ('MODULE ' + meta.moduleNum + ' LIVE PYTHON LAB');
       const dlBtn = document.getElementById('btnDownloadModPy');
-      if (dlBtn) dlBtn.innerHTML = '<i class="fas fa-download"></i> Module ' + meta.moduleNum + ' Script (.py)';
+      if (dlBtn) dlBtn.textContent = 'Module ' + meta.moduleNum + ' Script (.py)';
       if (hint) {
         hint.innerHTML = activePyMode === 'explanation'
-          ? '<i class="fas fa-graduation-cap" style="color:#0d9488;"></i> Module ' + meta.moduleNum + ': Read the plain-English steps first, then click <strong>View How It Looks</strong>!'
-          : '<i class="fas fa-terminal" style="color:#10b981;"></i> Viewing <strong>' + meta.shortLabLabel + '</strong> — switch modules in the sidebar for each module\'s own live Python script!';
+          ? 'Module ' + meta.moduleNum + ': Read the step-by-step guide first, then click <strong>View How It Looks</strong>.'
+          : 'Viewing <strong>' + meta.shortLabLabel + '</strong> — switch modules in the sidebar for each module\'s own live Python script.';
       }
 
       if (activePyMode === 'lab') {

@@ -98,7 +98,7 @@
     ],
     mod4: [
       { id: 's4_ci', badge: '1', title: 'Standard Error & 95% CI', whatItIs: 'Shows the range where the true population average likely sits: Sample Mean ± 1.96 × (s / √n).', whatToTry: 'Look at the Module 4 Confidence Interval readout right inside the lab — add more values near 42 to watch Standard Error shrink!', howYourself: 'Open Stats_M4_Sampling_Confidence_Intervals_Workbook.xlsx and change Sample Size (n) from 25 to 400 to watch Margin of Error cut by 4×!' },
-      { id: 's4_exec', badge: '2', title: 'Executive Plain-English Summary', whatItIs: 'Translates raw statistical bounds into a sentence any CEO immediately trusts.', whatToTry: 'Notice how the lab prints the exact 95% CI sentence ready to paste into a slide deck.', howYourself: 'Always report "95% confident true average is between X and Y" rather than raw SD alone.' }
+      { id: 's4_exec', badge: '2', title: 'Executive Decision Summary', whatItIs: 'Translates raw statistical bounds into a clear sentence any CEO immediately trusts.', whatToTry: 'Notice how the lab prints the exact 95% CI sentence ready to paste into a slide deck.', howYourself: 'Always report "95% confident true average is between X and Y" rather than raw SD alone.' }
     ],
     mod5: [
       { id: 's5_ab', badge: '1', title: 'Control (A) vs Variant (B)', whatItIs: 'Compares conversion rates between your current webpage/campaign (Control A) and a new version (Variant B).', whatToTry: 'Try changing Variant Conversions (c₂) from 72 down to 55 — watch the p-Value jump above 0.05 and the verdict switch from Green to Amber!', howYourself: 'Open Stats_M5_Hypothesis_Testing_AB_Workbook.xlsx to see the exact pooled Z-test formula in Excel.' },
@@ -619,23 +619,271 @@
           'You have mastered the entire statistical toolkit — from Data Types, EDA, Median/IQR Outlier Fences, and Z-Scores to Confidence Intervals, A/B Test p-Values, and Linear Regression Forecasting!\n\nYour Capstone Project brings all 6 modules together into a single executive-ready Statistical Audit that earns your verified Greach Impact Certificate: summarize descriptive KPIs & outlier flags, run a 95% Confidence Interval & A/B hypothesis test, build a Revenue regression forecast, and write a concise 1-page executive brief!',
           'Employers love candidates who combine Excel/Python fluency with genuine statistical judgment — this audit becomes a standout portfolio piece.',
           [
-            { term: 'Statistical Audit Brief', meaning: 'A crisp 1-page executive report combining EDA, Outlier Audit, Hypothesis Test verdict, and Regression Forecast in plain business English.' }
+            { term: 'Statistical Audit Brief', meaning: 'A crisp 1-page executive report combining EDA, Outlier Audit, Hypothesis Test verdict, and Regression Forecast in clear business language.' }
           ],
           [
             { title: 'Step 1: Descriptive & Outlier Audit (Modules 1–2)', detail: 'Download Module 2 & Module 6 workbooks; report n, Mean, Median, Sample SD, exact Q1/Q3/IQR, and flag any 1.5×IQR outliers.', result: 'Clean, honest baseline metrics without outlier distortion.' },
-            { title: 'Step 2: 95% Confidence Interval & A/B Test (Modules 4–5)', detail: 'State H₀ and H₁ clearly, compute the two-tailed p-value at α = 0.05, and present your 95% CI in plain English.', result: 'Defensible Go / No-Go experiment decision.' },
-            { title: 'Step 3: Linear Regression Forecast & Rubric Claim (Module 6)', detail: 'Deliver your Scatter Chart, r, R², Slope, Intercept, and next-quarter revenue forecast. Click "📋 Capstone Rubric" in the top toolbar to self-grade and claim your verified certificate!', result: 'Your portfolio-ready Statistical Audit is complete!' }
+            { title: 'Step 2: 95% Confidence Interval & A/B Test (Modules 4–5)', detail: 'State H₀ and H₁ clearly, compute the two-tailed p-value at α = 0.05, and present your 95% CI clearly.', result: 'Defensible Go / No-Go experiment decision.' },
+            { title: 'Step 3: Linear Regression Forecast & Rubric Claim (Module 6)', detail: 'Deliver your Scatter Chart, r, R², Slope, Intercept, and next-quarter revenue forecast. Click "Capstone Rubric" in the top toolbar to self-grade and claim your verified certificate.', result: 'Your portfolio-ready Statistical Audit is complete.' }
           ],
           'Capstone Flow: 1. EDA & IQR Outliers -> 2. 95% CI -> 3. A/B Test (p < 0.05) -> 4. Regression Forecast -> 5. Executive Brief',
-          ['Review the 100-point rubric via "📋 Capstone Rubric" in the top bar before submitting!'],
+          ['Review the 100-point rubric via "Capstone Rubric" in the top bar before submitting.'],
           'Include one clear chart for each section (Histogram/Outlier chart, A/B conversion bar, Regression scatter plot) so non-technical managers immediately see your proof.',
-          'Handing in raw formula sheets without writing a 3-bullet plain-English executive recommendation.',
-          'Complete your final Knowledge Check below, open "📋 Capstone Rubric" in the top bar, and claim your verified Statistics for Data Analysts certificate!',
+          'Handing in raw formula sheets without writing a 3-bullet executive recommendation.',
+          'Complete your final Knowledge Check below, open "Capstone Rubric" in the top bar, and claim your verified Statistics for Data Analysts certificate.',
           { q: 'What completes your Statistics for Data Analysts certification?', options: ['Submitting your statistical audit report & verified insights', 'Closing the tab', 'Skipping hypothesis tests', 'Deleting outliers blindly'], correctIndex: 0, explanation: 'Completing and submitting your end-to-end statistical audit earns your verified Greach Impact certificate.' }
         )
       ]
     }
   ];
+
+  const STATS_DEEP_ENRICHMENT = {
+    STA_1: {
+      extraConcept: 'Why does separating Descriptive from Inferential statistics matter so much in a real job? Descriptive statistics summarizes the exact rows sitting inside your spreadsheet right now — zero guesswork. Inferential statistics takes a smaller sample (for example, 400 surveyed customers out of 50,000 total buyers) and mathematically quantifies how confident you can be when generalizing to the entire population.',
+      workedExample: {
+        title: 'Descriptive Report vs. Inferential Decision at a Retail Chain',
+        scenario: 'A supermarket chain has 40,000 loyalty shoppers in Lagos and surveys 500 of them about a new delivery subscription.',
+        walkthrough: '• Descriptive: Among the 500 surveyed shoppers, 310 said Yes (62.0%). This describes ONLY the 500 people asked.\n• Inferential: Using a 95% Confidence Interval (62% ± 4.3%), we infer that between 57.7% and 66.3% of all 40,000 shoppers would subscribe.',
+        result: 'Management can safely budget warehouse trucks for ~23,000–26,500 subscribers without surveying all 40,000 people.'
+      }
+    },
+    STA_2: {
+      extraConcept: 'Choosing the wrong chart or formula almost always starts with misclassifying a column\'s measurement scale. Never calculate an average (Mean) on Nominal IDs like Branch Code (101, 102, 103) or Ordinal ratings (1=Poor to 5=Excellent) without thinking carefully — use Counts/Percentages for Nominal, Median/Mode for Ordinal, and Mean/SD for continuous Ratio metrics like Revenue or Delivery Time.',
+      workedExample: {
+        title: 'Classifying 4 Real Columns in a Greach Sales Table',
+        scenario: 'Your raw CSV has columns: City, Satisfaction_Tier, Order_Count, and Revenue_NGN.',
+        walkthrough: '• City ("Lagos", "Abuja") -> Nominal (labels, no order; use Mode & Bar Chart).\n• Satisfaction_Tier ("Low", "Medium", "High") -> Ordinal (ranked, uneven gaps; use Median).\n• Order_Count (0, 1, 2, 5) -> Discrete Ratio (counted whole integers).\n• Revenue_NGN (₦18,450.50) -> Continuous Ratio (true zero, full math valid).',
+        result: 'Every column gets the right summary metric and chart automatically, preventing nonsensical outputs like "Average City = 2.4".'
+      }
+    },
+    STA_3: {
+      extraConcept: 'Never trust a Mean by itself! Imagine 9 employees in a small office each earn ₦200,000 per month, while the CEO earns ₦8,200,000. The Mean salary jumps to ₦1,000,000 — five times higher than what 90% of the staff actually earn! Reporting BOTH the Mean and the Median immediately exposes whether extreme high or low numbers are pulling the average away from reality.',
+      workedExample: {
+        title: 'Mean vs. Median on Skewed Lagos Order Values',
+        scenario: 'Five daily orders come in: ₦18,000, ₦20,000, ₦22,000, ₦25,000, and one corporate bulk order of ₦415,000.',
+        walkthrough: '• Mean = (18k + 20k + 22k + 25k + 415k) / 5 = ₦500,000 / 5 = ₦100,000.\n• Sorted middle value (Median) = ₦22,000 (the 3rd of 5 numbers).',
+        result: 'The Mean (₦100k) is pulled up 4.5× by one corporate order, while the Median (₦22k) accurately represents a typical customer basket.'
+      }
+    },
+    STA_4: {
+      extraConcept: 'Exploratory Data Analysis (EDA) is your mandatory pre-flight safety check before building any dashboard or machine-learning model. In just 5 minutes of EDA — checking row counts, missing values, duplicates, Min/Max extremes, and a quick Histogram — senior analysts catch 80% of data corruption bugs (like negative ages, ₦0 test orders, or dates in 1900) before leadership ever sees them.',
+      workedExample: {
+        title: '5-Minute Pre-Flight EDA Audit on 120 Sales Rows',
+        scenario: 'Before presenting Q2 sales, you inspect Count, Min, Max, Blank Cells, and a 5-bin Histogram.',
+        walkthrough: '1. COUNT = 118 while total rows = 120 -> 2 missing revenue cells found!\n2. MIN = -15,000 -> 1 unflagged refund row sitting inside positive revenue!\n3. MAX = 850,000 while Median = 32,000 -> 1 extreme bulk outlier flagged for verification.',
+        result: 'Fixing those 3 dirty rows during EDA saves you from reporting a wrong Q2 revenue total in front of management.'
+      }
+    },
+    STA_5: {
+      extraConcept: 'Two different sales reps can BOTH average ₦500,000 per week — yet Rep A sells ₦480k–₦520k every single week (rock-solid predictable), while Rep B sells ₦50k one week and ₦950k the next (wildly unpredictable). Spread metrics (Range, Variance, and Standard Deviation) measure consistency and operational risk. Remember: always use Sample SD (`STDEV.S`, dividing by `n - 1`) for business datasets because your data is a sample of ongoing operations.',
+      workedExample: {
+        title: 'Comparing Two Delivery Teams with the Same Mean Time',
+        scenario: 'Team A delivery times (mins): [28, 30, 30, 32] (Mean = 30). Team B: [10, 20, 40, 50] (Mean = 30).',
+        walkthrough: '• Team A deviations from 30: [-2, 0, 0, +2] -> Sum of squares = 8 -> Sample Variance = 8 / (4-1) = 2.67 -> Sample SD = √2.67 = 1.63 mins.\n• Team B deviations from 30: [-20, -10, +10, +20] -> Sum of squares = 1,000 -> Variance = 333.3 -> Sample SD = 18.26 mins.',
+        result: 'Even though both teams average 30 minutes, Team A (SD = 1.6 min) is 11× more consistent and reliable than Team B (SD = 18.3 min).'
+      }
+    },
+    STA_6: {
+      extraConcept: 'Quartiles slice your sorted dataset into four equal 25% quarters: Q1 is the 25th percentile, Q2 is the Median (50th), and Q3 is the 75th percentile. The Interquartile Range (IQR = Q3 − Q1) measures the spread of the middle 50% of your customers — completely immune to extreme billionaires or data-entry typos sitting at the top or bottom 5%.',
+      workedExample: {
+        title: 'Finding Q1, Q3, and IQR for 9 Student Test Scores',
+        scenario: 'Sorted scores: [52, 60, 65, 70, 74, 78, 82, 88, 96].',
+        walkthrough: '• Using Excel QUARTILE.INC (linear interpolation on n=9):\n• Q1 (25% position = 0.25 × 8 = index 2) = 65.\n• Median Q2 (50% position = index 4) = 74.\n• Q3 (75% position = index 6) = 82.\n• IQR = Q3 − Q1 = 82 − 65 = 17 points.',
+        result: 'The middle 50% of students all scored tightly between 65 and 82 (an IQR span of just 17 points).'
+      }
+    },
+    STA_7: {
+      extraConcept: 'Why do analysts never "guess" whether a large number is an outlier? Because guessing is subjective! John Tukey\'s universal 1.5×IQR rule gives you an objective, mathematical fence: Upper Fence = Q3 + 1.5 × IQR and Lower Fence = Q1 − 1.5 × IQR. Important: once flagged, NEVER delete an outlier blindly — investigate first! A typo (₦999,999,999) gets corrected, whereas a genuine VIP whale order gets analyzed in its own Enterprise segment.',
+      workedExample: {
+        title: 'Catching an ₦850k Outlier with the 1.5×IQR Rule',
+        scenario: 'Order dataset (₦k): [18, 22, 24, 25, 28, 30, 32, 35, 38, 42, 850].',
+        walkthrough: '• Q1 = 24.5, Q3 = 36.5 -> IQR = 36.5 − 24.5 = 12.0.\n• Upper Fence = 36.5 + (1.5 × 12.0) = 36.5 + 18.0 = 54.5.\n• Lower Fence = 24.5 − (1.5 × 12.0) = 6.5.',
+        result: '₦850k exceeds the Upper Fence of ₦54.5k by nearly 16× — mathematically confirming it as a severe outlier to report separately.'
+      }
+    },
+    STA_8: {
+      extraConcept: 'Distribution shape tells you at a glance which summary statistics and statistical tests are trustworthy. Right-skewed (positively skewed) data — like household income, house prices, and e-commerce order totals — has a long tail stretching right, pulling Mean > Median. Left-skewed data — like easy exam scores clustered near 95% with a few 40% failures — pulls Mean < Median.',
+      workedExample: {
+        title: 'Diagnosing Skewness from Mean vs. Median Alone',
+        scenario: 'Two reports land on your desk: Report A has Mean = ₦84k, Median = ₦32k. Report B has Mean = 76%, Median = 88%.',
+        walkthrough: '• Report A: Mean (84k) >> Median (32k) -> Strong Right Skew (long tail of big-ticket orders pulling average up).\n• Report B: Mean (76%) < Median (88%) -> Left Skew (most scores high, pulled down by a few very low scores).',
+        result: 'For both skewed reports, present the Median and IQR alongside the Mean so stakeholders see the true typical case.'
+      },
+      extraSteps: [{ title: 'Test Skewness on Your Own Computer (Excel)', detail: 'Open Stats_M2_Spread_Outliers_IQR_Workbook.xlsx in Excel and run =SKEW(B2:B12) on the skewed dataset.', result: 'A positive SKEW value above +1.0 mathematically confirms strong right skew.' }]
+    },
+    STA_9: {
+      extraConcept: 'Probability is simply the long-run fraction of times an event happens — always bounded cleanly between 0 (0%, impossible) and 1 (100%, certain). Mastering the Complement Rule P(not A) = 1 − P(A) and Conditional Probability P(A | B) lets analysts calculate funnel drop-off rates, fraud alerts, and customer churn odds accurately.',
+      workedExample: {
+        title: 'Calculating Checkout Funnel Conditional Probability',
+        scenario: 'Out of 1,000 website visitors, 250 add a course to cart, and 75 of those 250 complete payment.',
+        walkthrough: '• P(Add to Cart) = 250 / 1,000 = 0.25 (25%).\n• P(Pay | Added to Cart) = 75 / 250 = 0.30 (30% conditional conversion).\n• P(Cart Abandonment | Added to Cart) = 1 − 0.30 = 0.70 (70% drop-off!).',
+        result: 'Pinpointing a 70% conditional drop-off inside checkout tells your product team exactly where fixing UX yields the biggest revenue lift.'
+      },
+      extraSteps: [{ title: 'Verify Complement & Conditional Formulas in Excel', detail: 'Open Stats_M3_Probability_Distributions_Workbook.xlsx and compute P(Pass), P(Fail)=1-P(Pass), and conditional ratios across cohorts.', result: 'All mutually exclusive event probabilities sum strictly to 1.00 (100%).' }]
+    },
+    STA_10: {
+      extraConcept: 'The Normal (Gaussian) Bell Curve appears everywhere in nature and business — from exam scores and manufacturing weights to daily call center volumes. Its famous 68-95-99.7 Empirical Rule gives you instant mental benchmarks: about 68% of observations fall within ±1 SD of the Mean, 95% within ±2 SD, and 99.7% within ±3 SD — anything outside ±3 SD happens less than 3 times in 1,000!',
+      workedExample: {
+        title: 'Applying the 68-95-99.7 Rule to Daily Support Tickets',
+        scenario: 'A helpdesk averages Mean = 200 tickets/day with Standard Deviation = 25 tickets (normally distributed).',
+        walkthrough: '• 68% of normal days fall between 200 ± 25 = 175 to 225 tickets.\n• 95% of days fall between 200 ± 50 = 150 to 250 tickets.\n• 99.7% of days fall between 200 ± 75 = 125 to 275 tickets.',
+        result: 'Staffing for 250 tickets/day covers 97.5% of all operating days; if 310 tickets arrive (+4.4 SD), you know immediately a real system outage occurred!'
+      }
+    },
+    STA_11: {
+      extraConcept: 'How can you fairly compare a student who scored 82/100 on a brutal Statistics exam (class Mean 65, SD 8) against a student who scored 88/100 on an easy Excel quiz (class Mean 85, SD 6)? Raw scores mislead you — Z-Scores put both on the exact same universal ruler by measuring how many Standard Deviations above or below average each score sits!',
+      workedExample: {
+        title: 'Comparing Two Exam Scores Using Z-Scores',
+        scenario: 'Ada scored 82 in Stats (Mean=65, SD=8). Tunde scored 88 in Excel (Mean=85, SD=6). Who performed better relative to their class?',
+        walkthrough: '• Ada\'s Z-Score = (82 − 65) / 8 = +2.125 SD above class average (top ~1.7%!).\n• Tunde\'s Z-Score = (88 − 85) / 6 = +0.50 SD above class average (top ~31%).',
+        result: 'Even though 82 < 88 in raw points, Ada\'s Z-Score (+2.13 vs +0.50) proves her performance was dramatically stronger relative to her peer group.'
+      },
+      extraSteps: [{ title: 'Compute Z-Scores in Excel Using STANDARDIZE()', detail: 'Open Stats_M3_Probability_Distributions_Workbook.xlsx and apply =STANDARDIZE(B2, $E$2, $E$3) down the entire scores column.', result: 'Every raw score transforms into a Z-score where Mean = 0 and SD = 1.' }]
+    },
+    STA_12: {
+      extraConcept: 'Not every business variable follows a smooth bell curve! Whenever you count YES/NO outcomes out of a fixed number of trials (how many of 50 leads convert?), use the Binomial distribution (`BINOM.DIST`). Whenever you count random arrivals per hour or day (how many support calls hit the queue per hour?), use the Poisson distribution (`POISSON.DIST`). Picking the right distribution saves you from bad capacity forecasts.',
+      workedExample: {
+        title: 'Forecasting Sales Conversions (Binomial) & Hourly Calls (Poisson)',
+        scenario: 'Each cold call has a 20% close rate (n = 10 calls). Separately, your hotline averages λ = 4 calls/hour.',
+        walkthrough: '• Binomial: Expected sales = n × p = 10 × 0.20 = 2 sales. Exact probability of 3 sales in Excel: =BINOM.DIST(3, 10, 0.20, FALSE) = 20.1%.\n• Poisson: Probability of getting 6+ calls in an hour: =1 - POISSON.DIST(5, 4, TRUE) = 21.5%.',
+        result: 'You can size your sales targets and customer support staffing using exact probabilities instead of guesswork.'
+      },
+      extraSteps: [{ title: 'Compare Binomial & Poisson in Excel', detail: 'In Excel, type =BINOM.DIST(3,10,0.2,FALSE) in one cell and =POISSON.DIST(4,4,FALSE) in another to verify exact event probabilities.', result: 'Excel returns 0.2013 (20.1%) and 0.1954 (19.5%) immediately.' }]
+    },
+    STA_13: {
+      extraConcept: 'Even a massive sample of 10,000 responses is completely worthless if your sampling method is biased! Asking ONLY people who clicked an angry Twitter thread produces Selection Bias; asking only Lagos Victoria Island shoppers misses nationwide buying behavior. Random Sampling and Stratified Sampling (sampling proportionally from Lagos, Abuja, Port Harcourt, and Enugu) guarantee your findings represent reality.',
+      workedExample: {
+        title: 'Fixing a Biased Customer Satisfaction Survey with Stratification',
+        scenario: 'Your customer base is 50% Lagos, 30% Abuja, and 20% Enugu, and you want to survey n = 200 customers.',
+        walkthrough: '• Biased approach: Emailing everyone and taking the first 200 replies (which might be 85% Lagos power users).\n• Stratified Random Sample: Randomly draw 100 from Lagos (50%), 60 from Abuja (30%), and 40 from Enugu (20%).',
+        result: 'Every region is represented in its exact true proportion, eliminating geographic distortion.'
+      },
+      extraSteps: [{ title: 'Build a Random Sample Selector in Excel', detail: 'Add a helper column =RAND() next to your customer list, copy-paste values, sort smallest to largest, and select the top 50 rows.', result: 'You now have an unbiased, reproducible random sample.' }]
+    },
+    STA_14: {
+      extraConcept: 'The Central Limit Theorem (CLT) is the crown jewel of applied statistics: even if individual customer spend is wildly skewed (not bell-shaped at all!), if you take random samples of size n ≥ 30 and compute their Sample Means, those Sample Means ALWAYS form a clean Normal Bell Curve centered on the true population average! That single theorem is why Z-tests, t-tests, and Confidence Intervals work on real messy business data.',
+      workedExample: {
+        title: 'Watching Standard Error Shrink as Sample Size Grows',
+        scenario: 'Individual order amounts have SD (s) = ₦20,000. Compare taking n = 25 orders vs. n = 400 orders.',
+        walkthrough: '• At n = 25: Standard Error (SE) = s / √n = 20,000 / 5 = ₦4,000.\n• At n = 400 (16× larger sample): SE = 20,000 / 20 = ₦1,000 (4× tighter precision!).',
+        result: 'Remember the Square-Root Law: to cut your Margin of Error in half, you must quadruple (4×) your sample size.'
+      },
+      extraSteps: [{ title: 'Test the √n Law in Module 4 Workbook', detail: 'Open Stats_M4_Sampling_Confidence_Intervals_Workbook.xlsx and change sample size n from 25 to 100 and 400.', result: 'Watch the Standard Error and Margin of Error shrink proportionally by 2× and 4×.' }]
+    },
+    STA_15: {
+      extraConcept: 'A single point estimate ("Average Order = ₦42,500") hides uncertainty. A 95% Confidence Interval ("₦40,100 to ₦44,900") tells leadership BOTH the best estimate AND how precise your measurement is! Narrow intervals mean high precision (large n or low variance); wide intervals warn management that you need more data before committing millions of Naira.',
+      workedExample: {
+        title: 'Calculating a 95% Confidence Interval for Weekly Revenue',
+        scenario: 'Across n = 36 weeks, Sample Mean = ₦420,000 and Sample SD (s) = ₦60,000.',
+        walkthrough: '1. Standard Error (SE) = 60,000 / √36 = 60,000 / 6 = ₦10,000.\n2. Margin of Error (95% Z = 1.96) = 1.96 × ₦10,000 = ₦19,600.\n3. Lower Bound = 420,000 − 19,600 = ₦400,400; Upper Bound = ₦439,600.',
+        result: 'Executive statement: "We are 95% confident true average weekly revenue sits between ₦400,400 and ₦439,600."'
+      },
+      extraSteps: [{ title: 'Check the Live 95% CI Readout in Module 4 Lab', detail: 'Switch to View How It Looks (Module 4 Lab) and read the purple 95% Confidence Interval strip directly beneath the KPI cards.', result: 'See exact SE, Margin of Error, and executive interval update live as you edit numbers.' }]
+    },
+    STA_16: {
+      extraConcept: 'Before launching any survey or A/B experiment, smart analysts calculate the required Sample Size (n) upfront! Running an A/B test with only 40 visitors is almost guaranteed to fail because random noise drowns out a real 3% lift; running with 500,000 when 4,000 was enough wastes weeks of marketing budget.',
+      workedExample: {
+        title: 'Sizing a Survey for ±3% Margin of Error at 95% Confidence',
+        scenario: 'You want to estimate customer satisfaction percentage within ±3% (E = 0.03) at 95% confidence (Z = 1.96), using conservative p = 0.50.',
+        walkthrough: '• Formula: n = (Z² × p × (1 − p)) / E²\n• Numerator = (1.96² × 0.5 × 0.5) = 3.8416 × 0.25 = 0.9604.\n• Denominator = 0.03² = 0.0009.\n• n = 0.9604 / 0.0009 = 1,067.1 -> round UP to 1,068 respondents.',
+        result: 'Surveying 1,068 randomly selected customers guarantees ±3% precision — whether your total customer base is 20,000 or 20 million!'
+      },
+      extraSteps: [{ title: 'Compare ±5% vs ±3% Sample Sizes in Excel', detail: 'Open Stats_M4_Sampling_Confidence_Intervals_Workbook.xlsx and plug E=0.05 (n=385) vs E=0.03 (n=1,068) into the sample size formula.', result: 'See instantly why tighter precision demands larger sample budgets.' }]
+    },
+    STA_17: {
+      extraConcept: 'Hypothesis testing works just like a courtroom trial! The defendant starts "innocent until proven guilty" — that is your Null Hypothesis (H₀: "The new landing page has NO effect; A = B"). You collect experimental evidence and ask: "If H₀ were truly right, how shocking is the result we observed?" Only when the evidence passes the strict threshold (α = 0.05) do you Reject H₀ in favor of the Alternative Hypothesis (H₁).',
+      workedExample: {
+        title: 'Framing H₀ and H₁ for a Pricing Page Redesign',
+        scenario: 'Your team wants to test whether adding a Naira installment badge increases course enrollment conversion above the current 4.8% rate.',
+        walkthrough: '• H₀ (Null — Status Quo): Conversion_New = Conversion_Old (installment badge makes zero difference).\n• H₁ (Alternative — Claim): Conversion_New ≠ Conversion_Old (installment badge changes conversion rate).\n• Significance threshold: α = 0.05 (5% maximum allowed risk of a false alarm).',
+        result: 'Clear pre-registered hypotheses prevent teams from moving the goalposts after peeking at results.'
+      },
+      extraSteps: [{ title: 'Inspect the Live A/B Hypothesis Setup in Module 5 Lab', detail: 'Click View How It Looks (Module 5 A/B Test Lab) and inspect Control (A) vs. Variant (B) conversion inputs.', result: 'See how H₀ vs. H₁ translates directly into a live Z-statistic and verdict banner.' }]
+    },
+    STA_18: {
+      extraConcept: 'The p-Value is the most misunderstood number in data analytics, so lock down the exact definition: the p-Value is the probability of seeing a difference at least as extreme as yours purely by random luck IF the Null Hypothesis (no real difference) were true. Small p-value (< 0.05) -> random luck is unlikely -> Reject H₀! Large p-value (≥ 0.05) -> easily explained by chance -> Fail to Reject H₀.',
+      workedExample: {
+        title: 'Interpreting p = 0.018 vs. p = 0.34 in Two Real Tests',
+        scenario: 'Test 1 (Checkout Redesign) returns +2.4% lift with p = 0.018. Test 2 (Button Color) returns +0.9% lift with p = 0.34.',
+        walkthrough: '• Test 1: p = 0.018 < 0.05 -> Only a 1.8% chance this lift happened by luck -> Statistically Significant! Ship Variant B.\n• Test 2: p = 0.34 ≥ 0.05 -> A 34% chance this lift is pure random noise -> NOT significant. Keep Control or test a bolder change.',
+        result: 'Always pair p-values with business materiality: a +0.02% lift with p = 0.001 on 10M users is statistically significant, yet too tiny to justify a ₦5M engineering cost!'
+      },
+      extraSteps: [{ title: 'Experiment with the Live p-Value Threshold', detail: 'In Module 5 Lab, change Variant B conversions from 72 to 60 and then to 80 while watching p-value cross 0.05.', result: 'Watch the verdict flip cleanly between Statistically Significant (Green) and Not Significant (Amber).' }]
+    },
+    STA_19: {
+      extraConcept: 'Real-world A/B testing comes down to choosing the right test for your metric type: use a Two-Proportion Z-Test for binary conversion rates (Clicked vs. Didn\'t Click, Paid vs. Didn\'t Pay), a Two-Sample t-Test (`T.TEST`) when comparing continuous averages like Revenue Per User between 2 groups, and One-Way ANOVA when comparing 3 or more groups simultaneously (preventing the False Positive explosion of running dozens of separate t-tests!).',
+      workedExample: {
+        title: 'Running a Two-Proportion Z-Test on 1,000 Visitors Each',
+        scenario: 'Control A: 48 orders / 1,000 visitors (4.8%). Variant B: 72 orders / 1,000 visitors (7.2%).',
+        walkthrough: '1. Pooled proportion p̂ = (48 + 72) / (1,000 + 1,000) = 120 / 2,000 = 0.060.\n2. Standard Error = √[0.06 × 0.94 × (1/1000 + 1/1000)] = 0.01062.\n3. Z = (0.072 − 0.048) / 0.01062 = +2.26 -> Two-tailed p-value = 0.0238.',
+        result: 'Since p = 0.0238 < 0.05, Variant B\'s +50% relative conversion lift (+2.4 percentage points) is statistically significant!'
+      },
+      extraSteps: [{ title: 'Verify Exact Excel Formulas in Module 5 Workbook', detail: 'Open Stats_M5_Hypothesis_Testing_AB_Workbook.xlsx in Excel and inspect the live pooled Z and NORM.S.DIST formulas.', result: 'Confirm your Excel workbook matches our browser lab to 4 decimal places.' }]
+    },
+    STA_20: {
+      extraConcept: 'Every decision carries two opposite failure risks. A Type I Error (False Positive, probability = α = 5%) is shipping a useless feature thinking it worked — wasting budget. A Type II Error (False Negative, probability = β, usually 20%) is throwing away a genuinely profitable winning idea because your sample size was too small to detect it! Statistical Power (1 − β, target ≥ 80%) measures your test\'s sensitivity to catch real winners.',
+      workedExample: {
+        title: 'Balancing Type I vs. Type II Errors in Fraud Detection',
+        scenario: 'A bank\'s fraud alert system flags suspicious card transactions automatically.',
+        walkthrough: '• Type I Error (False Positive): Blocking a legitimate customer\'s card at a Lagos restaurant (annoying, customer calls support).\n• Type II Error (False Negative): Letting a ₦2,500,000 stolen card transaction go through undetected (direct financial loss!).',
+        result: 'Understanding which error costs more money lets analysts tune their α threshold smartly instead of blindly leaving everything at 0.05.'
+      },
+      extraSteps: [{ title: 'Document Both Error Risks for a Business Experiment', detail: 'Write down the exact Naira cost of a False Positive vs. a False Negative for your company\'s next marketing test.', result: 'You immediately see whether to tighten α to 0.01 or raise sample size to boost Power to 90%.' }]
+    },
+    STA_21: {
+      extraConcept: 'Pearson Correlation (r) ranges strictly from −1.0 (perfect downward straight line) through 0.0 (no linear relationship) to +1.0 (perfect upward straight line). Always plot a Scatter Chart FIRST! Two famous traps catch beginners: (1) nonlinear U-shaped patterns can have r ≈ 0 despite a huge real relationship, and (2) Correlation does NOT prove Causation — ice cream sales and swimming drownings correlate at r = +0.85 solely because hot weather drives both!',
+      workedExample: {
+        title: 'Interpreting r = +0.998 Between Ad Spend & Revenue',
+        scenario: 'Across 12 months, monthly Ad Spend (₦100k to ₦400k) and Revenue (₦520k to ₦1,860k) yield r = +0.998.',
+        walkthrough: '• Direction: Positive (+) -> higher ad spend moves consistently with higher revenue.\n• Strength: 0.998 is an exceptionally strong linear association.\n• Caution Check: Confirm no hidden confounder (like holiday season discounts) drove both simultaneously.',
+        result: 'Strong positive linear correlation confirms Simple Linear Regression is an appropriate forecasting tool here.'
+      },
+      extraSteps: [{ title: 'Inspect the Live Correlation & Scatter Model', detail: 'Open Module 6 Live Lab (Regression Forecast tab) and download Stats_M6_Correlation_Regression_Capstone.xlsx to view the Excel Scatter Chart.', result: 'See how tightly the 12 monthly dots hug the upward trendline.' }]
+    },
+    STA_22: {
+      extraConcept: 'Simple Linear Regression draws the single "best-fitting" straight line through your scatter plot by minimizing the sum of squared vertical errors (Ordinary Least Squares). Its equation Ŷ = β0 + β1 × X has two immediately actionable business numbers: the Intercept (β0) is your baseline revenue when X = 0, and the Slope (β1) is your exact marginal return — how many Naira of Revenue you gain for every extra ₦1 spent on ads!',
+      workedExample: {
+        title: 'Forecasting Revenue for a ₦500k Ad Budget',
+        scenario: 'From our 12-month dataset: Intercept (β0) = 61.5 (₦k), Slope (β1) = 4.49, R² = 99.6%.',
+        walkthrough: '1. Plug X = 500 (₦500k Ad Spend) into Ŷ = 61.5 + 4.49 × X.\n2. Ŷ = 61.5 + (4.49 × 500) = 61.5 + 2,245 = ₦2,306.5k (~₦2.31M).\n3. Interpretation of Slope (4.49): Every extra ₦1,000 in ads generates roughly ₦4,490 in revenue!',
+        result: 'Beware extreme extrapolation: predicting at ₦500k (near our ₦400k max) is reasonable, but predicting at ₦50,000k assumes diminishing returns never kick in.'
+      },
+      extraSteps: [{ title: 'Test Custom Ad Spend Forecasts Live & in Excel', detail: 'Type 300, 500, and 650 into the Module 6 Regression Lab input, then check =INTERCEPT() + SLOPE()*500 in the downloaded Module 6 Excel file.', result: 'Both browser lab and Microsoft Excel produce the identical forecast.' }]
+    },
+    STA_23: {
+      extraConcept: 'Real business outcomes rarely depend on just ONE input — house prices depend on Location + Square Meters + Bedrooms + Age simultaneously! Multiple Linear Regression (`Ŷ = β0 + β1X1 + β2X2 + ...`) isolates each driver\'s unique impact while holding the other factors constant. Always check Adjusted R² (which penalizes useless extra variables) and watch for Multicollinearity (when two predictors measure the same thing and destabilize slopes).',
+      workedExample: {
+        title: 'Reading a 2-Driver Revenue Regression Equation',
+        scenario: 'Model: Monthly_Revenue(₦k) = 150 + 4.1×(Ad_Spend_₦k) + 85×(Sales_Reps), Adjusted R² = 89.4%.',
+        walkthrough: '• Holding Sales Reps fixed, +₦10k Ad Spend predicts +₦41k revenue.\n• Holding Ad Spend fixed, hiring +1 Sales Rep predicts +₦85k monthly revenue.\n• Adjusted R² = 89.4% means 89.4% of monthly revenue variance is explained by these 2 drivers.',
+        result: 'Leadership can compare ROI per Naira of adding ad spend vs. hiring an extra rep directly from the regression slopes.'
+      },
+      extraSteps: [{ title: 'Run Multiple Regression in Excel Data Analysis ToolPak', detail: 'Enable Analysis ToolPak (Practice Tools -> My PC guide), click Data -> Data Analysis -> Regression, select Y range and multiple X columns -> OK.', result: 'Excel generates a full ANOVA table with Adjusted R², Coefficients, and per-variable p-values.' }]
+    },
+    STA_24: {
+      extraConcept: 'What separates a junior number-cruncher from a senior data analyst? Senior analysts never dump 50 formulas onto a slide and walk away. They tell a tight, evidence-backed story in 4 chapters: (1) What is the clean baseline & are outliers distorting it? (2) How precise is our average (95% CI)? (3) Did our experiment beat chance (A/B p-value)? (4) What should we forecast & do next (Regression + 3 action bullets)?',
+      workedExample: {
+        title: 'Sample 4-Line Executive Capstone Summary',
+        scenario: 'Combining Modules 1–6 into one crisp boardroom recommendation.',
+        walkthrough: '• Baseline & Outliers: Typical order is ₦30k (Median), IQR ₦12k; 1 corporate order (₦850k) flagged above ₦54.5k Upper Fence.\n• Experiment: Variant B lifted conversion 4.8% -> 7.2% (p = 0.0238 < 0.05) -> Approve rollout.\n• Forecast: At ₦500k Ad Spend, Regression (R² = 99.6%) projects ₦2.31M revenue.',
+        result: 'Any executive can read those 3 bullets in 20 seconds and make an immediate, statistically defensible decision.'
+      }
+    }
+  };
+
+  CURRICULUM.forEach(function (mod) {
+    (mod.lessons || []).forEach(function (les) {
+      var extra = STATS_DEEP_ENRICHMENT[les.id];
+      if (!extra) return;
+      if (extra.extraConcept && les.concept && les.concept.indexOf(extra.extraConcept.slice(0, 30)) === -1) {
+        les.concept = les.concept + '\n\n' + extra.extraConcept;
+      }
+      if (extra.workedExample) les.workedExample = extra.workedExample;
+      if (Array.isArray(extra.extraSteps) && extra.extraSteps.length) {
+        les.steps = (les.steps || []).concat(extra.extraSteps);
+      }
+    });
+  });
 
   window.GreachStatsCurriculum = {
     MODULE_META: MODULE_META,

@@ -612,24 +612,356 @@
           'Congratulations on reaching Lesson 24! You now write real production SQL — from SELECT, WHERE, and LIKE to GROUP BY, HAVING, Multi-Table JOINs, COALESCE, CASE WHEN, Subqueries, and CTEs!\n\nYour Capstone Project combines every single skill into one documented Executive Analytics SQL Report (`SQL_M6_Executive_Capstone_Audit.sql`) answering 5 executive questions for leadership and earning your verified Greach Impact SQL Certificate!',
           'A clean, well-commented GitHub SQL analysis script + executive summary table is the #1 portfolio asset that gets junior analysts past technical SQL screens.',
           [
-            { term: 'SQL Portfolio Audit', meaning: 'A clean .sql script with comments explaining business questions, runnable ANSI SQL queries, and plain-English findings.' }
+            { term: 'SQL Portfolio Audit', meaning: 'A clean .sql script with comments explaining business questions, runnable ANSI SQL queries, and clear executive findings.' }
           ],
           [
             { title: 'Download Module 6 Capstone Script (.sql)', detail: 'Click "Download Module 6 SQL (.sql)" above to get SQL_M6_Executive_Capstone_Audit.sql.', result: 'Contains all 3 starter executive audit queries ready to run and extend.' },
-            { title: 'Run the flagship Executive Course Revenue query in Module 6 Lab', detail: 'Click "View How It Looks (Module 6 Capstone Audit Lab)" and run the pre-loaded LEFT JOIN + SUM(CASE WHEN) + GROUP BY query!', result: 'Produces a complete course-by-course enrollment & collected cash leaderboard.' },
-            { title: 'Self-grade with Capstone Rubric & Claim Certificate', detail: 'Click "📋 Capstone Rubric" in the top bar to review the 100-point rubric, pass your final Knowledge Check below, and claim your verified certificate!', result: 'Your SQL Analytics Capstone is complete!' }
+            { title: 'Run the flagship Executive Course Revenue query in Module 6 Lab', detail: 'Click "View How It Looks (Module 6 Capstone Audit Lab)" and run the pre-loaded LEFT JOIN + SUM(CASE WHEN) + GROUP BY query.', result: 'Produces a complete course-by-course enrollment & collected cash leaderboard.' },
+            { title: 'Self-grade with Capstone Rubric & Claim Certificate', detail: 'Click "Capstone Rubric" in the top bar to review the 100-point rubric, pass your final Knowledge Check below, and claim your verified certificate.', result: 'Your SQL Analytics Capstone is complete.' }
           ],
           "SELECT\n  c.name AS course_name,\n  COUNT(o.order_id) AS total_enrollments,\n  SUM(CASE WHEN o.status = 'Completed' THEN o.amount ELSE 0 END) AS collected_revenue\nFROM courses c\nLEFT JOIN orders o ON c.course_id = o.course_id\nGROUP BY c.name\nORDER BY collected_revenue DESC;",
           "SELECT c.name AS course_name, COUNT(o.order_id) AS total_enrollments, SUM(CASE WHEN o.status = 'Completed' THEN o.amount ELSE 0 END) AS collected_revenue FROM courses c LEFT JOIN orders o ON c.course_id = o.course_id GROUP BY c.name ORDER BY collected_revenue DESC;",
-          ['LEFT JOIN keeps every course even if it has 0 orders.', 'SUM(CASE WHEN o.status = \'Completed\' THEN o.amount ELSE 0 END) counts ONLY realized cash while keeping total enrollment count accurate!'],
-          'Add comments (-- Question 1: Realized Revenue by Track) above every query in your Capstone file — hiring managers LOVE documented SQL!',
+          ['LEFT JOIN keeps every course even if it has 0 orders.', 'SUM(CASE WHEN o.status = \'Completed\' THEN o.amount ELSE 0 END) counts ONLY realized cash while keeping total enrollment count accurate.'],
+          'Add comments (-- Question 1: Realized Revenue by Track) above every query in your Capstone file — hiring managers value documented SQL.',
           'Forgetting to test every query in the live SQL engine before submitting your Capstone file.',
-          'Run the Capstone query in Module 6 Live Lab, check the Capstone Rubric in the top toolbar, and complete the final Knowledge Check below!',
+          'Run the Capstone query in Module 6 Live Lab, check the Capstone Rubric in the top toolbar, and complete the final Knowledge Check below.',
           { q: 'Congratulations! What is the final step to earn your SQL Analytics Certificate?', options: ['Submit your Capstone query in the project portal', 'Close browser', 'Delete database', 'Reset password'], correctIndex: 0, explanation: 'Submitting your completed SQL Capstone audit unlocks your verified Greach Academy credential.' }
         )
       ]
     }
   ];
+
+  const SQL_DEEP_ENRICHMENT = {
+    L1: {
+      extraConcept: 'Why do companies store business data across multiple linked relational tables (`students`, `courses`, `orders`) instead of one giant spreadsheet? Because splitting entities prevents repetition and corruption! If a course price or title changes, you update ONE row in `courses` instead of 10,000 rows in `orders` — and Foreign Keys (`student_id`, `course_id`) guarantee every order always points to a real student and real course.',
+      workedExample: {
+        title: 'Tracing One Enrollment Across 3 Linked Tables',
+        scenario: 'Student Chinedu (id=1) enrolls in SQL Analytics (course_id=3) for ₦15,000.',
+        walkthrough: '• `students` stores: (id=1, name="Chinedu Okafor", city="Lagos").\n• `courses` stores: (course_id=3, name="SQL Analytics", price=15000).\n• `orders` links them via Foreign Keys: (order_id=101, student_id=1, course_id=3, amount=15000, status="Completed").',
+        result: 'Zero duplicated student emails or course descriptions — and any query can stitch all 3 tables back together on demand.'
+      }
+    },
+    L2: {
+      extraConcept: 'Always remember the difference between `SELECT *` (fine during a quick 5-second exploration with `LIMIT 10`) and explicitly naming columns (`SELECT id, name, course`). On real company databases with 80 columns and 5 million rows, `SELECT *` wastes network bandwidth and can break downstream dashboards whenever a new column gets added to the table.',
+      workedExample: {
+        title: 'Pulling a Clean Student Directory with 3 Columns',
+        scenario: 'Your coordinator only needs Student Name, Email, and Cohort — not internal timestamps or IDs.',
+        walkthrough: 'Query:\nSELECT name, email, cohort\nFROM students;',
+        result: 'Returns a crisp 3-column roster ready to export to Excel or email without clutter.'
+      },
+      extraSteps: [
+        { title: 'Compare SELECT * vs Specific Columns', detail: 'In Module 1 Lab, first run SELECT * FROM students LIMIT 5; then replace * with name, email, cohort and run again.', result: 'Only your 3 requested columns appear in the exact order listed.' },
+        { title: 'Practice Locally in DB Browser for SQLite', detail: 'Download SQL_M1_Foundations_SELECT_Lab.sql and open it in DB Browser for SQLite (see Practice Tools -> My PC).', result: 'You can run the exact same ANSI SQL queries offline on your computer.' }
+      ]
+    },
+    L3: {
+      extraConcept: 'Real database columns often have ugly technical names like `amt_ngn_v2` or `std_nm`. Column Aliases (`AS`) rename them cleanly in your output without modifying the database schema, while `DISTINCT` strips duplicate rows so you can immediately audit every unique city, cohort, or payment status present in a table.',
+      workedExample: {
+        title: 'Auditing Unique Cohorts & Renaming Columns for a Report',
+        scenario: 'Management asks: "Which distinct cohorts exist in our database, and what are each student\'s Track labels?"',
+        walkthrough: 'Query 1: SELECT DISTINCT cohort AS active_cohort FROM students;\nQuery 2: SELECT name AS student_name, course AS enrolled_track FROM students;',
+        result: 'Query 1 collapses 100+ student rows down to the exact unique cohort list (Batch 1, Batch 2, etc.); Query 2 outputs clean presentation-ready headers.'
+      },
+      extraSteps: [
+        { title: 'Run SELECT DISTINCT on course', detail: 'Switch to Module 1 Lab and run SELECT DISTINCT course FROM students; to see every unique course enrolled.', result: 'Duplicates disappear, leaving one row per distinct course.' },
+        { title: 'Add Readable Aliases with AS', detail: 'Modify your query to SELECT name AS student_name, course AS track FROM students LIMIT 5; and click Run Query.', result: 'The result table headers immediately display student_name and track.' }
+      ]
+    },
+    L4: {
+      extraConcept: 'Why do SQL queries behave strangely sometimes when you mix `WHERE` and `SELECT` aliases? Because SQL executes in a strict logical order: `FROM` (pick table) -> `WHERE` (filter rows) -> `SELECT` (compute columns) -> `ORDER BY` (sort) -> `LIMIT` (cut top N). Knowing this execution order explains why `LIMIT 5` always works AFTER `ORDER BY`, not before!',
+      workedExample: {
+        title: 'Finding the Top 3 Highest-Value Orders Safely',
+        scenario: 'You have 500 orders and want only the 3 largest completed payments.',
+        walkthrough: 'SELECT order_id, amount, status\nFROM orders\nORDER BY amount DESC\nLIMIT 3;',
+        result: 'SQL sorts all orders largest-to-smallest FIRST, then slices ONLY the top 3 rows cleanly.'
+      },
+      extraSteps: [
+        { title: 'Test LIMIT 3 vs LIMIT 5 in Module 1 Lab', detail: 'Open Module 1 Lab, run SELECT id, name, course FROM students LIMIT 3; and verify exactly 3 rows return.', result: 'Fast, compact preview ideal for inspecting huge production tables safely.' },
+        { title: 'Combine ORDER BY with LIMIT', detail: 'Add ORDER BY name ASC before LIMIT 3; and re-run.', result: 'Returns the first 3 students alphabetically.' }
+      ]
+    },
+    L5: {
+      extraConcept: 'The `WHERE` clause acts like a bouncer at the door: it evaluates every single row in your table against a True/False condition and keeps ONLY rows that pass! Remember the golden syntax rule: wrap text strings in single quotes (`\'Completed\'`), leave numbers bare (`15000`), and never confuse `=` (equality check) with `!=` or `<>` (not equal).',
+      workedExample: {
+        title: 'Isolating Completed Orders Above ₦10,000',
+        scenario: 'Finance needs only settled transactions of ₦10,000 or more for bank reconciliation.',
+        walkthrough: "SELECT order_id, student_id, amount\nFROM orders\nWHERE status = 'Completed' AND amount >= 10000;",
+        result: 'Pending, Refunded, and small orders under ₦10k are excluded before any totals are calculated.'
+      },
+      extraSteps: [
+        { title: 'Filter Orders by Status in Module 2 Lab', detail: "Switch to View How It Looks (Module 2 Lab) and run SELECT * FROM orders WHERE status = 'Completed';", result: 'Only Completed payment rows appear in the output grid.' },
+        { title: 'Switch to Numeric Filtering', detail: 'Change the condition to WHERE amount >= 15000; and click Run Query.', result: 'Only high-ticket orders of ₦15,000+ remain.' },
+        { title: 'Download Module 2 SQL Script for Local Practice', detail: 'Download SQL_M2_Filtering_Sorting_WHERE_Lab.sql and test additional WHERE filters in DB Browser for SQLite.', result: 'Full hands-on mastery of exact and numeric filtering.' }
+      ]
+    },
+    L6: {
+      extraConcept: 'Whenever you combine `AND` and `OR` in the same `WHERE` clause, ALWAYS wrap your `OR` conditions inside parentheses `(...)`! Why? Because SQL evaluates `AND` BEFORE `OR` (just like multiplication before addition in math). Forgetting parentheses around `(course = \'SQL\' OR course = \'Python\') AND status = \'Completed\'` is one of the most notorious real-world SQL bugs.',
+      workedExample: {
+        title: 'Parentheses Rescue: Filtering Two Courses That Are Paid',
+        scenario: 'Find Completed orders for EITHER course_id = 1 OR course_id = 3.',
+        walkthrough: "• WRONG: WHERE status = 'Completed' AND course_id = 1 OR course_id = 3 (accidentally returns Pending orders for course 3!).\n• RIGHT: WHERE status = 'Completed' AND (course_id = 1 OR course_id = 3);",
+        result: 'Parentheses force SQL to check the course match first, then require status = \'Completed\' on both.'
+      },
+      extraSteps: [
+        { title: 'Run a Combined AND Filter', detail: "In Module 2 Lab, run SELECT * FROM orders WHERE status = 'Completed' AND amount >= 15000;", result: 'Returns rows meeting BOTH conditions simultaneously.' },
+        { title: 'Add Parenthesized OR Logic', detail: "Test WHERE status = 'Completed' AND (course_id = 1 OR course_id = 2);", result: 'Safely matches either course while enforcing Completed status.' }
+      ]
+    },
+    L7: {
+      extraConcept: 'Writing `course = \'A\' OR course = \'B\' OR course = \'C\'` gets messy fast! `IN (\'A\', \'B\', \'C\')` checks membership in a clean list, while `BETWEEN low AND high` checks an inclusive range (including BOTH endpoints!). Pair them with `NOT IN` or `NOT BETWEEN` to exclude test accounts or outliers in one readable line.',
+      workedExample: {
+        title: 'Filtering Mid-Tier Orders (₦10k–₦25k) Across Specific Courses',
+        scenario: 'Audit all orders priced between ₦10,000 and ₦25,000 (inclusive) in courses 1, 2, or 3.',
+        walkthrough: 'SELECT order_id, course_id, amount\nFROM orders\nWHERE amount BETWEEN 10000 AND 25000\n  AND course_id IN (1, 2, 3);',
+        result: 'Replaces four clumsy OR/<=/>= expressions with two crystal-clear lines.'
+      },
+      extraSteps: [
+        { title: 'Test BETWEEN on Order Amounts', detail: 'In Module 2 Lab, run SELECT order_id, amount FROM orders WHERE amount BETWEEN 10000 AND 25000;', result: 'Returns every order from ₦10,000 up to ₦25,000 inclusive.' },
+        { title: 'Test IN (...) on Multiple Statuses', detail: "Run SELECT order_id, status, amount FROM orders WHERE status IN ('Completed', 'Pending');", result: 'Cleanly retrieves both Completed and Pending rows.' }
+      ]
+    },
+    L8: {
+      extraConcept: '`LIKE` unlocks pattern matching inside messy text columns using two wildcards: `%` matches zero or more characters of any length, while `_` matches exactly ONE single character. Combine `LIKE` with `ORDER BY col1 ASC, col2 DESC` to sort results cleanly — for instance sorting alphabetically by course first, and highest revenue first inside each course!',
+      workedExample: {
+        title: 'Searching All Excel Tracks & Ranking by Name',
+        scenario: 'Your catalog has "Excel for Beginners", "Excel Advanced", and "Executive Excel Dashboard" — pull all of them in one query.',
+        walkthrough: "SELECT id, name, course\nFROM students\nWHERE course LIKE '%Excel%'\nORDER BY course ASC, name ASC;",
+        result: 'The `%Excel%` wildcard catches every track containing the word "Excel" anywhere in its title, neatly alphabetized.'
+      },
+      extraSteps: [
+        { title: 'Run Wildcard Pattern Search in Module 2 Lab', detail: "Run SELECT name, email, course FROM students WHERE course LIKE '%Excel%';", result: 'Matches every student enrolled in any Excel track.' },
+        { title: 'Test Multi-Column Sorting', detail: 'Add ORDER BY course ASC, name DESC; and click Run Query.', result: 'Groups identical courses alphabetically while sorting student names Z->A inside each course.' }
+      ]
+    },
+    L9: {
+      extraConcept: 'Pay close attention to the difference between `COUNT(*)` and `COUNT(column)`: `COUNT(*)` counts every row including blanks, whereas `COUNT(column)` silently skips `NULL` values — making `COUNT(*) - COUNT(email)` a clean one-line missing-data audit. Whenever leadership asks for headline totals, revenue averages, or transaction counts, SQL aggregate functions give you exact figures straight from the database without exporting massive tables into Excel.',
+      workedExample: {
+        title: 'One-Query Executive KPI Summary on Orders',
+        scenario: 'Your CFO asks for Total Orders, Total Cash Collected, Average Ticket Size, Smallest Order, and Largest Order.',
+        walkthrough: "SELECT\n  COUNT(*) AS total_orders,\n  SUM(amount) AS total_revenue,\n  AVG(amount) AS avg_order,\n  MIN(amount) AS min_order,\n  MAX(amount) AS max_order\nFROM orders\nWHERE status = 'Completed';",
+        result: 'Returns 1 clean KPI summary row containing all 5 headline metrics calculated directly from the database.'
+      },
+      extraSteps: [
+        { title: 'Switch to Module 3 Aggregations Lab', detail: 'Click View How It Looks (Module 3 Lab) to open the Aggregation starter workspace.', result: 'Lab pre-loads real aggregate functions over the Greach database.' },
+        { title: 'Run the 5-Metric Summary Query', detail: "Execute SELECT COUNT(*) AS orders, SUM(amount) AS revenue, AVG(amount) AS avg_amt FROM orders WHERE status = 'Completed';", result: 'All 3 headline numbers appear in one clean summary row.' },
+        { title: 'Check MIN and MAX Extremes', detail: 'Add MIN(amount) AS lowest, MAX(amount) AS highest to your SELECT list and re-run.', result: 'Immediately reveals the full price range of completed transactions.' }
+      ]
+    },
+    L10: {
+      extraConcept: '`GROUP BY` is SQL\'s version of an Excel PivotTable! It sorts your rows into buckets (for example, one bucket per `status` or one bucket per `course_id`) and runs `COUNT`/`SUM`/`AVG` independently inside each bucket. The golden rule every SQL developer memorizes: every non-aggregated column sitting in your `SELECT` clause MUST also appear in `GROUP BY`.',
+      workedExample: {
+        title: 'Revenue & Order Count Broken Down by Payment Status',
+        scenario: 'See how much money is Completed vs. Pending vs. Refunded in one shot.',
+        walkthrough: 'SELECT status, COUNT(*) AS order_count, SUM(amount) AS total_ngn\nFROM orders\nGROUP BY status\nORDER BY total_ngn DESC;',
+        result: 'Produces one clean summary row per status — showing collected revenue vs. pending pipeline immediately.'
+      },
+      extraSteps: [
+        { title: 'Group Orders by Payment Status', detail: 'In Module 3 Lab, run SELECT status, COUNT(*) AS orders, SUM(amount) AS total FROM orders GROUP BY status;', result: 'Each unique status gets its own bucketed count and revenue total.' },
+        { title: 'Group Students by Course', detail: 'Run SELECT course, COUNT(*) AS student_count FROM students GROUP BY course ORDER BY student_count DESC;', result: 'Instant enrollment leaderboard ranked most popular course first.' }
+      ]
+    },
+    L11: {
+      extraConcept: 'Why does SQL have BOTH `WHERE` and `HAVING`? Because of execution order! `WHERE` filters individual raw rows BEFORE buckets are formed (for example, keep only `status = \'Completed\'`). `HAVING` filters whole buckets AFTER `GROUP BY` has calculated their totals (for example, keep only courses whose `SUM(amount) > 30000`). Trying to put `SUM(amount) > 30000` inside `WHERE` always throws a SQL syntax error!',
+      workedExample: {
+        title: 'Using WHERE and HAVING Together in One Clean Query',
+        scenario: 'Find ONLY Completed orders, group them by course_id, and display ONLY courses that earned over ₦20,000.',
+        walkthrough: "SELECT course_id, COUNT(*) AS paid_orders, SUM(amount) AS revenue\nFROM orders\nWHERE status = 'Completed'\nGROUP BY course_id\nHAVING SUM(amount) > 20000\nORDER BY revenue DESC;",
+        result: 'WHERE strips Pending/Refunded rows first -> GROUP BY sums per course -> HAVING keeps only top-earning tracks above ₦20k.'
+      },
+      extraSteps: [
+        { title: 'Run a GROUP BY + HAVING Query in Module 3 Lab', detail: "Run SELECT course_id, SUM(amount) AS rev FROM orders WHERE status = 'Completed' GROUP BY course_id HAVING SUM(amount) > 15000;", result: 'Only courses exceeding the ₦15,000 revenue threshold appear.' },
+        { title: 'Test Raising the Threshold', detail: 'Change 15000 to 40000 in HAVING and re-run to watch lower-revenue buckets filter out cleanly.', result: 'Confirms HAVING operates directly on aggregated group totals.' },
+        { title: 'Download Module 3 Script (.sql)', detail: 'Download SQL_M3_Aggregations_GROUP_BY_HAVING_Lab.sql to practice additional GROUP BY + HAVING scenarios locally.', result: 'Saved locally for offline review in SQLite/PostgreSQL.' }
+      ]
+    },
+    L12: {
+      extraConcept: 'Business analysts rarely just report raw columns — they compute new derived KPIs on the fly inside `SELECT`, such as Profit Margin %, Discounted Net Price, or Revenue Per Student! Pair `ROUND(value, 2)` with `COUNT(DISTINCT student_id)` so you report exact, executive-ready decimals without double-counting repeat buyers.',
+      workedExample: {
+        title: 'Computing 10% Platform Fee & Net Payout Per Course',
+        scenario: 'After a 10% payment gateway & platform fee, what is Greach\'s net revenue per course?',
+        walkthrough: "SELECT\n  course_id,\n  COUNT(DISTINCT student_id) AS unique_buyers,\n  SUM(amount) AS gross_rev,\n  ROUND(SUM(amount) * 0.90, 2) AS net_rev\nFROM orders\nWHERE status = 'Completed'\nGROUP BY course_id;",
+        result: 'Displays unique customer count, gross cash, and net revenue rounded cleanly to 2 decimal places.'
+      },
+      extraSteps: [
+        { title: 'Calculate Rounded Averages in Module 3 Lab', detail: "Run SELECT course_id, ROUND(AVG(amount), 2) AS avg_ticket FROM orders WHERE status = 'Completed' GROUP BY course_id;", result: 'Average order ticket prints cleanly without long trailing decimals.' },
+        { title: 'Compute Net Revenue (90%)', detail: 'Add ROUND(SUM(amount) * 0.90, 2) AS net_revenue to the query and run.', result: 'Derived financial metric computes dynamically on every row.' },
+        { title: 'Count Unique Buyers with COUNT(DISTINCT ...)', detail: 'Add COUNT(DISTINCT student_id) AS unique_students so repeat buyers are counted once per track.', result: 'Accurate unique customer count alongside total orders.' }
+      ]
+    },
+    L13: {
+      extraConcept: 'A Foreign Key is the invisible thread connecting two separate tables — just like an Order Receipt referencing a Customer ID. `INNER JOIN` matches rows from Table A and Table B ONLY where the key exists in BOTH tables. If an order has `student_id = 5` and Student #5 exists in `students`, they snap together into one combined row; unmatched rows are excluded.',
+      workedExample: {
+        title: 'Joining Orders with Student Names via INNER JOIN',
+        scenario: 'The `orders` table only stores `student_id` (1, 2, 3), not student names — attach each student\'s real name to their payment.',
+        walkthrough: 'SELECT o.order_id, s.name AS student_name, o.amount, o.status\nFROM orders o\nINNER JOIN students s ON o.student_id = s.id\nORDER BY o.amount DESC;',
+        result: 'Produces a readable finance ledger showing Student Name right beside Order ID and Naira Amount.'
+      },
+      extraSteps: [
+        { title: 'Open Module 4 Relational JOINs Lab', detail: 'Click View How It Looks (Module 4 Lab) and inspect the pre-loaded INNER JOIN query.', result: 'See how table aliases `o` and `s` keep the query compact and readable.' },
+        { title: 'Run and Verify Matched Rows', detail: 'Click Run Query and verify every returned row displays both Student Name (from students) and Order Amount (from orders).', result: 'Two separate relational tables combined cleanly into one unified report.' },
+        { title: 'Inspect the Relational Workbook Locally', detail: 'Download SQL_Greach_Database_Tables.xlsx from Resources to see how `students.id` maps directly to `orders.student_id`.', result: 'Visual clarity on Primary Key -> Foreign Key links.' }
+      ]
+    },
+    L14: {
+      extraConcept: 'When should you choose `LEFT JOIN` over `INNER JOIN`? Whenever keeping EVERY record from your main (left) table matters — even those with ZERO matches! For example, listing all courses with their sales using `INNER JOIN` silently hides brand-new courses that have 0 orders so far, whereas `courses LEFT JOIN orders` keeps every course and shows `0` sales — letting marketing spot underperforming products immediately!',
+      workedExample: {
+        title: 'Finding Students Who Have NEVER Placed an Order',
+        scenario: 'Marketing wants a follow-up list of registered leads who have zero rows in the `orders` table.',
+        walkthrough: 'SELECT s.id, s.name, s.email\nFROM students s\nLEFT JOIN orders o ON s.id = o.student_id\nWHERE o.order_id IS NULL;',
+        result: 'LEFT JOIN keeps every student; unmatched students get NULL in `o.order_id`, and `WHERE o.order_id IS NULL` isolates your exact unpaid follow-up list!'
+      },
+      extraSteps: [
+        { title: 'Run a LEFT JOIN Across Courses and Orders', detail: 'In Module 4 Lab, run SELECT c.name, COUNT(o.order_id) AS orders FROM courses c LEFT JOIN orders o ON c.course_id = o.course_id GROUP BY c.name;', result: 'Every single course in the catalog appears, even if its order count is 0.' },
+        { title: 'Spot Unmatched Rows with IS NULL', detail: 'Test SELECT s.name, o.order_id FROM students s LEFT JOIN orders o ON s.id = o.student_id WHERE o.order_id IS NULL;', result: 'Isolates records on the left side with zero matching child rows.' }
+      ]
+    },
+    L15: {
+      extraConcept: 'In real corporate analytics, you rarely join just two tables — you chain 3 or 4 tables together in one query (`orders` -> `students` -> `courses`)! Always use short, intuitive 1- or 2-letter table aliases (`o`, `s`, `c`) and prefix EVERY column name (`o.amount`, `s.name`, `c.name`) so SQL never complains about "ambiguous column name: name" when two tables share a column name.',
+      workedExample: {
+        title: '3-Table Master Receipt Report (Orders + Students + Courses)',
+        scenario: 'Generate a single report showing Student Name, Course Title, Payment Status, and Amount Paid.',
+        walkthrough: 'SELECT o.order_id, s.name AS student_name, c.name AS course_title, o.amount, o.status\nFROM orders o\nINNER JOIN students s ON o.student_id = s.id\nINNER JOIN courses c ON o.course_id = c.course_id\nORDER BY o.amount DESC;',
+        result: 'Stitches 3 separate tables into one executive sales ledger with zero ambiguity.'
+      },
+      extraSteps: [
+        { title: 'Run the 3-Table JOIN in Module 4 Lab', detail: 'Paste or load the 3-table query joining `orders o`, `students s`, and `courses c` and click Run Query.', result: 'Student Name, Course Title, and Order Amount display together cleanly.' },
+        { title: 'Aggregate Across the 3-Table Join', detail: 'Group by `c.name` with `SUM(o.amount)` to calculate total revenue per course title.', result: 'You have just written a real production BI reporting query!' },
+        { title: 'Download Module 4 SQL Script', detail: 'Download SQL_M4_Relational_JOINs_Lab.sql to practice multi-table joins on your own computer.', result: 'Ready for offline SQLite / PostgreSQL practice.' }
+      ]
+    },
+    L16: {
+      extraConcept: 'One of the trickiest rules in SQL is `NULL`: `NULL` does NOT mean zero (`0`) and does NOT mean empty text (`""`) — it means UNKNOWN! Therefore `NULL = NULL` evaluates to UNKNOWN (not True!), and `1000 + NULL` turns into `NULL`! Always test blanks with `IS NULL` / `IS NOT NULL`, and wrap nullable numeric columns in `COALESCE(col, 0)` before adding or displaying them.',
+      workedExample: {
+        title: 'Preventing NULL Math Destruction with COALESCE',
+        scenario: 'A LEFT JOIN returns a course with no orders (`SUM(o.amount)` is `NULL`), and you want clean `0` in your executive table.',
+        walkthrough: 'SELECT c.name AS course_name, COALESCE(SUM(o.amount), 0) AS total_revenue\nFROM courses c\nLEFT JOIN orders o ON c.course_id = o.course_id\nGROUP BY c.name;',
+        result: 'Any NULL total automatically becomes `0`, keeping downstream Excel charts and ratios error-free.'
+      },
+      extraSteps: [
+        { title: 'Wrap LEFT JOIN Sums with COALESCE(..., 0)', detail: 'In Module 4 Lab, run SELECT c.name, COALESCE(SUM(o.amount), 0) AS rev FROM courses c LEFT JOIN orders o ON c.course_id = o.course_id GROUP BY c.name;', result: 'Zero-order courses display clean 0 instead of blank/NULL.' },
+        { title: 'Test IS NULL vs = NULL', detail: 'Run WHERE o.order_id IS NULL on a LEFT JOIN and verify it works cleanly (unlike = NULL which returns 0 rows).', result: 'Locks in the #1 NULL safety rule in SQL.' },
+        { title: 'Use COALESCE for Fallback Text Labels', detail: "Try COALESCE(s.cohort, 'Unassigned') to guarantee no missing text badges ever reach a dashboard.", result: 'Clean, defensive reporting output.' }
+      ]
+    },
+    L17: {
+      extraConcept: '`CASE WHEN ... THEN ... ELSE ... END` is SQL\'s equivalent of Excel\'s `IF()` / `IFS()` formula — letting you create customer segments ("VIP", "Standard", "Starter"), flag overdue invoices, or bucket ages directly inside your query! Even better, placing `CASE WHEN` inside `SUM(...)` lets you build side-by-side pivot columns (Completed Revenue vs. Pending Revenue) in a single query.',
+      workedExample: {
+        title: 'Classifying Orders into 3 Revenue Tiers with CASE WHEN',
+        scenario: 'Label orders ≥ ₦20,000 as "Premium", ₦10,000–₦19,999 as "Standard", and under ₦10,000 as "Entry".',
+        walkthrough: "SELECT order_id, amount,\n  CASE\n    WHEN amount >= 20000 THEN 'Premium'\n    WHEN amount >= 10000 THEN 'Standard'\n    ELSE 'Entry'\n  END AS deal_tier\nFROM orders;",
+        result: 'SQL evaluates conditions top-to-bottom, stops at the first True branch, and tags every order cleanly.'
+      },
+      extraSteps: [
+        { title: 'Run CASE WHEN Segmentation in Module 5 Lab', detail: 'Switch to View How It Looks (Module 5 Lab) and execute the deal-tier CASE WHEN query.', result: 'Every order gets a clean Premium, Standard, or Entry tier label.' },
+        { title: 'Use Conditional Aggregation SUM(CASE WHEN ...)', detail: "Run SUM(CASE WHEN status = 'Completed' THEN amount ELSE 0 END) AS cash_in FROM orders;", result: 'Isolates realized cash cleanly inside an aggregate query.' },
+        { title: 'Always Include an ELSE Fallback', detail: "Verify your CASE block ends with ELSE 'Other' END so unexpected values never turn into NULL.", result: 'Zero uncategorized blanks.' }
+      ]
+    },
+    L18: {
+      extraConcept: 'A Subquery is simply a query nested inside parentheses `(SELECT ...)` inside another query! Analysts use scalar subqueries in `WHERE` to compare every row against a live database benchmark — such as finding every order priced ABOVE the company\'s current average order value without ever hard-coding a static Naira number that goes stale next month.',
+      workedExample: {
+        title: 'Finding All Orders Strictly Above Company Average',
+        scenario: 'Pull every order whose `amount` exceeds the live `AVG(amount)` across all orders.',
+        walkthrough: 'SELECT order_id, student_id, amount\nFROM orders\nWHERE amount > (SELECT AVG(amount) FROM orders)\nORDER BY amount DESC;',
+        result: 'The inner query computes the live average first, then the outer query returns only above-average high-value orders.'
+      },
+      extraSteps: [
+        { title: 'Run the Above-Average Subquery in Module 5 Lab', detail: 'Execute SELECT order_id, amount FROM orders WHERE amount > (SELECT AVG(amount) FROM orders);', result: 'Returns only orders strictly higher than the dataset mean.' },
+        { title: 'Compare Against the Inner Query Directly', detail: 'Run SELECT AVG(amount) FROM orders; by itself to confirm every row from Step 1 truly exceeds that benchmark.', result: 'Proves the dynamic comparison is 100% exact.' },
+        { title: 'Download Module 5 Script (.sql)', detail: 'Download SQL_M5_CASE_Subqueries_CTEs_Lab.sql to practice nested queries locally.', result: 'Ready for offline SQLite / PostgreSQL practice.' }
+      ]
+    },
+    L19: {
+      extraConcept: 'Deeply nested subqueries inside subqueries quickly become unreadable spaghetti! Common Table Expressions (`WITH cte_name AS (SELECT ...)`) fix that by letting you name each logical step cleanly at the top of your query — turning complex 50-line analytics into readable step-1 -> step-2 -> step-3 pipelines that any teammate can understand in seconds.',
+      workedExample: {
+        title: 'Two-Step CTE: Course Totals -> Top Performers Only',
+        scenario: 'First calculate each course\'s Completed revenue, then query that temporary table to show only tracks above ₦15,000.',
+        walkthrough: "WITH course_totals AS (\n  SELECT course_id, COUNT(*) AS orders, SUM(amount) AS rev\n  FROM orders WHERE status = 'Completed'\n  GROUP BY course_id\n)\nSELECT c.name, ct.orders, ct.rev\nFROM course_totals ct\nJOIN courses c ON ct.course_id = c.course_id\nWHERE ct.rev > 15000;",
+        result: 'Reads cleanly top-to-bottom like a recipe instead of backwards inside-out nested parentheses.'
+      },
+      extraSteps: [
+        { title: 'Run the CTE Pipeline in Module 5 Lab', detail: 'Execute the WITH course_totals AS (...) query in Module 5 Lab.', result: 'Returns clean aggregated course revenue filtered by your outer WHERE.' },
+        { title: 'Inspect Step 1 Independently', detail: 'Highlight/copy just the inner SELECT inside WITH and run it alone to verify intermediate numbers.', result: 'Debugging step-by-step is effortless with CTEs.' },
+        { title: 'Adapt the CTE Filter Threshold', detail: 'Change WHERE ct.rev > 15000 to > 25000 and re-run to filter top-tier tracks.', result: 'Clean, modular SQL ready for enterprise code reviews.' }
+      ]
+    },
+    L20: {
+      extraConcept: 'Real-world data is messy: names arrive with extra spaces or inconsistent capitalization (`"  amaka "`), and dates need grouping by Year-Month (`2026-04`). SQL string functions (`UPPER`, `LOWER`, `TRIM`, `LENGTH`, `SUBSTR`) and date extractors (`SUBSTR(date, 1, 7)` or `DATE_TRUNC`) let you standardize dirty records directly in your query before exporting to Excel or Power BI.',
+      workedExample: {
+        title: 'Standardizing Emails & Grouping Orders by Month',
+        scenario: 'Normalize student emails to lowercase and extract YYYY-MM from ISO order dates for monthly reporting.',
+        walkthrough: "SELECT LOWER(TRIM(email)) AS clean_email, UPPER(cohort) AS cohort_code\nFROM students\nLIMIT 5;",
+        result: 'Guarantees clean matching keys and uniform formatting across dashboards and email lists.'
+      },
+      extraSteps: [
+        { title: 'Run String Cleaning Functions in Module 5 Lab', detail: 'Run SELECT UPPER(name) AS caps_name, LOWER(email) AS clean_email FROM students LIMIT 6;', result: 'Names appear cleanly uppercase and emails strictly lowercase.' },
+        { title: 'Measure Text Lengths with LENGTH()', detail: 'Add LENGTH(name) AS name_len to spot unusually short or corrupted entries.', result: 'Quick text-quality audit in 1 line of SQL.' }
+      ]
+    },
+    L21: {
+      extraConcept: '`GROUP BY` collapses your rows down to 1 row per group — but what if you want to keep EVERY individual order row AND ALSO show its rank (`1, 2, 3`) or running cumulative revenue right next to it? Window Functions (`ROW_NUMBER()`, `RANK()`, `SUM() OVER (...)`) do exactly that: they compute rankings, moving averages, and % of total across a "window" of rows WITHOUT collapsing the detail rows!',
+      workedExample: {
+        title: 'Ranking Orders Within Each Course (PostgreSQL / SQLite 3.25+)',
+        scenario: 'Find the #1 and #2 largest orders inside every course track simultaneously.',
+        walkthrough: 'SELECT course_id, order_id, amount,\n  RANK() OVER (PARTITION BY course_id ORDER BY amount DESC) AS course_rank\nFROM orders;',
+        result: 'PARTITION BY resets the ranking back to 1 for each new course — answering "Top-N per category" questions that plain GROUP BY cannot!'
+      },
+      extraSteps: [
+        { title: 'Study the PARTITION BY + ORDER BY Pattern', detail: 'Trace how PARTITION BY splits rows into mini-windows while ORDER BY defines the ranking order inside each window.', result: 'Clear mental model of how Window Functions differ from GROUP BY.' },
+        { title: 'Compare ROW_NUMBER() vs RANK() vs DENSE_RANK()', detail: 'On tied scores [100, 100, 90]: ROW_NUMBER gives 1,2,3; RANK gives 1,1,3; DENSE_RANK gives 1,1,2.', result: 'Know exactly which tie-breaker to pick in SQL interviews.' },
+        { title: 'Practice Window Functions Locally in DB Browser for SQLite', detail: 'Download SQL_M6_Executive_Capstone_Audit.sql and run RANK() OVER (...) on your local SQLite 3.25+ / PostgreSQL database.', result: 'Hands-on mastery of senior-level analytical SQL.' }
+      ]
+    },
+    L22: {
+      extraConcept: 'Every time you save a complicated 5-table revenue query as a SQL `VIEW` (`CREATE VIEW v_executive_revenue AS SELECT ...`), you give your whole company a clean, pre-verified "virtual table"! Analysts and Power BI dashboards simply query `SELECT * FROM v_executive_revenue` instead of rewriting complex joins and risking conflicting numbers across departments.',
+      workedExample: {
+        title: 'Publishing a Reusable Executive Revenue View',
+        scenario: 'Finance, Marketing, and Operations all need the exact same definition of "Collected Course Revenue".',
+        walkthrough: "CREATE VIEW v_course_revenue AS\nSELECT c.name AS course_name, SUM(o.amount) AS collected_rev\nFROM courses c\nLEFT JOIN orders o ON c.course_id = o.course_id AND o.status = 'Completed'\nGROUP BY c.name;",
+        result: 'Now any stakeholder runs `SELECT * FROM v_course_revenue;` — one single source of truth that always stays live.'
+      },
+      extraSteps: [
+        { title: 'Run the Underlying View SELECT in Module 6 Lab', detail: 'Test the exact SELECT statement inside Module 6 Live Lab to verify every column and total is spotless before wrapping it in CREATE VIEW.', result: 'Verified single source of truth.' },
+        { title: 'Remember Views Store Logic, Not Duplicate Data', detail: 'Because a standard View stores only the query definition, whenever a new order arrives, querying the View automatically includes it.', result: 'Zero stale copies of your data.' },
+        { title: 'Create a View Locally in SQLite / PostgreSQL', detail: 'Open DB Browser for SQLite (Practice Tools -> My PC) and run CREATE VIEW v_course_revenue AS ... to see it appear under the Views tree.', result: 'Reusable virtual table ready for BI tools.' }
+      ]
+    },
+    L23: {
+      extraConcept: 'When a table grows from 100 rows to 50 million rows, a poorly written query can freeze the server for 5 minutes! Database Indexes work exactly like the alphabetical index at the back of a textbook: instead of reading all 800 pages one by one (a Full Table Scan), the database jumps straight to the exact row in milliseconds. Always filter early with `WHERE`, avoid wrapping indexed columns in functions (`WHERE YEAR(dt)=2026`), and index Foreign Keys.',
+      workedExample: {
+        title: 'Speeding Up a Slow Join with a Foreign Key Index',
+        scenario: 'Joining 2,000,000 rows in `orders` to `students` takes 14 seconds because `orders.student_id` is unindexed.',
+        walkthrough: '1. Create Index: CREATE INDEX idx_orders_student_id ON orders(student_id);\n2. Select only needed columns (never SELECT *).\n3. Filter by status/date first so fewer rows enter the join.',
+        result: 'Query time drops from 14,000 ms down to under 15 ms — a nearly 1,000× speedup!'
+      },
+      extraSteps: [
+        { title: 'Compare Indexed vs Full-Scan Thinking Locally', detail: 'In DB Browser for SQLite (Practice Tools -> My PC), run EXPLAIN QUERY PLAN SELECT * FROM orders WHERE student_id = 1; before and after creating an index on student_id.', result: 'Notice SQLite switches from SCAN orders to SEARCH orders USING INDEX.' }
+      ]
+    },
+    L24: {
+      extraConcept: 'A standout SQL portfolio project answers real business questions cleanly from start to finish: (1) Revenue & enrollment by course (keeping 0-sale courses via `LEFT JOIN`), (2) High-value customer segmentation (`CASE WHEN`), (3) Above-average order audit (Subquery or CTE), and (4) Clear executive recommendations summarizing what leadership should double down on or fix.',
+      workedExample: {
+        title: 'Reading Your Flagship Executive Course Revenue Output',
+        scenario: 'Your Capstone query combines `courses LEFT JOIN orders` with `COUNT(o.order_id)` and `SUM(CASE WHEN o.status=\'Completed\' THEN o.amount ELSE 0 END)`.',
+        walkthrough: '• Every course appears cleanly in one row.\n• Total Enrollments counts all signups while Collected Revenue sums strictly settled cash (never inflating revenue with Pending or Refunded rows!).',
+        result: 'Comparing Total Enrollments vs. Collected Revenue immediately exposes which tracks have pending unpaid invoices ready for follow-up.'
+      }
+    }
+  };
+
+  CURRICULUM.forEach(function (mod) {
+    (mod.lessons || []).forEach(function (les) {
+      var extra = SQL_DEEP_ENRICHMENT[les.id];
+      if (!extra) return;
+      if (extra.extraConcept && les.concept && les.concept.indexOf(extra.extraConcept.slice(0, 30)) === -1) {
+        les.concept = les.concept + '\n\n' + extra.extraConcept;
+      }
+      if (extra.workedExample) les.workedExample = extra.workedExample;
+      if (Array.isArray(extra.extraSteps) && extra.extraSteps.length) {
+        les.steps = (les.steps || []).concat(extra.extraSteps);
+      }
+    });
+  });
 
   window.GreachSqlCurriculum = {
     MODULE_META: MODULE_META,
