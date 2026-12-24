@@ -8,6 +8,8 @@
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Outfit:wght@600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
   <script src="../js/greach-db.js"></script>
   <script src="../js/greach-sync.js"></script>
+  <script src="../js/self-paced-studio-ui.js"></script>
+  <script src="../js/statistics-curriculum.js"></script>
   <style>
     :root {
       --primary: #0A0A5E;
@@ -155,24 +157,55 @@
         </div>
       </div>
 
-      <!-- INTERACTIVE STATISTICAL CALCULATOR & DISTRIBUTION LAB -->
-      <section class="lab-card">
+      <!-- 2-BUTTON SELF-PACED SWITCHER: Explanation vs View How It Looks -->
+      <div class="gi-sp-mode-bar" role="tablist" aria-label="Statistics Lesson View Switcher" style="--sp-accent:#7c3aed;">
+        <div class="gi-sp-mode-tabs">
+          <button type="button" id="btnModeExplanation" class="gi-sp-mode-btn active" role="tab" aria-selected="true" onclick="switchStudioMode('explanation')">
+            <i class="fas fa-book-open"></i> Explanation (Step-by-Step Guide)
+          </button>
+          <button type="button" id="btnModeLab" class="gi-sp-mode-btn" role="tab" aria-selected="false" onclick="switchStudioMode('lab')">
+            <i class="fas fa-calculator"></i> View How It Looks (Module 1 EDA Lab)
+          </button>
+        </div>
+        <div class="gi-sp-mode-hint" id="studioModeHint">
+          <i class="fas fa-graduation-cap" style="color:#7c3aed;"></i> Module 1: Read the plain-English steps first, then click <strong>View How It Looks</strong>!
+        </div>
+      </div>
+
+      <!-- PANE 1 (DEFAULT): DEEP SELF-PACED EXPLANATION & STEP-BY-STEP GUIDE -->
+      <article class="lesson-card" id="lessonContentCard"></article>
+
+      <!-- PANE 2: MODULE-ADAPTIVE LIVE STATISTICAL LAB ("View How It Looks") -->
+      <section class="lab-card" id="statsLabPane" style="display:none;">
         <div class="lab-toolbar">
           <div>
-            <h3 style="font-size:1.08rem; color:#ffffff; display:flex; align-items:center; gap:8px;"><i class="fas fa-calculator" style="color:#a78bfa;"></i> Live Statistical Analysis &amp; Hypothesis Lab</h3>
-            <p style="font-size:0.78rem; color:#cbd5e1;">Compute exact linear-interpolated quartiles (QUARTILE.INC), IQR outlier fences, histograms, and two-proportion A/B test p-values.</p>
+            <h3 style="font-size:1.06rem; color:#ffffff; display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+              <i class="fas fa-calculator" style="color:#a78bfa;"></i>
+              <span id="statsLabBadgeTitle">MODULE 1 LIVE LAB • Data Foundations &amp; EDA</span>
+            </h3>
+            <p style="font-size:0.78rem; color:#cbd5e1;">Exact QUARTILE.INC math, 1.5×IQR Outlier Fences, 95% Confidence Intervals, Two-Proportion A/B p-Values &amp; Linear Regression Forecasting.</p>
           </div>
           <div style="display:flex; gap:6px; flex-wrap:wrap;">
-            <button type="button" id="tabBtnDesc" onclick="switchStatsLabTab('desc')" style="background:#7c3aed; color:white; border:1px solid #a78bfa; padding:0.4rem 0.78rem; border-radius:6px; font-size:0.74rem; font-weight:800; cursor:pointer;">📊 Descriptive &amp; Outliers</button>
-            <button type="button" id="tabBtnAb" onclick="switchStatsLabTab('ab')" style="background:#1e293b; color:#cbd5e1; border:1px solid #475569; padding:0.4rem 0.78rem; border-radius:6px; font-size:0.74rem; font-weight:800; cursor:pointer;">🧪 A/B Test p-Value</button>
+            <button type="button" onclick="switchStudioMode('explanation')" style="background:rgba(255,255,255,0.14); color:#ffffff; border:1px solid rgba(255,255,255,0.3); padding:0.4rem 0.78rem; border-radius:6px; font-size:0.74rem; font-weight:700; cursor:pointer;"><i class="fas fa-arrow-left"></i> Back to Explanation</button>
+            <button type="button" id="btnStatsLabDownload" onclick="downloadActiveStatsWorkbook()" style="background:#107c41; color:white; border:none; padding:0.4rem 0.78rem; border-radius:6px; font-size:0.74rem; font-weight:800; cursor:pointer;"><i class="fas fa-file-excel"></i> Download Module 1 Excel (.xlsx)</button>
           </div>
+        </div>
+
+        <!-- Module-Specific Guided Walkthrough -->
+        <div class="gi-sp-tour-box" id="statsTourBox" style="--sp-accent:#7c3aed;"></div>
+
+        <!-- 3 Live Lab Sub-Tabs (Auto-Selected by Active Module!) -->
+        <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:0.85rem;">
+          <button type="button" id="tabBtnDesc" onclick="switchStatsLabTab('desc')" style="background:#7c3aed; color:white; border:1px solid #a78bfa; padding:0.42rem 0.82rem; border-radius:6px; font-size:0.75rem; font-weight:800; cursor:pointer;">📊 Descriptive, IQR Outliers &amp; 95% CI</button>
+          <button type="button" id="tabBtnAb" onclick="switchStatsLabTab('ab')" style="background:#1e293b; color:#cbd5e1; border:1px solid #475569; padding:0.42rem 0.82rem; border-radius:6px; font-size:0.75rem; font-weight:800; cursor:pointer;">🧪 A/B Test &amp; p-Value (Module 5)</button>
+          <button type="button" id="tabBtnReg" onclick="switchStatsLabTab('reg')" style="background:#1e293b; color:#cbd5e1; border:1px solid #475569; padding:0.42rem 0.82rem; border-radius:6px; font-size:0.75rem; font-weight:800; cursor:pointer;">📈 Regression Forecast (Module 6)</button>
         </div>
 
         <div id="statsLabDescPane">
           <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:0.75rem;">
             <button type="button" onclick="loadDatasetPreset('sales')" style="background:#7c3aed; color:white; border:none; padding:0.35rem 0.7rem; border-radius:6px; font-size:0.72rem; font-weight:700; cursor:pointer;">Sales Revenue (₦k)</button>
-            <button type="button" onclick="loadDatasetPreset('scores')" style="background:#0284c7; color:white; border:none; padding:0.35rem 0.7rem; border-radius:6px; font-size:0.72rem; font-weight:700; cursor:pointer;">Exam Scores</button>
-            <button type="button" onclick="loadDatasetPreset('outliers')" style="background:#d97706; color:white; border:none; padding:0.35rem 0.7rem; border-radius:6px; font-size:0.72rem; font-weight:700; cursor:pointer;">Skewed Retail + Outlier</button>
+            <button type="button" onclick="loadDatasetPreset('scores')" style="background:#0284c7; color:white; border:none; padding:0.35rem 0.7rem; border-radius:6px; font-size:0.72rem; font-weight:700; cursor:pointer;">Normal Bell Scores</button>
+            <button type="button" onclick="loadDatasetPreset('outliers')" style="background:#d97706; color:white; border:none; padding:0.35rem 0.7rem; border-radius:6px; font-size:0.72rem; font-weight:700; cursor:pointer;">Skewed Retail + Outlier (850)</button>
             <button type="button" onclick="loadDatasetPreset('abtest')" style="background:#059669; color:white; border:none; padding:0.35rem 0.7rem; border-radius:6px; font-size:0.72rem; font-weight:700; cursor:pointer;">A/B Conversion %</button>
           </div>
           <input id="statsDataInput" class="lab-input" value="42, 48, 51, 55, 55, 60, 62, 65, 68, 72, 75, 81, 88, 94" oninput="runStatsCalculator()" placeholder="Enter numbers separated by commas, e.g. 12, 18, 22, 25, 30..." />
@@ -185,6 +218,7 @@
             <div class="stats-kpi"><small>IQR (Q3−Q1)</small><strong id="kpiIqr">19.25</strong></div>
           </div>
           <div id="statsOutlierStrip" style="margin-top:0.85rem; padding:0.7rem 0.9rem; border-radius:8px; background:#0f172a; border:1px solid #334155; font-size:0.78rem; color:#cbd5e1; display:flex; flex-wrap:wrap; gap:10px; justify-content:space-between; align-items:center;"></div>
+          <div id="statsCiStrip" style="margin-top:0.65rem; padding:0.65rem 0.9rem; border-radius:8px; background:rgba(16,185,129,0.12); border:1px solid rgba(52,211,153,0.35); font-size:0.78rem; color:#a7f3d0;"></div>
           <div id="statsHistogram" class="hist-wrap"></div>
         </div>
 
@@ -216,10 +250,25 @@
           </div>
           <div id="abVerdictBox" style="margin-top:0.85rem; padding:0.75rem 0.95rem; border-radius:8px; font-size:0.82rem; font-weight:700;"></div>
         </div>
-      </section>
 
-      <!-- LESSON CONTENT CARD -->
-      <article class="lesson-card" id="lessonContentCard"></article>
+        <div id="statsLabRegPane" style="display:none; background:#0f172a; border:1px solid #334155; border-radius:10px; padding:1rem;">
+          <p style="font-size:0.8rem; color:#cbd5e1; margin-bottom:0.8rem;">Live Linear Regression trained on our 12-Month Ad Spend (₦k) vs Revenue (₦k) dataset (exact match to <code>Stats_M6_Correlation_Regression_Capstone.xlsx</code>):</p>
+          <div style="display:flex; gap:0.8rem; align-items:flex-end; flex-wrap:wrap; margin-bottom:0.85rem;">
+            <div style="flex:1; min-width:210px;">
+              <label style="display:block; font-size:0.74rem; color:#94a3b8; font-weight:700; margin-bottom:4px;">Enter Planned Next-Month Ad Spend (₦ thousands):</label>
+              <input id="regAdInput" type="number" min="0" value="500" step="25" oninput="runRegressionLab()" class="lab-input" style="margin:0;" />
+            </div>
+          </div>
+          <div class="stats-kpi-grid" style="grid-template-columns:repeat(auto-fit, minmax(125px, 1fr));">
+            <div class="stats-kpi"><small>Pearson r</small><strong id="regR">0.9985</strong></div>
+            <div class="stats-kpi"><small>R-Squared (R²)</small><strong id="regR2">99.7%</strong></div>
+            <div class="stats-kpi"><small>Slope (β₁)</small><strong id="regSlope">4.53</strong></div>
+            <div class="stats-kpi"><small>Intercept (β₀)</small><strong id="regIntercept">57.8</strong></div>
+            <div class="stats-kpi" style="border-color:#10b981;"><small>Predicted Revenue (Ŷ)</small><strong id="regPred" style="color:#6ee7b7;">₦2,324k</strong></div>
+          </div>
+          <div id="regEquationBox" style="margin-top:0.8rem; padding:0.7rem 0.9rem; border-radius:8px; background:rgba(124,58,237,0.16); border:1px solid rgba(167,139,250,0.4); color:#e9d5ff; font-size:0.81rem; font-family:'JetBrains Mono',monospace;"></div>
+        </div>
+      </section>
     </main>
   </div>
 
@@ -246,15 +295,32 @@
   <div class="modal-overlay" id="downloadsModal">
     <div class="modal-card">
       <button class="modal-close" onclick="document.getElementById('downloadsModal').classList.remove('active')">&times;</button>
-      <h3 style="color:#0A0A5E; margin-bottom:0.6rem;"><i class="fas fa-download" style="color:#7c3aed;"></i> Statistics Student Resource Pack</h3>
-      <p style="font-size:0.84rem; color:#64748b; margin-bottom:1rem;">Download your practice CSV dataset and Statistics Formula Cheat Sheet.</p>
-      <div style="display:flex; flex-direction:column; gap:10px;">
-        <div style="border:1px solid #e2e8f0; border-radius:10px; padding:0.9rem; display:flex; justify-content:space-between; align-items:center;">
-          <div>
-            <strong style="font-size:0.88rem;">Greach_Retail_Analytics_Dataset.csv</strong>
-            <div style="font-size:0.74rem; color:#64748b;">Sample transactions dataset for descriptive &amp; regression labs</div>
-          </div>
-          <button onclick="downloadStatsCsv()" style="background:#7c3aed; color:white; border:none; padding:0.45rem 0.85rem; border-radius:6px; font-weight:700; font-size:0.78rem; cursor:pointer;">Download</button>
+      <h3 style="color:#0A0A5E; margin-bottom:0.6rem;"><i class="fas fa-download" style="color:#7c3aed;"></i> Statistics Module Workbooks (.xlsx)</h3>
+      <p style="font-size:0.82rem; color:#64748b; margin-bottom:0.9rem;">Each module has its own dedicated visual Microsoft Excel workbook with live statistical formulas &amp; charts:</p>
+      <div style="display:flex; flex-direction:column; gap:8px;">
+        <div style="border:1px solid #ddd6fe; background:#f5f3ff; border-radius:8px; padding:0.65rem 0.85rem; display:flex; justify-content:space-between; align-items:center; gap:8px;">
+          <div><strong style="font-size:0.82rem; color:#4c1d95;">Module 1: Data Foundations &amp; EDA (.xlsx)</strong><div style="font-size:0.72rem; color:#6d28d9;">NOIR scales + AVERAGE/MEDIAN + EDA Chart</div></div>
+          <button type="button" onclick="window.GreachSelfPacedUI.downloadFile('downloads/Stats_M1_Data_Foundations_Workbook.xlsx','Stats_M1_Data_Foundations_Workbook.xlsx')" style="background:#7c3aed; color:white; border:none; padding:0.38rem 0.7rem; border-radius:6px; font-weight:700; font-size:0.74rem; cursor:pointer;">M1 .xlsx</button>
+        </div>
+        <div style="border:1px solid #e2e8f0; border-radius:8px; padding:0.65rem 0.85rem; display:flex; justify-content:space-between; align-items:center; gap:8px;">
+          <div><strong style="font-size:0.82rem;">Module 2: Spread, Quartiles &amp; 1.5×IQR Outliers (.xlsx)</strong><div style="font-size:0.72rem; color:#64748b;">QUARTILE.INC, STDEV.S &amp; Outlier Flagger</div></div>
+          <button type="button" onclick="window.GreachSelfPacedUI.downloadFile('downloads/Stats_M2_Spread_Outliers_IQR_Workbook.xlsx','Stats_M2_Spread_Outliers_IQR_Workbook.xlsx')" style="background:#7c3aed; color:white; border:none; padding:0.38rem 0.7rem; border-radius:6px; font-weight:700; font-size:0.74rem; cursor:pointer;">M2 .xlsx</button>
+        </div>
+        <div style="border:1px solid #e2e8f0; border-radius:8px; padding:0.65rem 0.85rem; display:flex; justify-content:space-between; align-items:center; gap:8px;">
+          <div><strong style="font-size:0.82rem;">Module 3: Normal Distribution &amp; Z-Scores (.xlsx)</strong><div style="font-size:0.72rem; color:#64748b;">Live NORM.DIST Bell Curve &amp; Z-Score Calculator</div></div>
+          <button type="button" onclick="window.GreachSelfPacedUI.downloadFile('downloads/Stats_M3_Probability_Distributions_Workbook.xlsx','Stats_M3_Probability_Distributions_Workbook.xlsx')" style="background:#7c3aed; color:white; border:none; padding:0.38rem 0.7rem; border-radius:6px; font-weight:700; font-size:0.74rem; cursor:pointer;">M3 .xlsx</button>
+        </div>
+        <div style="border:1px solid #e2e8f0; border-radius:8px; padding:0.65rem 0.85rem; display:flex; justify-content:space-between; align-items:center; gap:8px;">
+          <div><strong style="font-size:0.82rem;">Module 4: Sampling &amp; 95% Confidence Intervals (.xlsx)</strong><div style="font-size:0.72rem; color:#64748b;">Standard Error, Margin of Error &amp; Sample Size Chart</div></div>
+          <button type="button" onclick="window.GreachSelfPacedUI.downloadFile('downloads/Stats_M4_Sampling_Confidence_Intervals_Workbook.xlsx','Stats_M4_Sampling_Confidence_Intervals_Workbook.xlsx')" style="background:#7c3aed; color:white; border:none; padding:0.38rem 0.7rem; border-radius:6px; font-weight:700; font-size:0.74rem; cursor:pointer;">M4 .xlsx</button>
+        </div>
+        <div style="border:1px solid #e2e8f0; border-radius:8px; padding:0.65rem 0.85rem; display:flex; justify-content:space-between; align-items:center; gap:8px;">
+          <div><strong style="font-size:0.82rem;">Module 5: Hypothesis Testing &amp; A/B p-Value (.xlsx)</strong><div style="font-size:0.72rem; color:#64748b;">Pooled Z-Statistic, Two-Tailed p-Value &amp; Verdict</div></div>
+          <button type="button" onclick="window.GreachSelfPacedUI.downloadFile('downloads/Stats_M5_Hypothesis_Testing_AB_Workbook.xlsx','Stats_M5_Hypothesis_Testing_AB_Workbook.xlsx')" style="background:#7c3aed; color:white; border:none; padding:0.38rem 0.7rem; border-radius:6px; font-weight:700; font-size:0.74rem; cursor:pointer;">M5 .xlsx</button>
+        </div>
+        <div style="border:1.5px solid #107c41; background:#ecfdf5; border-radius:8px; padding:0.65rem 0.85rem; display:flex; justify-content:space-between; align-items:center; gap:8px;">
+          <div><strong style="font-size:0.82rem; color:#065f46;">Module 6: Regression &amp; Capstone Workbook (.xlsx)</strong><div style="font-size:0.72rem; color:#047857;">CORREL, RSQ, SLOPE, INTERCEPT + Scatter Chart</div></div>
+          <button type="button" onclick="window.GreachSelfPacedUI.downloadFile('downloads/Stats_M6_Correlation_Regression_Capstone.xlsx','Stats_M6_Correlation_Regression_Capstone.xlsx')" style="background:#107c41; color:white; border:none; padding:0.38rem 0.7rem; border-radius:6px; font-weight:700; font-size:0.74rem; cursor:pointer;">M6 .xlsx</button>
         </div>
       </div>
     </div>
@@ -289,70 +355,14 @@
   </div>
 
   <script>
-    const CURRICULUM = [
-      {
-        module: 'Module 1: Statistical Thinking & Data Types',
-        tag: 'MODULE 1 • FOUNDATIONS',
-        lessons: [
-          { id: 'STA_1', title: '1. Why Statistics Powers Data Analytics', concept: 'Statistics turns raw business records into defensible decisions. Learn the difference between Descriptive Statistics (summarizing what happened) and Inferential Statistics (predicting or testing hypotheses on populations from samples).', formula: 'Population (N) -> Random Sample (n) -> Statistical Inference -> Business Decision', quiz: { q: 'Which branch of statistics draws conclusions about a large population using a smaller sample?', options: ['Inferential Statistics', 'Descriptive Formatting', 'Data Entry', 'Pivot Tables'], correctIndex: 0, explanation: 'Inferential statistics uses sample evidence to generalize about a wider population.' } },
-          { id: 'STA_2', title: '2. Scales of Measurement (NOIR)', concept: 'Identify Nominal (categories like Lagos/Abuja), Ordinal (ranked ratings), Interval (temperature), and Ratio (revenue, age) variables so you pick the right chart and statistical test every time.', formula: 'Nominal -> Ordinal -> Interval -> Ratio (True Zero)', quiz: { q: 'Customer revenue in Naira (₦) is an example of which measurement scale?', options: ['Ratio Scale', 'Nominal Scale', 'Ordinal Scale', 'Binary Scale'], correctIndex: 0, explanation: 'Revenue has a meaningful true zero and equal intervals, making it a Ratio variable.' } },
-          { id: 'STA_3', title: '3. Population vs. Sample & Bias Prevention', concept: 'Recognize selection bias, survivorship bias, and sampling error before running any analysis. Clean sampling design beats big messy data.', formula: 'Sampling Error = Sample Statistic (x̄) − Population Parameter (μ)', quiz: { q: 'Surveying only customers who left 5-star reviews introduces what issue?', options: ['Selection Bias', 'Normal Distribution', 'Zero Variance', 'Randomization'], correctIndex: 0, explanation: 'Only sampling one subgroup skews results and creates selection bias.' } },
-          { id: 'STA_4', title: '4. Exploratory Data Analysis (EDA) Workflow', concept: 'Follow a repeatable 4-step EDA checklist: inspect shape & types, detect missing values, spot outliers, and visualize distributions before modeling.', formula: 'EDA = Inspect -> Clean Missing -> Check Outliers -> Visualize Distributions', quiz: { q: 'When should Exploratory Data Analysis (EDA) be performed?', options: ['Before building predictive models or running hypothesis tests', 'Only after publishing the report', 'Never on clean data', 'Only on text files'], correctIndex: 0, explanation: 'EDA uncovers anomalies, skewness, and data quality issues before formal modeling.' } }
-        ]
-      },
-      {
-        module: 'Module 2: Descriptive Statistics & Dispersion',
-        tag: 'MODULE 2 • DESCRIPTIVE STATS',
-        lessons: [
-          { id: 'STA_5', title: '5. Mean, Median & Mode in Real Business Data', concept: 'Use the Mean for symmetric data and the Median when extreme outliers (like executive salaries or whale orders) distort the average.', formula: 'Mean (x̄) = Σx / n   |   Median = Middle value of sorted dataset', quiz: { q: 'Which measure of central tendency is most resistant to extreme outliers?', options: ['Median', 'Mean', 'Range', 'Sum'], correctIndex: 0, explanation: 'The median depends on position rather than extreme values, making it outlier-resistant.' } },
-          { id: 'STA_6', title: '6. Variance & Standard Deviation Explained', concept: 'Standard deviation measures how tightly data clusters around the mean. Low SD means consistent performance; high SD signals volatility or risk.', formula: 'Sample Variance (s²) = Σ(x − x̄)² / (n − 1)   |   Std Dev (s) = √s²', quiz: { q: 'Why do we divide by (n − 1) for sample variance instead of n?', options: ['Bessel correction to produce an unbiased estimate of population variance', 'To make numbers smaller', 'Because Excel requires it', 'To remove negative numbers'], correctIndex: 0, explanation: 'Dividing by n − 1 corrects underestimation when estimating variance from a sample.' } },
-          { id: 'STA_7', title: '7. Quartiles, Percentiles & Boxplots (IQR)', concept: 'Detect outliers mathematically using the Interquartile Range (IQR = Q3 − Q1). Values below Q1 − 1.5×IQR or above Q3 + 1.5×IQR are flagged as outliers.', formula: 'IQR = Q3 − Q1   |   Upper Fence = Q3 + 1.5 × IQR', quiz: { q: 'The Interquartile Range (IQR) covers the middle what percentage of a dataset?', options: ['Middle 50%', 'Middle 10%', 'Top 25%', 'All 100%'], correctIndex: 0, explanation: 'IQR spans from the 25th percentile (Q1) to the 75th percentile (Q3) — the middle 50%.' } },
-          { id: 'STA_8', title: '8. Skewness & Kurtosis Diagnostics', concept: 'Right-skewed distributions (e.g., income, order values) have Mean > Median. Recognizing skew guides whether to apply log transforms or non-parametric tests.', formula: 'Right Skew: Mean > Median > Mode   |   Left Skew: Mean < Median < Mode', quiz: { q: 'In a strongly right-skewed income distribution, which is typically larger?', options: ['Mean is greater than Median', 'Median is greater than Mean', 'Mode is largest', 'All are zero'], correctIndex: 0, explanation: 'High-value outliers pull the mean rightward above the median.' } }
-        ]
-      },
-      {
-        module: 'Module 3: Probability & Statistical Distributions',
-        tag: 'MODULE 3 • PROBABILITY',
-        lessons: [
-          { id: 'STA_9', title: '9. Probability Rules & Conditional Probability', concept: 'Calculate joint and conditional probabilities P(A|B) to analyze customer churn, conversion funnels, and risk likelihoods.', formula: 'P(A | B) = P(A ∩ B) / P(B)', quiz: { q: 'What does P(Buy | Clicked Ad) represent?', options: ['Probability a user buys given they clicked the ad', 'Total ad spend', 'Number of impressions', 'Average order value'], correctIndex: 0, explanation: 'P(A|B) is the conditional probability of event A occurring given event B occurred.' } },
-          { id: 'STA_10', title: '10. The Normal Distribution & 68-95-99.7 Rule', concept: 'In a bell-shaped Normal distribution, 68% of observations lie within ±1σ, 95% within ±2σ, and 99.7% within ±3σ of the mean.', formula: 'Empirical Rule: μ ± 1σ (68%) | μ ± 2σ (95%) | μ ± 3σ (99.7%)', quiz: { q: 'Roughly what percentage of values fall within ±2 standard deviations of the mean in a normal distribution?', options: ['95%', '50%', '68%', '25%'], correctIndex: 0, explanation: 'The empirical rule states approximately 95% of normal data lies within ±2σ.' } },
-          { id: 'STA_11', title: '11. Z-Scores & Standardization', concept: 'Convert values from completely different scales into standard deviation units using Z-scores so you can compare apples to oranges fairly.', formula: 'Z = (x − μ) / σ', quiz: { q: 'A Z-score of +2.0 means the observation is:', options: ['2 standard deviations above the mean', '2% below average', 'Equal to the mean', 'An invalid number'], correctIndex: 0, explanation: 'Z-scores measure distance from the mean in units of standard deviation.' } },
-          { id: 'STA_12', title: '12. Binomial & Poisson Business Distributions', concept: 'Use Binomial for pass/fail conversion counts and Poisson for arrival rates (support tickets per hour, website visits per minute).', formula: 'Binomial: n trials, probability p   |   Poisson: rate λ per interval', quiz: { q: 'Which distribution best models the number of customer support calls arriving per hour?', options: ['Poisson Distribution', 'Uniform Distribution', 'Log-Normal', 'Beta Distribution'], correctIndex: 0, explanation: 'Poisson models counts of independent events occurring at a constant average rate λ.' } }
-        ]
-      },
-      {
-        module: 'Module 4: Sampling, CLT & Confidence Intervals',
-        tag: 'MODULE 4 • INFERENCE',
-        lessons: [
-          { id: 'STA_13', title: '13. Central Limit Theorem (CLT)', concept: 'Even if raw data is skewed, the distribution of sample means approaches a Normal distribution as sample size increases (typically n ≥ 30).', formula: 'Standard Error (SE) = s / √n', quiz: { q: 'What happens to Standard Error as your sample size n increases?', options: ['It decreases (estimates become more precise)', 'It increases', 'It stays constant', 'It becomes negative'], correctIndex: 0, explanation: 'Because SE = s / √n, larger samples reduce variability of the sample mean.' } },
-          { id: 'STA_14', title: '14. Building 95% Confidence Intervals', concept: 'Instead of reporting one fragile point estimate, present a 95% Confidence Interval (e.g., ₦4,200 ± ₦180) so leadership understands precision.', formula: '95% CI = x̄ ± 1.96 × (s / √n)', quiz: { q: 'A wider confidence interval indicates:', options: ['More uncertainty or higher confidence level', 'Higher precision', 'Zero variance', 'Smaller standard deviation'], correctIndex: 0, explanation: 'Wider intervals reflect greater uncertainty or a stricter confidence level like 99%.' } },
-          { id: 'STA_15', title: '15. Calculating Required Sample Size', concept: 'Determine how many users or records you need before launching a survey or A/B test so your study has sufficient statistical power.', formula: 'n = (Z² × p × (1 − p)) / E²', quiz: { q: 'To cut your margin of error in half, how much larger must your sample size be?', options: ['4 times larger', '2 times larger', 'Half as large', 'Same size'], correctIndex: 0, explanation: 'Because E is squared in the denominator, halving E requires 4× the sample size.' } },
-          { id: 'STA_16', title: '16. Margin of Error & Executive Reporting', concept: 'Translate statistical intervals into crystal-clear business sentences without intimidating non-technical stakeholders.', formula: '"We are 95% confident average conversion lies between 4.1% and 4.9%."', quiz: { q: 'Which phrasing is clearest for an executive slide?', options: ['"True conversion is estimated between 4.1% and 4.9% (95% confidence)"', '"Reject H0 at alpha 0.05 with df=212"', '"SD=0.0041"', '"t=2.41"'], correctIndex: 0, explanation: 'Clear business impact language makes statistical insight actionable.' } }
-        ]
-      },
-      {
-        module: 'Module 5: Hypothesis Testing & A/B Experiments',
-        tag: 'MODULE 5 • HYPOTHESIS TESTING',
-        lessons: [
-          { id: 'STA_17', title: '17. Null vs. Alternative Hypotheses & p-Values', concept: 'Formulate H0 (no effect) vs H1 (real effect). If p-value < α (commonly 0.05), evidence is statistically significant enough to reject H0.', formula: 'If p-value < 0.05 -> Reject H0 (Statistically Significant)', quiz: { q: 'With significance level α = 0.05, a p-value of 0.012 means:', options: ['Reject the Null Hypothesis (statistically significant)', 'Fail to reject H0', 'The test failed', '0.012% conversion'], correctIndex: 0, explanation: '0.012 < 0.05 indicates strong evidence against the null hypothesis.' } },
-          { id: 'STA_18', title: '18. Type I vs. Type II Errors & Statistical Power', concept: 'Balance False Positives (Type I, α) against False Negatives (Type II, β). In medical or fraud models, error costs differ dramatically.', formula: 'Statistical Power = 1 − β (commonly targeted at 80%)', quiz: { q: 'Declaring a marketing campaign successful when it actually had no real effect is a:', options: ['Type I Error (False Positive)', 'Type II Error (False Negative)', 'Zero Error', 'Sampling Bias'], correctIndex: 0, explanation: 'Rejecting a true null hypothesis is a Type I (false positive) error.' } },
-          { id: 'STA_19', title: '19. t-Tests, Chi-Square & ANOVA Selection Guide', concept: 'Pick the exact test: Two-Sample t-test (2 group means), ANOVA (3+ group means), Chi-Square (categorical independence).', formula: '2 Means -> t-test  |  3+ Means -> ANOVA  |  Categories -> Chi-Square', quiz: { q: 'Which test compares average monthly sales across 4 different Nigerian regions?', options: ['One-Way ANOVA', 'Chi-Square Test', 'Single Proportion Z-Test', 'Correlation only'], correctIndex: 0, explanation: 'ANOVA tests whether means differ across three or more groups.' } },
-          { id: 'STA_20', title: '20. Real-World Website A/B Testing', concept: 'Design clean landing page A/B tests comparing Control vs Variant conversion rates, checking both statistical significance and practical business lift.', formula: 'Lift % = ((Variant_Rate − Control_Rate) / Control_Rate) × 100', quiz: { q: 'Why should you avoid stopping an A/B test early the first day p < 0.05?', options: ['Peeking inflates false positive rates', 'It saves too much time', 'The browser crashes', 'Means become zero'], correctIndex: 0, explanation: 'Repeatedly peeking and stopping early dramatically increases Type I errors.' } }
-        ]
-      },
-      {
-        module: 'Module 6: Correlation, Regression & Capstone',
-        tag: 'MODULE 6 • REGRESSION & CAPSTONE',
-        lessons: [
-          { id: 'STA_21', title: '21. Pearson Correlation vs. Causation', concept: 'Correlation r ranges from −1 to +1. Remember: strong correlation never proves causation on its own — check for confounding variables!', formula: 'r ∈ [−1, +1]   |   R² = Proportion of variance explained', quiz: { q: 'A correlation coefficient of r = −0.88 indicates:', options: ['Strong negative linear relationship', 'Weak relationship', 'No relationship', 'Causation proven'], correctIndex: 0, explanation: 'Values close to −1 indicate a strong inverse linear relationship.' } },
-          { id: 'STA_22', title: '22. Simple Linear Regression Forecasting', concept: 'Predict continuous outcomes like revenue from ad spend using Y = β0 + β1X + ε, and interpret the slope and R² clearly.', formula: 'Ŷ = β0 (Intercept) + β1 (Slope) × X', quiz: { q: 'In Revenue = 50,000 + 4.5 × AdSpend, what does 4.5 represent?', options: ['Expected increase in Revenue per ₦1 increase in AdSpend', 'Fixed baseline cost', 'Total profit', 'Error term'], correctIndex: 0, explanation: 'The slope β1 measures expected change in Y for each 1-unit increase in X.' } },
-          { id: 'STA_23', title: '23. Multiple Regression & Checking Assumptions', concept: 'Combine multiple business drivers simultaneously while checking linearity, residual normality, and multicollinearity (VIF).', formula: 'Ŷ = β0 + β1X1 + β2X2 + ... + βkXk', quiz: { q: 'High correlation between two predictor variables in multiple regression is called:', options: ['Multicollinearity', 'Skewness', 'Standard Error', 'ANOVA'], correctIndex: 0, explanation: 'Multicollinearity occurs when independent predictors are strongly correlated with each other.' } },
-          { id: 'STA_24', title: '24. Capstone Project: End-to-End Statistical Audit', concept: 'Analyze the Greach Retail dataset: summarize descriptive metrics, run a regional ANOVA test, build a revenue regression forecast, and deliver an executive brief.', formula: 'Capstone: EDA -> Hypothesis Test -> Regression Forecast -> Executive Summary', quiz: { q: 'What completes your Statistics for Data Analysts certification?', options: ['Submitting your statistical audit report & verified insights', 'Closing the tab', 'Skipping hypothesis tests', 'Deleting outliers blindly'], correctIndex: 0, explanation: 'Completing the end-to-end statistical audit earns your verified Greach Impact certificate.' } }
-        ]
-      }
-    ];
+    const SC = window.GreachStatsCurriculum || { CURRICULUM: [], MODULE_META: {}, MODULE_TOURS: {} };
+    const CURRICULUM = SC.CURRICULUM;
+    const MODULE_META = SC.MODULE_META;
+    const MODULE_TOURS = SC.MODULE_TOURS;
 
     let currentModuleIdx = 0, currentLessonIdx = 0;
+    let activeStudioMode = 'explanation';
+    let activeTourStepId = '';
     let completedLessons = JSON.parse(localStorage.getItem('greach_stats_completed_lessons') || '[]');
     window.__greachApplyCloudProgress = function (mergedIds) {
       if (!Array.isArray(mergedIds)) return;
@@ -361,35 +371,125 @@
       if (typeof renderCurriculumSidebar === 'function') renderCurriculumSidebar();
     };
 
+    function getActiveModKey() {
+      const mod = CURRICULUM[currentModuleIdx] || CURRICULUM[0];
+      return (mod && mod.modKey) ? mod.modKey : 'mod1';
+    }
+
+    function downloadActiveStatsWorkbook() {
+      const meta = MODULE_META[getActiveModKey()] || MODULE_META.mod1;
+      if (meta && window.GreachSelfPacedUI) {
+        window.GreachSelfPacedUI.downloadFile(meta.filePath, meta.fileName, meta.name);
+      }
+    }
+
+    function selectStatsTourStep(stepId) {
+      activeTourStepId = stepId;
+      renderStatsTour();
+    }
+
+    function renderStatsTour() {
+      const box = document.getElementById('statsTourBox');
+      if (!box || !window.GreachSelfPacedUI) return;
+      const steps = MODULE_TOURS[getActiveModKey()] || MODULE_TOURS.mod1 || [];
+      if (!steps.some(s => s.id === activeTourStepId)) activeTourStepId = steps[0] ? steps[0].id : '';
+      box.innerHTML = window.GreachSelfPacedUI.renderTourHtml(steps, activeTourStepId, '#7c3aed', 'selectStatsTourStep');
+    }
+
+    function syncStatsLabForModule() {
+      const meta = MODULE_META[getActiveModKey()] || MODULE_META.mod1;
+      const titleEl = document.getElementById('statsLabBadgeTitle');
+      const dlBtn = document.getElementById('btnStatsLabDownload');
+      if (titleEl) titleEl.textContent = meta.badge;
+      if (dlBtn) dlBtn.innerHTML = `<i class="fas fa-file-excel"></i> Download Module ${meta.moduleNum} Excel (.xlsx)`;
+      const inp = document.getElementById('statsDataInput');
+      if (inp && meta.presetData) inp.value = meta.presetData;
+      switchStatsLabTab(meta.defaultTab || 'desc');
+      runStatsCalculator();
+      runAbTestCalculator();
+      runRegressionLab();
+      renderStatsTour();
+    }
+
+    function switchStudioMode(mode) {
+      activeStudioMode = mode === 'lab' ? 'lab' : 'explanation';
+      const expCard = document.getElementById('lessonContentCard');
+      const labPane = document.getElementById('statsLabPane');
+      const btnExp = document.getElementById('btnModeExplanation');
+      const btnLab = document.getElementById('btnModeLab');
+      const hint = document.getElementById('studioModeHint');
+      const meta = MODULE_META[getActiveModKey()] || MODULE_META.mod1;
+
+      if (expCard) expCard.style.display = activeStudioMode === 'explanation' ? 'block' : 'none';
+      if (labPane) labPane.style.display = activeStudioMode === 'lab' ? 'block' : 'none';
+      if (btnExp) {
+        btnExp.classList.toggle('active', activeStudioMode === 'explanation');
+        btnExp.setAttribute('aria-selected', activeStudioMode === 'explanation' ? 'true' : 'false');
+      }
+      if (btnLab) {
+        btnLab.innerHTML = `<i class="fas fa-calculator"></i> View How It Looks (${meta.shortLabLabel})`;
+        btnLab.classList.toggle('active', activeStudioMode === 'lab');
+        btnLab.setAttribute('aria-selected', activeStudioMode === 'lab' ? 'true' : 'false');
+      }
+      if (hint) {
+        hint.innerHTML = activeStudioMode === 'explanation'
+          ? `<i class="fas fa-graduation-cap" style="color:#7c3aed;"></i> Module ${meta.moduleNum}: Read the plain-English steps first, then click <strong>View How It Looks</strong>!`
+          : `<i class="fas fa-flask" style="color:#10b981;"></i> Viewing <strong>${meta.shortLabLabel}</strong> — switch modules in the sidebar for each module's own lab!`;
+      }
+      if (activeStudioMode === 'lab') syncStatsLabForModule();
+    }
+
     window.addEventListener('DOMContentLoaded', () => {
       checkStatsAccessAuth();
       renderCurriculumSidebar();
       loadLesson(0, 0);
       runStatsCalculator();
       runAbTestCalculator();
+      runRegressionLab();
       initPresenceHeartbeat();
     });
 
     function switchStatsLabTab(tab) {
       const desc = document.getElementById('statsLabDescPane');
       const ab = document.getElementById('statsLabAbPane');
-      const bDesc = document.getElementById('tabBtnDesc');
-      const bAb = document.getElementById('tabBtnAb');
+      const reg = document.getElementById('statsLabRegPane');
+      const btns = { desc: document.getElementById('tabBtnDesc'), ab: document.getElementById('tabBtnAb'), reg: document.getElementById('tabBtnReg') };
       if (!desc || !ab) return;
-      const isAb = tab === 'ab';
-      desc.style.display = isAb ? 'none' : 'block';
-      ab.style.display = isAb ? 'block' : 'none';
-      if (bDesc) {
-        bDesc.style.background = isAb ? '#1e293b' : '#7c3aed';
-        bDesc.style.color = isAb ? '#cbd5e1' : '#ffffff';
-        bDesc.style.borderColor = isAb ? '#475569' : '#a78bfa';
-      }
-      if (bAb) {
-        bAb.style.background = isAb ? '#7c3aed' : '#1e293b';
-        bAb.style.color = isAb ? '#ffffff' : '#cbd5e1';
-        bAb.style.borderColor = isAb ? '#a78bfa' : '#475569';
-      }
-      if (isAb) runAbTestCalculator();
+      desc.style.display = tab === 'desc' ? 'block' : 'none';
+      ab.style.display = tab === 'ab' ? 'block' : 'none';
+      if (reg) reg.style.display = tab === 'reg' ? 'block' : 'none';
+      Object.entries(btns).forEach(([k, b]) => {
+        if (!b) return;
+        const on = k === tab;
+        b.style.background = on ? '#7c3aed' : '#1e293b';
+        b.style.color = on ? '#ffffff' : '#cbd5e1';
+        b.style.borderColor = on ? '#a78bfa' : '#475569';
+      });
+      if (tab === 'ab') runAbTestCalculator();
+      if (tab === 'reg') runRegressionLab();
+    }
+
+    function runRegressionLab() {
+      const pts = [[100,520],[120,610],[150,740],[180,860],[210,980],[240,1140],[190,890],[260,1210],[280,1320],[320,1490],[350,1640],[400,1860]];
+      const n = pts.length;
+      const mx = pts.reduce((a, p) => a + p[0], 0) / n;
+      const my = pts.reduce((a, p) => a + p[1], 0) / n;
+      let sxy = 0, sxx = 0, syy = 0;
+      pts.forEach(([x, y]) => { sxy += (x - mx) * (y - my); sxx += (x - mx) ** 2; syy += (y - my) ** 2; });
+      const slope = sxy / sxx;
+      const intercept = my - slope * mx;
+      const r = sxy / Math.sqrt(sxx * syy);
+      const r2 = r * r;
+      const adX = Math.max(0, Number(document.getElementById('regAdInput')?.value || 500));
+      const pred = intercept + slope * adX;
+      const setT = (id, v) => { const e = document.getElementById(id); if (e) e.textContent = v; };
+      setT('regR', r.toFixed(4));
+      setT('regR2', (r2 * 100).toFixed(1) + '%');
+      setT('regSlope', slope.toFixed(2));
+      setT('regIntercept', intercept.toFixed(1));
+      setT('regPred', '₦' + Math.round(pred).toLocaleString() + 'k');
+      const eq = document.getElementById('regEquationBox');
+      if (eq) eq.textContent = `Ŷ = ${intercept.toFixed(1)} + ${slope.toFixed(2)} × (${adX}) = ₦${Math.round(pred).toLocaleString()}k predicted revenue (R² = ${(r2*100).toFixed(1)}%)`;
     }
 
     function loadDatasetPreset(type) {
@@ -492,6 +592,12 @@
           ? `<span style="color:#fca5a5; font-weight:800;"><i class="fas fa-exclamation-triangle"></i> Outliers Flagged (${outliers.length}): ${outliers.join(', ')}</span>`
           : `<span style="color:#6ee7b7; font-weight:700;"><i class="fas fa-check-circle"></i> No outliers outside 1.5×IQR fences</span>`;
         outlierStrip.innerHTML = `<span><strong>Q1:</strong> ${q1.toFixed(2)} &nbsp;|&nbsp; <strong>Q3:</strong> ${q3.toFixed(2)} &nbsp;|&nbsp; <strong>Fences:</strong> [${lowerFence.toFixed(2)}, ${upperFence.toFixed(2)}]</span>${outBadge}`;
+      }
+      const ciStrip = document.getElementById('statsCiStrip');
+      if (ciStrip) {
+        const se = n > 0 ? std / Math.sqrt(n) : 0;
+        const moe = 1.96 * se;
+        ciStrip.innerHTML = `<strong><i class="fas fa-chart-line"></i> Live 95% Confidence Interval (Module 4):</strong> Standard Error (SE) = ${se.toFixed(2)} &nbsp;|&nbsp; 95% CI = [${(mean - moe).toFixed(2)}, ${(mean + moe).toFixed(2)}] &nbsp;(Mean ${mean.toFixed(2)} ± ${moe.toFixed(2)})`;
       }
 
       // Histogram (5 bins)
@@ -703,26 +809,26 @@
       currentLessonIdx = lIdx;
       const mod = CURRICULUM[mIdx];
       const lesson = mod.lessons[lIdx];
+      const meta = MODULE_META[mod.modKey] || MODULE_META.mod1;
       document.getElementById('lessonModuleTag').textContent = mod.tag;
       document.getElementById('lessonTitle').textContent = lesson.title;
       const done = completedLessons.includes(lesson.id);
       document.getElementById('btnCompleteLesson').innerHTML = done ? '<i class="fas fa-check-double"></i> Completed' : '<i class="fas fa-check"></i> Mark Complete';
       renderCurriculumSidebar();
+      if (typeof switchStudioMode === 'function') switchStudioMode('explanation');
       const qData = (window.GreachStudioCore && window.GreachStudioCore.shuffleQuizOptions)
         ? window.GreachStudioCore.shuffleQuizOptions(lesson.id, lesson.quiz)
         : { options: lesson.quiz.options, correctIndex: lesson.quiz.correctIndex };
-      document.getElementById('lessonContentCard').innerHTML = `
-        <h3><i class="fas fa-lightbulb" style="color:#7c3aed;"></i> Core Statistical Concept</h3>
-        <p>${lesson.concept}</p>
-        <h3 style="margin-top:1.3rem;"><i class="fas fa-square-root-alt" style="color:#7c3aed;"></i> Formula &amp; Analytical Framework</h3>
-        <div class="formula-box">${lesson.formula}</div>
-        <div class="quiz-box">
-          <div style="font-weight:800; color:#5b21b6; margin-bottom:0.6rem;"><i class="fas fa-question-circle"></i> Quick Knowledge Check</div>
-          <p style="font-weight:700; margin-bottom:0.75rem;">${lesson.quiz.q}</p>
-          <div>${qData.options.map((opt, i) => `<div class="quiz-option" data-lesson-id="${escapeStudioHtml(lesson.id)}" data-quiz-explain="${escapeStudioHtml(lesson.quiz.explanation)}" onclick="checkQuiz(${i}, ${qData.correctIndex}, this.getAttribute('data-quiz-explain'), this)"><i class="far fa-circle"></i><span>${opt}</span></div>`).join('')}</div>
-          <div id="quizFeedbackBox" style="margin-top:0.6rem; font-size:0.86rem; font-weight:600; display:none;"></div>
-        </div>
-      `;
+      document.getElementById('lessonContentCard').innerHTML = window.GreachSelfPacedUI.renderLessonHtml({
+        lesson: lesson,
+        modMeta: meta,
+        accent: '#7c3aed',
+        qData: qData,
+        codeTitle: '3. Exact Statistical Formula & Excel Pattern',
+        stepsTitle: '2. Step-by-Step Guide: How To Do This Yourself',
+        labBtnLabel: 'View How It Looks (' + meta.shortLabLabel + ')',
+        quizHandlerName: 'checkQuiz'
+      });
     }
 
     function checkQuiz(sel, cor, exp, el) {

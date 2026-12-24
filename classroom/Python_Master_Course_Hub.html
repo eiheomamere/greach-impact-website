@@ -8,6 +8,8 @@
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Outfit:wght@600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
   <script src="../js/greach-db.js"></script>
   <script src="../js/greach-sync.js"></script>
+  <script src="../js/self-paced-studio-ui.js"></script>
+  <script src="../js/python-curriculum.js"></script>
   <style>
     :root {
       --primary: #0A0A5E;
@@ -145,14 +147,40 @@
         </div>
       </div>
 
-      <!-- INTERACTIVE PYTHON PLAYGROUND -->
-      <section class="lab-card">
+      <!-- 2-BUTTON STUDIO MODE SWITCHER (SELF-PACED EXPLANATION vs LIVE MODULE PYTHON LAB) -->
+      <div class="gi-sp-mode-bar" role="tablist" aria-label="Python Studio View Switcher" style="--sp-accent:#0d9488;">
+        <div class="gi-sp-mode-tabs">
+          <button type="button" id="btnModeExplanation" class="gi-sp-mode-btn active" role="tab" aria-selected="true" onclick="switchStudioMode('explanation')">
+            <i class="fas fa-book-open"></i> Explanation (Step-by-Step Guide)
+          </button>
+          <button type="button" id="btnModeLab" class="gi-sp-mode-btn" role="tab" aria-selected="false" onclick="switchStudioMode('lab')">
+            <i class="fas fa-terminal"></i> <span id="btnModeLabLabel">View How It Looks (Module 1 Variables &amp; f-Strings Lab)</span>
+          </button>
+        </div>
+        <div class="gi-sp-mode-hint" id="studioModeHint">
+          <i class="fas fa-graduation-cap" style="color:#0d9488;"></i> Module 1: Read the plain-English steps first, then click <strong>View How It Looks</strong>!
+        </div>
+      </div>
+
+      <!-- SELF-PACED LESSON EXPLANATION (DEFAULT VIEW) -->
+      <article class="lesson-card" id="lessonContentCard"></article>
+
+      <!-- INTERACTIVE MODULE-ADAPTIVE PYTHON PLAYGROUND (OPENED VIA 'VIEW HOW IT LOOKS') -->
+      <section class="lab-card" id="pyLabPane" style="display:none;">
+        <div id="pyModuleBanner" style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; background:rgba(45,212,191,0.12); border:1px solid rgba(45,212,191,0.32); border-radius:10px; padding:0.55rem 0.9rem; margin-bottom:0.9rem; font-size:0.78rem; color:#99f6e4; font-weight:700;">
+          <span id="pyModuleBannerText">MODULE 1 LIVE PYTHON LAB • Variables, Core Types, String Cleaning &amp; f-Strings</span>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button type="button" onclick="switchStudioMode('explanation')" style="background:rgba(255,255,255,0.12); color:white; border:1px solid rgba(255,255,255,0.28); padding:0.35rem 0.7rem; border-radius:6px; font-size:0.74rem; font-weight:700; cursor:pointer;"><i class="fas fa-arrow-left"></i> Back to Explanation</button>
+            <button type="button" id="btnDownloadModPy" onclick="downloadActivePyScript()" style="background:#0d9488; color:white; border:none; padding:0.35rem 0.75rem; border-radius:6px; font-size:0.74rem; font-weight:800; cursor:pointer;"><i class="fas fa-download"></i> Module 1 Script (.py)</button>
+          </div>
+        </div>
         <div class="lab-toolbar">
           <div>
             <h3 style="font-size:1.08rem; color:#ffffff; display:flex; align-items:center; gap:8px; flex-wrap:wrap;"><i class="fas fa-terminal" style="color:#2dd4bf;"></i> Real Python 3.12 Practice Lab <span id="pyEngineBadge" style="font-size:0.68rem; background:rgba(45,212,191,0.16); color:#5eead4; border:1px solid rgba(45,212,191,0.35); padding:2px 8px; border-radius:999px; font-weight:700;">Pyodide WebAssembly</span></h3>
             <p style="font-size:0.78rem; color:#cbd5e1;">Write real Python 3 (loops, functions, dictionaries, f-strings, <code>statistics</code>, <code>math</code>, <code>json</code>) and click <strong>Run Python</strong>.</p>
           </div>
           <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button type="button" onclick="loadPyPreset('module')" style="background:#0f766e; color:white; border:1px solid #5eead4; padding:0.4rem 0.75rem; border-radius:6px; font-size:0.74rem; font-weight:800; cursor:pointer;">Module Starter</button>
             <button type="button" onclick="loadPyPreset('hello')" style="background:#0d9488; color:white; border:none; padding:0.4rem 0.75rem; border-radius:6px; font-size:0.74rem; font-weight:700; cursor:pointer;">Variables</button>
             <button type="button" onclick="loadPyPreset('loops')" style="background:#7c3aed; color:white; border:none; padding:0.4rem 0.75rem; border-radius:6px; font-size:0.74rem; font-weight:700; cursor:pointer;">Loops &amp; Dicts</button>
             <button type="button" onclick="loadPyPreset('sales')" style="background:#0284c7; color:white; border:none; padding:0.4rem 0.75rem; border-radius:6px; font-size:0.74rem; font-weight:700; cursor:pointer;">Sales Summary</button>
@@ -160,17 +188,18 @@
             <button type="button" id="btnRunPy" onclick="runPythonLab()" style="background:#10b981; color:white; border:none; padding:0.45rem 1rem; border-radius:6px; font-size:0.78rem; font-weight:800; cursor:pointer;"><i class="fas fa-play"></i> Run Python</button>
           </div>
         </div>
-        <textarea id="pyCodeEditor" class="py-editor">academy = "Greach Impact Academy"
-sales = [15000, 22000, 18500, 31000]
-total_sales = sum(sales)
-avg_sales = total_sales / len(sales)
-print("Welcome to", academy)
-print("Total Revenue: NGN", total_sales)
-print("Average Sale: NGN", avg_sales)</textarea>
-        <div id="pyConsoleOutput" class="py-console">▶ Output ready. Click "Run Python" to execute your script.</div>
-      </section>
+        <textarea id="pyCodeEditor" class="py-editor">student_name = "  amaka okafor  ".strip().title()
+revenue = 250000
+cost = 145000
+profit = revenue - cost
+margin = (profit / revenue) * 100
 
-      <article class="lesson-card" id="lessonContentCard"></article>
+print(f"Analyst: {student_name}")
+print(f"Gross Profit: NGN {profit:,}")
+print(f"Profit Margin: {margin:.1f}%")</textarea>
+        <div id="pyConsoleOutput" class="py-console">▶ Output ready. Click "Run Python" to execute your script.</div>
+        <div id="pyTourBox" class="gi-sp-tour-box" style="margin-top:0.95rem; margin-bottom:0;"></div>
+      </section>
     </main>
   </div>
 
@@ -195,16 +224,60 @@ print("Average Sale: NGN", avg_sales)</textarea>
 
   <!-- DOWNLOADS MODAL -->
   <div class="modal-overlay" id="downloadsModal">
-    <div class="modal-card">
+    <div class="modal-card" style="max-width:640px; max-height:88vh; overflow-y:auto;">
       <button class="modal-close" onclick="document.getElementById('downloadsModal').classList.remove('active')">&times;</button>
-      <h3 style="color:#0A0A5E; margin-bottom:0.6rem;"><i class="fas fa-download" style="color:#0d9488;"></i> Python Starter Pack</h3>
-      <p style="font-size:0.84rem; color:#64748b; margin-bottom:1rem;">Download starter Python practice scripts for VS Code or Google Colab.</p>
-      <div style="border:1px solid #e2e8f0; border-radius:10px; padding:0.9rem; display:flex; justify-content:space-between; align-items:center;">
-        <div>
-          <strong style="font-size:0.88rem;">greach_python_starter.py</strong>
-          <div style="font-size:0.74rem; color:#64748b;">Variables, loops, functions &amp; Pandas starter exercises</div>
+      <h3 style="color:#0A0A5E; margin-bottom:0.4rem;"><i class="fas fa-download" style="color:#0d9488;"></i> Module-Specific Python Scripts &amp; Practice Dataset</h3>
+      <p style="font-size:0.84rem; color:#64748b; margin-bottom:1rem;">Each module has its own runnable <code>.py</code> script designed for VS Code, Python 3, or Google Colab, plus the shared Greach Sales CSV dataset.</p>
+      <div style="display:flex; flex-direction:column; gap:0.6rem;">
+        <div style="border:1.5px solid #99f6e4; background:#f0fdfa; border-radius:10px; padding:0.8rem 0.9rem; display:flex; justify-content:space-between; align-items:center; gap:10px;">
+          <div>
+            <strong style="font-size:0.86rem; color:#0f766e;"><i class="fas fa-table"></i> Python_Greach_Sales_Dataset.csv</strong>
+            <div style="font-size:0.74rem; color:#475569;">Shared practice dataset (Order ID, City, Course, Revenue, Cost, Rating) used across Modules 1–6</div>
+          </div>
+          <a href="downloads/Python_Greach_Sales_Dataset.csv" download style="background:#0f766e; color:white; text-decoration:none; padding:0.42rem 0.8rem; border-radius:6px; font-weight:700; font-size:0.76rem; white-space:nowrap;">Download CSV</a>
         </div>
-        <button onclick="downloadPyStarter()" style="background:#0d9488; color:white; border:none; padding:0.45rem 0.85rem; border-radius:6px; font-weight:700; font-size:0.78rem; cursor:pointer;">Download</button>
+        <div style="border:1px solid #e2e8f0; border-radius:10px; padding:0.75rem 0.9rem; display:flex; justify-content:space-between; align-items:center; gap:10px;">
+          <div>
+            <strong style="font-size:0.84rem;">Module 1: Python_M1_Variables_Types_Formatting.py</strong>
+            <div style="font-size:0.73rem; color:#64748b;">Variables, int/float/str/bool, text cleaning &amp; formatted f-string KPI summaries</div>
+          </div>
+          <a href="downloads/Python_M1_Variables_Types_Formatting.py" download style="background:#0d9488; color:white; text-decoration:none; padding:0.4rem 0.78rem; border-radius:6px; font-weight:700; font-size:0.75rem; white-space:nowrap;">Download .py</a>
+        </div>
+        <div style="border:1px solid #e2e8f0; border-radius:10px; padding:0.75rem 0.9rem; display:flex; justify-content:space-between; align-items:center; gap:10px;">
+          <div>
+            <strong style="font-size:0.84rem;">Module 2: Python_M2_ControlFlow_Conditionals_Loops.py</strong>
+            <div style="font-size:0.73rem; color:#64748b;">if/elif/else tier classification, for/while loops &amp; list comprehensions</div>
+          </div>
+          <a href="downloads/Python_M2_ControlFlow_Conditionals_Loops.py" download style="background:#0d9488; color:white; text-decoration:none; padding:0.4rem 0.78rem; border-radius:6px; font-weight:700; font-size:0.75rem; white-space:nowrap;">Download .py</a>
+        </div>
+        <div style="border:1px solid #e2e8f0; border-radius:10px; padding:0.75rem 0.9rem; display:flex; justify-content:space-between; align-items:center; gap:10px;">
+          <div>
+            <strong style="font-size:0.84rem;">Module 3: Python_M3_Lists_Dicts_Sets_Structures.py</strong>
+            <div style="font-size:0.73rem; color:#64748b;">Lists, dictionaries, set() deduplication &amp; city revenue aggregation</div>
+          </div>
+          <a href="downloads/Python_M3_Lists_Dicts_Sets_Structures.py" download style="background:#0d9488; color:white; text-decoration:none; padding:0.4rem 0.78rem; border-radius:6px; font-weight:700; font-size:0.75rem; white-space:nowrap;">Download .py</a>
+        </div>
+        <div style="border:1px solid #e2e8f0; border-radius:10px; padding:0.75rem 0.9rem; display:flex; justify-content:space-between; align-items:center; gap:10px;">
+          <div>
+            <strong style="font-size:0.84rem;">Module 4: Python_M4_Functions_Modules_CSV_Files.py</strong>
+            <div style="font-size:0.73rem; color:#64748b;">Reusable def functions, statistics module, csv.DictReader &amp; safe try/except cleaning</div>
+          </div>
+          <a href="downloads/Python_M4_Functions_Modules_CSV_Files.py" download style="background:#0d9488; color:white; text-decoration:none; padding:0.4rem 0.78rem; border-radius:6px; font-weight:700; font-size:0.75rem; white-space:nowrap;">Download .py</a>
+        </div>
+        <div style="border:1px solid #e2e8f0; border-radius:10px; padding:0.75rem 0.9rem; display:flex; justify-content:space-between; align-items:center; gap:10px;">
+          <div>
+            <strong style="font-size:0.84rem;">Module 5: Python_M5_NumPy_Pandas_Analytics.py</strong>
+            <div style="font-size:0.73rem; color:#64748b;">GroupBy regional summaries, Gross Profit Margin % &amp; Pandas DataFrame workflows</div>
+          </div>
+          <a href="downloads/Python_M5_NumPy_Pandas_Analytics.py" download style="background:#0d9488; color:white; text-decoration:none; padding:0.4rem 0.78rem; border-radius:6px; font-weight:700; font-size:0.75rem; white-space:nowrap;">Download .py</a>
+        </div>
+        <div style="border:1px solid #e2e8f0; border-radius:10px; padding:0.75rem 0.9rem; display:flex; justify-content:space-between; align-items:center; gap:10px;">
+          <div>
+            <strong style="font-size:0.84rem;">Module 6: Python_M6_Capstone_Automated_Sales_Pipeline.py</strong>
+            <div style="font-size:0.73rem; color:#64748b;">Complete end-to-end automated sales cleaning, deduplication &amp; executive KPI capstone</div>
+          </div>
+          <a href="downloads/Python_M6_Capstone_Automated_Sales_Pipeline.py" download style="background:#0A0A5E; color:white; text-decoration:none; padding:0.4rem 0.78rem; border-radius:6px; font-weight:700; font-size:0.75rem; white-space:nowrap;">Download Capstone</a>
+        </div>
       </div>
     </div>
   </div>
@@ -238,7 +311,7 @@ print("Average Sale: NGN", avg_sales)</textarea>
   </div>
 
   <script>
-    const CURRICULUM = [
+    const _LEGACY_PY_CURRICULUM = [
       {
         module: 'Module 1: Python Fundamentals & Variables',
         tag: 'MODULE 1 • PYTHON BASICS',
@@ -301,7 +374,14 @@ print("Average Sale: NGN", avg_sales)</textarea>
       }
     ];
 
+    const PYC = window.GreachPythonCurriculum || {};
+    const CURRICULUM = (Array.isArray(PYC.CURRICULUM) && PYC.CURRICULUM.length) ? PYC.CURRICULUM : _LEGACY_PY_CURRICULUM;
+    const PY_MODULE_META = PYC.MODULE_META || {};
+    const PY_MODULE_TOURS = PYC.MODULE_TOURS || {};
+
     let currentModuleIdx = 0, currentLessonIdx = 0;
+    let activePyMode = 'explanation';
+    let activePyTourStepId = '';
     let completedLessons = JSON.parse(localStorage.getItem('greach_python_completed_lessons') || '[]');
     window.__greachApplyCloudProgress = function (mergedIds) {
       if (!Array.isArray(mergedIds)) return;
@@ -309,6 +389,95 @@ print("Average Sale: NGN", avg_sales)</textarea>
       try { localStorage.setItem('greach_python_completed_lessons', JSON.stringify(completedLessons)); } catch (_) {}
       if (typeof renderCurriculumSidebar === 'function') renderCurriculumSidebar();
     };
+
+    function getActivePyModKey() {
+      const mod = CURRICULUM[currentModuleIdx] || {};
+      return mod.modKey || ('mod' + (currentModuleIdx + 1));
+    }
+
+    function getActivePyModMeta() {
+      const k = getActivePyModKey();
+      return PY_MODULE_META[k] || {
+        moduleNum: currentModuleIdx + 1,
+        shortLabLabel: 'Module ' + (currentModuleIdx + 1) + ' Python Lab',
+        badge: 'MODULE ' + (currentModuleIdx + 1) + ' LIVE PYTHON LAB',
+        fileName: 'Python_M1_Variables_Types_Formatting.py',
+        filePath: 'downloads/Python_M1_Variables_Types_Formatting.py',
+        extLabel: 'Python (.py)',
+        starterCode: 'print("Hello from Greach Python Studio!")'
+      };
+    }
+
+    function downloadActivePyScript() {
+      const meta = getActivePyModMeta();
+      if (window.GreachSelfPacedUI && window.GreachSelfPacedUI.downloadFile) {
+        window.GreachSelfPacedUI.downloadFile(meta.filePath, meta.fileName);
+      } else {
+        const a = document.createElement('a');
+        a.href = meta.filePath;
+        a.download = meta.fileName;
+        a.click();
+      }
+    }
+
+    function renderPyTour() {
+      const box = document.getElementById('pyTourBox');
+      if (!box || !window.GreachSelfPacedUI) return;
+      const modKey = getActivePyModKey();
+      const steps = PY_MODULE_TOURS[modKey] || PY_MODULE_TOURS.mod1 || [];
+      if (!steps.length) { box.innerHTML = ''; return; }
+      if (!steps.some(s => s.id === activePyTourStepId)) activePyTourStepId = steps[0].id;
+      box.innerHTML = window.GreachSelfPacedUI.renderTourHtml(steps, activePyTourStepId, '#0d9488', 'selectPyTourStep');
+    }
+
+    function selectPyTourStep(stepId) {
+      activePyTourStepId = stepId;
+      renderPyTour();
+    }
+
+    function switchStudioMode(mode, useLessonCode) {
+      activePyMode = (mode === 'lab') ? 'lab' : 'explanation';
+      const expBtn = document.getElementById('btnModeExplanation');
+      const labBtn = document.getElementById('btnModeLab');
+      const hint = document.getElementById('studioModeHint');
+      const lessonCard = document.getElementById('lessonContentCard');
+      const labPane = document.getElementById('pyLabPane');
+      const meta = getActivePyModMeta();
+
+      const labLabel = document.getElementById('btnModeLabLabel');
+      if (labLabel) labLabel.textContent = 'View How It Looks (' + meta.shortLabLabel + ')';
+      const bannerText = document.getElementById('pyModuleBannerText');
+      if (bannerText) bannerText.textContent = meta.badge || ('MODULE ' + meta.moduleNum + ' LIVE PYTHON LAB');
+      const dlBtn = document.getElementById('btnDownloadModPy');
+      if (dlBtn) dlBtn.innerHTML = '<i class="fas fa-download"></i> Module ' + meta.moduleNum + ' Script (.py)';
+      if (hint) {
+        hint.innerHTML = activePyMode === 'explanation'
+          ? '<i class="fas fa-graduation-cap" style="color:#0d9488;"></i> Module ' + meta.moduleNum + ': Read the plain-English steps first, then click <strong>View How It Looks</strong>!'
+          : '<i class="fas fa-terminal" style="color:#10b981;"></i> Viewing <strong>' + meta.shortLabLabel + '</strong> — switch modules in the sidebar for each module\'s own live Python script!';
+      }
+
+      if (activePyMode === 'lab') {
+        if (expBtn) { expBtn.classList.remove('active'); expBtn.setAttribute('aria-selected', 'false'); }
+        if (labBtn) { labBtn.classList.add('active'); labBtn.setAttribute('aria-selected', 'true'); }
+        if (lessonCard) lessonCard.style.display = 'none';
+        if (labPane) labPane.style.display = 'block';
+        const ed = document.getElementById('pyCodeEditor');
+        if (ed) {
+          const lesson = (CURRICULUM[currentModuleIdx] && CURRICULUM[currentModuleIdx].lessons[currentLessonIdx]) || {};
+          if (useLessonCode && lesson.code && !String(lesson.code).trim().startsWith('# Automated Capstone')) {
+            ed.value = lesson.code;
+          } else if (meta.starterCode) {
+            ed.value = meta.starterCode;
+          }
+        }
+        renderPyTour();
+      } else {
+        if (expBtn) { expBtn.classList.add('active'); expBtn.setAttribute('aria-selected', 'true'); }
+        if (labBtn) { labBtn.classList.remove('active'); labBtn.setAttribute('aria-selected', 'false'); }
+        if (lessonCard) lessonCard.style.display = 'block';
+        if (labPane) labPane.style.display = 'none';
+      }
+    }
 
     window.addEventListener('DOMContentLoaded', () => {
       checkPyAccessAuth();
@@ -319,7 +488,10 @@ print("Average Sale: NGN", avg_sales)</textarea>
 
     function loadPyPreset(name) {
       const ed = document.getElementById('pyCodeEditor');
-      if (name === 'hello') {
+      if (name === 'module') {
+        const meta = getActivePyModMeta();
+        ed.value = meta.starterCode || 'print("Hello from Greach Python Studio!")';
+      } else if (name === 'hello') {
         ed.value = 'name = "Future Data Analyst"\ncourse = "Python for Beginners"\nprint(f"Hello, {name}!")\nprint(f"Enrolled Track: {course}")';
       } else if (name === 'loops') {
         ed.value = 'import statistics\n\norders = [\n    {"region": "Lagos", "revenue": 420000},\n    {"region": "Abuja", "revenue": 285000},\n    {"region": "Enugu", "revenue": 195000},\n    {"region": "Lagos", "revenue": 310000},\n]\n\ntotals = {}\nfor row in orders:\n    reg = row["region"]\n    totals[reg] = totals.get(reg, 0) + row["revenue"]\n\nfor reg, rev in sorted(totals.items(), key=lambda x: x[1], reverse=True):\n    tier = "Top Tier" if rev >= 300000 else "Growth"\n    print(f"{reg:<8} | NGN {rev:>9,} | {tier}")\n\nprint("Median Order:", statistics.median([r["revenue"] for r in orders]))';
@@ -649,8 +821,10 @@ finally:
     function loadLesson(mIdx, lIdx) {
       currentModuleIdx = mIdx;
       currentLessonIdx = lIdx;
+      activePyTourStepId = '';
       const mod = CURRICULUM[mIdx];
       const lesson = mod.lessons[lIdx];
+      const meta = getActivePyModMeta();
       document.getElementById('lessonModuleTag').textContent = mod.tag;
       document.getElementById('lessonTitle').textContent = lesson.title;
       const done = completedLessons.includes(lesson.id);
@@ -659,18 +833,35 @@ finally:
       const qData = (window.GreachStudioCore && window.GreachStudioCore.shuffleQuizOptions)
         ? window.GreachStudioCore.shuffleQuizOptions(lesson.id, lesson.quiz)
         : { options: lesson.quiz.options, correctIndex: lesson.quiz.correctIndex };
-      document.getElementById('lessonContentCard').innerHTML = `
-        <h3><i class="fas fa-lightbulb" style="color:#0d9488;"></i> Core Python Concept</h3>
-        <p>${lesson.concept}</p>
-        <h3 style="margin-top:1.3rem;"><i class="fas fa-code" style="color:#0d9488;"></i> Python Code Example</h3>
-        <div class="code-box">${escapeHtml(lesson.code)}</div>
-        <div class="quiz-box">
-          <div style="font-weight:800; color:#0f766e; margin-bottom:0.6rem;"><i class="fas fa-question-circle"></i> Quick Knowledge Check</div>
-          <p style="font-weight:700; margin-bottom:0.75rem;">${lesson.quiz.q}</p>
-          <div>${qData.options.map((opt, i) => `<div class="quiz-option" data-lesson-id="${escapeStudioHtml(lesson.id)}" data-quiz-explain="${escapeStudioHtml(lesson.quiz.explanation)}" onclick="checkQuiz(${i}, ${qData.correctIndex}, this.getAttribute('data-quiz-explain'), this)"><i class="far fa-circle"></i><span>${escapeHtml(opt)}</span></div>`).join('')}</div>
-          <div id="quizFeedbackBox" style="margin-top:0.6rem; font-size:0.86rem; font-weight:600; display:none;"></div>
-        </div>
-      `;
+
+      const card = document.getElementById('lessonContentCard');
+      if (window.GreachSelfPacedUI && window.GreachSelfPacedUI.renderLessonHtml && lesson.steps) {
+        card.innerHTML = window.GreachSelfPacedUI.renderLessonHtml({
+          lesson: lesson,
+          modMeta: meta,
+          accent: '#0d9488',
+          qData: qData,
+          codeTitle: '3. Exact Python Code Example',
+          stepsTitle: '2. Step-by-Step Guide: How To Write & Run This Python Yourself',
+          labBtnLabel: 'View How It Looks (' + meta.shortLabLabel + ')',
+          quizHandlerName: 'checkQuiz',
+          tryInLabOnclick: "switchStudioMode('lab', true)"
+        });
+      } else {
+        card.innerHTML = `
+          <h3><i class="fas fa-lightbulb" style="color:#0d9488;"></i> Core Python Concept</h3>
+          <p>${lesson.concept || ''}</p>
+          <h3 style="margin-top:1.3rem;"><i class="fas fa-code" style="color:#0d9488;"></i> Python Code Example</h3>
+          <div class="code-box">${escapeHtml(lesson.code)}</div>
+          <div class="quiz-box">
+            <div style="font-weight:800; color:#0f766e; margin-bottom:0.6rem;"><i class="fas fa-question-circle"></i> Quick Knowledge Check</div>
+            <p style="font-weight:700; margin-bottom:0.75rem;">${lesson.quiz.q}</p>
+            <div>${qData.options.map((opt, i) => `<div class="quiz-option" data-lesson-id="${escapeStudioHtml(lesson.id)}" data-quiz-explain="${escapeStudioHtml(lesson.quiz.explanation)}" onclick="checkQuiz(${i}, ${qData.correctIndex}, this.getAttribute('data-quiz-explain'), this)"><i class="far fa-circle"></i><span>${escapeHtml(opt)}</span></div>`).join('')}</div>
+            <div id="quizFeedbackBox" style="margin-top:0.6rem; font-size:0.86rem; font-weight:600; display:none;"></div>
+          </div>
+        `;
+      }
+      switchStudioMode('explanation');
     }
 
     function checkQuiz(sel, cor, exp, el) {
@@ -737,11 +928,7 @@ finally:
       }
     }
     function downloadPyStarter() {
-      const py = '# Greach Impact Academy - Python for Beginners Starter Script\nacademy = "Greach Impact Academy"\nsales = [15000, 22000, 18500, 31000]\nprint(f"Welcome to {academy}!")\nprint(f"Total Sales: NGN {sum(sales):,}")\nprint(f"Average Sale: NGN {sum(sales)/len(sales):,.2f}")\n';
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(new Blob([py], { type: 'text/x-python' }));
-      a.download = 'greach_python_starter.py';
-      a.click();
+      downloadActivePyScript();
     }
     function toggleSwitcher(e) { e.stopPropagation(); document.getElementById('switcherMenu').classList.toggle('active'); }
     window.addEventListener('click', () => { const m = document.getElementById('switcherMenu'); if (m) m.classList.remove('active'); });

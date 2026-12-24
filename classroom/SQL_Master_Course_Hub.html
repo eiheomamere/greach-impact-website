@@ -15,6 +15,8 @@
   <script src="../js/greach-db.js"></script>
   <script src="../js/greach-sync.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/alasql@4.4.0/dist/alasql.min.js"></script>
+  <script src="../js/self-paced-studio-ui.js"></script>
+  <script src="../js/sql-curriculum.js"></script>
 
   <style>
     :root {
@@ -761,28 +763,60 @@
 
       <div class="content-container">
 
-        <!-- Interactive SQL Query Studio -->
-        <div class="sql-studio-card">
-          <div class="studio-toolbar">
-            <div class="studio-title">
-              <i class="fas fa-terminal"></i>
-              <span>Interactive SQL Query Runner (Live In-Browser Engine)</span>
-            </div>
-            <div class="studio-buttons">
-              <select id="sampleQueriesDropdown" onchange="loadSelectedSampleQuery(this.value)" style="background:#334155; color:#f8fafc; border:none; padding:0.4rem 0.6rem; border-radius:6px; font-size:0.78rem;">
-                <option value="">Load Sample Business Query...</option>
-                <option value="q1">1. Total Revenue by Course</option>
-                <option value="q2">2. Top 5 Paying Students</option>
-                <option value="q3">3. Orders Filtered by Status</option>
-                <option value="q4">4. Student Enrollment Join</option>
-                <option value="q5">5. Monthly Sales Aggregation</option>
-              </select>
-              <button class="btn-clear-sql" onclick="clearSqlEditor()">Clear</button>
-              <button class="btn-run-sql" onclick="executeCurrentQuery()">
-                <i class="fas fa-play"></i> Run Query (Ctrl+Enter)
-              </button>
-            </div>
+        <!-- 2-BUTTON SELF-PACED SWITCHER: Explanation vs View How It Looks -->
+        <div class="gi-sp-mode-bar" role="tablist" aria-label="SQL Lesson View Switcher" style="--sp-accent:#ea580c;">
+          <div class="gi-sp-mode-tabs">
+            <button type="button" id="btnModeExplanation" class="gi-sp-mode-btn active" role="tab" aria-selected="true" onclick="switchStudioMode('explanation')">
+              <i class="fas fa-book-open"></i> Explanation (Step-by-Step Guide)
+            </button>
+            <button type="button" id="btnModeLab" class="gi-sp-mode-btn" role="tab" aria-selected="false" onclick="switchStudioMode('lab')">
+              <i class="fas fa-database"></i> View How It Looks (Module 1 Schema &amp; SELECT Lab)
+            </button>
           </div>
+          <div class="gi-sp-mode-hint" id="studioModeHint">
+            <i class="fas fa-graduation-cap" style="color:#ea580c;"></i> Module 1: Read the plain-English steps first, then click <strong>View How It Looks</strong>!
+          </div>
+        </div>
+
+        <!-- PANE 1 (DEFAULT): Deep Self-Paced Explanation & Step-by-Step Guide -->
+        <article class="lesson-card" id="lessonContentCard">
+          <!-- Dynamic Lesson Content Injected via JS -->
+        </article>
+
+        <!-- PANE 2: MODULE-ADAPTIVE LIVE SQL LAB ("View How It Looks") -->
+        <div id="sqlLabPane" style="display:none;">
+          <!-- Interactive SQL Query Studio -->
+          <div class="sql-studio-card">
+            <div class="studio-toolbar">
+              <div class="studio-title">
+                <i class="fas fa-terminal"></i>
+                <span id="sqlLabBadgeTitle">MODULE 1 LIVE SQL LAB • Relational Tables &amp; Basic SELECT</span>
+              </div>
+              <div class="studio-buttons">
+                <button type="button" onclick="switchStudioMode('explanation')" style="background:rgba(255,255,255,0.14); color:#ffffff; border:1px solid rgba(255,255,255,0.3); padding:0.38rem 0.72rem; border-radius:6px; font-size:0.75rem; font-weight:700; cursor:pointer;">
+                  <i class="fas fa-arrow-left"></i> Back to Explanation
+                </button>
+                <button type="button" id="btnSqlLabDownload" onclick="downloadActiveSqlScript()" style="background:#107c41; color:white; border:none; padding:0.38rem 0.75rem; border-radius:6px; font-size:0.75rem; font-weight:800; cursor:pointer;">
+                  <i class="fas fa-download"></i> Module 1 SQL (.sql)
+                </button>
+                <select id="sampleQueriesDropdown" onchange="loadSelectedSampleQuery(this.value)" style="background:#334155; color:#f8fafc; border:none; padding:0.4rem 0.6rem; border-radius:6px; font-size:0.78rem;">
+                  <option value="">Load Sample Business Query...</option>
+                  <option value="q1">1. Total Revenue by Course</option>
+                  <option value="q2">2. Top 5 Paying Students</option>
+                  <option value="q3">3. Orders Filtered by Status</option>
+                  <option value="q4">4. Student Enrollment Join</option>
+                  <option value="q5">5. Monthly Sales Aggregation</option>
+                </select>
+                <button class="btn-clear-sql" onclick="clearSqlEditor()">Clear</button>
+                <button class="btn-run-sql" onclick="executeCurrentQuery()">
+                  <i class="fas fa-play"></i> Run Query (Ctrl+Enter)
+                </button>
+              </div>
+            </div>
+            <!-- Module-Specific Guided Walkthrough -->
+            <div style="padding:0.85rem 1.25rem 0; background:#0f172a;">
+              <div class="gi-sp-tour-box" id="sqlTourBox" style="--sp-accent:#ea580c; margin-bottom:0;"></div>
+            </div>
 
           <div class="editor-wrapper">
             <textarea id="sqlEditor" spellcheck="false">SELECT 
@@ -873,11 +907,7 @@ LIMIT 10;</textarea>
             <i class="fas fa-play"></i> SELECT * FROM students
           </button>
         </div>
-
-        <!-- Lesson Detailed Narrative -->
-        <article class="lesson-card" id="lessonContentCard">
-          <!-- Dynamic Lesson Content Injected via JS -->
-        </article>
+        </div><!-- /#sqlLabPane -->
 
       </div>
     </main>
@@ -935,27 +965,36 @@ LIMIT 10;</textarea>
         <i class="fas fa-download" style="color:var(--accent-sql); font-size:1.3rem;"></i>
         <h2 style="font-size:1.3rem; color:var(--dark);">SQL Student Resources</h2>
       </div>
-      <p style="color:#64748b; font-size:0.85rem; margin-bottom:1.5rem;">Download official exercises, starter datasets, and SQL syntax cheat sheets.</p>
+      <p style="color:#64748b; font-size:0.82rem; margin-bottom:1rem;">Each SQL module has its own guided <code>.sql</code> practice script plus a visual 3-table Excel copy of our database:</p>
 
-      <div style="display:flex; flex-direction:column; gap:0.8rem;">
-        <div style="border:1px solid var(--border); padding:1rem; border-radius:10px; display:flex; justify-content:space-between; align-items:center;">
-          <div>
-            <strong style="color:var(--dark); font-size:0.9rem;">Greach_Impact_Sample_Database.sql</strong>
-            <p style="color:#64748b; font-size:0.75rem;">Complete PostgreSQL &amp; SQLite starter database with 4 schema tables</p>
-          </div>
-          <button onclick="downloadSqlSampleFile()" style="background:var(--accent-sql); color:white; border:none; padding:0.4rem 0.8rem; border-radius:6px; font-weight:700; font-size:0.78rem; cursor:pointer;">
-            Download
-          </button>
+      <div style="display:flex; flex-direction:column; gap:0.65rem;">
+        <div style="border:1.5px solid #107c41; background:#ecfdf5; padding:0.75rem 0.9rem; border-radius:10px; display:flex; justify-content:space-between; align-items:center; gap:8px;">
+          <div><strong style="color:#065f46; font-size:0.84rem;"><i class="fas fa-file-excel"></i> SQL_Greach_Database_Tables.xlsx</strong><p style="color:#047857; font-size:0.73rem;">Visual Excel workbook with all 3 relational tables (students, courses, orders) &amp; PK/FK labels</p></div>
+          <button type="button" onclick="window.GreachSelfPacedUI.downloadFile('downloads/SQL_Greach_Database_Tables.xlsx','SQL_Greach_Database_Tables.xlsx')" style="background:#107c41; color:white; border:none; padding:0.4rem 0.75rem; border-radius:6px; font-weight:700; font-size:0.75rem; cursor:pointer; white-space:nowrap;">Tables .xlsx</button>
         </div>
-
-        <div style="border:1px solid var(--border); padding:1rem; border-radius:10px; display:flex; justify-content:space-between; align-items:center;">
-          <div>
-            <strong style="color:var(--dark); font-size:0.9rem;">Greach_SQL_Analytics_Cheat_Sheet_2027.sql</strong>
-            <p style="color:#64748b; font-size:0.75rem;">Runnable reference for SELECT, GROUP BY, JOINs, CTEs, and Window Functions</p>
-          </div>
-          <button onclick="window.GreachStudioCore && window.GreachStudioCore.downloadResource('sql_cheatsheet')" style="background:var(--accent-sql); color:white; border:none; padding:0.4rem 0.8rem; border-radius:6px; font-weight:700; font-size:0.78rem; cursor:pointer;">
-            Download
-          </button>
+        <div style="border:1px solid var(--border); padding:0.7rem 0.9rem; border-radius:8px; display:flex; justify-content:space-between; align-items:center; gap:8px;">
+          <div><strong style="font-size:0.82rem;">Module 1: Foundations &amp; SELECT (.sql)</strong><p style="color:#64748b; font-size:0.72rem;">Explore tables, Primary Keys &amp; Foreign Keys</p></div>
+          <button type="button" onclick="window.GreachSelfPacedUI.downloadFile('downloads/SQL_M1_Foundations_SELECT_Lab.sql','SQL_M1_Foundations_SELECT_Lab.sql')" style="background:var(--accent-sql); color:white; border:none; padding:0.38rem 0.7rem; border-radius:6px; font-weight:700; font-size:0.74rem; cursor:pointer;">M1 .sql</button>
+        </div>
+        <div style="border:1px solid var(--border); padding:0.7rem 0.9rem; border-radius:8px; display:flex; justify-content:space-between; align-items:center; gap:8px;">
+          <div><strong style="font-size:0.82rem;">Module 2: Filtering, WHERE &amp; LIKE (.sql)</strong><p style="color:#64748b; font-size:0.72rem;">Aliases, AND/OR/IN/BETWEEN &amp; wildcards</p></div>
+          <button type="button" onclick="window.GreachSelfPacedUI.downloadFile('downloads/SQL_M2_Filtering_Sorting_WHERE_Lab.sql','SQL_M2_Filtering_Sorting_WHERE_Lab.sql')" style="background:var(--accent-sql); color:white; border:none; padding:0.38rem 0.7rem; border-radius:6px; font-weight:700; font-size:0.74rem; cursor:pointer;">M2 .sql</button>
+        </div>
+        <div style="border:1px solid var(--border); padding:0.7rem 0.9rem; border-radius:8px; display:flex; justify-content:space-between; align-items:center; gap:8px;">
+          <div><strong style="font-size:0.82rem;">Module 3: GROUP BY, HAVING &amp; ORDER BY (.sql)</strong><p style="color:#64748b; font-size:0.72rem;">Aggregations &amp; SQL execution order</p></div>
+          <button type="button" onclick="window.GreachSelfPacedUI.downloadFile('downloads/SQL_M3_Aggregations_GROUP_BY_HAVING_Lab.sql','SQL_M3_Aggregations_GROUP_BY_HAVING_Lab.sql')" style="background:var(--accent-sql); color:white; border:none; padding:0.38rem 0.7rem; border-radius:6px; font-weight:700; font-size:0.74rem; cursor:pointer;">M3 .sql</button>
+        </div>
+        <div style="border:1px solid var(--border); padding:0.7rem 0.9rem; border-radius:8px; display:flex; justify-content:space-between; align-items:center; gap:8px;">
+          <div><strong style="font-size:0.82rem;">Module 4: Relational JOINs &amp; COALESCE (.sql)</strong><p style="color:#64748b; font-size:0.72rem;">INNER JOIN, LEFT JOIN &amp; 3-table queries</p></div>
+          <button type="button" onclick="window.GreachSelfPacedUI.downloadFile('downloads/SQL_M4_Relational_JOINs_Lab.sql','SQL_M4_Relational_JOINs_Lab.sql')" style="background:var(--accent-sql); color:white; border:none; padding:0.38rem 0.7rem; border-radius:6px; font-weight:700; font-size:0.74rem; cursor:pointer;">M4 .sql</button>
+        </div>
+        <div style="border:1px solid var(--border); padding:0.7rem 0.9rem; border-radius:8px; display:flex; justify-content:space-between; align-items:center; gap:8px;">
+          <div><strong style="font-size:0.82rem;">Module 5: CASE WHEN, Subqueries &amp; CTEs (.sql)</strong><p style="color:#64748b; font-size:0.72rem;">Executive deal tiers &amp; WITH CTE pipelines</p></div>
+          <button type="button" onclick="window.GreachSelfPacedUI.downloadFile('downloads/SQL_M5_CASE_Subqueries_CTEs_Lab.sql','SQL_M5_CASE_Subqueries_CTEs_Lab.sql')" style="background:var(--accent-sql); color:white; border:none; padding:0.38rem 0.7rem; border-radius:6px; font-weight:700; font-size:0.74rem; cursor:pointer;">M5 .sql</button>
+        </div>
+        <div style="border:1px solid var(--border); padding:0.7rem 0.9rem; border-radius:8px; display:flex; justify-content:space-between; align-items:center; gap:8px;">
+          <div><strong style="font-size:0.82rem;">Module 6: Executive Capstone Audit (.sql)</strong><p style="color:#64748b; font-size:0.72rem;">Complete production SQL audit for certification</p></div>
+          <button type="button" onclick="window.GreachSelfPacedUI.downloadFile('downloads/SQL_M6_Executive_Capstone_Audit.sql','SQL_M6_Executive_Capstone_Audit.sql')" style="background:var(--accent-sql); color:white; border:none; padding:0.38rem 0.7rem; border-radius:6px; font-weight:700; font-size:0.74rem; cursor:pointer;">M6 .sql</button>
         </div>
       </div>
     </div>
@@ -1033,8 +1072,8 @@ LIMIT 10;</textarea>
       ]
     };
 
-    // 2. Curriculum: 6 Modules, 24 Lessons
-    const CURRICULUM = [
+    // 2. Curriculum: Powered by Deep Self-Paced 24-Lesson js/sql-curriculum.js
+    const _LEGACY_SQL_CURRICULUM = [
       {
         module: 'Module 1: Relational Databases & SQL Foundations',
         tag: 'MODULE 1 • FOUNDATIONS',
@@ -1394,9 +1433,80 @@ LIMIT 10;</textarea>
         ]
       }
     ];
+    const SQLC = window.GreachSqlCurriculum || { CURRICULUM: _LEGACY_SQL_CURRICULUM, MODULE_META: {}, MODULE_TOURS: {} };
+    const CURRICULUM = SQLC.CURRICULUM || _LEGACY_SQL_CURRICULUM;
+    const SQL_MODULE_META = SQLC.MODULE_META || {};
+    const SQL_MODULE_TOURS = SQLC.MODULE_TOURS || {};
 
     let currentModuleIdx = 0;
     let currentLessonIdx = 0;
+    let activeStudioMode = 'explanation';
+    let activeSqlTourId = '';
+
+    function getActiveSqlModKey() {
+      const mod = CURRICULUM[currentModuleIdx] || CURRICULUM[0];
+      return (mod && mod.modKey) ? mod.modKey : 'mod1';
+    }
+
+    function downloadActiveSqlScript() {
+      const meta = SQL_MODULE_META[getActiveSqlModKey()] || SQL_MODULE_META.mod1;
+      if (meta && window.GreachSelfPacedUI) {
+        window.GreachSelfPacedUI.downloadFile(meta.filePath, meta.fileName, meta.name);
+      }
+    }
+
+    function selectSqlTourStep(stepId) {
+      activeSqlTourId = stepId;
+      renderSqlTour();
+    }
+
+    function renderSqlTour() {
+      const box = document.getElementById('sqlTourBox');
+      if (!box || !window.GreachSelfPacedUI) return;
+      const steps = SQL_MODULE_TOURS[getActiveSqlModKey()] || SQL_MODULE_TOURS.mod1 || [];
+      if (!steps.some(s => s.id === activeSqlTourId)) activeSqlTourId = steps[0] ? steps[0].id : '';
+      box.innerHTML = window.GreachSelfPacedUI.renderTourHtml(steps, activeSqlTourId, '#ea580c', 'selectSqlTourStep');
+    }
+
+    function switchStudioMode(mode, customSql) {
+      activeStudioMode = mode === 'lab' ? 'lab' : 'explanation';
+      const expCard = document.getElementById('lessonContentCard');
+      const labPane = document.getElementById('sqlLabPane');
+      const btnExp = document.getElementById('btnModeExplanation');
+      const btnLab = document.getElementById('btnModeLab');
+      const hint = document.getElementById('studioModeHint');
+      const meta = SQL_MODULE_META[getActiveSqlModKey()] || SQL_MODULE_META.mod1 || { moduleNum: 1, shortLabLabel: 'Module 1 Lab' };
+
+      if (expCard) expCard.style.display = activeStudioMode === 'explanation' ? 'block' : 'none';
+      if (labPane) labPane.style.display = activeStudioMode === 'lab' ? 'block' : 'none';
+      if (btnExp) {
+        btnExp.classList.toggle('active', activeStudioMode === 'explanation');
+        btnExp.setAttribute('aria-selected', activeStudioMode === 'explanation' ? 'true' : 'false');
+      }
+      if (btnLab) {
+        btnLab.innerHTML = `<i class="fas fa-database"></i> View How It Looks (${meta.shortLabLabel})`;
+        btnLab.classList.toggle('active', activeStudioMode === 'lab');
+        btnLab.setAttribute('aria-selected', activeStudioMode === 'lab' ? 'true' : 'false');
+      }
+      if (hint) {
+        hint.innerHTML = activeStudioMode === 'explanation'
+          ? `<i class="fas fa-graduation-cap" style="color:#ea580c;"></i> Module ${meta.moduleNum}: Read the plain-English steps first, then click <strong>View How It Looks</strong>!`
+          : `<i class="fas fa-terminal" style="color:#10b981;"></i> Viewing <strong>${meta.shortLabLabel}</strong> — edit &amp; run real SQL live!`;
+      }
+      if (activeStudioMode === 'lab') {
+        const tEl = document.getElementById('sqlLabBadgeTitle');
+        const dlBtn = document.getElementById('btnSqlLabDownload');
+        if (tEl && meta.badge) tEl.textContent = meta.badge;
+        if (dlBtn) dlBtn.innerHTML = `<i class="fas fa-download"></i> Module ${meta.moduleNum} SQL (.sql)`;
+        const editor = document.getElementById('sqlEditor');
+        if (editor) {
+          const lesson = CURRICULUM[currentModuleIdx]?.lessons[currentLessonIdx];
+          editor.value = customSql || (lesson && lesson.sampleSql) || meta.starterSql || editor.value;
+        }
+        renderSqlTour();
+        executeCurrentQuery();
+      }
+    }
     let completedLessons = JSON.parse(localStorage.getItem('greach_sql_completed_lessons') || '[]');
     window.__greachApplyCloudProgress = function (mergedIds) {
       if (!Array.isArray(mergedIds)) return;
@@ -1646,44 +1756,24 @@ LIMIT 10;</textarea>
           : '<i class="fas fa-check"></i> Mark Complete';
       }
 
-      // Render Lesson Narrative
+      // Render Rich Self-Paced Lesson Explanation
       const card = document.getElementById('lessonContentCard');
+      const meta = SQL_MODULE_META[mod.modKey] || SQL_MODULE_META.mod1 || {};
+      if (typeof switchStudioMode === 'function') switchStudioMode('explanation');
       const qData = (window.GreachStudioCore && window.GreachStudioCore.shuffleQuizOptions)
         ? window.GreachStudioCore.shuffleQuizOptions(lesson.id, lesson.quiz)
         : { options: lesson.quiz.options, correctIndex: lesson.quiz.correctIndex };
-      card.innerHTML = `
-        <h3><i class="fas fa-lightbulb" style="color:var(--accent-sql);"></i> Core Concept</h3>
-        <p>${lesson.concept}</p>
-
-        <h3 style="margin-top:1.5rem;"><i class="fas fa-code" style="color:var(--accent-sql);"></i> SQL Syntax Pattern</h3>
-        <div class="code-sample-box">
-          <button type="button" class="btn-load-studio" data-sql="${escapeHtml(lesson.sampleSql)}" onclick="loadSnippetToEditor(this.getAttribute('data-sql'))">
-            <i class="fas fa-play"></i> Try in Studio
-          </button>
-          <button type="button" class="btn-copy-code" data-copy-formula="${escapeHtml(lesson.syntax)}" onclick="window.GreachStudioCore ? window.GreachStudioCore.copyFromAttr(this) : copySnippet(this.getAttribute('data-copy-formula'))">
-            <i class="fas fa-copy"></i> Copy
-          </button>
-          <pre><code>${escapeHtml(lesson.syntax)}</code></pre>
-        </div>
-
-        <div class="quiz-box">
-          <div class="quiz-title">
-            <i class="fas fa-question-circle"></i> Quick Knowledge Check
-          </div>
-          <p style="font-size:0.9rem; font-weight:700; color:#334155; margin-bottom:0.8rem;">
-            ${lesson.quiz.q}
-          </p>
-          <div id="quizOptionsContainer">
-            ${qData.options.map((opt, i) => `
-              <div class="quiz-option" data-lesson-id="${escapeHtml(lesson.id)}" data-quiz-explain="${escapeHtml(lesson.quiz.explanation)}" onclick="checkQuizAnswer(${i}, ${qData.correctIndex}, this.getAttribute('data-quiz-explain'), this)">
-                <i class="far fa-circle"></i>
-                <span>${opt}</span>
-              </div>
-            `).join('')}
-          </div>
-          <div class="quiz-feedback" id="quizFeedbackBox"></div>
-        </div>
-      `;
+      card.innerHTML = window.GreachSelfPacedUI.renderLessonHtml({
+        lesson: lesson,
+        modMeta: meta,
+        accent: '#ea580c',
+        qData: qData,
+        codeTitle: '3. Exact SQL Query Pattern',
+        stepsTitle: '2. Step-by-Step Guide: How To Write & Run This SQL Yourself',
+        labBtnLabel: 'View How It Looks (' + (meta.shortLabLabel || 'SQL Lab') + ')',
+        quizHandlerName: 'checkQuizAnswer',
+        tryInLabOnclick: "switchStudioMode('lab')"
+      });
 
       // Preload sample SQL into studio
       if (lesson.sampleSql) {

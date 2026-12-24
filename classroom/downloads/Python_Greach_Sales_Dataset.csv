@@ -1,0 +1,13 @@
+Order_ID,Date,Region,Division,Channel,Revenue_NGN,Cost_NGN,Clients,CSAT
+ORD-101,2026-01-14,Lagos,Enterprise,Direct Sales,420000,239400,24,4.8
+ORD-102,2026-02-09,Abuja,Enterprise,Corporate Partners,310000,182900,19,4.7
+ORD-103,2026-03-18,Enugu,Retail,Online Portal,240000,151200,68,4.5
+ORD-104,2026-04-11,Lagos,Digital,Self-Serve SaaS,320000,169600,98,4.9
+ORD-105,2026-05-22,Abuja,Retail,Affiliates,168000,109200,51,4.5
+ORD-106,2026-06-26,Port Harcourt,Enterprise,Direct Sales,465000,265050,27,4.9
+ORD-107,2026-07-12,Lagos,Enterprise,Direct Sales,395000,237000,22,4.7
+ORD-108,2026-08-29,Enugu,Digital,Online Portal,172000,98040,63,4.7
+ORD-109,2026-09-25,Abuja,Retail,Direct Sales,129000,86430,36,4.4
+ORD-110,2026-10-10,Lagos,Enterprise,Direct Sales,560000,308000,33,4.9
+ORD-111,2026-11-16,Abuja,Enterprise,Corporate Partners,410000,229600,26,4.9
+ORD-112,2026-12-21,Lagos,Digital,Self-Serve SaaS,445000,222500,132,5.0
