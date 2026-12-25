@@ -942,7 +942,15 @@
 
     function toggleSwitcher(e) { e.stopPropagation(); document.getElementById('switcherMenu').classList.toggle('active'); }
     window.addEventListener('click', () => { const m = document.getElementById('switcherMenu'); if (m) m.classList.remove('active'); });
-    function logoutClassroom() { if (confirm('Log out of Microsoft Excel Studio?')) { localStorage.removeItem('greach_student_session'); window.location.href = 'index.html'; } }
+    function logoutClassroom() {
+      if (confirm('Log out of Microsoft Excel Studio?')) {
+        localStorage.removeItem('greach_student_session');
+        localStorage.removeItem('greach_active_user_session_v2');
+        sessionStorage.removeItem('greach_student_token');
+        sessionStorage.removeItem('greach_server_session_id');
+        window.location.href = 'index.html';
+      }
+    }
 
     document.addEventListener('DOMContentLoaded', async function () {
       setTrackFilter(activeTrackFilter);

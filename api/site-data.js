@@ -389,10 +389,13 @@ export default async function handler(req, res) {
       return res.status(200).json({ success: true, source, summary });
     }
 
-    // B. Admin-only Real Cloud Classroom Presence & States
+    // B. Lecturer & Super Admin Real Cloud Classroom Presence & States
     if (action === 'classroom_presence') {
-      const adminPayload = await requireSuperAdmin(req, res);
-      if (!adminPayload) return;
+      const token = extractBearerToken(req);
+      const candidate = verifyToken(token, AUTH_SECRET);
+      if (!candidate || !(await verifyLiveLecturerOrSuperAdmin(candidate))) {
+        return res.status(403).json({ success: false, error: 'Verified Lecturer or Super Administrator authorization required.' });
+      }
 
       const configMap = await readSiteConfigMap();
       const classroomStates = configMap.classroom_states || (inMemorySiteData && inMemorySiteData.classroomStates) || {};

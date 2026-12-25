@@ -1381,12 +1381,13 @@
     }
 
     function refreshAllData() {
+      const isSuper = Boolean(currentAdminSession && currentAdminSession.isSuper);
       renderStats();
       populateDynamicCohortFilter();
       if (typeof renderClassroomsControlCenter === 'function') renderClassroomsControlCenter();
       if (typeof renderStudentsTable === 'function') renderStudentsTable();
-      if (typeof loadAndRenderOrders === 'function') loadAndRenderOrders();
-      if (typeof loadBrevoCloudNotifications === 'function') loadBrevoCloudNotifications(true);
+      if (isSuper && typeof loadAndRenderOrders === 'function') loadAndRenderOrders();
+      if (isSuper && typeof loadBrevoCloudNotifications === 'function') loadBrevoCloudNotifications(true);
     }
 
     // 2. Render KPI Stats (Null-Safe)
