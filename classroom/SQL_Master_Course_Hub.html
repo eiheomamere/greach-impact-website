@@ -14,6 +14,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <script src="../js/greach-db.js?v=20261225"></script>
   <script src="../js/greach-sync.js?v=20261225"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/sql.js@1.10.3/dist/sql-wasm.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/alasql@4.4.0/dist/alasql.min.js"></script>
   <script src="../js/self-paced-studio-ui.js?v=20261225"></script>
   <script src="../js/sql-curriculum.js?v=20261225"></script>
@@ -1820,24 +1821,29 @@ LIMIT 10;</textarea>
     async function ensureSqliteDatabase() {
       if (__sqliteDb) return __sqliteDb;
       if (__sqlJsPromise) return __sqlJsPromise;
+      const SQLJS_BASE = 'https://cdn.jsdelivr.net/npm/sql.js@1.10.3/dist/';
       __sqlJsPromise = new Promise((resolve) => {
         const initDb = async () => {
           try {
+            if (typeof window.initSqlJs !== 'function') { resolve(null); return; }
             const SQL = await window.initSqlJs({
-              locateFile: file => 'https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/' + file
+              locateFile: file => SQLJS_BASE + file
             });
             const db = new SQL.Database();
             db.run('CREATE TABLE students (id TEXT PRIMARY KEY, name TEXT, email TEXT, course TEXT, cohort TEXT, paid INTEGER);');
-            db.run('CREATE TABLE courses (course_id TEXT PRIMARY KEY, name TEXT, price INTEGER, duration_weeks INTEGER, instructor TEXT);');
+            db.run('CREATE TABLE courses (course_id TEXT PRIMARY KEY, name TEXT, fee INTEGER, price INTEGER, duration_weeks INTEGER, instructor TEXT);');
             db.run('CREATE TABLE orders (order_id INTEGER PRIMARY KEY, student_id TEXT, course_id TEXT, amount INTEGER, status TEXT, date TEXT);');
-            const sStmt = db.prepare('INSERT INTO students VALUES (?,?,?,?,?,?)');
-            DB.students.forEach(r => sStmt.run([r.id, r.name, r.email, r.course, r.cohort, r.paid ? 1 : 0]));
+            const sStmt = db.prepare('INSERT OR REPLACE INTO students VALUES (?,?,?,?,?,?)');
+            DB.students.forEach(r => sStmt.run([r.id ?? null, r.name ?? null, r.email ?? null, r.course ?? null, r.cohort ?? null, r.paid ? 1 : 0]));
             sStmt.free();
-            const cStmt = db.prepare('INSERT INTO courses VALUES (?,?,?,?,?)');
-            DB.courses.forEach(r => cStmt.run([r.course_id, r.name, r.price, r.duration_weeks || 4, r.instructor || 'Greach Faculty']));
+            const cStmt = db.prepare('INSERT OR REPLACE INTO courses VALUES (?,?,?,?,?,?)');
+            DB.courses.forEach(r => {
+              const amt = Number(r.fee ?? r.price ?? 15000);
+              cStmt.run([r.course_id ?? null, r.name ?? null, amt, amt, Number(r.duration_weeks ?? 4), r.instructor ?? 'Greach Faculty']);
+            });
             cStmt.free();
-            const oStmt = db.prepare('INSERT INTO orders VALUES (?,?,?,?,?,?)');
-            DB.orders.forEach(r => oStmt.run([r.order_id, r.student_id, r.course_id, r.amount, r.status, r.date]));
+            const oStmt = db.prepare('INSERT OR REPLACE INTO orders VALUES (?,?,?,?,?,?)');
+            DB.orders.forEach(r => oStmt.run([Number(r.order_id ?? 0), r.student_id ?? null, r.course_id ?? null, Number(r.amount ?? 0), r.status ?? null, r.date ?? null]));
             oStmt.free();
             __sqliteDb = db;
             resolve(db);
@@ -1847,7 +1853,7 @@ LIMIT 10;</textarea>
         };
         if (typeof window.initSqlJs === 'function') { initDb(); return; }
         const s = document.createElement('script');
-        s.src = 'https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/sql-wasm.js';
+        s.src = SQLJS_BASE + 'sql-wasm.js';
         s.onload = initDb;
         s.onerror = () => resolve(null);
         document.head.appendChild(s);
@@ -1898,9 +1904,9 @@ LIMIT 10;</textarea>
     const SQL_MODULE_CHALLENGES = {
       mod1: {
         title: 'Module 1 Graded Challenge: Catalog Audit',
-        prompt: 'Write a SQL query that returns ALL courses from the `courses` table (all rows, showing at least `name` and `price`).',
-        hint: 'Use: SELECT course_id, name, price FROM courses;',
-        check: (rows) => rows.length >= 4 && rows[0] && ('name' in rows[0] || 'course_id' in rows[0]) && ('price' in rows[0])
+        prompt: 'Write a SQL query that returns ALL courses from the `courses` table (all rows, showing at least `name` and `fee` or `price`).',
+        hint: 'Use: SELECT course_id, name, fee FROM courses;',
+        check: (rows) => rows.length >= 4 && rows[0] && ('name' in rows[0] || 'course_id' in rows[0]) && ('fee' in rows[0] || 'price' in rows[0])
       },
       mod2: {
         title: 'Module 2 Graded Challenge: Filter Completed High-Value Orders',
