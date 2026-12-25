@@ -1,0 +1,119 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [5 0 R 7 0 R] /Count 2 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>
+endobj
+5 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 6 0 R >>
+endobj
+6 0 obj
+<< /Length 3856 >>
+stream
+0.039 0.039 0.369 rg 0 712 612 80 re f
+0.055 0.604 0.655 rg 0 706 612 6 re f
+BT 1 1 1 rg /F2 17 Tf 42 756 Td (GREACH IMPACT ACADEMY -- OFFICIAL SYLLABUS BROCHURE) Tj ET
+BT 0.72 0.90 0.96 rg /F1 9.5 Tf 42 734 Td (7 Career-Ready Data Analytics Tracks | 186 Interactive Lessons | 40 Mastery Exams | QR Certificates) Tj ET
+0.88 0.90 0.93 RG 0.8 w 42 46 m 570 46 l S
+BT 0.35 0.40 0.48 rg /F1 8.5 Tf 42 32 Td (Greach Impact Academy \(Enugu, Nigeria\) | greach-impact-website.vercel.app | greachimpact+contact@gmail.com) Tj ET
+BT 0.35 0.40 0.48 rg /F2 8.5 Tf 520 32 Td (Page 1 of 2) Tj ET
+0.055 0.604 0.655 rg 42 674 4 14 re f
+BT 0.039 0.039 0.369 rg /F2 12.5 Tf 52 676 Td (Why Learn With Greach Impact Academy?) Tj ET
+BT 0.12 0.16 0.24 rg /F1 9.8 Tf 42 658 Td (Whether you are opening Excel for the very first time or leveling up into SQL, Power) Tj ET
+BT 0.12 0.16 0.24 rg /F1 9.8 Tf 42 644.5 Td (BI, Statistics, and Python, Greach Impact gives you a structured step-by-step roadmap.) Tj ET
+BT 0.12 0.16 0.24 rg /F1 9.8 Tf 42 631.0 Td (Practice directly inside our browser-based interactive studios \(real SQLite, real) Tj ET
+BT 0.12 0.16 0.24 rg /F1 9.8 Tf 42 617.5 Td (Python 3.12, and live Excel Formula Grid\), download every real-world dataset and PDF) Tj ET
+BT 0.12 0.16 0.24 rg /F1 9.8 Tf 42 604.0 Td (cheat sheet, and earn a publicly QR-verifiable Certificate.) Tj ET
+0.94 0.98 0.99 rg 42 516.5 528 78 re f
+0.055 0.604 0.655 RG 1 w 42 516.5 528 78 re S
+BT 0.039 0.039 0.369 rg /F2 10.5 Tf 52 578.5 Td (FLAGSHIP OFFER: COMPLETE DATA ANALYTICS SUITE \(3 MONTHS -- ALL 7 TRACKS\)) Tj ET
+BT 0.12 0.16 0.24 rg /F1 9.3 Tf 52 562.5 Td (* Regular Combined Value : NGN 120,000 \(7 Tracks NGN 110k + Capstone & Career Clinic NGN 10k\)) Tj ET
+BT 0.12 0.16 0.24 rg /F1 9.3 Tf 52 549.0 Td (* Discounted Tuition     : NGN 25,000 \(Save 79% -- International GBP / USD / EUR Accepted\)) Tj ET
+BT 0.12 0.16 0.24 rg /F1 9.3 Tf 52 535.5 Td (* Individual 4-Wk Tracks : NGN 4,000 \(Excel Beginners / Dashboards\) | NGN 5,000 \(Adv/SQL/PBI/Stats/Python\)) Tj ET
+BT 0.12 0.16 0.24 rg /F1 9.3 Tf 52 522.0 Td (* Free Preview Available : Test Lesson 1 & Live Formula Grid FREE before enrolling!) Tj ET
+0.055 0.604 0.655 rg 42 494.5 4 14 re f
+BT 0.039 0.039 0.369 rg /F2 12.5 Tf 52 496.5 Td (Track-by-Track Curriculum Breakdown) Tj ET
+BT 0.12 0.16 0.24 rg /F2 9.5 Tf 48 478.5 Td (* 1. Microsoft Excel for Beginners \(27 Lessons, 6 Modules\): Grid fundamentals,) Tj ET
+BT 0.12 0.16 0.24 rg /F1 9.5 Tf 58 465.3 Td (SUM/AVERAGE/IF/SUMIFS, data cleaning, conditional formatting, PivotTables,) Tj ET
+BT 0.12 0.16 0.24 rg /F1 9.5 Tf 58 452.1 Td (charts & workplace reporting.) Tj ET
+BT 0.12 0.16 0.24 rg /F2 9.5 Tf 48 436.40000000000003 Td (* 2. Microsoft Excel Advanced & Analytics \(27 Lessons, 6 Modules\): XLOOKUP,) Tj ET
+BT 0.12 0.16 0.24 rg /F1 9.5 Tf 58 423.20000000000005 Td (INDEX/MATCH, Dynamic Arrays \(FILTER/UNIQUE/SORT/LET\), Power Query ETL, Power) Tj ET
+BT 0.12 0.16 0.24 rg /F1 9.5 Tf 58 410.00000000000006 Td (Pivot DAX & financial modeling \(PMT/NPV/IRR\).) Tj ET
+BT 0.12 0.16 0.24 rg /F2 9.5 Tf 48 394.30000000000007 Td (* 3. Executive Excel Dashboard Design \(20 Lessons, 4 Modules\): 5-Second) Tj ET
+BT 0.12 0.16 0.24 rg /F1 9.5 Tf 58 381.1000000000001 Td (Executive Rule, 3-layer Pivot engine, dynamic KPI scorecards, connected) Tj ET
+BT 0.12 0.16 0.24 rg /F1 9.5 Tf 58 367.9000000000001 Td (Slicers/Timelines, sheet protection & PDF board packs.) Tj ET
+BT 0.12 0.16 0.24 rg /F2 9.5 Tf 48 352.2000000000001 Td (* 4. SQL for Data Analytics & Databases \(28 Lessons, 6 Modules\): Live SQLite) Tj ET
+BT 0.12 0.16 0.24 rg /F1 9.5 Tf 58 339.0000000000001 Td (WASM database lab: SELECT/WHERE/GROUP BY/HAVING, INNER & LEFT/Anti JOINs, CASE) Tj ET
+BT 0.12 0.16 0.24 rg /F1 9.5 Tf 58 325.8000000000001 Td (WHEN, CTEs, Window Functions \(ROW_NUMBER/LAG\) & indexing.) Tj ET
+endstream
+endobj
+7 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 8 0 R >>
+endobj
+8 0 obj
+<< /Length 4349 >>
+stream
+0.039 0.039 0.369 rg 0 712 612 80 re f
+0.055 0.604 0.655 rg 0 706 612 6 re f
+BT 1 1 1 rg /F2 17 Tf 42 756 Td (CURRICULUM CONTINUED, ACCESS POLICY & HOW TO ENROLL) Tj ET
+BT 0.72 0.90 0.96 rg /F1 9.5 Tf 42 734 Td (Everything You Need to Know Before Securing Your Seat) Tj ET
+0.88 0.90 0.93 RG 0.8 w 42 46 m 570 46 l S
+BT 0.35 0.40 0.48 rg /F1 8.5 Tf 42 32 Td (Greach Impact Academy \(Enugu, Nigeria\) | greach-impact-website.vercel.app | greachimpact+contact@gmail.com) Tj ET
+BT 0.35 0.40 0.48 rg /F2 8.5 Tf 520 32 Td (Page 2 of 2) Tj ET
+0.055 0.604 0.655 rg 42 674 4 14 re f
+BT 0.039 0.039 0.369 rg /F2 12.5 Tf 52 676 Td (Track-by-Track Breakdown \(Continued\)) Tj ET
+BT 0.12 0.16 0.24 rg /F2 9.5 Tf 48 658 Td (* 5. Power BI Business Intelligence \(28 Lessons, 6 Modules\): Power Query) Tj ET
+BT 0.12 0.16 0.24 rg /F1 9.5 Tf 58 644.8 Td (transformations, Star Schema data modeling, core DAX) Tj ET
+BT 0.12 0.16 0.24 rg /F1 9.5 Tf 58 631.5999999999999 Td (\(CALCULATE/SUMX/ALLSELECTED\), Time Intelligence \(YTD/YoY\), Field Parameters &) Tj ET
+BT 0.12 0.16 0.24 rg /F1 9.5 Tf 58 618.3999999999999 Td (Dynamic RLS.) Tj ET
+BT 0.12 0.16 0.24 rg /F2 9.5 Tf 48 602.6999999999998 Td (* 6. Statistics for Data Analysts \(28 Lessons, 6 Modules\): NOIR scales,) Tj ET
+BT 0.12 0.16 0.24 rg /F1 9.5 Tf 58 589.4999999999998 Td (Mean/Median/SD, IQR outlier fences, Bayes' Theorem, 95% Confidence Intervals,) Tj ET
+BT 0.12 0.16 0.24 rg /F1 9.5 Tf 58 576.2999999999997 Td (A/B hypothesis testing, t-test/ANOVA/Chi-Square & Regression.) Tj ET
+BT 0.12 0.16 0.24 rg /F2 9.5 Tf 48 560.5999999999997 Td (* 7. Python for Beginners & Pandas \(28 Lessons, 6 Modules\): Live Pyodide Python) Tj ET
+BT 0.12 0.16 0.24 rg /F1 9.5 Tf 58 547.3999999999996 Td (3.12 lab: variables, loops, functions, try/except, Pandas DataFrames,) Tj ET
+BT 0.12 0.16 0.24 rg /F1 9.5 Tf 58 534.1999999999996 Td (groupby/resample, REST APIs, SQLite integration & Excel automation.) Tj ET
+0.055 0.604 0.655 rg 42 510.49999999999955 4 14 re f
+BT 0.039 0.039 0.369 rg /F2 12.5 Tf 52 512.4999999999995 Td (Assessment, Certificates & Access Policy) Tj ET
+BT 0.12 0.16 0.24 rg /F2 9.5 Tf 48 494.49999999999955 Td (* Hands-On Mastery Checks: Every lesson features 4 Knowledge Check questions) Tj ET
+BT 0.12 0.16 0.24 rg /F1 9.5 Tf 58 481.29999999999956 Td (\(744 total\), plus 40 End-of-Module Mastery Exams \(200 questions\) and) Tj ET
+BT 0.12 0.16 0.24 rg /F1 9.5 Tf 58 468.09999999999957 Td (downloadable .xlsx/.csv/.py/.sql labs.) Tj ET
+BT 0.12 0.16 0.24 rg /F2 9.5 Tf 48 452.3999999999996 Td (* Public QR-Verifiable Certificates: Awarded upon completing lessons, passing) Tj ET
+BT 0.12 0.16 0.24 rg /F1 9.5 Tf 58 439.1999999999996 Td (mastery checks \(70%+\), and submitting a real-world Capstone project reviewed by) Tj ET
+BT 0.12 0.16 0.24 rg /F1 9.5 Tf 58 425.9999999999996 Td (your instructor.) Tj ET
+BT 0.12 0.16 0.24 rg /F2 9.5 Tf 48 410.2999999999996 Td (* Access Window & Policy Transparency: Portal access remains active throughout) Tj ET
+BT 0.12 0.16 0.24 rg /F1 9.5 Tf 58 397.0999999999996 Td (your cohort plus 1 full month after class ends. Downloaded workbooks, PDF cheat) Tj ET
+BT 0.12 0.16 0.24 rg /F1 9.5 Tf 58 383.89999999999964 Td (sheets & verified certificates remain yours permanently. Tuition is non-) Tj ET
+BT 0.12 0.16 0.24 rg /F1 9.5 Tf 58 370.69999999999965 Td (refundable once paid; one-time cohort deferral is available prior to class) Tj ET
+BT 0.12 0.16 0.24 rg /F1 9.5 Tf 58 357.49999999999966 Td (start.) Tj ET
+0.94 0.98 0.99 rg 42 271.79999999999967 528 78 re f
+0.055 0.604 0.655 RG 1 w 42 271.79999999999967 528 78 re S
+BT 0.039 0.039 0.369 rg /F2 10.5 Tf 52 333.79999999999967 Td (HOW TO ENROLL IN 3 MINUTES) Tj ET
+BT 0.12 0.16 0.24 rg /F1 9.3 Tf 52 317.79999999999967 Td (1. Try Lesson 1 Free : greach-impact-website.vercel.app/classroom/Excel_Master_Course_Hub?track=beginners&demo=1) Tj ET
+BT 0.12 0.16 0.24 rg /F1 9.3 Tf 52 304.29999999999967 Td (2. Register & Pay    : greach-impact-website.vercel.app/registration \(NGN, GBP, USD, EUR accepted\)) Tj ET
+BT 0.12 0.16 0.24 rg /F1 9.3 Tf 52 290.79999999999967 Td (3. Receive Your Code : Admissions verifies your transfer and emails your personal Classroom Access Code) Tj ET
+BT 0.12 0.16 0.24 rg /F1 9.3 Tf 52 277.29999999999967 Td (Need Help? Email greachimpact+help@gmail.com or WhatsApp +234 907 225 0869) Tj ET
+endstream
+endobj
+xref
+0 9
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000121 00000 n 
+0000000191 00000 n 
+0000000266 00000 n 
+0000000402 00000 n 
+0000004310 00000 n 
+0000004446 00000 n 
+trailer
+<< /Size 9 /Root 1 0 R >>
+startxref
+8847
+%%EOF

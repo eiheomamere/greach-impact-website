@@ -91,6 +91,9 @@ body {
 /* ===== SLIM TOP ANNOUNCEMENT BAR ===== */
 .sticky-course-banner,
 .sticky-banner {
+  position: relative !important;
+  top: auto !important;
+  z-index: 20 !important;
   background: var(--gi-navy) !important;
   color: #ffffff !important;
   border-bottom: none !important;
@@ -1177,6 +1180,50 @@ header.header .whatsapp-cta a[href*="admin.html"]:hover {
   background: var(--gi-teal) !important;
 }
 
+[data-theme="dark"] .bank-transfer-box,
+[data-theme="dark"] #bankDetailsInternational {
+  background: #131b2e !important;
+  border: 1.5px solid #334155 !important;
+  border-left: 4px solid #64C7D4 !important;
+  color: #f8fafc !important;
+}
+
+[data-theme="dark"] .bank-transfer-box h4,
+[data-theme="dark"] #bankDetailsInternational h4 {
+  color: #64C7D4 !important;
+}
+
+[data-theme="dark"] .bank-transfer-box .bank-grid {
+  background: #0b1120 !important;
+  border: 1px solid #293548 !important;
+}
+
+[data-theme="dark"] .bank-transfer-box .bank-item span {
+  color: #94a3b8 !important;
+}
+
+[data-theme="dark"] .bank-transfer-box .bank-item strong {
+  color: #f8fafc !important;
+}
+
+[data-theme="dark"] .bank-transfer-box p,
+[data-theme="dark"] .bank-transfer-box div {
+  color: #cbd5e1 !important;
+}
+
+[data-theme="dark"] .bank-transfer-box #bankAmountDueNGN,
+[data-theme="dark"] .bank-transfer-box #intlAmountDueText,
+[data-theme="dark"] .bank-transfer-box #bankAccountNumberIntl {
+  color: #4ade80 !important;
+  font-weight: 800 !important;
+}
+
+[data-theme="dark"] .bank-transfer-box .btn-copy-account {
+  background: #0E9AA7 !important;
+  color: #050821 !important;
+  font-weight: 800 !important;
+}
+
 /* Thank-you standalone page override */
 body.gi-thankyou-page {
   background:
@@ -1263,10 +1310,14 @@ body.gi-thankyou-page a:hover {
 
 /* Scroll-Reveal Utility (activated smoothly by greach-sync.js) */
 /* Keep core sections always visible — never leave cards/headings blank at opacity: 0 */
-.gi-reveal {
-  opacity: 1;
+.gi-reveal,
+.course-card,
+.program-card,
+.blog-card {
+  opacity: 1 !important;
+  visibility: visible !important;
   transform: none;
-  transition: transform 0.45s var(--gi-ease);
+  transition: transform 0.35s var(--gi-ease);
 }
 
 .gi-reveal.gi-visible {
@@ -1317,11 +1368,43 @@ body.gi-thankyou-page a:hover {
     position: relative !important;
     top: auto !important;
     z-index: 10 !important;
+    padding: 7px 12px !important;
+    font-size: 0.76rem !important;
   }
   header:not(.header) .header-flex {
     flex-direction: row !important;
     justify-content: space-between !important;
     align-items: center !important;
+  }
+  .hero {
+    padding: 28px 0 32px !important;
+  }
+  .hero h1 {
+    font-size: 1.68rem !important;
+    line-height: 1.18 !important;
+    margin-bottom: 12px !important;
+  }
+  .hero .subtitle {
+    font-size: 0.92rem !important;
+    margin-bottom: 16px !important;
+    line-height: 1.55 !important;
+  }
+  .hero .trust-badge {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8px 10px !important;
+    margin-bottom: 18px !important;
+  }
+  .hero .trust-badge span {
+    font-size: 0.78rem !important;
+  }
+  .hero-buttons {
+    gap: 10px !important;
+  }
+  .hero-buttons .btn-primary,
+  .hero-buttons .btn-secondary {
+    padding: 11px 22px !important;
+    font-size: 0.9rem !important;
   }
 }
 

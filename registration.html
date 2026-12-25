@@ -9,11 +9,11 @@
 <meta property="og:description" content="Enroll in practical, instructor-led Excel, Power BI, SQL, Statistics, and Python data analytics training at Greach Impact Academy." />
 <meta property="og:type" content="website" />
 <meta property="og:url" content="https://greach-impact-website.vercel.app/registration" />
-<meta property="og:image" content="https://greach-impact-website.vercel.app/images/Greach%20Impact%20Logo%20(2).jpg" />
+<meta property="og:image" content="https://greach-impact-website.vercel.app/images/greach-og-banner.png" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content="Training Registration &amp; Checkout | Greach Impact Academy" />
 <meta name="twitter:description" content="Enroll in practical, instructor-led Excel, Power BI, SQL, Statistics, and Python data analytics training." />
-<meta name="twitter:image" content="https://greach-impact-website.vercel.app/images/Greach%20Impact%20Logo%20(2).jpg" />
+<meta name="twitter:image" content="https://greach-impact-website.vercel.app/images/greach-og-banner.png" />
 <link rel="canonical" href="https://greach-impact-website.vercel.app/registration" />
 <link rel="icon" type="image/jpeg" href="images/Greach Impact Logo (2).jpg">
 <link rel="apple-touch-icon" href="images/Greach Impact Logo (2).jpg">
@@ -100,10 +100,46 @@ h1, h2, h3, h4, .brand-title, .hero-title, .price-big {
   transition: all 0.2s;
 }
 .whatsapp-cta a:hover { transform: translateY(-2px); }
-.whatsapp-cta .channel { background: #075E54; color: #fff; box-shadow: 0 4px 12px rgba(7,94,84,0.25); }
+.whatsapp-cta .channel { background: #075E54; color: #fff !important; box-shadow: 0 4px 12px rgba(7,94,84,0.25); }
 .whatsapp-cta .channel:hover { background: #064A42; }
-.whatsapp-cta .chat { background: #25D366; color: #fff; box-shadow: 0 4px 12px rgba(37,211,102,0.25); }
-.whatsapp-cta .chat:hover { background: #1DA851; }
+.whatsapp-cta .chat { background: #15803d !important; color: #ffffff !important; box-shadow: 0 4px 12px rgba(21,128,61,0.28); }
+.whatsapp-cta .chat:hover { background: #166534 !important; color: #ffffff !important; }
+.whatsapp-cta .reg-nav-pill {
+  background: #0A0A5E;
+  color: #ffffff !important;
+  border: 1px solid #0A0A5E;
+  text-decoration: none;
+  padding: 8px 15px;
+  border-radius: 50px;
+  font-size: 0.84rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.whatsapp-cta .reg-nav-pill:hover { background: #14147a; }
+[data-theme="dark"] .whatsapp-cta .reg-nav-pill {
+  background: rgba(255,255,255,0.12);
+  border-color: rgba(100,199,212,0.38);
+  color: #f8fafc !important;
+}
+.whatsapp-cta .reg-theme-btn {
+  background: #0A0A5E;
+  border: 1px solid #0A0A5E;
+  color: #ffffff;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+[data-theme="dark"] .whatsapp-cta .reg-theme-btn {
+  background: rgba(255,255,255,0.14);
+  border-color: rgba(100,199,212,0.38);
+  color: #f8fafc;
+}
 
 /* MAIN CARD CONTAINER */
 .card {
@@ -627,17 +663,20 @@ footer .socials a:hover {
     <img src="images/Greach Impact Logo (2).jpg" alt="Greach Impact logo" decoding="async">
   </a>
   <h1>Greach Impact Training Registration</h1>
-  <p>Enroll today to get your unique classroom access code, live studio links, hands-on practice workbooks, and accredited Certificate of Completion.</p>
+  <p>Enroll today to get your unique classroom access code, live studio links, hands-on practice workbooks, and a publicly QR-verifiable Certificate of Completion.</p>
   
   <!-- QUICK NAV & WHATSAPP CTA -->
   <div class="whatsapp-cta">
-    <a href="index.html" style="background:rgba(255,255,255,0.12); color:#ffffff; border:1px solid rgba(255,255,255,0.28); text-decoration:none; padding:8px 15px; border-radius:50px; font-size:0.84rem; font-weight:700; display:inline-flex; align-items:center; gap:6px;">
+    <a href="index.html" class="reg-nav-pill">
       <i class="fas fa-home"></i> Home
     </a>
-    <a href="training.html" style="background:rgba(255,255,255,0.12); color:#ffffff; border:1px solid rgba(255,255,255,0.28); text-decoration:none; padding:8px 15px; border-radius:50px; font-size:0.84rem; font-weight:700; display:inline-flex; align-items:center; gap:6px;">
+    <a href="training.html" class="reg-nav-pill">
       <i class="fas fa-book-open"></i> All Courses
     </a>
-    <a href="classroom/index.html" style="background:#0E9AA7; color:#ffffff; text-decoration:none; padding:8px 15px; border-radius:50px; font-size:0.84rem; font-weight:700; display:inline-flex; align-items:center; gap:6px;">
+    <a href="partnerships.html" class="reg-nav-pill">
+      <i class="fas fa-handshake"></i> Grants &amp; CSR
+    </a>
+    <a href="classroom/index.html" style="background:#0E9AA7; color:#ffffff !important; text-decoration:none; padding:8px 15px; border-radius:50px; font-size:0.84rem; font-weight:700; display:inline-flex; align-items:center; gap:6px;">
       <i class="fas fa-graduation-cap"></i> Classroom
     </a>
     <a href="https://wa.me/2349072250869?text=Hello%20Greach%20Impact!%20I%20have%20a%20question%20about%20registration." 
@@ -645,7 +684,7 @@ footer .socials a:hover {
        class="chat">
       <i class="fab fa-whatsapp"></i> Chat Support
     </a>
-    <button type="button" class="theme-toggle" onclick="toggleTheme()" aria-label="Toggle dark mode" style="background:rgba(255,255,255,0.14); border:1px solid rgba(255,255,255,0.28); color:#ffffff; width:36px; height:36px; border-radius:50%; cursor:pointer; display:inline-flex; align-items:center; justify-content:center;">
+    <button type="button" class="theme-toggle reg-theme-btn" onclick="toggleTheme()" aria-label="Toggle dark mode">
       <i class="fas fa-moon"></i>
     </button>
   </div>
@@ -737,8 +776,9 @@ footer .socials a:hover {
         <!-- Complete Package -->
         <label class="course-card-option" onclick="selectCourseCard('complete_package', 25000, 120000, 'Complete Analytics Suite (3 Months · All 7 Tracks)')">
           <input type="radio" name="course_pick" value="complete_package">
-          <span class="course-card-tag tag-popular">🔥 BEST VALUE · 3 MONTHS (79% OFF)</span>
+          <span class="course-card-tag tag-popular">BEST VALUE · 3 MONTHS (79% OFF)</span>
           <div class="course-card-name">Complete Analytics Suite (3 Months · All 7 Tracks)</div>
+          <div style="font-size:0.74rem; color:var(--text-muted); margin-bottom:4px;">All 7 Tracks (₦110k) + Capstone &amp; Career Clinic (₦10k)</div>
           <div class="course-card-pricing">
             <span class="price-actual">₦25,000</span>
             <span class="price-slashed">₦120,000</span>
@@ -906,8 +946,12 @@ footer .socials a:hover {
             </div>
           </div>
           <div class="bank-item">
-            <span>Swift / Sort Code:</span>
-            <strong>Available on request / Chat Support</strong>
+            <span>Selected Currency:</span>
+            <strong id="intlCurrencyNameText">British Pounds (GBP - £)</strong>
+          </div>
+          <div class="bank-item">
+            <span>SWIFT / BIC Code:</span>
+            <strong>ZEIBNGLA <span style="font-size:0.75rem; font-weight:600; opacity:0.85;">(Zenith Bank)</span></strong>
           </div>
         </div>
         <div id="intlPricingNotice" style="background:rgba(56, 189, 248, 0.12); border:1px solid #38bdf8; border-radius:8px; padding:10px 14px; margin-top:12px; font-size:0.82rem; color:#e0f2fe; line-height:1.5;">
@@ -969,7 +1013,7 @@ footer .socials a:hover {
       <div class="trust-strip">
         <div class="trust-item"><i class="fas fa-shield-alt" style="color:var(--green-600);"></i> Verified Academy Bank Accounts</div>
         <div class="trust-item"><i class="fas fa-user-check" style="color:var(--gold-500);"></i> Fast Administrative Verification</div>
-        <div class="trust-item"><i class="fas fa-award" style="color:var(--navy-900);"></i> Accredited Certificate</div>
+        <div class="trust-item"><i class="fas fa-award" style="color:var(--navy-900);"></i> Publicly QR-Verifiable Certificate</div>
       </div>
 
     </form>
@@ -979,16 +1023,15 @@ footer .socials a:hover {
 
 <!-- ===== FOOTER ===== -->
 <footer>
-  <p>&copy; 2027 <a href="index.html" style="color:var(--teal-400);text-decoration:none;font-weight:600;">Greach Impact Academy</a> — Learn. Practice. Grow.</p>
+  <p>&copy; 2026 <a href="index.html" style="color:var(--teal-400);text-decoration:none;font-weight:600;">Greach Impact Academy</a> — Learn. Practice. Grow.</p>
   <p style="font-size: 0.82rem; margin-top: 8px; color: #cbd5e1;">
     <i class="fas fa-life-ring" style="color: var(--teal-400); margin-right: 4px;"></i> Help Desk: <a href="mailto:greachimpact+help@gmail.com?subject=Registration%20Help%20-%20Greach%20Impact" style="color: var(--teal-400); text-decoration: none; font-weight: 600;">greachimpact+help@gmail.com</a>
     &nbsp;&bull;&nbsp;
     <i class="fas fa-envelope" style="color: var(--teal-400); margin-right: 4px;"></i> Contact: <a href="mailto:greachimpact+contact@gmail.com?subject=Contact%20Inquiry%20-%20Greach%20Impact" style="color: var(--teal-400); text-decoration: none; font-weight: 600;">greachimpact+contact@gmail.com</a>
   </p>
-  <div style="margin-top: 10px; margin-bottom: 8px;">
-    <a href="admin.html" style="color: #F59E0B; text-decoration: none; font-size: 0.85rem; font-weight: 700; display: inline-flex; align-items: center; gap: 6px;">
-      <i class="fas fa-lock"></i> Instructor &amp; Admin Console &rarr;
-    </a>
+  <div style="margin-top: 10px; margin-bottom: 8px; display:flex; justify-content:center; gap:14px; flex-wrap:wrap;">
+    <a href="partnerships.html" style="color: var(--teal-400); text-decoration: none; font-size: 0.83rem; font-weight: 700;">Grants &amp; Partnerships</a>
+    <a href="legal.html" style="color: #94a3b8; text-decoration: none; font-size: 0.83rem; font-weight: 600;">Privacy, NDPR &amp; Refund Policy</a>
   </div>
   <div class="socials">
     <a href="https://www.linkedin.com/in/emmanuel-iheomamere/" target="_blank" rel="noopener noreferrer" aria-label="Greach Impact on LinkedIn"><i class="fa-brands fa-linkedin"></i></a>
@@ -1167,14 +1210,22 @@ footer .socials a:hover {
     activeCurrency = currency;
     const acctInfo = INTL_ACCOUNTS[currency] || INTL_ACCOUNTS.GBP;
 
-    document.getElementById('intlCurrencyLabel').textContent = currency;
-    document.getElementById('bankAccountNumberIntl').textContent = acctInfo.number;
-    document.getElementById('intlCurrencyNameText').textContent = `${acctInfo.name} (${currency} - ${acctInfo.symbol})`;
+    const labelEl = document.getElementById('intlCurrencyLabel');
+    const acctEl = document.getElementById('bankAccountNumberIntl');
+    const nameEl = document.getElementById('intlCurrencyNameText');
+    if (labelEl) labelEl.textContent = currency;
+    if (acctEl) acctEl.textContent = acctInfo.number;
+    if (nameEl) nameEl.textContent = `${acctInfo.name} (${currency} - ${acctInfo.symbol})`;
 
     updatePricingDisplay();
   }
 
   let liveRatesCache = null;
+  const FALLBACK_FX_RATES = {
+    GBP: 0.00051,
+    USD: 0.00065,
+    EUR: 0.00060
+  };
 
   async function fetchLiveRatesClient() {
     if (liveRatesCache && (Date.now() - liveRatesCache.fetchedAt < 10 * 60 * 1000)) {
@@ -1195,9 +1246,31 @@ footer .socials a:hover {
         }
       }
     } catch (e) {
-      console.warn('[Registration] Could not fetch live rates:', e);
+      console.warn('[Registration] Server FX endpoint unavailable, trying public rate feed:', e);
     }
-    return liveRatesCache;
+    try {
+      const pubRes = await fetch('https://open.er-api.com/v6/latest/NGN');
+      if (pubRes.ok) {
+        const pubData = await pubRes.json();
+        if (pubData && pubData.rates && pubData.rates.GBP && pubData.rates.USD && pubData.rates.EUR) {
+          liveRatesCache = {
+            rates: { GBP: pubData.rates.GBP, USD: pubData.rates.USD, EUR: pubData.rates.EUR },
+            provider: 'ExchangeRate-API (Live)',
+            timestamp: pubData.time_last_update_utc || new Date().toISOString(),
+            fetchedAt: Date.now()
+          };
+          return liveRatesCache;
+        }
+      }
+    } catch (e2) {
+      console.warn('[Registration] Public FX fallback unavailable, using reference rates:', e2);
+    }
+    return {
+      rates: FALLBACK_FX_RATES,
+      provider: 'Academy Reference FX',
+      timestamp: new Date().toISOString(),
+      fetchedAt: Date.now()
+    };
   }
 
   async function updatePricingDisplay() {

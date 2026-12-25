@@ -6815,6 +6815,25 @@
     }
   });
 
+  // === SEQUENTIAL LESSON NUMBERING (Beginners 1..27, Advanced 28..54 + per-track index) ===
+  (function normalizeSequentialLessonNumbers() {
+    let globalSeq = 1;
+    let begSeq = 1;
+    let advSeq = 1;
+    CURRICULUM.forEach(function (mod) {
+      const isAdv = mod.track === 'advanced';
+      (mod.lessons || []).forEach(function (les) {
+        if (!les || !les.title) return;
+        const cleanTitle = String(les.title).replace(/^\d+\.\s*/, '');
+        les.cleanTitle = cleanTitle;
+        les.globalSeq = globalSeq;
+        les.trackSeq = isAdv ? advSeq++ : begSeq++;
+        les.title = globalSeq + '. ' + cleanTitle;
+        globalSeq++;
+      });
+    });
+  })();
+
   window.GreachExcelMasterCurriculum = {
     MODULE_META: MODULE_META,
     MODULE_TOURS: MODULE_TOURS,

@@ -371,7 +371,7 @@
       '.gi-completion-banner p { margin: 0; font-size: 0.82rem; color: #e2e8f0; }',
       '.gi-completion-actions { display: flex; align-items: center; gap: 8px; }',
       '.gi-completion-cta { background: #F59E0B; color: #0b1a2d !important; font-weight: 800; font-size: 0.82rem; padding: 8px 14px; border-radius: 999px; text-decoration: none !important; display: inline-flex; align-items: center; gap: 6px; }',
-      '.gi-notes-fab { position: fixed; right: 20px; bottom: 20px; z-index: 9500; display: inline-flex; align-items: center; gap: 8px; background: #0A0A5E; color: #ffffff; border: 1.5px solid #64C7D4; padding: 10px 16px; border-radius: 999px; font-weight: 800; font-size: 0.82rem; cursor: pointer; box-shadow: 0 10px 26px rgba(10,10,94,0.35); transition: transform 0.18s ease; }',
+      '.gi-notes-fab { position: fixed; right: 16px; bottom: 14px; z-index: 9500; display: inline-flex; align-items: center; gap: 7px; background: rgba(10,10,94,0.92); color: #ffffff; border: 1.5px solid #64C7D4; padding: 8px 14px; border-radius: 999px; font-weight: 800; font-size: 0.78rem; cursor: pointer; box-shadow: 0 8px 22px rgba(10,10,94,0.3); backdrop-filter: blur(6px); transition: transform 0.18s ease, opacity 0.18s ease; }',
       '.gi-notes-fab:hover { transform: translateY(-2px); background: #0E9AA7; }',
       '.gi-notes-fab.gi-hidden-by-gate, .gi-notes-drawer.gi-hidden-by-gate { display: none !important; }',
       '.gi-notes-drawer { position: fixed; right: 20px; bottom: 72px; width: min(380px, calc(100vw - 32px)); max-height: 70vh; background: #ffffff; color: #0f172a; border: 1.5px solid #cbd5e1; border-radius: 16px; box-shadow: 0 22px 54px rgba(15,23,42,0.32); z-index: 9501; display: none; flex-direction: column; overflow: hidden; }',
@@ -428,7 +428,7 @@
       '@media (min-width: 961px) {',
       '  .sidebar, aside.sidebar { top: var(--gi-hdr-h, 76px) !important; max-height: calc(100vh - var(--gi-hdr-h, 76px)) !important; }',
       '}',
-      '.workspace, .workspace-area, .content-container { padding-bottom: 5.5rem !important; }',
+      '.workspace, .workspace-area, .content-container { padding-bottom: 6.5rem !important; }',
       /* Night Study Dark Mode across all 6 classrooms (covers headers, simulators, filters, modals & quizzes) */
       'html[data-theme="dark"] body { background: #0b1120 !important; color: #e2e8f0 !important; }',
       'html[data-theme="dark"] .curriculum-sidebar, html[data-theme="dark"] .sidebar, html[data-theme="dark"] #curriculumSidebar { background: #111827 !important; border-color: #1f2937 !important; color: #e2e8f0 !important; }',
@@ -1250,10 +1250,11 @@
         openLiveRoomModal();
       });
     });
-    if (new URLSearchParams(window.location.search).get('live') === '1') {
+    const _liveParams = new URLSearchParams(window.location.search);
+    if (_liveParams.get('live') === '1' || _liveParams.get('mode') === 'live') {
       setTimeout(function () {
         if (!isSecurityGateVisible()) openLiveRoomModal();
-      }, 1100);
+      }, 900);
     }
   }
 

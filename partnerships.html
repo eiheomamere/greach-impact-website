@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Grants, Scholarships &amp; Corporate CSR Partnerships | Greach Impact Academy</title>
+  <meta name="description" content="Partner with Greach Impact Academy to sponsor verifiable, zero-install data analytics scholarship cohorts for underserved youth, women in tech, and university graduates across Nigeria and Africa." />
+  <meta property="og:title" content="Grants, Scholarships &amp; Corporate CSR Partnerships | Greach Impact Academy" />
+  <meta property="og:description" content="Sponsor auditable 3-month data analytics cohorts (Excel, SQL, Power BI, Statistics &amp; Python) with zero software license costs and QR-verifiable M&amp;E reporting." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://greach-impact-website.vercel.app/partnerships" />
+  <meta property="og:image" content="https://greach-impact-website.vercel.app/images/greach-og-banner.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://greach-impact-website.vercel.app/images/greach-og-banner.png" />
+  <link rel="canonical" href="https://greach-impact-website.vercel.app/partnerships" />
+  <link rel="icon" href="images/Greach Impact Logo (2).jpg" type="image/jpeg" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Outfit:wght@600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/greach-theme.css" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; background: #f8fafc; color: #0f172a; line-height: 1.7; }
+    h1, h2, h3, h4 { font-family: 'Outfit', 'Plus Jakarta Sans', sans-serif; }
+    .container { max-width: 1160px; margin: 0 auto; padding: 0 20px; }
+    header { position: sticky; top: 0; z-index: 1000; }
+    .header-flex { display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap; }
+    .logo { display: flex; align-items: center; gap: 10px; text-decoration: none; font-size: 1.45rem; font-weight: 800; }
+    .logo img { height: 42px; width: auto; border-radius: 8px; }
+    nav { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    nav a { text-decoration: none; font-size: 0.9rem; font-weight: 600; padding: 5px 11px; }
+    .hamburger { display: none; flex-direction: column; gap: 5px; background: transparent; border: none; cursor: pointer; }
+    .hamburger span { width: 26px; height: 3px; border-radius: 3px; }
+
+    .p-hero {
+      background: linear-gradient(135deg, #050821 0%, #0A0A5E 55%, #0D4B5A 100%);
+      color: #ffffff;
+      padding: 68px 0 64px;
+      position: relative;
+      overflow: hidden;
+    }
+    .p-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(100, 199, 212, 0.16);
+      border: 1px solid rgba(100, 199, 212, 0.45);
+      color: #64C7D4;
+      padding: 6px 15px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      margin-bottom: 16px;
+    }
+    .p-hero h1 { font-size: clamp(2rem, 4.4vw, 3.2rem); line-height: 1.14; max-width: 820px; margin-bottom: 16px; }
+    .p-hero h1 span { color: #64C7D4; }
+    .p-hero p { font-size: 1.06rem; color: #dbeafe; max-width: 720px; margin-bottom: 26px; }
+    .p-hero-actions { display: flex; gap: 12px; flex-wrap: wrap; }
+    .p-btn-gold { background: #F59E0B; color: #050821; text-decoration: none; font-weight: 800; padding: 13px 24px; border-radius: 999px; display: inline-flex; align-items: center; gap: 8px; transition: transform 0.2s; }
+    .p-btn-gold:hover { transform: translateY(-2px); }
+    .p-btn-outline { background: rgba(255,255,255,0.08); color: #ffffff; border: 1.5px solid rgba(100,199,212,0.55); text-decoration: none; font-weight: 700; padding: 13px 24px; border-radius: 999px; display: inline-flex; align-items: center; gap: 8px; }
+    .p-btn-outline:hover { background: rgba(100,199,212,0.2); }
+
+    .p-metrics-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 16px;
+      margin-top: 34px;
+    }
+    .p-metric {
+      background: rgba(255,255,255,0.07);
+      border: 1px solid rgba(100,199,212,0.28);
+      border-radius: 14px;
+      padding: 16px 18px;
+    }
+    .p-metric strong { display: block; font-size: 1.6rem; color: #4ade80; line-height: 1.15; }
+    .p-metric span { font-size: 0.82rem; color: #e2e8f0; }
+
+    .p-section { padding: 68px 0; }
+    .p-section.alt { background: #ffffff; border-top: 1px solid #e2e8f0; border-bottom: 1px solid #e2e8f0; }
+    [data-theme="dark"] .p-section.alt { background: #13192b; border-color: #232d47; }
+    .p-head { text-align: center; max-width: 740px; margin: 0 auto 38px; }
+    .p-head h2 { font-size: clamp(1.7rem, 3.2vw, 2.3rem); color: #0A0A5E; margin-bottom: 10px; }
+    [data-theme="dark"] .p-head h2 { color: #f8fafc; }
+    .p-head h2 span { color: #0E9AA7; }
+    .p-head p { color: #475569; font-size: 0.98rem; }
+    [data-theme="dark"] .p-head p { color: #cbd5e1; }
+
+    .p-grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 22px; }
+    .p-card {
+      background: #ffffff;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 8px 24px rgba(10,10,94,0.05);
+    }
+    [data-theme="dark"] .p-card { background: #13192b; border-color: #293548; color: #e2e8f0; }
+    .p-card h3 { font-size: 1.14rem; color: #0A0A5E; margin-bottom: 8px; }
+    [data-theme="dark"] .p-card h3 { color: #f8fafc; }
+    .p-card p, .p-card li { font-size: 0.9rem; color: #475569; line-height: 1.62; }
+    [data-theme="dark"] .p-card p, [data-theme="dark"] .p-card li { color: #cbd5e1; }
+    .p-icon {
+      width: 44px; height: 44px; border-radius: 12px;
+      background: rgba(14,154,167,0.12); color: #0E9AA7;
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 1.15rem; margin-bottom: 14px;
+    }
+
+    .tier-card {
+      background: #ffffff;
+      border: 2px solid #e2e8f0;
+      border-radius: 18px;
+      padding: 28px 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+    }
+    [data-theme="dark"] .tier-card { background: #13192b; border-color: #293548; }
+    .tier-card.featured {
+      border-color: #0E9AA7;
+      box-shadow: 0 18px 40px rgba(14,154,167,0.16);
+    }
+    .tier-badge {
+      display: inline-block; font-size: 0.72rem; font-weight: 800; text-transform: uppercase;
+      letter-spacing: 0.05em; padding: 4px 11px; border-radius: 999px;
+      background: rgba(14,154,167,0.14); color: #0E9AA7; margin-bottom: 12px;
+    }
+    .tier-price { font-family: 'Outfit', sans-serif; font-size: 2rem; font-weight: 900; color: #0A0A5E; line-height: 1.15; }
+    [data-theme="dark"] .tier-price { color: #4ade80; }
+    .tier-usd { font-size: 0.86rem; font-weight: 700; color: #0E9AA7; margin-bottom: 14px; }
+    .tier-list { list-style: none; display: flex; flex-direction: column; gap: 9px; margin: 14px 0 22px; }
+    .tier-list li { display: flex; gap: 9px; font-size: 0.88rem; color: #334155; }
+    [data-theme="dark"] .tier-list li { color: #cbd5e1; }
+    .tier-list i { color: #10b981; margin-top: 4px; flex-shrink: 0; }
+    .tier-cta {
+      display: inline-flex; justify-content: center; align-items: center; gap: 8px;
+      background: #0A0A5E; color: #ffffff !important; text-decoration: none;
+      padding: 12px 18px; border-radius: 999px; font-weight: 800; font-size: 0.88rem;
+    }
+    .tier-card.featured .tier-cta { background: #0E9AA7; }
+
+    .p-form-box {
+      max-width: 760px; margin: 0 auto;
+      background: #ffffff; border: 1.5px solid #e2e8f0; border-radius: 18px; padding: 30px;
+      box-shadow: 0 14px 34px rgba(10,10,94,0.08);
+    }
+    [data-theme="dark"] .p-form-box { background: #13192b; border-color: #293548; }
+    .p-form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .p-input {
+      width: 100%; padding: 12px 14px; border-radius: 10px;
+      border: 1.5px solid #cbd5e1; background: #f8fafc; color: #0f172a;
+      font-family: inherit; font-size: 0.92rem;
+    }
+    [data-theme="dark"] .p-input { background: #0b1120; border-color: #334155; color: #f8fafc; }
+    footer { background: #050821; color: #cbd5e1; text-align: center; padding: 34px 20px; font-size: 0.86rem; }
+    footer a { color: #64C7D4; text-decoration: none; font-weight: 600; }
+
+    @media (max-width: 820px) {
+      .hamburger { display: flex; }
+      nav { display: none; width: 100%; flex-direction: column; align-items: stretch; padding-top: 10px; }
+      nav.open { display: flex; }
+      .p-form-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container header-flex">
+      <a href="index.html" class="logo">
+        <img src="images/Greach Impact Logo (2).jpg" alt="Greach Impact Logo" />
+        <span>Greach<span class="teal">Impact</span></span>
+      </a>
+      <button class="hamburger" id="hamburger" aria-label="Toggle menu"><span></span><span></span><span></span></button>
+      <nav id="navMenu">
+        <a href="index.html">Home</a>
+        <a href="training.html">Training</a>
+        <a href="partnerships.html" class="active">Grants &amp; CSR</a>
+        <a href="portfolio.html">Portfolio</a>
+        <a href="blog.html">Blog</a>
+        <a href="index.html#contact">Contact</a>
+        <a href="classroom/index.html"><i class="fas fa-graduation-cap"></i> Classroom</a>
+        <button type="button" class="theme-toggle" onclick="toggleTheme()" aria-label="Toggle dark mode"><i class="fas fa-moon"></i></button>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- HERO -->
+    <section class="p-hero">
+      <div class="container">
+        <span class="p-pill"><i class="fas fa-handshake"></i> Institutional Grants &bull; NGO Fellowships &bull; Corporate CSR</span>
+        <h1>Scalable, Auditable <span>Data Skills Infrastructure</span> for African Youth &amp; Women</h1>
+        <p>
+          Greach Impact Academy combines <strong>186 interactive browser-based lessons</strong> (Excel, SQLite WASM, Power BI DAX, Statistics &amp; Pyodide Python 3.12) with live instructor clinics and <strong>QR-verifiable M&amp;E certification</strong> — removing expensive hardware and software license barriers for underserved scholars.
+        </p>
+        <div class="p-hero-actions">
+          <a href="downloads/Greach-Impact-Partnership-Grant-Dossier.pdf" download class="p-btn-gold">
+            <i class="fas fa-file-pdf"></i> Download Grant &amp; CSR Dossier (PDF)
+          </a>
+          <a href="#sponsorship-tiers" class="p-btn-outline">
+            <i class="fas fa-layer-group"></i> View Cohort Sponsorship Tiers
+          </a>
+          <a href="classroom/Excel_Master_Course_Hub.html?track=beginners&demo=1" class="p-btn-outline">
+            <i class="fas fa-laptop-code"></i> Inspect Live Interactive Studio
+          </a>
+        </div>
+
+        <div class="p-metrics-strip">
+          <div class="p-metric">
+            <strong>₦25,000 (~$17)</strong>
+            <span>Full 3-month, 7-track unit cost per sponsored scholar</span>
+          </div>
+          <div class="p-metric">
+            <strong>186 Lessons &bull; 40 Exams</strong>
+            <span>944 graded questions + hands-on portfolio capstones</span>
+          </div>
+          <div class="p-metric">
+            <strong>$0 License Cost</strong>
+            <span>Browser SQL &amp; Python labs run on modest laptops</span>
+          </div>
+          <div class="p-metric">
+            <strong>100% QR-Auditable</strong>
+            <span>Every graduate certificate verifies publicly in real time</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- THEORY OF CHANGE & ZERO-INSTALL EQUITY -->
+    <section class="p-section alt">
+      <div class="container">
+        <div class="p-head">
+          <h2>Why Foundations &amp; CSR Teams Fund <span>Greach Impact</span></h2>
+          <p>Traditional analytics bootcamps fail low-income learners because of expensive laptops, heavy local database installs, and unverifiable attendance sheets. We engineered around every barrier.</p>
+        </div>
+        <div class="p-grid-3">
+          <div class="p-card">
+            <div class="p-icon"><i class="fas fa-globe-africa"></i></div>
+            <h3>Zero-Install Browser Equity</h3>
+            <p>Our studios embed real <strong>SQLite WebAssembly</strong>, <strong>Pyodide Python 3.12</strong>, and an interactive Excel Formula Simulator directly inside the browser. Scholars on entry-level laptops and modest bandwidth start coding on Day 1 without paid software licenses.</p>
+          </div>
+          <div class="p-card">
+            <div class="p-icon"><i class="fas fa-clipboard-check"></i></div>
+            <h3>Built-In MEL &amp; Competency Proof</h3>
+            <p>Every scholar completes per-lesson Knowledge Checks (4 per lesson), <strong>40 Module Mastery Exams</strong>, and an instructor-graded Capstone Project (70% passing threshold) before unlocking a tamper-resistant QR certificate on our public registry.</p>
+          </div>
+          <div class="p-card">
+            <div class="p-icon"><i class="fas fa-chart-line"></i></div>
+            <h3>Theory of Change &amp; Employability</h3>
+            <p><strong>Inputs:</strong> Sponsored access + browser labs + mentorship &rarr; <strong>Outputs:</strong> 7-track analytics fluency + GitHub/Excel portfolio &rarr; <strong>Outcomes:</strong> Entry-level Data Analyst, M&amp;E Officer, Operations Analyst &amp; freelance income readiness.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- AUDITABLE SCHOLARSHIP TIERS -->
+    <section class="p-section" id="sponsorship-tiers">
+      <div class="container">
+        <div class="p-head">
+          <h2>Transparent <span>Cohort Sponsorship Tiers</span></h2>
+          <p>Fund a dedicated cohort for youth, women in STEM, NYSC corps members, university chapters, or community beneficiaries with itemized M&amp;E reporting.</p>
+        </div>
+        <div class="p-grid-3">
+          <div class="tier-card">
+            <div>
+              <span class="tier-badge">Tier 1 &bull; Community Pilot</span>
+              <h3>Sponsor 10 Scholars</h3>
+              <div class="tier-price">₦250,000</div>
+              <div class="tier-usd">Approx. $165 USD &bull; Complete 3-Month Suite</div>
+              <ul class="tier-list">
+                <li><i class="fas fa-check-circle"></i><span>10 full-access codes covering all 7 tracks (186 lessons)</span></li>
+                <li><i class="fas fa-check-circle"></i><span>Live instructor clinics + downloadable .xlsx &amp; PDF packs</span></li>
+                <li><i class="fas fa-check-circle"></i><span>40 automated Module Exams + Capstone grading</span></li>
+                <li><i class="fas fa-check-circle"></i><span>Public QR-verifiable certificates + Cohort Completion Report</span></li>
+              </ul>
+            </div>
+            <a href="#grant-inquiry" class="tier-cta">Sponsor 10 Scholars &rarr;</a>
+          </div>
+
+          <div class="tier-card featured">
+            <div>
+              <span class="tier-badge" style="background:#0E9AA7; color:#ffffff;">Most Popular &bull; NGO / Foundation</span>
+              <h3>Sponsor 25 Scholars</h3>
+              <div class="tier-price">₦600,000</div>
+              <div class="tier-usd">Approx. $395 USD &bull; Save ₦25,000 vs Individual Rate</div>
+              <ul class="tier-list">
+                <li><i class="fas fa-check-circle"></i><span>25 full-access codes (priority gender &amp; youth inclusion slots)</span></li>
+                <li><i class="fas fa-check-circle"></i><span>Dedicated WhatsApp mentorship &amp; weekly attendance logs</span></li>
+                <li><i class="fas fa-check-circle"></i><span>Mid-cohort &amp; end-of-cohort M&amp;E evaluation pack (CSV + PDF)</span></li>
+                <li><i class="fas fa-check-circle"></i><span>Public QR-verifiable certificates + portfolio showcase links</span></li>
+              </ul>
+            </div>
+            <a href="#grant-inquiry" class="tier-cta">Sponsor 25 Scholars &rarr;</a>
+          </div>
+
+          <div class="tier-card">
+            <div>
+              <span class="tier-badge">Tier 3 &bull; University / Corporate CSR</span>
+              <h3>Institutional Cohort (50 Scholars)</h3>
+              <div class="tier-price">₦1,150,000</div>
+              <div class="tier-usd">Approx. $750 USD &bull; Full Co-Branded Delivery</div>
+              <ul class="tier-list">
+                <li><i class="fas fa-check-circle"></i><span>50 full-access codes + custom onboarding orientation session</span></li>
+                <li><i class="fas fa-check-circle"></i><span>Sponsor logo recognition on cohort certificates &amp; impact report</span></li>
+                <li><i class="fas fa-check-circle"></i><span>Custom real-world Capstone dataset aligned to sponsor sector</span></li>
+                <li><i class="fas fa-check-circle"></i><span>Full audited M&amp;E dossier (completion, scores, attendance CSV)</span></li>
+              </ul>
+            </div>
+            <a href="#grant-inquiry" class="tier-cta">Request Institutional Proposal &rarr;</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- GOVERNANCE & SAFEGUARDING -->
+    <section class="p-section alt">
+      <div class="container">
+        <div class="p-head">
+          <h2>Governance, Compliance &amp; <span>Transparency</span></h2>
+          <p>Built from Enugu, Nigeria with institutional accountability standards from day one.</p>
+        </div>
+        <div class="p-grid-3">
+          <div class="p-card">
+            <h3><i class="fas fa-shield-alt" style="color:#0E9AA7; margin-right:6px;"></i> Data Privacy (NDPR Aligned)</h3>
+            <p>Scholar PII is minimized, access-controlled in encrypted cloud storage, and never sold or shared with third-party advertisers. Full policy published on our <a href="legal.html" style="color:#0E9AA7; font-weight:700;">Legal &amp; Governance page</a>.</p>
+          </div>
+          <div class="p-card">
+            <h3><i class="fas fa-user-check" style="color:#0E9AA7; margin-right:6px;"></i> Public Certificate Registry</h3>
+            <p>Any donor, employer, or grant auditor can independently verify every graduate's name, track, completion date, and unique ID on our <a href="classroom/verify-certificate.html" style="color:#0E9AA7; font-weight:700;">Certificate Verification Portal</a>.</p>
+          </div>
+          <div class="p-card">
+            <h3><i class="fas fa-universal-access" style="color:#0E9AA7; margin-right:6px;"></i> Inclusion &amp; Safeguarding</h3>
+            <p>We target 50%+ female participation across scholarship cohorts, provide zero-assumption beginner onboarding, and maintain strict respectful conduct &amp; youth safeguarding rules in every live session.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- GRANT & CSR INQUIRY FORM -->
+    <section class="p-section" id="grant-inquiry">
+      <div class="container">
+        <div class="p-head">
+          <h2>Start a <span>Grant or Partnership Conversation</span></h2>
+          <p>Program officers, CSR leads, and university coordinators receive a tailored concept note &amp; budget breakdown within 24 hours.</p>
+        </div>
+        <div class="p-form-box">
+          <form action="https://formspree.io/f/xgogoynj" method="POST">
+            <input type="hidden" name="_next" value="https://greach-impact-website.vercel.app/thank-you.html?type=partnership" />
+            <input type="hidden" name="_subject" value="Grant / CSR Partnership Inquiry – Greach Impact Academy" />
+            <input type="hidden" name="_cc" value="greachimpact+contact@gmail.com" />
+            <div class="p-form-grid" style="margin-bottom:14px;">
+              <input class="p-input" type="text" name="name" placeholder="Your Full Name *" required />
+              <input class="p-input" type="text" name="organization" placeholder="Foundation / NGO / Company / University *" required />
+              <input class="p-input" type="email" name="email" placeholder="Official Work Email *" required />
+              <select class="p-input" name="partnership_type" required>
+                <option value="" disabled selected>Partnership / Grant Focus *</option>
+                <option value="Sponsor 10 Scholars (NGN 250k / $165)">Sponsor 10 Scholars (₦250,000 / ~$165)</option>
+                <option value="Sponsor 25 Scholars (NGN 600k / $395)">Sponsor 25 Scholars (₦600,000 / ~$395)</option>
+                <option value="Institutional 50-Scholar Cohort (NGN 1.15M / $750)">Institutional 50-Scholar Cohort (₦1,150,000 / ~$750)</option>
+                <option value="Foundation / Institutional Grant RFP">Foundation / Institutional Grant RFP</option>
+                <option value="Corporate Staff Upskilling">Corporate Staff Upskilling</option>
+              </select>
+            </div>
+            <textarea class="p-input" name="message" rows="4" placeholder="Tell us about your target beneficiaries, timeline, or grant reporting requirements..." required style="margin-bottom:16px;"></textarea>
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+              <span style="font-size:0.82rem; color:#64748b;">Or email directly: <a href="mailto:greachimpact+contact@gmail.com?subject=Grant%20%26%20CSR%20Partnership%20Inquiry" style="color:#0E9AA7; font-weight:700;">greachimpact+contact@gmail.com</a></span>
+              <button type="submit" class="p-btn-gold" style="border:none; cursor:pointer;">
+                <i class="fas fa-paper-plane"></i> Request Concept Note &amp; Call
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <p>&copy; 2026 <a href="index.html">Greach Impact Academy</a> — Data. Training. Community. (Enugu, Nigeria)</p>
+      <p style="margin-top:8px;">
+        <a href="downloads/Greach-Impact-Partnership-Grant-Dossier.pdf" download>Grant Dossier PDF</a> &bull;
+        <a href="downloads/Greach-Impact-Academy-Syllabus-Brochure.pdf" download>Academy Syllabus PDF</a> &bull;
+        <a href="legal.html">Privacy, NDPR &amp; Refund Policy</a>
+      </p>
+    </div>
+  </footer>
+
+  <script>
+    function toggleTheme() {
+      const html = document.documentElement;
+      const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      html.setAttribute('data-theme', next);
+      localStorage.setItem('theme', next);
+      const ic = document.querySelector('.theme-toggle i');
+      if (ic) ic.className = next === 'dark' ? 'fas fa-sun' : 'fas fa-moon';
+    }
+    const saved = localStorage.getItem('theme');
+    if (saved) {
+      document.documentElement.setAttribute('data-theme', saved);
+      const ic = document.querySelector('.theme-toggle i');
+      if (ic) ic.className = saved === 'dark' ? 'fas fa-sun' : 'fas fa-moon';
+    }
+    const hb = document.getElementById('hamburger'), nm = document.getElementById('navMenu');
+    if (hb && nm) hb.addEventListener('click', () => nm.classList.toggle('open'));
+  </script>
+</body>
+</html>

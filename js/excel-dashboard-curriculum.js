@@ -2399,6 +2399,19 @@
     }
   });
 
+  // === SEQUENTIAL LESSON NUMBERING (1..20) ===
+  (function normalizeSequentialLessonNumbers() {
+    let seq = 1;
+    CURRICULUM.forEach(function (mod) {
+      (mod.lessons || []).forEach(function (les) {
+        if (les && les.title) {
+          les.title = seq + '. ' + String(les.title).replace(/^\d+\.\s*/, '');
+        }
+        seq++;
+      });
+    });
+  })();
+
   window.GreachDashCurriculum = {
     INITIAL_DASH_DATA: INITIAL_DASH_DATA,
     MODULE_DATASETS: MODULE_DATASETS,

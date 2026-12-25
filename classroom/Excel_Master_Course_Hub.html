@@ -50,10 +50,19 @@
     .progress-bar-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #107c41, #0e9aa7); transition: width 0.35s ease; }
 
     .track-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; background: #f1f5f9; padding: 4px; border-radius: 10px; margin-bottom: 1rem; border: 1px solid #e2e8f0; }
-    .track-tab-btn { border: none; background: transparent; color: #475569; font-size: 0.73rem; font-weight: 800; padding: 0.45rem 0.35rem; border-radius: 7px; cursor: pointer; transition: all 0.16s; }
-    .track-tab-btn.active { background: #107c41; color: #ffffff; box-shadow: 0 2px 6px rgba(16,124,65,0.28); }
-    html[data-theme="dark"] .track-tabs { background: #0f172a; border-color: #334155; }
-    html[data-theme="dark"] .track-tab-btn:not(.active) { color: #cbd5e1; }
+    .track-tab-btn { border: none; background: transparent; color: #334155; font-size: 0.73rem; font-weight: 800; padding: 0.45rem 0.35rem; border-radius: 7px; cursor: pointer; transition: all 0.16s; }
+    .track-tab-btn.active { background: #107c41 !important; color: #ffffff !important; box-shadow: 0 2px 6px rgba(16,124,65,0.28); }
+    html[data-theme="dark"] .track-tabs { background: #0f172a !important; border-color: #334155 !important; }
+    html[data-theme="dark"] .track-tab-btn:not(.active) { background: #1e293b !important; color: #e2e8f0 !important; border: 1px solid #334155 !important; }
+    html[data-theme="dark"] .track-tab-btn.active { background: #16a34a !important; color: #ffffff !important; }
+    .gi-sp-mode-btn { background: #f8fafc !important; color: #0f172a !important; border: 1.5px solid #cbd5e1 !important; }
+    .gi-sp-mode-btn.active { background: linear-gradient(135deg, #0a0a5e 0%, #107c41 100%) !important; color: #ffffff !important; border-color: #107c41 !important; }
+    html[data-theme="dark"] .gi-sp-mode-btn:not(.active) { background: #1e293b !important; color: #f1f5f9 !important; border-color: #475569 !important; }
+    html[data-theme="dark"] .gi-sp-mode-btn.active { background: linear-gradient(135deg, #0f766e 0%, #16a34a 100%) !important; color: #ffffff !important; border-color: #4ade80 !important; }
+    html[data-theme="dark"] .module-tag { background: rgba(16,185,129,0.2) !important; color: #86efac !important; border: 1px solid rgba(52,211,153,0.4) !important; }
+    html[data-theme="dark"] .lesson-header button[onclick*="prevLesson"] { background: #1e293b !important; color: #f8fafc !important; border-color: #475569 !important; }
+    .gi-demo-banner { display: none; margin-bottom: 1rem; padding: 0.85rem 1.1rem; border-radius: 12px; background: linear-gradient(135deg, #0A0A5E 0%, #0E9AA7 100%); color: #ffffff; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; box-shadow: 0 8px 20px rgba(10,10,94,0.18); }
+    .gi-demo-banner.active { display: flex; }
 
     .module-group { margin-bottom: 1rem; }
     .module-title { font-size: 0.75rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; color: var(--accent-dark); padding: 0.45rem 0.55rem; background: var(--accent-light); border-radius: 8px; margin-bottom: 0.4rem; }
@@ -174,6 +183,18 @@
           <button type="button" onclick="prevLesson()" style="padding:0.55rem 0.9rem; border-radius:8px; border:1px solid #cbd5e1; background:white; font-weight:700; cursor:pointer;"><i class="fas fa-arrow-left"></i> Prev</button>
           <button type="button" id="btnCompleteLesson" onclick="toggleCompleteCurrentLesson()" style="padding:0.55rem 1rem; border-radius:8px; border:none; background:#10b981; color:white; font-weight:700; cursor:pointer;"><i class="fas fa-check"></i> Mark Complete</button>
           <button type="button" onclick="nextLesson()" style="padding:0.55rem 0.9rem; border-radius:8px; border:none; background:#0A0A5E; color:white; font-weight:700; cursor:pointer;">Next <i class="fas fa-arrow-right"></i></button>
+        </div>
+      </div>
+
+      <!-- FREE 1-LESSON INTERACTIVE PREVIEW BANNER (Shown only on ?demo=1) -->
+      <div class="gi-demo-banner" id="excelDemoBanner">
+        <div>
+          <strong style="font-size:0.92rem; display:block;">Free Interactive Lesson Preview (Lesson 1 Unlocked)</strong>
+          <span style="font-size:0.78rem; color:#e0f2fe;">Explore the full Step-by-Step Guide, Quiz, and live Browser Excel Formula Simulator before enrolling.</span>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <a href="../registration.html?course=complete_package" style="background:#F59E0B; color:#0b1a2d; text-decoration:none; padding:0.48rem 0.95rem; border-radius:999px; font-weight:800; font-size:0.8rem;">Unlock All 186 Lessons (₦25,000) &rarr;</a>
+          <button type="button" onclick="showGateModal('Enter your Greach Impact access code to unlock all 54 Excel lessons.')" style="background:rgba(255,255,255,0.16); color:#ffffff; border:1px solid rgba(255,255,255,0.35); padding:0.45rem 0.85rem; border-radius:999px; font-weight:700; font-size:0.78rem; cursor:pointer;">Have a Code?</button>
         </div>
       </div>
 
@@ -643,6 +664,16 @@
       return out;
     }
 
+    function displayLessonTitle(lesson) {
+      if (!lesson) return '';
+      const clean = lesson.cleanTitle || String(lesson.title || '').replace(/^\d+\.\s*/, '');
+      const num = activeTrackFilter === 'all' ? (lesson.globalSeq || '') : (lesson.trackSeq || '');
+      return num ? (num + '. ' + clean) : lesson.title;
+    }
+
+    const IS_DEMO_PREVIEW = new URLSearchParams(window.location.search).get('demo') === '1';
+    let isAuthenticatedUser = false;
+
     function renderCurriculumSidebar() {
       const container = document.getElementById('curriculumModuleList');
       if (!container) return;
@@ -661,10 +692,17 @@
           totalVisible++;
           const done = completedLessons.includes(l.id);
           if (done) doneVisible++;
+          const isDemoLocked = IS_DEMO_PREVIEW && !isAuthenticatedUser && !(mIdx === 0 && lIdx === 0);
           const li = document.createElement('li');
           li.className = `lesson-item ${done ? 'completed' : ''} ${mIdx === currentModuleIdx && lIdx === currentLessonIdx ? 'active' : ''}`;
-          li.innerHTML = `<i class="fas ${done ? 'fa-check-circle' : 'fa-circle'} check-icon"></i><span>${escapeHtml(l.title)}</span>`;
-          li.onclick = () => loadLesson(mIdx, lIdx);
+          li.innerHTML = `<i class="fas ${isDemoLocked ? 'fa-lock' : (done ? 'fa-check-circle' : 'fa-circle')} check-icon" style="${isDemoLocked ? 'opacity:0.55;' : ''}"></i><span>${escapeHtml(displayLessonTitle(l))}</span>`;
+          li.onclick = () => {
+            if (isDemoLocked) {
+              showGateModal('You just explored Lesson 1 Free Preview! Enter your access code or enroll to unlock all 54 Microsoft Excel lessons and 186 total academy lessons.');
+              return;
+            }
+            loadLesson(mIdx, lIdx);
+          };
           ul.appendChild(li);
         });
         g.appendChild(ul);
@@ -683,7 +721,7 @@
       const lesson = mod.lessons[lIdx];
       const meta = MODULE_META[mod.modKey] || MODULE_META.mod1;
       document.getElementById('lessonModuleTag').textContent = mod.tag;
-      document.getElementById('lessonTitle').textContent = lesson.title;
+      document.getElementById('lessonTitle').textContent = displayLessonTitle(lesson);
       document.getElementById('btnModeLab').textContent = 'View How It Looks (' + meta.shortLabLabel + ')';
       document.getElementById('studioModeHint').innerHTML = 'Read the step-by-step guide first, then click <strong>View How It Looks</strong> to practice live formulas in the spreadsheet grid.';
       const done = completedLessons.includes(lesson.id);
@@ -760,17 +798,33 @@
         ? await window.GreachDB.getVerifiedAdminClassroomSession()
         : null;
       if (verifiedAdmin) {
+        isAuthenticatedUser = true;
+        const dbEl = document.getElementById('excelDemoBanner');
+        if (dbEl) dbEl.classList.remove('active');
         document.getElementById('securityGateModal').classList.remove('active');
         if (pill) pill.innerHTML = `<strong>${escapeHtml(verifiedAdmin.name || 'Instructor')} (Admin)</strong>`;
+        renderCurriculumSidebar();
         return;
       }
       const verifiedStudent = window.GreachDB && window.GreachDB.getVerifiedStudentClassroomSession
         ? await window.GreachDB.getVerifiedStudentClassroomSession()
         : null;
       if (!verifiedStudent || !verifiedStudent.student) {
+        if (IS_DEMO_PREVIEW) {
+          document.getElementById('securityGateModal').classList.remove('active');
+          const dbEl = document.getElementById('excelDemoBanner');
+          if (dbEl) dbEl.classList.add('active');
+          if (pill) pill.innerHTML = '<strong>Free Preview</strong>';
+          renderCurriculumSidebar();
+          return;
+        }
+        if (pill) pill.innerHTML = '<strong>Sign In Required</strong>';
         showGateModal('Sign in with your Greach Impact Excel or Complete Analytics Suite access code to enter this classroom.');
         return;
       }
+      isAuthenticatedUser = true;
+      const dbEl2 = document.getElementById('excelDemoBanner');
+      if (dbEl2) dbEl2.classList.remove('active');
       const student = verifiedStudent.student;
       const session = {
         role: 'student',
@@ -801,6 +855,7 @@
       }
       document.getElementById('securityGateModal').classList.remove('active');
       if (pill) pill.innerHTML = `<strong>${escapeHtml(session.name || 'Verified Student')}</strong>`;
+      renderCurriculumSidebar();
     }
 
     async function verifyExcelCode() {
@@ -894,6 +949,15 @@
       loadLesson(currentModuleIdx, 0);
       await checkExcelAccessAuth();
       initPresenceHeartbeat();
+      const urlParams = new URLSearchParams(window.location.search);
+      if (urlParams.get('mode') === 'live' || urlParams.get('live') === '1') {
+        if (window.GreachStudioCore && typeof window.GreachStudioCore.openLiveRoom === 'function') {
+          window.GreachStudioCore.openLiveRoom();
+        } else {
+          const liveModal = document.getElementById('liveStudioModal');
+          if (liveModal) liveModal.classList.add('active');
+        }
+      }
     });
   </script>
   <script src="../js/studio-core.js?v=20261227"></script>

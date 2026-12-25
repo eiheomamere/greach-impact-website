@@ -479,6 +479,10 @@
           <strong style="color:#0f172a;"><i class="fas fa-life-ring" style="color:#0E9AA7;"></i> Lost your access code?</strong>
           <a href="https://wa.me/2349072250869?text=Hello%20Greach%20Impact!%20Please%20help%20me%20retrieve%20my%20classroom%20access%20code." target="_blank" rel="noopener noreferrer" style="color:#15803d; font-weight:700; text-decoration:none; margin-left:4px;">Request resend on WhatsApp &rarr;</a>
           or email <a href="mailto:greachimpact+help@gmail.com?subject=Access%20Code%20Help%20-%20Greach%20Impact" style="color:#0284c7; font-weight:700; text-decoration:none;">greachimpact+help@gmail.com</a>.
+          <div style="margin-top:0.55rem; padding-top:0.55rem; border-top:1px dashed #cbd5e1; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+            <span>New to Greach Impact?</span>
+            <a href="Excel_Master_Course_Hub.html?track=beginners&demo=1" style="color:#0A0A5E; font-weight:800; text-decoration:none;">Try Lesson 1 Free Preview &rarr;</a>
+          </div>
         </div>
       </form>
 
@@ -495,7 +499,7 @@
           <label style="display: block; font-size: 0.82rem; font-weight: 700; color: #334155; margin-bottom: 0.35rem;">
             Admin Username or Email:
           </label>
-          <input type="text" id="gateInstructorEmail" value="Greachimpact" placeholder="Greachimpact" style="width: 100%; padding: 0.75rem 1rem; border: 1.5px solid #cbd5e1; border-radius: 10px; font-size: 0.95rem; outline: none;" required />
+          <input type="text" id="gateInstructorEmail" placeholder="Enter administrator username or email" style="width: 100%; padding: 0.75rem 1rem; border: 1.5px solid #cbd5e1; border-radius: 10px; font-size: 0.95rem; outline: none;" required />
         </div>
         <div style="margin-bottom: 1.1rem; text-align: left;">
           <label style="display: block; font-size: 0.82rem; font-weight: 700; color: #334155; margin-bottom: 0.35rem;">
@@ -1315,16 +1319,41 @@
       if (e) e.preventDefault();
       const errBox = document.getElementById('gateInstErrorBox');
       const errText = document.getElementById('gateInstErrorText');
+      const emailInp = document.getElementById('gateInstructorEmail');
+      const passInp = document.getElementById('gateInstructorPasscode');
+      const rawEmail = emailInp ? emailInp.value.trim() : '';
+      const rawPass = passInp ? passInp.value.trim() : '';
 
-      const verifiedAdmin = window.GreachDB && window.GreachDB.getVerifiedAdminClassroomSession
+      let verifiedAdmin = window.GreachDB && window.GreachDB.getVerifiedAdminClassroomSession
         ? await window.GreachDB.getVerifiedAdminClassroomSession()
         : null;
+
+      if (!verifiedAdmin && rawEmail && rawPass && window.GreachDB && window.GreachDB.verifyAdminLogin) {
+        const loginRes = await window.GreachDB.verifyAdminLogin(rawEmail, rawPass);
+        if (loginRes && loginRes.success && loginRes.token && (loginRes.admin?.role === 'sub_admin' || loginRes.admin?.role === 'super_admin')) {
+          sessionStorage.setItem('greach_admin_auth_v2', JSON.stringify({
+            username: loginRes.admin.username,
+            name: loginRes.admin.name,
+            email: loginRes.admin.email,
+            role: loginRes.admin.role,
+            isSuper: !!loginRes.isSuperAdmin,
+            token: loginRes.token,
+            expiresAt: loginRes.expiresAt
+          }));
+          verifiedAdmin = await window.GreachDB.getVerifiedAdminClassroomSession();
+        } else if (errBox && errText) {
+          errText.textContent = (loginRes && loginRes.error) ? loginRes.error : 'Invalid instructor credentials.';
+          errBox.style.display = 'block';
+          return;
+        }
+      }
+
       if (!verifiedAdmin) {
         if (errBox && errText) {
-          errText.textContent = '❌ Access Denied: Administrator clearance required. Sign in via Admin Console.';
+          errText.textContent = 'Access Denied: Valid Lecturer or Super Admin credentials required.';
           errBox.style.display = 'block';
-        } else {
-          if (window.GreachToast) window.GreachToast('Access Denied: Administrator clearance required. Sign in via the Admin Console first.', 'error');
+        } else if (window.GreachToast) {
+          window.GreachToast('Access Denied: Valid Lecturer or Super Admin credentials required.', 'error');
         }
         return;
       }
@@ -1413,7 +1442,9 @@
         if (merged.size === 0 && !cloudRow) return;
 
         const pct = Math.min(100, Math.round((merged.size / Math.max(1, t.total)) * 100));
-        const lastLesson = (cloudRow && cloudRow.last_lesson) ? cloudRow.last_lesson : `${merged.size} of ${t.total} lessons completed`;
+        let lastLesson = (cloudRow && cloudRow.last_lesson) ? String(cloudRow.last_lesson) : `${merged.size} of ${t.total} lessons completed`;
+        // Auto-heal any stale legacy totals (e.g., "Lesson 3 of 64" -> "Lesson 3 of 27")
+        lastLesson = lastLesson.replace(/\bof\s+(64|48|24|16)\b/gi, 'of ' + t.total);
         cards.push({ track: t, pct, done: merged.size, lastLesson });
       });
 

@@ -2539,12 +2539,14 @@
           body: JSON.stringify({ action: 'verify' })
         });
         const verified = await response.json();
-        if (!response.ok || !verified.valid || verified.role !== 'super_admin' ||
-            verified.isSuper !== true || verified.mfaVerified !== true) {
+        const isSuperOk = verified.role === 'super_admin' && verified.isSuper === true && verified.mfaVerified === true;
+        const isLecturerOk = verified.role === 'sub_admin';
+        if (!response.ok || !verified.valid || (!isSuperOk && !isLecturerOk)) {
           return null;
         }
         return {
           ...verified,
+          isLecturer: isLecturerOk,
           token: (adminSession && adminSession.token) || '',
           csrfToken: (adminSession && adminSession.csrfToken) || '',
           cookieAuthenticated: !(adminSession && adminSession.token)

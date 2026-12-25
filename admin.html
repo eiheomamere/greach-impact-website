@@ -29,7 +29,7 @@
       <form id="superAdminLoginForm" onsubmit="handleSuperAdminLogin(event)">
         <div class="form-group">
           <label><i class="fas fa-user"></i> Admin Username or Email:</label>
-          <input type="text" id="adminInputUser" class="form-control" placeholder="Enter username (Greachimpact)..." required />
+          <input type="text" id="adminInputUser" class="form-control" placeholder="Enter administrator username or email..." required />
         </div>
         <div class="form-group">
           <label><i class="fas fa-key"></i> Master Secret Password:</label>
@@ -57,7 +57,7 @@
 
         <div style="margin-top:1.2rem; padding-top:1rem; border-top:1px solid #f1f5f9; display:flex; justify-content:space-between; align-items:center; font-size:0.8rem;">
           <a href="index.html" style="color:#64748b; text-decoration:none;"><i class="fas fa-arrow-left"></i> Return to Site</a>
-          <span style="color:#94a3b8; font-size:0.75rem;">Superuser: Greachimpact</span>
+          <span style="color:#94a3b8; font-size:0.75rem;">Authorized Staff Portal</span>
         </div>
       </form>
 
@@ -66,7 +66,7 @@
         <p style="font-size:0.84rem; color:#475569; margin-bottom:1rem;">Enter your administrator email or username to receive a secure password reset link.</p>
         <div class="form-group">
           <label><i class="fas fa-envelope"></i> Admin Email or Username:</label>
-          <input type="text" id="adminResetEmailInput" class="form-control" placeholder="greachimpact@gmail.com" required />
+          <input type="text" id="adminResetEmailInput" class="form-control" placeholder="Enter administrator email or username" required />
         </div>
         <div id="adminResetRequestMsg" style="display:none; padding:0.65rem; border-radius:6px; font-size:0.82rem; margin-bottom:1rem;"></div>
         <button type="submit" class="btn-primary" style="width:100%; justify-content:center; padding:0.8rem;">
@@ -246,6 +246,11 @@
         <div class="stat-val" id="statTotalDispatches">—</div>
         <div class="stat-sub" id="statBrevoStatus">View sent &amp; automated templates</div>
       </div>
+      <div class="stat-card" style="cursor:pointer; border-top:3px solid #dc2626;" onclick="switchAdminTab('classrooms')" title="Open Live Classrooms &amp; Broadcast Control Center">
+        <div class="stat-title"><span>Live Classrooms</span> <i class="fas fa-satellite-dish" style="color:#dc2626;"></i></div>
+        <div class="stat-val" id="statClassroomsLive">0/6</div>
+        <div class="stat-sub"><span id="statOnlineStudents">0</span> students live now</div>
+      </div>
       <div class="stat-card green" style="cursor:pointer;" onclick="switchAdminTab('certificates')" title="Open Certificate Registry">
         <div class="stat-title"><span>Certificates</span> <i class="fas fa-award" style="color:var(--green-600);"></i></div>
         <div class="stat-val" id="statCertsIssued">—</div>
@@ -253,9 +258,10 @@
       </div>
     </section>
 
-    <!-- Streamlined Navigation Tabs (8 Working, Server-Backed Tabs) -->
+    <!-- Streamlined Navigation Tabs (10 Working, Server-Backed Tabs) -->
     <div class="tab-bar">
       <button class="tab-btn active" onclick="switchAdminTab('students')"><i class="fas fa-user-graduate"></i> Students &amp; Access Codes</button>
+      <button class="tab-btn" onclick="switchAdminTab('classrooms')" style="border-color:#fca5a5;"><i class="fas fa-broadcast-tower" style="color:#dc2626;"></i> Live Classrooms &amp; Broadcast</button>
       <button class="tab-btn" onclick="switchAdminTab('orders')"><i class="fas fa-shopping-cart"></i> Orders &amp; Payments</button>
       <button class="tab-btn" onclick="switchAdminTab('session_passes')"><i class="fas fa-stopwatch"></i> Live Session Passes</button>
       <button class="tab-btn" onclick="switchAdminTab('prices')"><i class="fas fa-tags" style="color:#107C41;"></i> Course Pricing</button>
@@ -278,6 +284,7 @@
           <button class="btn-primary" style="background:#107C41; border-color:#107C41; font-weight:700;" onclick="openUniversalCodeModal('student_course')"><i class="fas fa-key"></i> + Generate Access Code</button>
           <button class="btn-primary" onclick="openEnrollModal()"><i class="fas fa-user-plus"></i> + Enroll Student Manually</button>
           <button class="btn-gold" onclick="exportStudentCSV()"><i class="fas fa-file-csv"></i> Export Roster</button>
+          <button class="btn-action" onclick="exportAttendanceCSV()" style="background:#0f172a; color:#ffffff; border-color:#0f172a; font-weight:700;"><i class="fas fa-clipboard-list"></i> Export Attendance CSV</button>
         </div>
       </div>
 
@@ -315,8 +322,9 @@
         </select>
         <select id="filterCohort" class="filter-select" onchange="renderStudentsTable()">
           <option value="all">All Cohorts / Batches</option>
-          <option value="Batch 2: 2026 Masterclass">Batch 2: 2026 Masterclass</option>
-          <option value="Batch 1: 2026 Masterclass">Batch 1: 2026 Masterclass</option>
+          <option value="2027 Live Cohort">2027 Live Cohort</option>
+          <option value="Accelerated Self-Paced Track">Accelerated Self-Paced Track</option>
+          <option value="2026 Masterclass">2026 Masterclass</option>
         </select>
       </div>
 
@@ -343,6 +351,83 @@
       <div id="tableEmptyState" style="display:none; text-align:center; padding:3rem; color:var(--text-muted);">
         <i class="fas fa-search" style="font-size:2rem; margin-bottom:0.5rem; opacity:0.5;"></i>
         <p>No student accounts match your filter criteria.</p>
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- TAB: LIVE CLASSROOMS & BROADCAST CONTROL CENTER -->
+    <!-- ========================================== -->
+    <section id="tabClassrooms" class="admin-card" style="display:none;">
+      <div class="card-head">
+        <div>
+          <h2><i class="fas fa-broadcast-tower" style="color:#dc2626;"></i> Live Classrooms &amp; Cloud Broadcast Control Center</h2>
+          <p style="color:var(--text-muted); font-size:0.85rem; margin-top:0.2rem;">
+            Turn any classroom ON/OFF, publish YouTube Live, Zoom, or Google Meet links directly to enrolled students in real time, monitor active attendance, and export attendance logs.
+          </p>
+        </div>
+        <div style="display:flex; gap:0.55rem; flex-wrap:wrap;">
+          <button class="btn-action" style="background:#e0f2fe; color:#0369a1; border-color:#38bdf8; font-weight:800;" onclick="handleSetAllClassrooms('auto')"><i class="fas fa-clock"></i> Auto-Schedule All</button>
+          <button class="btn-action" style="background:#107c41; color:#ffffff; border-color:#107c41; font-weight:800;" onclick="handleSetAllClassrooms('force_on')"><i class="fas fa-play-circle"></i> Force ON All</button>
+          <button class="btn-action" style="background:#dc2626; color:#ffffff; border-color:#dc2626; font-weight:800;" onclick="handleSetAllClassrooms('force_off')"><i class="fas fa-stop-circle"></i> Stop All</button>
+          <button class="btn-action" onclick="renderStudentActivity()"><i class="fas fa-sync-alt"></i> Refresh Live</button>
+          <button class="btn-gold" onclick="exportAttendanceCSV()"><i class="fas fa-file-csv"></i> Export Attendance CSV</button>
+        </div>
+      </div>
+
+      <div id="liveClassroomsControlGrid" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(340px, 1fr)); gap:1.15rem; margin-bottom:1.8rem;">
+        <!-- Populated dynamically by renderClassroomsControlCenter() -->
+      </div>
+
+      <!-- Active Online Students Panel -->
+      <div style="margin-top:1.5rem; padding-top:1.25rem; border-top:1.5px solid #e2e8f0;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.6rem; margin-bottom:0.85rem;">
+          <h3 style="margin:0; font-size:1.05rem; color:var(--navy-900);"><i class="fas fa-user-check" style="color:#10b981;"></i> Currently Online Students (<span id="activeSessionsCount">0</span>)</h3>
+          <span style="font-size:0.78rem; color:#64748b;">Real-time student presence synced from Supabase &amp; active classroom heartbeats</span>
+        </div>
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Student</th>
+                <th>Course Classroom</th>
+                <th>Status &amp; Duration</th>
+                <th>Logged In</th>
+                <th>Device</th>
+                <th>Last Heartbeat</th>
+                <th style="text-align:right;">Action</th>
+              </tr>
+            </thead>
+            <tbody id="activeSessionsTableBody">
+              <tr><td colspan="7" style="text-align:center; padding:1.5rem; color:#94a3b8;">Loading live student sessions...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Recent Attendance / Login-Logout Activity Log -->
+      <div style="margin-top:1.5rem; padding-top:1.25rem; border-top:1.5px solid #e2e8f0;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.6rem; margin-bottom:0.85rem;">
+          <h3 style="margin:0; font-size:1.05rem; color:var(--navy-900);"><i class="fas fa-history" style="color:#0284c7;"></i> Attendance &amp; Session Activity Log (<span id="activityLogCount">0</span>)</h3>
+          <button class="btn-action" onclick="clearActivityHistory()" style="font-size:0.78rem;"><i class="fas fa-trash-alt"></i> Clear History</button>
+        </div>
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Timestamp</th>
+                <th>Student</th>
+                <th>Classroom</th>
+                <th>Event</th>
+                <th>Duration</th>
+                <th>Reason</th>
+                <th>Details</th>
+              </tr>
+            </thead>
+            <tbody id="studentActivityTableBody">
+              <tr><td colspan="7" style="text-align:center; padding:1.5rem; color:#94a3b8;">No attendance logs recorded yet.</td></tr>
+            </tbody>
+          </table>
+        </div>
       </div>
     </section>
 

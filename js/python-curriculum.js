@@ -2721,6 +2721,19 @@
     }
   });
 
+  // === SEQUENTIAL LESSON NUMBERING (1..28) ===
+  (function normalizeSequentialLessonNumbers() {
+    let seq = 1;
+    CURRICULUM.forEach(function (mod) {
+      (mod.lessons || []).forEach(function (les) {
+        if (les && les.title) {
+          les.title = seq + '. ' + String(les.title).replace(/^\d+\.\s*/, '');
+        }
+        seq++;
+      });
+    });
+  })();
+
   window.GreachPythonCurriculum = {
     MODULE_META: MODULE_META,
     MODULE_TOURS: MODULE_TOURS,

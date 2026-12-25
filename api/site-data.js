@@ -144,6 +144,28 @@ async function verifyLiveSuperAdmin(payload) {
   }
 }
 
+async function verifyLiveLecturerOrSuperAdmin(payload) {
+  const isUuid = payload && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(payload.sub || '');
+  if (!isUuid || !SUPABASE_SERVICE_ROLE_KEY) return false;
+  if (payload.role === 'super_admin') return verifyLiveSuperAdmin(payload);
+  if (payload.role !== 'sub_admin') return false;
+  try {
+    const response = await fetch(`${SUPABASE_URL}/auth/v1/admin/users/${encodeURIComponent(payload.sub)}`, {
+      headers: {
+        'apikey': SUPABASE_SERVICE_ROLE_KEY,
+        'Authorization': `Bearer ${SUPABASE_SERVICE_ROLE_KEY}`
+      },
+      signal: AbortSignal.timeout(5000)
+    });
+    if (!response.ok) return false;
+    const user = await response.json();
+    return user.app_metadata?.role === 'sub_admin' && !user.banned_until;
+  } catch (error) {
+    console.warn('[SiteDataAuth] Live Lecturer verification failed; write denied.', error);
+    return false;
+  }
+}
+
 function verifyToken(token, secret) {
   if (!token || !secret) return null;
   const parts = token.split('.');
@@ -569,7 +591,7 @@ export default async function handler(req, res) {
       }
       const token = extractBearerToken(req);
       const payload = verifyToken(token, AUTH_SECRET);
-      if (!payload || !payload.sub || !['student', 'super_admin'].includes(payload.role)) {
+      if (!payload || !payload.sub || !['student', 'super_admin', 'sub_admin'].includes(payload.role)) {
         return res.status(401).json({ success: false, error: 'Valid student or admin Bearer token required for presence heartbeat.' });
       }
       if (!checkLightweightRateLimit(`hb:${payload.sub}`, 20, 60000)) {
@@ -616,11 +638,23 @@ export default async function handler(req, res) {
       });
     }
 
-    // 3. Verified Super Admin Site-Data & Classroom State Updates
-    const adminPayload = await requireSuperAdmin(req, res);
-    if (!adminPayload) return;
-
+    // 3. Verified Super Admin (or Lecturer for Live Classroom Controls / Broadcasts only)
     const { prices, schedules, blogPosts, impactStats, classroomStates, liveBroadcasts, updatedBy } = req.body || {};
+    const isClassroomOnlyWrite = Boolean((classroomStates || liveBroadcasts) && !prices && !schedules && !blogPosts && !impactStats);
+
+    let adminPayload = null;
+    if (isClassroomOnlyWrite) {
+      const token = extractBearerToken(req);
+      const candidate = verifyToken(token, AUTH_SECRET);
+      if (candidate && (await verifyLiveLecturerOrSuperAdmin(candidate))) {
+        adminPayload = candidate;
+      } else {
+        return res.status(403).json({ success: false, error: 'Verified Lecturer or Super Administrator authorization required.' });
+      }
+    } else {
+      adminPayload = await requireSuperAdmin(req, res);
+      if (!adminPayload) return;
+    }
 
     if (!prices && !schedules && !blogPosts && !impactStats && !classroomStates && !liveBroadcasts) {
       return res.status(400).json({ success: false, error: 'No update data provided.' });

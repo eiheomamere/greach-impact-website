@@ -10,7 +10,7 @@
     <meta property="og:description" content="Explore practical training programs in Excel, Power BI, SQL and business intelligence from Greach Impact." />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://greach-impact-website.vercel.app/training.html" />
-    <meta property="og:image" content="https://greach-impact-website.vercel.app/images/Greach%20Impact%20Logo%20(2).jpg" />
+    <meta property="og:image" content="https://greach-impact-website.vercel.app/images/greach-og-banner.png" />
     <meta name="twitter:card" content="summary" />
     <meta name="twitter:title" content="Training Programs | Greach Impact" />
     <meta name="twitter:description" content="Explore practical training programs in Excel, Power BI, SQL and business intelligence from Greach Impact." />
@@ -973,16 +973,26 @@
     .gi-advert-card {
       position: relative;
       width: 100%;
-      min-height: 410px;
-      padding: 38px 58px 34px;
+      min-height: 350px;
+      padding: 28px 52px 24px;
       display: grid;
-      grid-template-columns: 1.28fr 0.92fr;
-      gap: 30px;
+      grid-template-columns: 1.24fr 0.96fr;
+      gap: 24px;
       align-items: center;
       text-align: left;
       color: #ffffff;
       overflow: hidden;
       isolation: isolate;
+    }
+    .gi-adv-suite {
+      background: radial-gradient(circle at 82% 20%, rgba(245, 158, 11, 0.24), transparent 55%),
+                  linear-gradient(135deg, #050821 0%, #0A0A5E 52%, #0E4D64 100%);
+    }
+    .hero-carousel .slide-track {
+      align-items: stretch !important;
+    }
+    .hero-carousel .slide {
+      display: flex !important;
     }
     /* Crisp micro-grid texture */
     .gi-advert-card::before {
@@ -1694,6 +1704,7 @@
             <nav id="navMenu">
                 <a href="index.html">Home</a>
                 <a href="training.html" class="active-link">Training</a>
+                <a href="partnerships.html">Grants &amp; CSR</a>
                 <a href="portfolio.html">Portfolio</a>
                 <a href="blog.html">Blog</a>
                 <a href="index.html#contact">Contact</a>
@@ -1712,7 +1723,11 @@
             <p class="hero-sub">Practical, hands-on training that equips you with the skills employers and clients actually need. Learn from industry professionals with real-world experience.</p>
             <div class="hero-buttons">
                 <a href="#programs" class="btn-primary btn-enroll"><i class="fas fa-arrow-down"></i> Explore Programs</a>
-                <a href="#" class="btn-primary" id="requestProgramBtn" style="background: transparent; color: white; border: 2px solid var(--teal);">
+                <a href="classroom/Excel_Master_Course_Hub.html?track=beginners&demo=1" class="btn-primary" style="background:#107c41; color:#ffffff;"><i class="fas fa-play-circle"></i> Try Lesson 1 Free</a>
+                <a href="downloads/Greach-Impact-Academy-Syllabus-Brochure.pdf" download class="btn-primary" style="background: transparent; color: white; border: 2px solid var(--teal);">
+                    <i class="fas fa-file-pdf"></i> Free Syllabus PDF
+                </a>
+                <a href="#" class="btn-primary" id="requestProgramBtn" style="background: rgba(255,255,255,0.1); color: white; border: 1.5px solid rgba(255,255,255,0.28);">
                     <i class="fas fa-envelope"></i> Request a Program
                 </a>
             </div>
@@ -1729,8 +1744,75 @@
                 </div>
 
                 <div class="slide-track" id="slideTrack">
+                    <!-- HTML ADVERT 0: FLAGSHIP COMPLETE DATA ANALYTICS SUITE (3 MONTHS · ALL 7 TRACKS) -->
+                    <div class="slide" data-slide="0" data-link="registration.html?course=complete_package" data-advert-course="complete_course">
+                        <div class="gi-advert-card gi-adv-suite">
+                            <div class="gi-adv-glow-bottom" aria-hidden="true"></div>
+                            <div>
+                                <div class="gi-adv-top-row">
+                                    <span class="gi-adv-live-pill" style="background:rgba(245,158,11,0.18); border-color:#F59E0B; color:#FDE68A;"><span class="live-dot" style="background:#F59E0B;"></span> Best Value Flagship Bundle</span>
+                                    <span class="gi-adv-cohort-pill"><i class="fas fa-layer-group" style="color:#64C7D4;"></i> 3 Months &bull; All 7 Tracks</span>
+                                </div>
+                                <h2 class="gi-adv-headline" style="font-size:clamp(1.55rem, 2.8vw, 2.25rem); margin-top:4px;">
+                                    COMPLETE DATA ANALYST<br>
+                                    <span class="gi-adv-grad-text" style="background:linear-gradient(90deg,#FDE68A,#64C7D4,#4ADE80); -webkit-background-clip:text; -webkit-text-fill-color:transparent;">CAREER SUITE</span>
+                                </h2>
+                                <p class="gi-adv-tagline" style="margin-bottom:12px;">
+                                    Unlock Excel Beginners, Excel Advanced, Executive Dashboards, SQL, Power BI, Statistics &amp; Python — <strong>186 interactive lessons, 40 Module Exams &amp; zero-install browser labs.</strong>
+                                </p>
+                                <div class="gi-adv-proof-row" style="margin-bottom:12px;">
+                                    <span class="gi-adv-proof-chip"><i class="fas fa-book-open"></i> 186 Lessons</span>
+                                    <span class="gi-adv-proof-chip"><i class="fas fa-laptop-code"></i> Browser SQL &amp; Python</span>
+                                    <span class="gi-adv-proof-chip"><i class="fas fa-award"></i> QR-Verified Certs</span>
+                                </div>
+                                <div class="gi-adv-footer">
+                                    <div class="gi-adv-price-card">
+                                        <span class="gi-adv-price-old" data-advert-regular>₦120,000</span>
+                                        <span class="gi-adv-price-now" data-advert-price>₦25,000</span>
+                                        <span class="gi-adv-disc-badge" data-advert-discount>79% OFF</span>
+                                    </div>
+                                    <a href="registration.html?course=complete_package" class="gi-adv-cta-btn" style="background:linear-gradient(135deg,#F59E0B,#D97706); color:#050821 !important;">Enroll in Full Suite <i class="fas fa-arrow-right"></i></a>
+                                </div>
+                            </div>
+
+                            <div class="gi-adv-visual-wrap" aria-hidden="true">
+                                <span class="gi-adv-float-badge emerald"><i class="fas fa-crown"></i> 7 Tracks + Capstone Clinic</span>
+                                <div class="gi-adv-visual">
+                                    <div class="gi-adv-win-bar">
+                                        <div class="gi-adv-dots">
+                                            <span style="background:#F59E0B;"></span>
+                                            <span style="background:#64C7D4;"></span>
+                                            <span style="background:#34D399;"></span>
+                                        </div>
+                                        <span>Greach_3Month_Roadmap.studio</span>
+                                    </div>
+                                    <div class="gi-adv-kpi-grid">
+                                        <div class="gi-adv-kpi-tile">
+                                            <small>Total Curriculum</small>
+                                            <strong style="color:#6EE7B7;">186 Lessons</strong>
+                                        </div>
+                                        <div class="gi-adv-kpi-tile">
+                                            <small>Mastery Checks</small>
+                                            <strong style="color:#FDE68A;">944 Questions</strong>
+                                        </div>
+                                    </div>
+                                    <div style="display:grid; grid-template-columns:repeat(2,1fr); gap:6px; font-size:0.72rem; font-weight:700; color:#e2e8f0; margin-bottom:10px;">
+                                        <div style="background:rgba(16,185,129,0.14); border:1px solid rgba(52,211,153,0.3); padding:6px 8px; border-radius:8px;">✓ Excel Beg + Adv (54)</div>
+                                        <div style="background:rgba(99,102,241,0.16); border:1px solid rgba(129,140,248,0.35); padding:6px 8px; border-radius:8px;">✓ Dashboards (20)</div>
+                                        <div style="background:rgba(234,88,12,0.16); border:1px solid rgba(251,146,60,0.35); padding:6px 8px; border-radius:8px;">✓ SQL + Power BI (56)</div>
+                                        <div style="background:rgba(14,165,233,0.16); border:1px solid rgba(56,189,248,0.35); padding:6px 8px; border-radius:8px;">✓ Stats + Python (56)</div>
+                                    </div>
+                                    <div class="gi-adv-perks-mini">
+                                        <span><i class="fas fa-file-pdf" style="color:#64C7D4;"></i> 6 PDF Cheat Sheets</span>
+                                        <span><i class="fas fa-globe" style="color:#FBBF24;"></i> NGN / GBP / USD / EUR</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
                     <!-- HTML ADVERT 1: FLAGSHIP LEARN EXCEL IN 4 WEEKS -->
-                    <div class="slide" data-slide="0" data-link="excel-beginners.html" data-advert-course="excel_beginners">
+                    <div class="slide" data-slide="1" data-link="excel-beginners.html" data-advert-course="excel_beginners">
                         <div class="gi-advert-card gi-adv-excel-beg">
                             <div class="gi-adv-glow-bottom" aria-hidden="true"></div>
                             <div>
@@ -1767,7 +1849,7 @@
                             </div>
 
                             <div class="gi-adv-visual-wrap" aria-hidden="true">
-                                <span class="gi-adv-float-badge emerald"><i class="fas fa-fire"></i> 16 Guided Workbooks</span>
+                                <span class="gi-adv-float-badge emerald"><i class="fas fa-fire"></i> 27 Self-Paced Lessons</span>
                                 <div class="gi-adv-visual">
                                     <div class="gi-adv-win-bar">
                                         <div class="gi-adv-dots">
@@ -1806,7 +1888,7 @@
                                     </div>
                                     <div class="gi-adv-perks-mini">
                                         <span><i class="fas fa-star" style="color:#FBBF24;"></i> Beginner Friendly</span>
-                                        <span><i class="fas fa-infinity" style="color:#64C7D4;"></i> Lifetime Access</span>
+                                        <span><i class="fas fa-file-excel" style="color:#64C7D4;"></i> Downloadable .xlsx Kits</span>
                                     </div>
                                 </div>
                             </div>
@@ -1814,7 +1896,7 @@
                     </div>
 
                     <!-- HTML ADVERT 2: EXECUTIVE EXCEL DASHBOARD -->
-                    <div class="slide" data-slide="1" data-link="excel-dashboard-beginners.html" data-advert-course="excel_dashboard">
+                    <div class="slide" data-slide="2" data-link="excel-dashboard-beginners.html" data-advert-course="excel_dashboard">
                         <div class="gi-advert-card gi-adv-excel-dash">
                             <div class="gi-adv-glow-bottom" aria-hidden="true"></div>
                             <div>
@@ -1891,7 +1973,7 @@
                     </div>
 
                     <!-- HTML ADVERT 3: EXCEL ADVANCED & AUTOMATION -->
-                    <div class="slide" data-slide="2" data-link="excel-advanced.html" data-advert-course="excel_advanced">
+                    <div class="slide" data-slide="3" data-link="excel-advanced.html" data-advert-course="excel_advanced">
                         <div class="gi-advert-card gi-adv-excel-adv">
                             <div class="gi-adv-glow-bottom" aria-hidden="true"></div>
                             <div>
@@ -1911,7 +1993,7 @@
                                 <div class="gi-adv-proof-row">
                                     <span class="gi-adv-proof-chip cyan"><i class="fas fa-code"></i> XLOOKUP &amp; INDEX</span>
                                     <span class="gi-adv-proof-chip cyan"><i class="fas fa-sync-alt"></i> Power Query ETL</span>
-                                    <span class="gi-adv-proof-chip cyan"><i class="fas fa-cogs"></i> Macros &amp; Models</span>
+                                    <span class="gi-adv-proof-chip cyan"><i class="fas fa-cogs"></i> Dynamic Arrays &amp; Power Pivot</span>
                                 </div>
                                 <div class="gi-adv-schedule-strip">
                                     <span><i class="fas fa-calendar-check"></i> <strong data-advert-date>Starts Feb 12, 2027</strong></span>
@@ -1936,7 +2018,7 @@
                                             <span style="background:#34D399;"></span>
                                             <span style="background:#818CF8;"></span>
                                         </div>
-                                        <span>Automated_Pipeline.xlsm</span>
+                                        <span>PowerQuery_Analytics_Model.xlsx</span>
                                     </div>
                                     <div class="gi-adv-fx-bar" style="color:#7DD3FC; border-color:rgba(56,189,248,0.4);">=XLOOKUP(A2, MasterDB[ID], MasterDB[Margin])</div>
                                     <div class="gi-adv-kpi-grid">
@@ -1965,7 +2047,7 @@
                     </div>
 
                     <!-- HTML ADVERT 4: POWER BI FOR BUSINESS INTELLIGENCE -->
-                    <div class="slide" data-slide="3" data-link="power-bi-beginners.html" data-advert-course="power_bi">
+                    <div class="slide" data-slide="4" data-link="power-bi-beginners.html" data-advert-course="power_bi">
                         <div class="gi-advert-card gi-adv-powerbi">
                             <div class="gi-adv-glow-bottom" aria-hidden="true"></div>
                             <div>
@@ -2033,7 +2115,7 @@
                     </div>
 
                     <!-- HTML ADVERT 5: SQL FOR DATA ANALYTICS -->
-                    <div class="slide" data-slide="4" data-link="sql-beginners.html" data-advert-course="sql">
+                    <div class="slide" data-slide="5" data-link="sql-beginners.html" data-advert-course="sql">
                         <div class="gi-advert-card gi-adv-sql">
                             <div class="gi-adv-glow-bottom" aria-hidden="true"></div>
                             <div>
@@ -2087,7 +2169,7 @@
                                         <span class="kw">GROUP BY</span> course <span class="kw">ORDER BY</span> analysts <span class="kw">DESC</span>;
                                     </div>
                                     <div class="gi-adv-sql-status">
-                                        ✓ Query executed in 12ms · 150+ Analysts Certified
+                                        ✓ Query executed in 12ms · Live Browser SQLite WASM Lab
                                     </div>
                                     <div class="gi-adv-perks-mini" style="margin-top:12px;">
                                         <span><i class="fas fa-code" style="color:#38BDF8;"></i> JOINs &amp; CTEs</span>
@@ -2099,7 +2181,7 @@
                     </div>
 
                     <!-- HTML ADVERT 6: STATISTICS FOR DATA ANALYSTS -->
-                    <div class="slide" data-slide="5" data-link="statistics-data-analysts.html" data-advert-course="statistics">
+                    <div class="slide" data-slide="6" data-link="statistics-data-analysts.html" data-advert-course="statistics">
                         <div class="gi-advert-card gi-adv-statistics">
                             <div class="gi-adv-glow-bottom" aria-hidden="true"></div>
                             <div>
@@ -2165,7 +2247,7 @@
                     </div>
 
                     <!-- HTML ADVERT 7: PYTHON FOR BEGINNERS -->
-                    <div class="slide" data-slide="6" data-link="python-beginners.html" data-advert-course="python">
+                    <div class="slide" data-slide="7" data-link="python-beginners.html" data-advert-course="python">
                         <div class="gi-advert-card gi-adv-python">
                             <div class="gi-adv-glow-bottom" aria-hidden="true"></div>
                             <div>
@@ -2232,13 +2314,14 @@
                 </div>
 
                 <div class="carousel-indicators" id="indicators">
-                    <button class="dot active" data-index="0" aria-label="Excel Beginners Advert">🔥 Excel (4 Wks)</button>
-                    <button class="dot" data-index="1" aria-label="Excel Dashboard Advert">⭐ Dashboards</button>
-                    <button class="dot" data-index="2" aria-label="Excel Advanced Advert">🚀 Excel Advanced</button>
-                    <button class="dot" data-index="3" aria-label="Power BI Advert">📊 Power BI</button>
-                    <button class="dot" data-index="4" aria-label="SQL Analytics Advert">💾 SQL Analytics</button>
-                    <button class="dot" data-index="5" aria-label="Statistics for Data Analysts Advert">📈 Statistics</button>
-                    <button class="dot" data-index="6" aria-label="Python for Beginners Advert">🐍 Python</button>
+                    <button class="dot active" data-index="0" aria-label="Complete Analytics Suite Advert">👑 Full Suite (₦25k)</button>
+                    <button class="dot" data-index="1" aria-label="Excel Beginners Advert">🔥 Excel (4 Wks)</button>
+                    <button class="dot" data-index="2" aria-label="Excel Dashboard Advert">⭐ Dashboards</button>
+                    <button class="dot" data-index="3" aria-label="Excel Advanced Advert">🚀 Excel Advanced</button>
+                    <button class="dot" data-index="4" aria-label="Power BI Advert">📊 Power BI</button>
+                    <button class="dot" data-index="5" aria-label="SQL Analytics Advert">💾 SQL Analytics</button>
+                    <button class="dot" data-index="6" aria-label="Statistics for Data Analysts Advert">📈 Statistics</button>
+                    <button class="dot" data-index="7" aria-label="Python for Beginners Advert">🐍 Python</button>
                 </div>
             </div>
         </div>
@@ -2308,7 +2391,7 @@
                             <span class="pathway-num">03</span>
                             <div class="pathway-card-body">
                                 <div class="pathway-card-title">Excel Advanced &amp; Automation <i class="fas fa-arrow-right"></i></div>
-                                <div class="pathway-card-desc">XLOOKUP, Power Query ETL, financial models &amp; workflow macros.</div>
+                                <div class="pathway-card-desc">XLOOKUP, Dynamic Arrays, Power Query ETL, Power Pivot DAX &amp; financial modeling.</div>
                                 <div class="pathway-card-meta"><span>Intermediate–Pro</span><span>&bull;</span><span>4 Weeks</span></div>
                             </div>
                         </a>
@@ -2559,7 +2642,7 @@
                         <div class="level">Intermediate – Advanced</div>
                     </div>
                     <div class="program-body">
-                        <p>Step up to XLOOKUP, Power Query automation, financial modeling, macros, and complex business workbooks.</p>
+                        <p>Step up to XLOOKUP, Dynamic Arrays, Power Query automation, Power Pivot DAX, and financial modeling to save hours every week.</p>
                         <div class="program-meta">
                             <span><i class="fas fa-calendar-alt"></i> Mar 12 – Apr 9, 2027</span>
                             <span><i class="fas fa-clock"></i> 9:00 – 10:00pm WAT</span>
@@ -2856,16 +2939,16 @@
     </main>
     <footer>
         <div class="container">
-            <p>&copy; 2027 <a href="index.html">Greach Impact</a> — Data. Training. Community.</p>
+            <p>&copy; 2026 <a href="index.html">Greach Impact</a> — Data. Training. Community.</p>
             <p style="font-size: 0.84rem; margin-top: 8px; opacity: 0.9;">
                 <i class="fas fa-life-ring" style="color: var(--teal); margin-right: 4px;"></i> Help Desk: <a href="mailto:greachimpact+help@gmail.com?subject=Student%20Help%20Request%20-%20Greach%20Impact">greachimpact+help@gmail.com</a>
                 &nbsp;&bull;&nbsp;
                 <i class="fas fa-envelope" style="color: var(--teal); margin-right: 4px;"></i> Contact: <a href="mailto:greachimpact+contact@gmail.com?subject=Contact%20Inquiry%20-%20Greach%20Impact">greachimpact+contact@gmail.com</a>
             </p>
-            <div style="margin-top: 10px; margin-bottom: 8px;">
-                <a href="admin.html" style="color: #F59E0B; text-decoration: none; font-size: 0.85rem; font-weight: 700; display: inline-flex; align-items: center; gap: 6px;">
-                    <i class="fas fa-lock"></i> Instructor &amp; Admin Console &rarr;
-                </a>
+            <div style="margin-top: 10px; margin-bottom: 8px; display:flex; justify-content:center; gap:16px; flex-wrap:wrap; font-size:0.84rem;">
+                <a href="partnerships.html" style="color: var(--teal); text-decoration: none; font-weight: 700;">Grants &amp; Partnerships</a>
+                <a href="downloads/Greach-Impact-Academy-Syllabus-Brochure.pdf" download style="color: #cbd5e1; text-decoration: none; font-weight: 600;">Free Syllabus PDF</a>
+                <a href="legal.html" style="color: #cbd5e1; text-decoration: none; font-weight: 600;">Privacy, NDPR &amp; Refund Policy</a>
             </div>
             <div class="socials">
                 <a href="https://www.linkedin.com/in/emmanuel-iheomamere/" target="_blank" rel="noopener noreferrer" aria-label="Greach Impact on LinkedIn"><i class="fa-brands fa-linkedin"></i></a>
@@ -2942,8 +3025,12 @@
 
             function startAutoSlide() {
                 if (intervalId) clearInterval(intervalId);
-                intervalId = setInterval(nextSlide, 7000);
+                intervalId = setInterval(nextSlide, 9500);
             }
+            carousel.addEventListener('mouseenter', function() { isPaused = true; carousel.classList.add('paused'); });
+            carousel.addEventListener('mouseleave', function() { isPaused = false; carousel.classList.remove('paused'); });
+            carousel.addEventListener('focusin', function() { isPaused = true; carousel.classList.add('paused'); });
+            carousel.addEventListener('focusout', function() { isPaused = false; carousel.classList.remove('paused'); });
 
             function stopAutoSlide() {
                 if (intervalId) {

@@ -540,7 +540,19 @@
       html[data-theme="dark"] .gi-sp-btn:not(.primary):not(.green) {
         background: #0f172a !important;
         border-color: #334155 !important;
-        color: #e2e8f0 !important;
+        color: #f1f5f9 !important;
+      }
+      html[data-theme="dark"] .gi-sp-mode-btn.active {
+        background: linear-gradient(135deg, #0f766e 0%, var(--sp-accent, #16a34a) 100%) !important;
+        border-color: #64c7d4 !important;
+        color: #ffffff !important;
+      }
+      html[data-theme="dark"] .gi-sp-dur-pill,
+      html[data-theme="dark"] .lesson-card span[style*="border-radius:999px"],
+      html[data-theme="dark"] .lesson-card span[style*="border-radius: 999px"] {
+        background: #1e293b !important;
+        color: #bae6fd !important;
+        border: 1px solid #334155 !important;
       }
       html[data-theme="dark"] .gi-sp-step-result,
       html[data-theme="dark"] .gi-sp-callout.tip {
@@ -1243,6 +1255,8 @@
     if (!c) return;
     renderTourInto(containerId, c.steps, c.accent, stepId);
   }
+
+  if (document.head) injectStyles();
 
   window.GreachSelfPacedUI = {
     injectStyles: injectStyles,

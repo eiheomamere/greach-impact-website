@@ -743,8 +743,21 @@
       const badge = document.getElementById('adminRoleBadge');
       const greet = document.getElementById('adminUserGreeting');
       if (currentAdminSession) {
-        badge.innerHTML = currentAdminSession.isSuper ? '<i class="fas fa-crown"></i> Super Admin' : '<i class="fas fa-user-shield"></i> Sub-Admin';
-        greet.textContent = `Logged in as: ${currentAdminSession.username} • ${currentAdminSession.isSuper ? 'Global Superuser Access' : 'Delegated Admin'}`;
+        const isLect = !currentAdminSession.isSuper && currentAdminSession.role === 'sub_admin';
+        badge.innerHTML = currentAdminSession.isSuper
+          ? '<i class="fas fa-crown"></i> Super Admin'
+          : '<i class="fas fa-chalkboard-teacher"></i> Lecturer / Instructor';
+        greet.textContent = `Logged in as: ${currentAdminSession.name || currentAdminSession.username} • ${currentAdminSession.isSuper ? 'Global Superuser Access' : 'Lecturer Teaching Console'}`;
+        // Role-scoped lecturer experience: hide Super-Admin-only billing/admin tabs & land on Live Classrooms
+        const superOnlyTabs = ['orders', 'prices', 'admins', 'brevo', 'analytics'];
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+          const oc = btn.getAttribute('onclick') || '';
+          const isSuperTab = superOnlyTabs.some(k => oc.includes(`'${k}'`));
+          btn.style.display = (isLect && isSuperTab) ? 'none' : '';
+        });
+        if (isLect && typeof switchAdminTab === 'function') {
+          setTimeout(() => switchAdminTab('classrooms'), 80);
+        }
       }
       if (badge) {
         badge.style.cursor = 'pointer';
@@ -1286,9 +1299,10 @@
       if (m) m.style.display = 'none';
     });
 
-    // Streamlined Tab Switching Map (Server-Backed + Website Statistics)
+    // Streamlined Tab Switching Map (Server-Backed + Live Classrooms + Website Statistics)
     const ADMIN_TAB_MAP = {
       students: 'tabStudents',
+      classrooms: 'tabClassrooms',
       orders: 'tabOrders',
       session_passes: 'tabSessionPasses',
       prices: 'tabPrices',
@@ -1319,7 +1333,10 @@
       });
 
       // Tab specific server-backed hydration
-      if (tabKey === 'session_passes') {
+      if (tabKey === 'classrooms') {
+        if (typeof renderClassroomsControlCenter === 'function') renderClassroomsControlCenter();
+        if (typeof renderStudentActivity === 'function') renderStudentActivity();
+      } else if (tabKey === 'session_passes') {
         if (typeof renderSessionPassesTable === 'function') renderSessionPassesTable();
       } else if (tabKey === 'prices') {
         if (typeof renderPricingCards === 'function') renderPricingCards();
@@ -1345,8 +1362,28 @@
     }
 
     // Refresh All Data (Instant paint + server stats hydration)
+    function populateDynamicCohortFilter() {
+      const sel = document.getElementById('filterCohort');
+      if (!sel || !window.GreachDB || !window.GreachDB.getAllStudents) return;
+      const currentVal = sel.value || 'all';
+      const cohorts = new Set(['2027 Live Cohort', 'Accelerated Self-Paced Track']);
+      window.GreachDB.getAllStudents().forEach(s => {
+        if (s && s.cohort && String(s.cohort).trim()) cohorts.add(String(s.cohort).trim());
+      });
+      sel.innerHTML = '<option value="all">All Cohorts / Batches</option>' +
+        Array.from(cohorts).sort().map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+      if (Array.from(sel.options).some(o => o.value === currentVal)) sel.value = currentVal;
+    }
+
+    function showAdminToast(message, type = 'info') {
+      const title = type === 'error' ? 'Broadcast Error' : (type === 'success' ? 'Live Broadcast Updated' : 'Notice');
+      if (typeof showToast === 'function') showToast(title, message, type);
+    }
+
     function refreshAllData() {
       renderStats();
+      populateDynamicCohortFilter();
+      if (typeof renderClassroomsControlCenter === 'function') renderClassroomsControlCenter();
       if (typeof renderStudentsTable === 'function') renderStudentsTable();
       if (typeof loadAndRenderOrders === 'function') loadAndRenderOrders();
       if (typeof loadBrevoCloudNotifications === 'function') loadBrevoCloudNotifications(true);
@@ -1561,6 +1598,10 @@
     function handleSetClassroomState(courseKey, modeOrLive, btn) {
       if (!window.GreachDB) return;
       const cls = window.GreachDB.getClassroomState(courseKey);
+      if (currentAdminSession && currentAdminSession.role === 'sub_admin') {
+        executeSetClassroomState(courseKey, modeOrLive, btn);
+        return;
+      }
       const modeStr = modeOrLive === 'auto' ? 'Auto-Schedule (Timetable)' : (modeOrLive === 'force_on' || modeOrLive === true ? 'Force ON (Live)' : 'Stop Classroom (Turn OFF)');
       const actionDesc = `Change Classroom Mode to ${modeStr}: "${cls.label}"`;
       requireSuperAdminAuth(actionDesc, () => {
@@ -2397,6 +2438,26 @@ greachimpact@gmail.com`;
       a.href = url;
       a.download = `Greach_Impact_Student_Roster_${new Date().toISOString().split('T')[0]}.csv`;
       a.click();
+    }
+
+    function exportAttendanceCSV() {
+      const activeSessions = (window.GreachDB && window.GreachDB.getActiveStudentSessions) ? window.GreachDB.getActiveStudentSessions() : [];
+      const activityLogs = (window.GreachDB && window.GreachDB.getStudentActivityLogs) ? window.GreachDB.getStudentActivityLogs() : [];
+      let csv = 'Timestamp,Student ID,Full Name,Classroom,Event Type,Duration,Device/Reason,Details\n';
+      activeSessions.forEach(s => {
+        const dur = (window.GreachDB && window.GreachDB.formatDuration) ? window.GreachDB.formatDuration(Math.max(0, Date.now() - new Date(s.loginTime).getTime())) : '';
+        csv += `"${s.loginTime || ''}","${s.studentId || ''}","${escapeHTML(s.name || '')}","${escapeHTML(s.course || '')}","ONLINE_NOW","${dur}","${escapeHTML(s.device || 'Desktop')}","Active Heartbeat"\n`;
+      });
+      activityLogs.forEach(l => {
+        csv += `"${l.timestamp || ''}","${l.studentId || ''}","${escapeHTML(l.name || '')}","${escapeHTML(l.course || '')}","${l.type || ''}","${escapeHTML(l.duration || '')}","${escapeHTML(l.reason || '')}","${escapeHTML(l.details || '')}"\n`;
+      });
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Greach_Impact_Attendance_Log_${new Date().toISOString().split('T')[0]}.csv`;
+      a.click();
+      showToast('Attendance Exported', `Downloaded ${activeSessions.length} active sessions and ${activityLogs.length} attendance events.`, 'success');
     }
 
     function escapeHtml(str) {
