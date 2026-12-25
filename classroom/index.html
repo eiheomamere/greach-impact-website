@@ -489,24 +489,24 @@
       <!-- Hidden compatibility shim for legacy references -->
       <form id="emailGateForm" style="display:none;"></form>
 
-      <!-- Form 3: Instructor & Super Admin Sign-in Form (Universal Password Required) -->
+      <!-- Form 3: Lecturer & Super Admin Sign-in Form -->
       <form id="instructorGateForm" onsubmit="handleInstructorLogin(event)" style="display: none;">
         <div style="background:#eff6ff; border:1.5px solid #93c5fd; border-radius:10px; padding:0.9rem 1rem; margin-bottom:1rem; text-align:left; color:#1e40af; font-size:0.84rem;">
-          <strong><i class="fas fa-crown" style="color:#d97706;"></i> Super Admin &amp; Instructor Verification:</strong><br>
-          Super Admin access strictly requires the universal master password.
+          <strong><i class="fas fa-chalkboard-teacher" style="color:#0284c7;"></i> Lecturer &amp; Super Admin Sign-In:</strong><br>
+          Sign in with your assigned Lecturer email &amp; password to unlock all 6 interactive classrooms.
         </div>
         <div style="margin-bottom: 0.9rem; text-align: left;">
-          <label style="display: block; font-size: 0.82rem; font-weight: 700; color: #334155; margin-bottom: 0.35rem;">
-            Admin Username or Email:
+          <label for="gateInstructorEmail" style="display: block; font-size: 0.82rem; font-weight: 700; color: #334155; margin-bottom: 0.35rem;">
+            Lecturer Email or Admin Username:
           </label>
-          <input type="text" id="gateInstructorEmail" placeholder="Enter administrator username or email" style="width: 100%; padding: 0.75rem 1rem; border: 1.5px solid #cbd5e1; border-radius: 10px; font-size: 0.95rem; outline: none;" required />
+          <input type="text" id="gateInstructorEmail" placeholder="e.g. eiheomamere@gmail.com" style="width: 100%; padding: 0.75rem 1rem; border: 1.5px solid #cbd5e1; border-radius: 10px; font-size: 0.95rem; outline: none;" required />
         </div>
         <div style="margin-bottom: 1.1rem; text-align: left;">
-          <label style="display: block; font-size: 0.82rem; font-weight: 700; color: #334155; margin-bottom: 0.35rem;">
-            Universal Super Admin Password:
+          <label for="gateInstructorPasscode" style="display: block; font-size: 0.82rem; font-weight: 700; color: #334155; margin-bottom: 0.35rem;">
+            Password:
           </label>
           <div style="position: relative;">
-            <input type="password" id="gateInstructorPasscode" placeholder="Enter universal master password..." style="width: 100%; padding: 0.75rem 2.8rem 0.75rem 1rem; border: 1.5px solid #cbd5e1; border-radius: 10px; font-size: 0.95rem; outline: none; box-sizing: border-box;" required />
+            <input type="password" id="gateInstructorPasscode" placeholder="Enter your password..." style="width: 100%; padding: 0.75rem 2.8rem 0.75rem 1rem; border: 1.5px solid #cbd5e1; border-radius: 10px; font-size: 0.95rem; outline: none; box-sizing: border-box;" required />
             <button type="button" onclick="toggleClassroomPassword('gateInstructorPasscode', this)" style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); background: none; border: none; color: #64748b; cursor: pointer; font-size: 1rem; padding: 4px;" title="Show/Hide Password">
               <i class="fas fa-eye"></i>
             </button>
@@ -514,16 +514,16 @@
         </div>
 
         <div class="gate-error-msg" id="gateInstErrorBox" style="display:none; background:#fef2f2; border-left:4px solid #ef4444; color:#991b1b; padding:0.65rem 0.85rem; border-radius:6px; font-size:0.82rem; margin-bottom:1rem; text-align:left;">
-          <i class="fas fa-exclamation-circle"></i> <span id="gateInstErrorText">Invalid Super Admin credentials.</span>
+          <i class="fas fa-exclamation-circle"></i> <span id="gateInstErrorText">Invalid instructor credentials.</span>
         </div>
 
         <button type="submit" class="gate-submit-btn" style="width:100%; background:linear-gradient(135deg, #0A0A5E, #112641); color:white; padding:0.9rem; border-radius:10px; font-weight:800; font-size:1rem; border:none; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:0.5rem;">
-          <i class="fas fa-shield-alt"></i> <span>Authenticate as Super Admin</span>
+          <i class="fas fa-shield-alt"></i> <span>Sign In as Lecturer / Admin</span>
         </button>
 
         <div style="margin-top:0.85rem; text-align:center;">
-          <a href="../admin.html" target="_blank" style="color:#d97706; font-size:0.82rem; font-weight:700; text-decoration:none;" rel="noopener noreferrer">
-            <i class="fas fa-crown"></i> Open Dedicated Super Admin Console &rarr;
+          <a href="../admin.html" target="_blank" style="color:#0284c7; font-size:0.82rem; font-weight:700; text-decoration:none;" rel="noopener noreferrer">
+            <i class="fas fa-broadcast-tower"></i> Open Lecturer &amp; Live Broadcast Console &rarr;
           </a>
         </div>
       </form>
@@ -533,7 +533,7 @@
         <a href="mailto:greachimpact+help@gmail.com?subject=Classroom%20Support%20-%20Greach%20Impact" style="color: #64748b; text-decoration: none;">
           Need help? Contact support
         </a>
-        <button type="button" id="linkInstructorToggle" onclick="autoFillInstructorKeyClassroom()" style="background:transparent; border:none; color:#64748b; font-weight:700; font-size:0.76rem; cursor:pointer; text-decoration:underline;">
+        <button type="button" id="linkInstructorToggle" onclick="switchLoginMode('instructor')" style="background:transparent; border:none; color:#0A0A5E; font-weight:800; font-size:0.78rem; cursor:pointer; text-decoration:underline;">
           Instructor Sign-In
         </button>
       </div>
@@ -934,13 +934,14 @@
         if (formInst) formInst.style.display = 'none';
         if (instLink) {
           instLink.innerHTML = 'Instructor Sign-In';
-          instLink.setAttribute('onclick', "autoFillInstructorKeyClassroom()");
+          instLink.setAttribute('onclick', "switchLoginMode('instructor')");
         }
         const inp = document.getElementById('gateInputCode');
         if (inp) inp.focus();
       }
     };
     window.switchStartRole = window.switchLoginMode;
+    window.switchGateTab = window.switchLoginMode;
 
     function escapeHtml(str) {
       if (!str) return '';
@@ -969,10 +970,14 @@
           studentStatusPill.style.background = '#14532d';
           studentStatusPill.style.border = '1.5px solid #22c55e';
         }
-        if (verifiedStudentName) verifiedStudentName.textContent = 'Lead Instructor (Super Admin)';
+        if (verifiedStudentName) {
+          const roleLabel = verifiedAdmin.isLecturer ? 'Lecturer' : 'Super Admin';
+          verifiedStudentName.textContent = `${verifiedAdmin.name || 'Instructor'} (${roleLabel})`;
+        }
         updateClassroomPortalUI({
           role: 'instructor',
-          name: verifiedAdmin.name,
+          name: verifiedAdmin.name || 'Instructor',
+          isLecturer: !!verifiedAdmin.isLecturer,
           course: 'Complete Analytics Suite (Universal Access)',
           courseKey: 'complete_package',
           serverVerifiedAdmin: true
@@ -1027,9 +1032,7 @@
 
     // Fast 1-Click Instructor Access Switcher
     window.autoFillInstructorKeyClassroom = function() {
-      switchGateTab('instructor');
-      const p = document.getElementById('gateInstructorPasscode');
-      if (p) p.focus();
+      window.switchLoginMode('instructor');
     };
 
     // Update All 6 Classroom Cards & Hero Launch Buttons
@@ -1043,8 +1046,9 @@
       const studioBtn = document.getElementById('btnLaunchLiveStudio');
 
       if (isLead) {
-        if (headEl) headEl.innerHTML = '👑 Welcome, Lead Instructor (Super Admin)!';
-        if (tagEl) tagEl.textContent = 'Universal Admin Clearance (All 4 Classrooms)';
+        const titleRole = session.isLecturer ? 'Lecturer' : 'Super Admin';
+        if (headEl) headEl.textContent = `Welcome, ${session.name || 'Instructor'} (${titleRole})!`;
+        if (tagEl) tagEl.textContent = 'Universal Instructor Clearance (All 6 Studios)';
         if (launchBtn) {
           launchBtn.setAttribute('href', 'Excel_Master_Course_Hub.html');
           launchBtn.innerHTML = '<i class="fas fa-crown"></i> Enter Excel Masterclass (Admin)';
@@ -1371,9 +1375,12 @@
         localStorage.removeItem(ACTIVE_SESSION_KEY);
         localStorage.removeItem(INSTRUCTOR_LOGIN_KEY);
         localStorage.removeItem('greach_student_session');
+        localStorage.removeItem('greach_admin_auth_v2');
+        sessionStorage.removeItem('greach_admin_auth_v2');
         sessionStorage.removeItem('greach_student_token');
         sessionStorage.removeItem('greach_server_session_id');
         sessionStorage.removeItem('greach_active_session_id');
+        fetch('/api/auth', { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'logout' }) }).catch(() => {});
         checkAccessSecurity();
       }
     };
