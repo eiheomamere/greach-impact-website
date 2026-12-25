@@ -522,8 +522,8 @@
         </button>
 
         <div style="margin-top:0.85rem; text-align:center;">
-          <a href="../admin.html" target="_blank" style="color:#0284c7; font-size:0.82rem; font-weight:700; text-decoration:none;" rel="noopener noreferrer">
-            <i class="fas fa-broadcast-tower"></i> Open Lecturer &amp; Live Broadcast Console &rarr;
+          <a href="lecturer.html" style="color:#0E9AA7; font-size:0.84rem; font-weight:800; text-decoration:none;">
+            <i class="fas fa-chalkboard-teacher"></i> Open Dedicated Lecturer Teaching Workbench &rarr;
           </a>
         </div>
       </form>
@@ -1048,14 +1048,14 @@
       if (isLead) {
         const titleRole = session.isLecturer ? 'Lecturer' : 'Super Admin';
         if (headEl) headEl.textContent = `Welcome, ${session.name || 'Instructor'} (${titleRole})!`;
-        if (tagEl) tagEl.textContent = 'Universal Instructor Clearance (All 6 Studios)';
+        if (tagEl) tagEl.textContent = 'Universal Instructor Clearance (All 6 Studios · Teaching Mode)';
         if (launchBtn) {
-          launchBtn.setAttribute('href', 'Excel_Master_Course_Hub.html');
-          launchBtn.innerHTML = '<i class="fas fa-crown"></i> Enter Excel Masterclass (Admin)';
+          launchBtn.setAttribute('href', 'lecturer.html');
+          launchBtn.innerHTML = '<i class="fas fa-chalkboard-teacher"></i> Open Lecturer Teaching Workbench &rarr;';
         }
         if (studioBtn) {
-          studioBtn.setAttribute('href', 'Excel_Dashboard_Hub.html');
-          studioBtn.innerHTML = '<i class="fas fa-tachometer-alt"></i> Enter Dashboard Studio (Admin)';
+          studioBtn.setAttribute('href', 'Excel_Master_Course_Hub.html?track=beginners&teach=1');
+          studioBtn.innerHTML = '<i class="fas fa-tv"></i> Enter Excel Studio (Teaching Mode)';
         }
       } else {
         const myKey = session ? window.GreachDB.normalizeCourseKey(session.courseKey || session.course) : 'excel_beginners';
@@ -1095,8 +1095,8 @@
             badgeEl.style.border = '1px solid #86efac';
           }
           if (btnEl) {
-            btnEl.setAttribute('href', item.defaultUrl);
-            btnEl.innerHTML = '<i class="fas fa-crown"></i> Enter as Admin &rarr;';
+            btnEl.setAttribute('href', item.defaultUrl + (item.defaultUrl.includes('?') ? '&' : '?') + 'teach=1');
+            btnEl.innerHTML = '<i class="fas fa-tv"></i> Enter Studio (Teaching Mode) &rarr;';
             btnEl.style.background = '#0A0A5E';
             btnEl.style.color = '#ffffff';
             btnEl.style.borderColor = '#0A0A5E';

@@ -452,7 +452,45 @@
       'html[data-theme="dark"] .gi-notes-drawer, html[data-theme="dark"] .gi-notes-textarea { background: #131c2e !important; color: #f1f5f9 !important; border-color: #334155 !important; }',
       'html[data-theme="dark"] .gi-notes-lesson-bar, html[data-theme="dark"] .gi-notes-foot { background: #0f172a !important; color: #cbd5e1 !important; border-color: #1f2937 !important; }',
       '.gi-rubric-pill { display: inline-flex; align-items: center; gap: 6px; padding: 0.42rem 0.8rem; border-radius: 8px; background: rgba(100,199,212,0.18); border: 1px solid #64C7D4; color: #e0f2fe; font-weight: 800; font-size: 0.76rem; cursor: pointer; white-space: nowrap; }',
-      '.gi-rubric-pill:hover { background: rgba(100,199,212,0.32); }'
+      '.gi-rubric-pill:hover { background: rgba(100,199,212,0.32); }',
+      /* ===== IN-STUDIO LECTURER TEACHING MODE, PRESENTER MODE, ANSWER KEY & Q&A ===== */
+      '.gi-lect-ribbon { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 14px; margin: 0 0 14px; border-radius: 12px; background: linear-gradient(135deg, #050821 0%, #0A0A5E 65%, #0D4B5A 100%); color: #ffffff; border: 1.5px solid rgba(100,199,212,0.45); box-shadow: 0 8px 22px rgba(5,8,33,0.18); }',
+      '.gi-lect-ribbon-left { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 0.8rem; font-weight: 800; }',
+      '.gi-lect-tag { background: #F59E0B; color: #050821; padding: 2px 9px; border-radius: 999px; font-size: 0.7rem; font-weight: 900; text-transform: uppercase; letter-spacing: 0.04em; }',
+      '.gi-lect-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }',
+      '.gi-lect-btn { display: inline-flex; align-items: center; gap: 5px; padding: 5px 11px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.26); background: rgba(255,255,255,0.12); color: #ffffff; font-size: 0.75rem; font-weight: 800; cursor: pointer; text-decoration: none; transition: all 0.15s; }',
+      '.gi-lect-btn:hover { background: rgba(100,199,212,0.28); border-color: #64C7D4; }',
+      '.gi-lect-btn.active { background: #10b981 !important; border-color: #6ee7b7 !important; color: #052e16 !important; }',
+      '.gi-lect-btn.gold { background: #F59E0B; border-color: #F59E0B; color: #050821; }',
+      '.gi-exit-preview-fab { position: fixed; left: 18px; bottom: 16px; z-index: 9650; background: #F59E0B; color: #050821; border: none; padding: 9px 15px; border-radius: 999px; font-weight: 900; font-size: 0.78rem; cursor: pointer; box-shadow: 0 10px 24px rgba(0,0,0,0.3); display: none; }',
+      '.gi-exit-preview-fab.show { display: inline-flex; align-items: center; gap: 6px; }',
+      /* Presenter / Projection Mode */
+      'body.gi-presenter-mode aside.sidebar, body.gi-presenter-mode aside.curriculum-sidebar, body.gi-presenter-mode #curriculumSidebar { display: none !important; }',
+      'body.gi-presenter-mode .layout, body.gi-presenter-mode .classroom-body { grid-template-columns: 1fr !important; display: block !important; }',
+      'body.gi-presenter-mode .workspace, body.gi-presenter-mode .workspace-area { max-width: 1180px !important; margin: 0 auto !important; padding: 1.5rem 2.2rem 5rem !important; }',
+      'body.gi-presenter-mode .lesson-card p, body.gi-presenter-mode .lesson-card li { font-size: 1.07rem !important; line-height: 1.8 !important; }',
+      'body.gi-presenter-mode .gi-notes-fab, body.gi-presenter-mode .gi-qa-fab { display: none !important; }',
+      /* Concealed Instructor Answer Key Slide-Over Drawer */
+      '.gi-ak-drawer { position: fixed; top: 0; right: 0; bottom: 0; width: min(460px, 94vw); background: #ffffff; color: #0f172a; z-index: 9800; box-shadow: -16px 0 44px rgba(5,8,33,0.38); border-left: 2px solid #0E9AA7; transform: translateX(106%); transition: transform 0.24s ease; display: flex; flex-direction: column; }',
+      '.gi-ak-drawer.open { transform: translateX(0); }',
+      'html[data-theme="dark"] .gi-ak-drawer { background: #131c2e; color: #f1f5f9; border-left-color: #64C7D4; }',
+      '.gi-ak-head { background: linear-gradient(135deg, #050821, #0A0A5E); color: #ffffff; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }',
+      '.gi-ak-body { flex: 1; overflow-y: auto; padding: 14px 16px 24px; font-size: 0.84rem; line-height: 1.58; }',
+      '.gi-ak-card { background: #f8fafc; border: 1px solid #e2e8f0; border-left: 4px solid #10b981; border-radius: 10px; padding: 10px 12px; margin-bottom: 10px; }',
+      'html[data-theme="dark"] .gi-ak-card { background: #0f172a; border-color: #334155; color: #e2e8f0; }',
+      /* Live Class Announcement Banner for Students */
+      '.gi-class-ann-banner { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 12px 15px; margin: 0 0 14px; border-radius: 12px; background: #ecfeff; border: 1.5px solid #67e8f9; border-left: 5px solid #0E9AA7; color: #0f172a; font-size: 0.84rem; line-height: 1.5; }',
+      '.gi-class-ann-banner.urgent { background: #fffbeb; border-color: #fcd34d; border-left-color: #d97706; }',
+      '.gi-class-ann-banner.live { background: #ecfdf5; border-color: #6ee7b7; border-left-color: #10b981; }',
+      'html[data-theme="dark"] .gi-class-ann-banner { background: #132232; border-color: #1e4b5f; color: #e2e8f0; }',
+      /* Ask Lecturer Floating Pill & Drawer */
+      '.gi-qa-fab { position: fixed; right: 150px; bottom: 14px; z-index: 9500; display: inline-flex; align-items: center; gap: 7px; background: #0E9AA7; color: #ffffff; border: 1.5px solid #a5f3fc; padding: 8px 14px; border-radius: 999px; font-weight: 800; font-size: 0.78rem; cursor: pointer; box-shadow: 0 8px 22px rgba(14,154,167,0.34); transition: transform 0.18s ease; }',
+      '.gi-qa-fab:hover { transform: translateY(-2px); background: #0b7f8a; }',
+      '.gi-qa-fab.gi-hidden-by-gate { display: none !important; }',
+      '@media (max-width: 640px) { .gi-qa-fab { right: 12px; bottom: 54px; padding: 7px 12px; font-size: 0.74rem; } }',
+      '.gi-qa-drawer { position: fixed; right: 18px; bottom: 68px; width: min(410px, calc(100vw - 28px)); max-height: 74vh; background: #ffffff; color: #0f172a; border: 1.5px solid #cbd5e1; border-radius: 16px; box-shadow: 0 24px 56px rgba(15,23,42,0.35); z-index: 9505; display: none; flex-direction: column; overflow: hidden; }',
+      '.gi-qa-drawer.open { display: flex; }',
+      'html[data-theme="dark"] .gi-qa-drawer { background: #131c2e; color: #f1f5f9; border-color: #334155; }'
     ].join('\n');
     document.head.appendChild(style);
   }
@@ -1689,6 +1727,352 @@
     });
   }
 
+  // =========================================================================
+  // 14. LECTURER TEACHING MODE (PRESENTER, CONCEALED ANSWER KEY, STUDENT PREVIEW)
+  //     + LIVE STUDENT ANNOUNCEMENTS BANNER & ASK LECTURER Q&A DRAWER
+  // =========================================================================
+  let _verifiedLecturerSession = null;
+
+  function renderAnswerKeyBody() {
+    const body = document.getElementById('giAnswerKeyBody');
+    if (!body) return;
+    const ctx = window.__giLastLessonContext || null;
+    if (!ctx || !ctx.lesson) {
+      body.innerHTML = '<p style="opacity:0.78;">Select any lesson to inspect its private Instructor Answer Key, verified code/formula solution, and teaching notes.</p>';
+      return;
+    }
+    const les = ctx.lesson;
+    const qs = Array.isArray(les.quizzes) && les.quizzes.length
+      ? les.quizzes
+      : (les.quiz ? [les.quiz] : []);
+    const exam = Array.isArray(ctx.moduleExam) ? ctx.moduleExam : [];
+    const solutionCode = les.formula || les.syntax || les.code || '';
+
+    const escAk = function (s) {
+      return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    };
+
+    let html = '<div style="margin-bottom:12px; padding-bottom:10px; border-bottom:1px solid rgba(148,163,184,0.3);">' +
+      '<div style="font-size:0.7rem; font-weight:800; text-transform:uppercase; color:#0E9AA7;">Private Instructor Guide (Hidden From Students)</div>' +
+      '<strong style="font-size:0.98rem;">' + escAk(les.title || getActiveLessonLabel()) + '</strong>' +
+    '</div>';
+
+    if (solutionCode) {
+      html += '<div style="margin-bottom:12px;">' +
+        '<div style="font-size:0.74rem; font-weight:800; text-transform:uppercase; color:#0E9AA7; margin-bottom:4px;">Verified Formula / Code Solution</div>' +
+        '<pre style="background:#050821; color:#86efac; padding:10px 12px; border-radius:9px; font-family:monospace; font-size:0.78rem; overflow-x:auto; white-space:pre-wrap;">' + escAk(solutionCode) + '</pre>' +
+      '</div>';
+    }
+
+    if (les.commonMistake || les.proTip) {
+      html += '<div class="gi-ak-card" style="border-left-color:#F59E0B;">' +
+        (les.commonMistake ? '<div style="margin-bottom:6px;"><strong>Common Student Trap to Call Out Live:</strong> ' + escAk(les.commonMistake) + '</div>' : '') +
+        (les.proTip ? '<div><strong>Lecturer Pro Talking Point:</strong> ' + escAk(les.proTip) + '</div>' : '') +
+      '</div>';
+    }
+
+    if (qs.length) {
+      html += '<div style="font-size:0.76rem; font-weight:800; text-transform:uppercase; color:#10b981; margin:12px 0 6px;">Lesson Knowledge Check Answer Key (' + qs.length + ' Qs)</div>';
+      qs.forEach(function (q, i) {
+        const opts = Array.isArray(q.options) ? q.options : [];
+        const ans = opts[q.correctIndex] != null ? opts[q.correctIndex] : 'Option ' + ((q.correctIndex || 0) + 1);
+        html += '<div class="gi-ak-card">' +
+          '<div style="font-weight:800; margin-bottom:3px;">Q' + (i + 1) + '. ' + escAk(q.q || q.question || '') + '</div>' +
+          '<div style="color:#059669; font-weight:800;">Correct Answer: ' + escAk(ans) + '</div>' +
+          (q.explanation ? '<div style="font-size:0.78rem; opacity:0.86; margin-top:3px;">Why: ' + escAk(q.explanation) + '</div>' : '') +
+        '</div>';
+      });
+    }
+
+    if (exam.length) {
+      html += '<div style="font-size:0.76rem; font-weight:800; text-transform:uppercase; color:#6366f1; margin:12px 0 6px;">Module Mastery Exam Answer Key (' + exam.length + ' Qs)</div>';
+      exam.forEach(function (q, i) {
+        const opts = Array.isArray(q.options) ? q.options : [];
+        const ans = opts[q.correctIndex] != null ? opts[q.correctIndex] : 'Option ' + ((q.correctIndex || 0) + 1);
+        html += '<div class="gi-ak-card" style="border-left-color:#6366f1;">' +
+          '<div style="font-weight:700; margin-bottom:2px;">Exam Q' + (i + 1) + '. ' + escAk(q.q || q.question || '') + '</div>' +
+          '<div style="color:#059669; font-weight:800;">Answer: ' + escAk(ans) + '</div>' +
+        '</div>';
+      });
+    }
+
+    body.innerHTML = html;
+  }
+
+  function mountLecturerTeachingMode() {
+    if (!window.GreachDB || typeof window.GreachDB.getVerifiedAdminClassroomSession !== 'function') return;
+    window.GreachDB.getVerifiedAdminClassroomSession().then(function (verified) {
+      if (!verified) return;
+      _verifiedLecturerSession = verified;
+      const workspace = document.querySelector(STUDIO.workspaceSelector);
+      if (!workspace || document.getElementById('giLecturerTeachingRibbon')) return;
+
+      const ribbon = document.createElement('div');
+      ribbon.id = 'giLecturerTeachingRibbon';
+      ribbon.className = 'gi-lect-ribbon';
+      ribbon.innerHTML =
+        '<div class="gi-lect-ribbon-left">' +
+          '<span class="gi-lect-tag">Teaching Mode</span>' +
+          '<span>' + (verified.name || 'Lecturer') + '</span>' +
+          '<span id="giLectOnlinePill" style="font-size:0.72rem; background:rgba(16,185,129,0.2); border:1px solid #34d399; color:#a7f3d0; padding:2px 8px; border-radius:999px;">● Checking live students...</span>' +
+        '</div>' +
+        '<div class="gi-lect-actions">' +
+          '<button type="button" id="giBtnPresenter" class="gi-lect-btn" title="Shortcut: Alt+P"><i class="fas fa-tv"></i> Presenter Mode</button>' +
+          '<button type="button" id="giBtnAnswerKey" class="gi-lect-btn" title="Shortcut: Alt+K (Private)"><i class="fas fa-key"></i> Answer Key &amp; Notes</button>' +
+          '<button type="button" id="giBtnQuickAnn" class="gi-lect-btn"><i class="fas fa-bullhorn"></i> Quick Announce</button>' +
+          '<button type="button" id="giBtnStudentPreview" class="gi-lect-btn"><i class="fas fa-eye"></i> Student Preview</button>' +
+          '<a href="lecturer.html" class="gi-lect-btn gold"><i class="fas fa-chalkboard-teacher"></i> Workbench &rarr;</a>' +
+        '</div>';
+      workspace.insertBefore(ribbon, workspace.firstChild);
+
+      // Private Answer Key Slide-Over Drawer
+      const drawer = document.createElement('aside');
+      drawer.id = 'giAnswerKeyDrawer';
+      drawer.className = 'gi-ak-drawer';
+      drawer.innerHTML =
+        '<div class="gi-ak-head">' +
+          '<strong><i class="fas fa-key" style="color:#F59E0B;"></i> Lecturer Answer Key &amp; Teaching Notes</strong>' +
+          '<button type="button" id="giCloseAkBtn" aria-label="Close answer key" style="background:rgba(255,255,255,0.18); border:none; color:#fff; width:28px; height:28px; border-radius:50%; cursor:pointer; font-size:1rem;">&times;</button>' +
+        '</div>' +
+        '<div class="gi-ak-body" id="giAnswerKeyBody"></div>';
+      document.body.appendChild(drawer);
+
+      // Exit Student Preview Floating Button
+      const exitPrev = document.createElement('button');
+      exitPrev.type = 'button';
+      exitPrev.id = 'giExitStudentPreview';
+      exitPrev.className = 'gi-exit-preview-fab';
+      exitPrev.innerHTML = '<i class="fas fa-chalkboard-teacher"></i> Return to Lecturer Mode';
+      document.body.appendChild(exitPrev);
+
+      const togglePresenter = function () {
+        const on = document.body.classList.toggle('gi-presenter-mode');
+        const btn = document.getElementById('giBtnPresenter');
+        if (btn) btn.classList.toggle('active', on);
+        toast(on ? 'Presenter Mode ON (Sidebar hidden for clean Zoom sharing)' : 'Presenter Mode OFF', 'info');
+      };
+
+      const toggleAnswerKey = function () {
+        renderAnswerKeyBody();
+        const isOpen = drawer.classList.toggle('open');
+        const btn = document.getElementById('giBtnAnswerKey');
+        if (btn) btn.classList.toggle('active', isOpen);
+      };
+
+      document.getElementById('giBtnPresenter').addEventListener('click', togglePresenter);
+      document.getElementById('giBtnAnswerKey').addEventListener('click', toggleAnswerKey);
+      document.getElementById('giCloseAkBtn').addEventListener('click', function () {
+        drawer.classList.remove('open');
+        document.getElementById('giBtnAnswerKey').classList.remove('active');
+      });
+      document.getElementById('giBtnStudentPreview').addEventListener('click', function () {
+        ribbon.style.display = 'none';
+        drawer.classList.remove('open');
+        document.body.classList.remove('gi-presenter-mode');
+        exitPrev.classList.add('show');
+        toast('Previewing pure Student View. Click "Return to Lecturer Mode" bottom-left anytime.', 'info');
+      });
+      exitPrev.addEventListener('click', function () {
+        ribbon.style.display = 'flex';
+        exitPrev.classList.remove('show');
+      });
+      document.getElementById('giBtnQuickAnn').addEventListener('click', async function () {
+        const msg = prompt('Quick Class Announcement for ' + STUDIO.courseTitle + ':\n(Visible immediately to all students in this studio)');
+        if (!msg || msg.trim().length < 4) return;
+        const headers = { 'Content-Type': 'application/json' };
+        if (verified.token) headers['Authorization'] = 'Bearer ' + verified.token;
+        try {
+          const r = await fetch('/api/site-data', {
+            method: 'POST',
+            credentials: 'include',
+            headers: headers,
+            body: JSON.stringify({
+              action: 'publish_announcement',
+              courseKey: STUDIO.courseKey,
+              priority: 'live',
+              title: 'Live Instructor Update — ' + STUDIO.courseTitle,
+              message: msg.trim()
+            })
+          });
+          if (r.ok) {
+            toast('Announcement published live to students!', 'success');
+            loadStudioAnnouncements();
+          } else {
+            toast('Could not publish announcement.', 'error');
+          }
+        } catch (_) { toast('Network error publishing announcement.', 'error'); }
+      });
+
+      window.addEventListener('gi:lessonRendered', function () {
+        if (drawer.classList.contains('open')) renderAnswerKeyBody();
+      });
+      document.addEventListener('keydown', function (e) {
+        if (!e.altKey) return;
+        if (e.key.toLowerCase() === 'p') { e.preventDefault(); togglePresenter(); }
+        if (e.key.toLowerCase() === 'k') { e.preventDefault(); toggleAnswerKey(); }
+      });
+
+      // Live student online counter inside teaching ribbon
+      const pollOnline = async function () {
+        try {
+          const headers = {};
+          if (verified.token) headers['Authorization'] = 'Bearer ' + verified.token;
+          const r = await fetch('/api/site-data?action=classroom_presence', { credentials: 'include', headers: headers });
+          if (!r.ok) return;
+          const j = await r.json();
+          const count = Array.isArray(j.onlineSessions) ? j.onlineSessions.length : 0;
+          const p = document.getElementById('giLectOnlinePill');
+          if (p) p.textContent = '● ' + count + ' Student' + (count === 1 ? '' : 's') + ' Online Now';
+        } catch (_) {}
+      };
+      pollOnline();
+      setInterval(pollOnline, 25000);
+
+      // Auto-enter Presenter Mode if ?present=1
+      if (new URLSearchParams(window.location.search).get('present') === '1') {
+        togglePresenter();
+      }
+    }).catch(function () {});
+  }
+
+  async function loadStudioAnnouncements() {
+    const workspace = document.querySelector(STUDIO.workspaceSelector);
+    if (!workspace) return;
+    try {
+      const r = await fetch('/api/site-data?action=announcements&courseKey=' + encodeURIComponent(STUDIO.courseKey));
+      if (!r.ok) return;
+      const d = await r.json();
+      const list = Array.isArray(d.announcements) ? d.announcements : [];
+      const existing = document.getElementById('giClassAnnBanner');
+      if (existing) existing.remove();
+      const latest = list.find(function (a) {
+        return a && sessionStorage.getItem('gi_ann_dismiss_' + a.id) !== '1';
+      });
+      if (!latest) return;
+      const banner = document.createElement('div');
+      banner.id = 'giClassAnnBanner';
+      banner.className = 'gi-class-ann-banner ' + (latest.priority || 'normal');
+      const left = document.createElement('div');
+      const strong = document.createElement('strong');
+      strong.style.display = 'block';
+      strong.textContent = latest.title || 'Class Announcement';
+      const p = document.createElement('div');
+      p.textContent = latest.message || '';
+      const meta = document.createElement('div');
+      meta.style.cssText = 'font-size:0.72rem; opacity:0.75; margin-top:3px;';
+      meta.textContent = 'Posted by ' + (latest.authorName || 'Lecturer') + (latest.createdAt ? ' · ' + new Date(latest.createdAt).toLocaleString() : '');
+      left.append(strong, p, meta);
+      const closeBtn = document.createElement('button');
+      closeBtn.type = 'button';
+      closeBtn.textContent = '×';
+      closeBtn.setAttribute('aria-label', 'Dismiss announcement');
+      closeBtn.style.cssText = 'background:transparent; border:none; font-size:1.2rem; cursor:pointer; color:inherit; padding:0 4px;';
+      closeBtn.addEventListener('click', function () {
+        sessionStorage.setItem('gi_ann_dismiss_' + latest.id, '1');
+        banner.remove();
+      });
+      banner.append(left, closeBtn);
+      const ribbon = document.getElementById('giLecturerTeachingRibbon');
+      if (ribbon && ribbon.nextSibling) workspace.insertBefore(banner, ribbon.nextSibling);
+      else workspace.insertBefore(banner, workspace.firstChild);
+    } catch (_) {}
+  }
+
+  function mountStudentQaDrawer() {
+    if (document.getElementById('giQaFab')) return;
+    const fab = document.createElement('button');
+    fab.type = 'button';
+    fab.id = 'giQaFab';
+    fab.className = 'gi-qa-fab';
+    fab.innerHTML = '<i class="fas fa-comments"></i> Ask Lecturer';
+
+    const drawer = document.createElement('div');
+    drawer.id = 'giQaDrawer';
+    drawer.className = 'gi-qa-drawer';
+    drawer.innerHTML =
+      '<div class="gi-notes-head" style="background:linear-gradient(135deg,#0E9AA7,#0A0A5E);">' +
+        '<strong><i class="fas fa-comments"></i> Ask Lecturer &amp; Lesson Q&amp;A</strong>' +
+        '<button type="button" id="giQaClose" aria-label="Close Q&A" style="background:rgba(255,255,255,0.18); border:none; color:#fff; width:26px; height:26px; border-radius:50%; cursor:pointer;">&times;</button>' +
+      '</div>' +
+      '<div style="padding:10px 12px; border-bottom:1px solid rgba(148,163,184,0.28);">' +
+        '<div id="giQaLessonLabel" style="font-size:0.74rem; font-weight:700; opacity:0.8; margin-bottom:6px;">Current Lesson</div>' +
+        '<textarea id="giQaInput" rows="2" placeholder="Stuck on a formula, query, or concept? Ask your lecturer..." style="width:100%; padding:8px 10px; border:1px solid #cbd5e1; border-radius:8px; font-family:inherit; font-size:0.83rem; resize:vertical;"></textarea>' +
+        '<button type="button" id="giQaSubmit" style="margin-top:6px; width:100%; background:#0E9AA7; color:#fff; border:none; padding:7px 12px; border-radius:8px; font-weight:800; font-size:0.8rem; cursor:pointer;">Send Question to Lecturer</button>' +
+      '</div>' +
+      '<div id="giQaThreadList" style="flex:1; overflow-y:auto; padding:10px 12px; font-size:0.82rem; display:flex; flex-direction:column; gap:8px;">Loading Q&amp;A...</div>';
+
+    document.body.append(fab, drawer);
+
+    const loadThreads = async function () {
+      const box = document.getElementById('giQaThreadList');
+      if (!box) return;
+      try {
+        const r = await fetch('/api/site-data?action=lesson_qa&courseKey=' + encodeURIComponent(STUDIO.courseKey));
+        if (!r.ok) return;
+        const d = await r.json();
+        const items = Array.isArray(d.questions) ? d.questions : [];
+        if (!items.length) {
+          box.innerHTML = '<div style="text-align:center; opacity:0.72; padding:1rem;">No questions posted in this track yet. Ask the first one above!</div>';
+          return;
+        }
+        const escQ = function (s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); };
+        box.innerHTML = items.slice(0, 20).map(function (q) {
+          const reps = (Array.isArray(q.replies) ? q.replies : []).map(function (rep) {
+            return '<div style="margin-top:6px; padding:6px 8px; border-radius:7px; background:rgba(16,185,129,0.12); border-left:3px solid #10b981;">' +
+              '<strong style="font-size:0.75rem;">' + escQ(rep.authorName) + ' (' + escQ(rep.authorRole || 'Lecturer') + '):</strong> ' +
+              '<div>' + escQ(rep.text) + '</div>' +
+            '</div>';
+          }).join('');
+          return '<div style="padding:8px 10px; border:1px solid rgba(148,163,184,0.3); border-radius:10px;">' +
+            '<div style="font-size:0.7rem; font-weight:800; color:#0E9AA7;">' + escQ(q.lessonTitle || '') + '</div>' +
+            '<div style="font-weight:700; margin:3px 0;">' + escQ(q.question) + '</div>' +
+            '<div style="font-size:0.7rem; opacity:0.7;">Asked by ' + escQ(q.studentName || 'Student') + (q.status === 'answered' ? ' · Answered' : ' · Waiting for Lecturer') + '</div>' +
+            reps +
+          '</div>';
+        }).join('');
+      } catch (_) {}
+    };
+
+    fab.addEventListener('click', function () {
+      const lbl = document.getElementById('giQaLessonLabel');
+      if (lbl) lbl.textContent = 'Lesson: ' + getActiveLessonLabel();
+      const open = drawer.classList.toggle('open');
+      if (open) loadThreads();
+    });
+    document.getElementById('giQaClose').addEventListener('click', function () { drawer.classList.remove('open'); });
+    document.getElementById('giQaSubmit').addEventListener('click', async function () {
+      const inp = document.getElementById('giQaInput');
+      const q = (inp && inp.value || '').trim();
+      if (q.length < 6) { toast('Please type at least 6 characters for your question.', 'warning'); return; }
+      const stuTok = sessionStorage.getItem('greach_student_token') || '';
+      let admTok = '';
+      try { admTok = JSON.parse(sessionStorage.getItem('greach_admin_auth_v2') || '{}').token || ''; } catch (_) {}
+      const token = stuTok || admTok;
+      if (!token) { toast('Sign in with your student access code to ask a lecturer question.', 'warning'); return; }
+      const r = await fetch('/api/site-data', {
+        method: 'POST',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+        body: JSON.stringify({ action: 'ask_lesson_question', courseKey: STUDIO.courseKey, lessonTitle: getActiveLessonLabel(), question: q })
+      });
+      const data = await r.json().catch(function () { return {}; });
+      if (r.ok && data.success) {
+        inp.value = '';
+        toast('Question sent to your Lecturer!', 'success');
+        loadThreads();
+      } else {
+        toast(data.error || 'Could not send question.', 'error');
+      }
+    });
+
+    // Keep Q&A pill hidden behind security gate just like Study Notes
+    setInterval(function () {
+      const gated = isSecurityGateVisible();
+      fab.classList.toggle('gi-hidden-by-gate', gated);
+      if (gated) drawer.classList.remove('open');
+    }, 1000);
+  }
+
   // Expose public API
   window.GreachStudioCore = {
     courseKey: STUDIO.courseKey,
@@ -1723,6 +2107,9 @@
     mountKeyboardNav();
     tidyStudentGateAdminButton();
     mountStudyNotes();
+    mountStudentQaDrawer();
+    loadStudioAnnouncements();
+    mountLecturerTeachingMode();
     hijackLegacyLiveStudioButtons();
     pollLiveBroadcast();
     setInterval(pollLiveBroadcast, 25000);

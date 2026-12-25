@@ -439,6 +439,57 @@ export default async function handler(req, res) {
       });
     }
 
+    // B1b. Lecturer & Super Admin Cloud Gradebook (student_progress + access roster)
+    if (action === 'lecturer_gradebook') {
+      const token = extractBearerToken(req);
+      const candidate = verifyToken(token, AUTH_SECRET);
+      if (!candidate || !(await verifyLiveLecturerOrSuperAdmin(candidate))) {
+        return res.status(403).json({ success: false, error: 'Verified Lecturer or Super Administrator authorization required.' });
+      }
+      let progressRows = [];
+      let passRows = [];
+      const [progRes, passRes] = await Promise.all([
+        sbFetch('student_progress?select=student_id,student_email,course_key,completed_lessons,last_lesson,updated_at&order=updated_at.desc&limit=500'),
+        sbFetch('access_passes?select=student_id,student_name,student_email,course_name,cohort,status,created_at&order=created_at.desc&limit=500')
+      ]);
+      if (progRes && progRes.ok) {
+        const d = await progRes.json().catch(() => []);
+        if (Array.isArray(d)) progressRows = d;
+      }
+      if (passRes && passRes.ok) {
+        const d2 = await passRes.json().catch(() => []);
+        if (Array.isArray(d2)) passRows = d2;
+      }
+      return res.status(200).json({
+        success: true,
+        progressRows,
+        rosterRows: passRows,
+        timestamp: new Date().toISOString()
+      });
+    }
+
+    // B1c. Class Announcements Feed (public/student read)
+    if (action === 'announcements') {
+      const configMap = await readSiteConfigMap();
+      const list = Array.isArray(configMap.class_announcements) ? configMap.class_announcements : [];
+      const courseKey = sanitizeText(req.query?.courseKey || '', 60).toLowerCase();
+      const filtered = courseKey
+        ? list.filter(a => a && (a.courseKey === 'all' || String(a.courseKey || '').toLowerCase() === courseKey))
+        : list;
+      return res.status(200).json({ success: true, announcements: filtered.slice(0, 30) });
+    }
+
+    // B1d. Student Lesson Q&A Threads (read by course or all for Lecturers)
+    if (action === 'lesson_qa') {
+      const configMap = await readSiteConfigMap();
+      const list = Array.isArray(configMap.lesson_qa_threads) ? configMap.lesson_qa_threads : [];
+      const courseKey = sanitizeText(req.query?.courseKey || '', 60).toLowerCase();
+      const filtered = courseKey
+        ? list.filter(q => q && String(q.courseKey || '').toLowerCase() === courseKey)
+        : list;
+      return res.status(200).json({ success: true, questions: filtered.slice(0, 120) });
+    }
+
     // B2. Public Published Blog Posts Feed (server-side Supabase query, zero browser key needed)
     if (action === 'blog_posts') {
       const bRes = await sbFetch('blog_posts?status=eq.Published&order=created_at.desc&select=id,title,category,excerpt,summary,content,author,publish_date,read_time,created_at&limit=100');
@@ -639,6 +690,113 @@ export default async function handler(req, res) {
         persisted: Boolean(sbRes && sbRes.ok),
         timestamp: nowIso
       });
+    }
+
+    // 2b. Publish or Delete Class Announcement (Verified Lecturer or Super Admin)
+    if (action === 'publish_announcement' || action === 'delete_announcement') {
+      const token = extractBearerToken(req);
+      const candidate = verifyToken(token, AUTH_SECRET);
+      if (!candidate || !(await verifyLiveLecturerOrSuperAdmin(candidate))) {
+        return res.status(403).json({ success: false, error: 'Verified Lecturer or Super Administrator authorization required.' });
+      }
+      const configMap = await readSiteConfigMap();
+      let list = Array.isArray(configMap.class_announcements) ? configMap.class_announcements : [];
+      if (action === 'delete_announcement') {
+        const targetId = sanitizeText(req.body?.id || '', 80);
+        list = list.filter(a => a && a.id !== targetId);
+      } else {
+        const title = sanitizeText(req.body?.title || '', 140);
+        const message = sanitizeText(req.body?.message || '', 800);
+        const courseKey = sanitizeText(req.body?.courseKey || 'all', 60).toLowerCase() || 'all';
+        const priority = ['normal', 'urgent', 'live'].includes(req.body?.priority) ? req.body.priority : 'normal';
+        if (!message || message.length < 4) {
+          return res.status(400).json({ success: false, error: 'Announcement message is required.' });
+        }
+        const entry = {
+          id: 'ANN-' + crypto.randomBytes(6).toString('hex').toUpperCase(),
+          courseKey,
+          title: title || 'Class Announcement',
+          message,
+          priority,
+          authorName: sanitizeText(candidate.name || candidate.email || 'Lecturer', 100),
+          authorRole: candidate.role === 'super_admin' ? 'Lead Instructor' : 'Lecturer',
+          createdAt: new Date().toISOString()
+        };
+        list = [entry, ...list].slice(0, 40);
+      }
+      const saved = await upsertSiteConfig('class_announcements', list, candidate.email || 'Lecturer');
+      return res.status(200).json({ success: true, persisted: saved, announcements: list });
+    }
+
+    // 2c. Student Ask Lesson Question (Verified Student, Lecturer or Super Admin)
+    if (action === 'ask_lesson_question') {
+      const token = extractBearerToken(req);
+      const payload = verifyToken(token, AUTH_SECRET);
+      if (!payload || !payload.sub || !['student', 'sub_admin', 'super_admin'].includes(payload.role)) {
+        return res.status(401).json({ success: false, error: 'Sign in with your student access code to ask a lesson question.' });
+      }
+      if (!checkLightweightRateLimit(`qa:${payload.sub}`, 8, 60000)) {
+        return res.status(429).json({ success: false, error: 'Please wait a moment before posting another question.' });
+      }
+      const courseKey = sanitizeText(req.body?.courseKey || 'general', 60).toLowerCase();
+      const lessonTitle = sanitizeText(req.body?.lessonTitle || 'General Lesson', 160);
+      const question = sanitizeText(req.body?.question || '', 1000);
+      if (question.length < 6) {
+        return res.status(400).json({ success: false, error: 'Please write a clear question (at least 6 characters).' });
+      }
+      const configMap = await readSiteConfigMap();
+      const list = Array.isArray(configMap.lesson_qa_threads) ? configMap.lesson_qa_threads : [];
+      const item = {
+        id: 'QA-' + crypto.randomBytes(6).toString('hex').toUpperCase(),
+        courseKey,
+        lessonTitle,
+        question,
+        studentId: sanitizeText(payload.sub, 80),
+        studentName: sanitizeText(payload.name || payload.user || 'Student', 100),
+        status: 'open',
+        createdAt: new Date().toISOString(),
+        replies: []
+      };
+      const updated = [item, ...list].slice(0, 150);
+      const saved = await upsertSiteConfig('lesson_qa_threads', updated, payload.email || payload.sub);
+      return res.status(201).json({ success: true, persisted: saved, item });
+    }
+
+    // 2d. Lecturer Reply or Delete Lesson Q&A (Verified Lecturer or Super Admin)
+    if (action === 'reply_lesson_question' || action === 'delete_lesson_question') {
+      const token = extractBearerToken(req);
+      const candidate = verifyToken(token, AUTH_SECRET);
+      if (!candidate || !(await verifyLiveLecturerOrSuperAdmin(candidate))) {
+        return res.status(403).json({ success: false, error: 'Verified Lecturer or Super Administrator authorization required.' });
+      }
+      const qId = sanitizeText(req.body?.id || '', 80);
+      const configMap = await readSiteConfigMap();
+      let list = Array.isArray(configMap.lesson_qa_threads) ? configMap.lesson_qa_threads : [];
+      if (action === 'delete_lesson_question') {
+        list = list.filter(q => q && q.id !== qId);
+      } else {
+        const replyText = sanitizeText(req.body?.reply || '', 1500);
+        if (replyText.length < 2) {
+          return res.status(400).json({ success: false, error: 'Reply cannot be empty.' });
+        }
+        let found = false;
+        list = list.map(q => {
+          if (!q || q.id !== qId) return q;
+          found = true;
+          const replies = Array.isArray(q.replies) ? q.replies.slice() : [];
+          replies.push({
+            id: 'REP-' + crypto.randomBytes(4).toString('hex').toUpperCase(),
+            authorName: sanitizeText(candidate.name || candidate.email || 'Lecturer', 100),
+            authorRole: candidate.role === 'super_admin' ? 'Lead Instructor' : 'Lecturer',
+            text: replyText,
+            createdAt: new Date().toISOString()
+          });
+          return { ...q, status: 'answered', replies };
+        });
+        if (!found) return res.status(404).json({ success: false, error: 'Question thread not found.' });
+      }
+      const saved = await upsertSiteConfig('lesson_qa_threads', list, candidate.email || 'Lecturer');
+      return res.status(200).json({ success: true, persisted: saved, questions: list });
     }
 
     // 3. Verified Super Admin (or Lecturer for Live Classroom Controls / Broadcasts only)

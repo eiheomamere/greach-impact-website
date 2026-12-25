@@ -1054,6 +1054,15 @@
     injectStyles();
     const lesson = opts.lesson;
     const modMeta = opts.modMeta || {};
+    try {
+      window.__giLastLessonContext = {
+        lesson: lesson,
+        modMeta: modMeta,
+        moduleTitle: opts.moduleTitle || modMeta.badge || '',
+        moduleExam: Array.isArray(opts.moduleExam) ? opts.moduleExam : (Array.isArray(modMeta.moduleExam) ? modMeta.moduleExam : [])
+      };
+      window.dispatchEvent(new CustomEvent('gi:lessonRendered'));
+    } catch (_) {}
     const accent = opts.accent || '#4f46e5';
     const codeText = lesson.formula || lesson.syntax || lesson.code || '';
     const codeTitle = opts.codeTitle || 'Exact Formula / Code & How Every Part Works';

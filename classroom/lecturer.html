@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lecturer Teaching Workbench | Greach Impact Academy</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <link rel="icon" href="../images/Greach Impact Logo (2).jpg" type="image/jpeg" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Outfit:wght@600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --navy: #0A0A5E;
+      --navy-deep: #050821;
+      --teal: #0E9AA7;
+      --teal-light: #64C7D4;
+      --green: #107C41;
+      --gold: #D97706;
+      --red: #DC2626;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --border: #e2e8f0;
+      --ink: #0f172a;
+      --muted: #64748b;
+    }
+    html[data-theme="dark"] {
+      --bg: #0b1120;
+      --card: #131c2e;
+      --border: #26334d;
+      --ink: #f1f5f9;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; background: var(--bg); color: var(--ink); min-height: 100vh; }
+    h1, h2, h3, h4 { font-family: 'Outfit', 'Plus Jakarta Sans', sans-serif; }
+
+    /* Auth Gate */
+    .lw-gate {
+      position: fixed; inset: 0; z-index: 9999;
+      background: linear-gradient(135deg, #050821 0%, #0A0A5E 60%, #0E4D64 100%);
+      display: flex; align-items: center; justify-content: center; padding: 18px;
+    }
+    .lw-gate.unlocked { display: none; }
+    .lw-gate-card {
+      width: min(440px, 100%); background: #ffffff; color: #0f172a;
+      border-radius: 20px; padding: 2rem; box-shadow: 0 28px 65px rgba(0,0,0,0.4);
+    }
+    .lw-field { margin-bottom: 1rem; }
+    .lw-field label { display: block; font-size: 0.82rem; font-weight: 700; color: #334155; margin-bottom: 5px; }
+    .lw-input {
+      width: 100%; padding: 0.72rem 0.95rem; border: 1.5px solid #cbd5e1;
+      border-radius: 10px; font-size: 0.92rem; font-family: inherit; background: #ffffff; color: #0f172a;
+    }
+    html[data-theme="dark"] .lw-main .lw-input,
+    html[data-theme="dark"] .lw-main select,
+    html[data-theme="dark"] .lw-main textarea {
+      background: #0b1120; border-color: #334155; color: #f8fafc;
+    }
+
+    /* Header */
+    .lw-topbar {
+      background: linear-gradient(135deg, #050821 0%, #0A0A5E 65%, #0D4B5A 100%);
+      color: #ffffff; padding: 0.85rem 1.5rem;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+      position: sticky; top: 0; z-index: 100; box-shadow: 0 6px 20px rgba(5,8,33,0.28);
+    }
+    .lw-brand { display: flex; align-items: center; gap: 12px; }
+    .lw-brand-icon {
+      width: 42px; height: 42px; border-radius: 12px;
+      background: linear-gradient(135deg, #0E9AA7, #107C41);
+      display: flex; align-items: center; justify-content: center; font-size: 1.25rem;
+    }
+    .lw-badge {
+      display: inline-flex; align-items: center; gap: 5px;
+      background: rgba(100,199,212,0.2); border: 1px solid #64C7D4; color: #e0f2fe;
+      font-size: 0.7rem; font-weight: 800; padding: 2px 9px; border-radius: 999px; margin-left: 6px;
+    }
+    .lw-top-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .lw-btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 0.5rem 0.9rem; border-radius: 9px; font-size: 0.8rem; font-weight: 700;
+      border: 1px solid rgba(255,255,255,0.24); background: rgba(255,255,255,0.12);
+      color: #ffffff; cursor: pointer; text-decoration: none; transition: all 0.16s;
+    }
+    .lw-btn:hover { background: rgba(255,255,255,0.22); }
+    .lw-btn.primary { background: #0E9AA7; border-color: #64C7D4; color: #ffffff; }
+    .lw-btn.gold { background: #F59E0B; border-color: #F59E0B; color: #050821; font-weight: 800; }
+    .lw-btn.danger { background: #dc2626; border-color: #ef4444; color: #ffffff; }
+    .lw-btn.soft { background: var(--card); border-color: var(--border); color: var(--ink); }
+    .lw-btn.soft:hover { border-color: var(--teal); }
+
+    .lw-studio-drop { position: relative; }
+    .lw-drop-menu {
+      display: none; position: absolute; right: 0; top: calc(100% + 6px);
+      width: 290px; background: var(--card); color: var(--ink);
+      border: 1.5px solid var(--border); border-radius: 14px; padding: 0.55rem;
+      box-shadow: 0 18px 40px rgba(0,0,0,0.25); z-index: 400;
+    }
+    .lw-drop-menu.open { display: block; }
+    .lw-drop-menu a {
+      display: flex; align-items: center; gap: 9px; padding: 0.55rem 0.75rem;
+      border-radius: 8px; text-decoration: none; color: var(--ink); font-size: 0.83rem; font-weight: 700;
+    }
+    .lw-drop-menu a:hover { background: rgba(14,154,167,0.12); }
+
+    /* Workspace */
+    .lw-main { max-width: 1280px; margin: 0 auto; padding: 1.4rem 1.25rem 3.5rem; }
+    .lw-kpi-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px; margin-bottom: 1.4rem;
+    }
+    .lw-kpi {
+      background: var(--card); border: 1.5px solid var(--border); border-radius: 14px;
+      padding: 1rem 1.15rem; cursor: pointer; transition: transform 0.16s, border-color 0.16s;
+    }
+    .lw-kpi:hover { transform: translateY(-2px); border-color: var(--teal); }
+    .lw-kpi-head { display: flex; justify-content: space-between; align-items: center; font-size: 0.76rem; font-weight: 800; text-transform: uppercase; color: var(--muted); }
+    .lw-kpi-val { font-family: 'Outfit', sans-serif; font-size: 1.85rem; font-weight: 900; margin: 5px 0 2px; }
+    .lw-kpi-sub { font-size: 0.76rem; color: var(--muted); }
+
+    .lw-tabs {
+      display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 1.25rem;
+      background: var(--card); border: 1.5px solid var(--border); border-radius: 14px; padding: 6px;
+    }
+    .lw-tab {
+      border: none; background: transparent; color: var(--muted);
+      padding: 0.62rem 1.05rem; border-radius: 10px; font-weight: 800; font-size: 0.83rem;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 7px; transition: all 0.16s;
+    }
+    .lw-tab.active { background: var(--navy); color: #ffffff; }
+    html[data-theme="dark"] .lw-tab.active { background: var(--teal); color: #050821; }
+
+    .lw-panel {
+      display: none; background: var(--card); border: 1.5px solid var(--border);
+      border-radius: 16px; padding: 1.4rem; box-shadow: 0 6px 20px rgba(15,23,42,0.04);
+    }
+    .lw-panel.active { display: block; }
+    .lw-panel-head {
+      display: flex; justify-content: space-between; align-items: flex-start;
+      flex-wrap: wrap; gap: 12px; margin-bottom: 1.15rem; padding-bottom: 0.9rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .lw-panel-head h2 { font-size: 1.22rem; margin-bottom: 3px; }
+    .lw-panel-head p { font-size: 0.83rem; color: var(--muted); }
+
+    .lw-grid-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 1rem; }
+    .lw-cls-card {
+      background: var(--bg); border: 1.5px solid var(--border); border-radius: 14px;
+      padding: 1.05rem; display: flex; flex-direction: column; justify-content: space-between; gap: 10px;
+    }
+
+    /* Tables */
+    .lw-table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 12px; }
+    table.lw-table { width: 100%; border-collapse: collapse; font-size: 0.84rem; min-width: 720px; }
+    .lw-table th {
+      text-align: left; padding: 0.72rem 0.9rem; font-size: 0.73rem; text-transform: uppercase;
+      letter-spacing: 0.04em; color: var(--muted); background: var(--bg); border-bottom: 1px solid var(--border);
+    }
+    .lw-table td { padding: 0.72rem 0.9rem; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    .lw-prog-track { width: 120px; height: 8px; background: rgba(148,163,184,0.28); border-radius: 999px; overflow: hidden; display: inline-block; vertical-align: middle; margin-right: 7px; }
+    .lw-prog-fill { height: 100%; border-radius: 999px; }
+
+    /* SpeedGrader Split */
+    .lw-grader-split { display: grid; grid-template-columns: 320px 1fr; gap: 1.15rem; }
+    .lw-sub-list { display: flex; flex-direction: column; gap: 8px; max-height: 600px; overflow-y: auto; }
+    .lw-sub-item {
+      padding: 0.85rem; border-radius: 12px; border: 1.5px solid var(--border);
+      background: var(--bg); cursor: pointer; transition: border-color 0.15s;
+    }
+    .lw-sub-item.active { border-color: var(--teal); background: rgba(14,154,167,0.1); }
+    .lw-rubric-row {
+      display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center;
+      padding: 0.65rem 0.8rem; border-radius: 10px; background: var(--bg); border: 1px solid var(--border); margin-bottom: 8px;
+    }
+    .lw-macro-chip {
+      border: 1px solid var(--border); background: var(--bg); color: var(--ink);
+      padding: 5px 10px; border-radius: 999px; font-size: 0.74rem; font-weight: 700; cursor: pointer;
+    }
+    .lw-macro-chip:hover { border-color: var(--teal); color: var(--teal); }
+
+    .lw-pill { display: inline-flex; align-items: center; gap: 5px; font-size: 0.72rem; font-weight: 800; padding: 3px 9px; border-radius: 999px; }
+    .lw-pill.green { background: rgba(16,185,129,0.16); color: #059669; }
+    .lw-pill.red { background: rgba(220,38,38,0.15); color: #dc2626; }
+    .lw-pill.amber { background: rgba(245,158,11,0.18); color: #b45309; }
+    .lw-pill.blue { background: rgba(14,165,233,0.16); color: #0284c7; }
+    html[data-theme="dark"] .lw-pill.green { color: #6ee7b7; }
+    html[data-theme="dark"] .lw-pill.red { color: #fca5a5; }
+    html[data-theme="dark"] .lw-pill.amber { color: #fde68a; }
+    html[data-theme="dark"] .lw-pill.blue { color: #7dd3fc; }
+
+    .lw-toast {
+      position: fixed; right: 20px; bottom: 20px; z-index: 99999;
+      background: #0A0A5E; color: #ffffff; border-left: 4px solid #64C7D4;
+      padding: 12px 16px; border-radius: 12px; font-size: 0.85rem; font-weight: 700;
+      box-shadow: 0 14px 36px rgba(0,0,0,0.32); display: none; max-width: 380px;
+    }
+    .lw-toast.show { display: block; }
+
+    @media (max-width: 900px) {
+      .lw-grader-split { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <!-- LECTURER AUTH GATE -->
+  <div class="lw-gate" id="lecturerAuthGate">
+    <div class="lw-gate-card">
+      <div style="text-align:center; margin-bottom:1.3rem;">
+        <div style="width:56px; height:56px; margin:0 auto 10px; border-radius:16px; background:linear-gradient(135deg,#0A0A5E,#0E9AA7); color:#fff; display:flex; align-items:center; justify-content:center; font-size:1.5rem;">
+          <i class="fas fa-chalkboard-teacher"></i>
+        </div>
+        <h2 style="font-size:1.45rem; color:#0A0A5E; margin-bottom:4px;">Lecturer Teaching Workbench</h2>
+        <p style="font-size:0.84rem; color:#64748b;">Sign in with your Greach Impact Lecturer or Lead Instructor credentials to teach live, track student progress, grade capstones, and answer Q&amp;A.</p>
+      </div>
+      <form id="lecturerLoginForm" onsubmit="handleLecturerGateLogin(event)">
+        <div class="lw-field">
+          <label for="lwEmail">Lecturer Email or Admin Username</label>
+          <input id="lwEmail" type="text" class="lw-input" placeholder="e.g. eiheomamere@gmail.com" required />
+        </div>
+        <div class="lw-field">
+          <label for="lwPassword">Password</label>
+          <input id="lwPassword" type="password" class="lw-input" placeholder="Enter your password" required />
+        </div>
+        <div id="lwAuthError" style="display:none; background:#fef2f2; border-left:4px solid #dc2626; color:#991b1b; padding:0.65rem 0.85rem; border-radius:8px; font-size:0.82rem; margin-bottom:1rem;"></div>
+        <button type="submit" id="lwLoginSubmitBtn" style="width:100%; background:linear-gradient(135deg,#0A0A5E,#0E9AA7); color:#fff; border:none; padding:0.85rem; border-radius:10px; font-weight:800; font-size:0.95rem; cursor:pointer;">
+          <i class="fas fa-sign-in-alt"></i> Enter Teaching Workbench
+        </button>
+      </form>
+      <div style="margin-top:1.1rem; padding-top:0.85rem; border-top:1px solid #f1f5f9; display:flex; justify-content:space-between; font-size:0.8rem;">
+        <a href="index.html" style="color:#64748b; text-decoration:none;">&larr; Student Portal</a>
+        <a href="../index.html" style="color:#0E9AA7; font-weight:700; text-decoration:none;">Main Website</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOP NAVIGATION -->
+  <header class="lw-topbar">
+    <div class="lw-brand">
+      <div class="lw-brand-icon"><i class="fas fa-chalkboard-teacher"></i></div>
+      <div>
+        <h1 style="font-size:1.05rem; margin:0; display:flex; align-items:center; flex-wrap:wrap;">
+          <span>Lecturer Teaching Workbench</span>
+          <span class="lw-badge" id="lwRoleBadge"><i class="fas fa-user-check"></i> Lecturer</span>
+        </h1>
+        <div id="lwIdentityLine" style="font-size:0.74rem; color:#bae6fd;">Authenticating teaching session...</div>
+      </div>
+    </div>
+    <div class="lw-top-actions">
+      <div class="lw-studio-drop">
+        <button type="button" class="lw-btn gold" onclick="toggleStudioLauncher(event)">
+          <i class="fas fa-tv"></i> Enter Studio (Teaching Mode) <i class="fas fa-chevron-down" style="font-size:0.7rem;"></i>
+        </button>
+        <div class="lw-drop-menu" id="lwStudioLauncher">
+          <div style="font-size:0.7rem; font-weight:800; text-transform:uppercase; color:var(--muted); padding:0.35rem 0.7rem;">Opens with Presenter Mode &amp; Answer Keys</div>
+          <a href="Excel_Master_Course_Hub.html?track=beginners&teach=1"><i class="fas fa-file-excel" style="color:#107c41;"></i> Excel for Beginners (27)</a>
+          <a href="Excel_Master_Course_Hub.html?track=advanced&teach=1"><i class="fas fa-chart-line" style="color:#0284c7;"></i> Excel Advanced &amp; Analytics (27)</a>
+          <a href="Excel_Dashboard_Hub.html?teach=1"><i class="fas fa-tachometer-alt" style="color:#4f46e5;"></i> Executive Dashboard Studio (20)</a>
+          <a href="SQL_Master_Course_Hub.html?teach=1"><i class="fas fa-database" style="color:#ea580c;"></i> SQL Analytics Studio (28)</a>
+          <a href="PowerBI_Master_Course_Hub.html?teach=1"><i class="fas fa-chart-pie" style="color:#d97706;"></i> Power BI Studio (28)</a>
+          <a href="Statistics_Master_Course_Hub.html?teach=1"><i class="fas fa-square-root-alt" style="color:#7c3aed;"></i> Statistics for Data Analysts (28)</a>
+          <a href="Python_Master_Course_Hub.html?teach=1"><i class="fab fa-python" style="color:#0d9488;"></i> Python for Beginners (28)</a>
+        </div>
+      </div>
+      <a href="index.html" class="lw-btn"><i class="fas fa-th-large"></i> Classroom Portal</a>
+      <button type="button" class="lw-btn" onclick="refreshAllLecturerData()"><i class="fas fa-sync-alt"></i> Refresh</button>
+      <button type="button" class="lw-btn" onclick="toggleLecturerTheme()" aria-label="Toggle dark mode"><i class="fas fa-moon" id="lwThemeIcon"></i></button>
+      <button type="button" class="lw-btn danger" onclick="handleLecturerLogout()"><i class="fas fa-sign-out-alt"></i> Logout</button>
+    </div>
+  </header>
+
+  <main class="lw-main">
+    <!-- KPI METRICS -->
+    <section class="lw-kpi-grid">
+      <div class="lw-kpi" onclick="switchLecturerTab('live')">
+        <div class="lw-kpi-head"><span>Students Live Now</span><i class="fas fa-users" style="color:#10b981;"></i></div>
+        <div class="lw-kpi-val" id="kpiOnlineNow">0</div>
+        <div class="lw-kpi-sub" id="kpiLiveClassesSub">0/8 classrooms ON</div>
+      </div>
+      <div class="lw-kpi" onclick="switchLecturerTab('gradebook')">
+        <div class="lw-kpi-head"><span>Gradebook Records</span><i class="fas fa-chart-bar" style="color:#0E9AA7;"></i></div>
+        <div class="lw-kpi-val" id="kpiGradebookTotal">0</div>
+        <div class="lw-kpi-sub" id="kpiAtRiskSub">0 students flagged at-risk (&lt;25%)</div>
+      </div>
+      <div class="lw-kpi" onclick="switchLecturerTab('grader')">
+        <div class="lw-kpi-head"><span>Capstones To Grade</span><i class="fas fa-clipboard-check" style="color:#F59E0B;"></i></div>
+        <div class="lw-kpi-val" id="kpiPendingCapstones">0</div>
+        <div class="lw-kpi-sub">100-pt SpeedGrader Rubric Queue</div>
+      </div>
+      <div class="lw-kpi" onclick="switchLecturerTab('qa')">
+        <div class="lw-kpi-head"><span>Open Student Q&amp;A</span><i class="fas fa-comments" style="color:#7c3aed;"></i></div>
+        <div class="lw-kpi-val" id="kpiOpenQa">0</div>
+        <div class="lw-kpi-sub" id="kpiQaTotalSub">0 total lesson questions</div>
+      </div>
+      <div class="lw-kpi" onclick="switchLecturerTab('announcements')">
+        <div class="lw-kpi-head"><span>Active Announcements</span><i class="fas fa-bullhorn" style="color:#0284c7;"></i></div>
+        <div class="lw-kpi-val" id="kpiAnnouncementsCount">0</div>
+        <div class="lw-kpi-sub">Broadcast live inside student studios</div>
+      </div>
+    </section>
+
+    <!-- NAVIGATION TABS -->
+    <nav class="lw-tabs" role="tablist">
+      <button type="button" class="lw-tab active" data-tab="live" onclick="switchLecturerTab('live')"><i class="fas fa-broadcast-tower"></i> Live Classrooms &amp; Broadcast</button>
+      <button type="button" class="lw-tab" data-tab="gradebook" onclick="switchLecturerTab('gradebook')"><i class="fas fa-table"></i> Student Progress Gradebook</button>
+      <button type="button" class="lw-tab" data-tab="grader" onclick="switchLecturerTab('grader')"><i class="fas fa-award"></i> Capstone SpeedGrader</button>
+      <button type="button" class="lw-tab" data-tab="announcements" onclick="switchLecturerTab('announcements')"><i class="fas fa-bullhorn"></i> Class Announcements</button>
+      <button type="button" class="lw-tab" data-tab="qa" onclick="switchLecturerTab('qa')"><i class="fas fa-question-circle"></i> Student Lesson Q&amp;A</button>
+    </nav>
+
+    <!-- TAB 1: LIVE CLASSROOMS & BROADCAST -->
+    <section class="lw-panel active" id="panel-live">
+      <div class="lw-panel-head">
+        <div>
+          <h2><i class="fas fa-broadcast-tower" style="color:#dc2626;"></i> Live Classrooms &amp; Broadcast Switchboard</h2>
+          <p>Turn classes ON/OFF, publish Zoom / Google Meet / YouTube Live links directly to students, launch any studio in Presenter Mode, and export live attendance.</p>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="lw-btn soft" onclick="exportLecturerAttendanceCSV()"><i class="fas fa-file-csv"></i> Export Attendance CSV</button>
+          <button type="button" class="lw-btn primary" onclick="loadLiveClassrooms()"><i class="fas fa-sync-alt"></i> Sync Presence</button>
+        </div>
+      </div>
+      <div class="lw-grid-cards" id="lwClassroomsGrid">
+        <p style="color:var(--muted);">Loading classroom controls...</p>
+      </div>
+      <div style="margin-top:1.5rem;">
+        <h3 style="font-size:1rem; margin-bottom:0.7rem;"><i class="fas fa-user-check" style="color:#10b981;"></i> Students Currently Inside Classrooms</h3>
+        <div class="lw-table-wrap">
+          <table class="lw-table">
+            <thead>
+              <tr><th>Student</th><th>Classroom</th><th>Status</th><th>Last Heartbeat</th><th>Device</th></tr>
+            </thead>
+            <tbody id="lwOnlineTableBody">
+              <tr><td colspan="5" style="text-align:center; color:var(--muted); padding:1.4rem;">Checking live student heartbeats...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: STUDENT PROGRESS GRADEBOOK -->
+    <section class="lw-panel" id="panel-gradebook">
+      <div class="lw-panel-head">
+        <div>
+          <h2><i class="fas fa-table" style="color:#0E9AA7;"></i> Cohort Student Progress Gradebook &amp; At-Risk Tracker</h2>
+          <p>Real cloud-synced progress across all 186 lessons. Instantly spot students falling behind (&lt;25% completion) and export cohort M&amp;E gradebooks.</p>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <input type="text" id="gbSearch" class="lw-input" placeholder="Search student ID, email, or lesson..." style="width:230px; padding:0.48rem 0.75rem;" oninput="renderGradebookTable()" />
+          <select id="gbTrackFilter" class="lw-input" style="width:185px; padding:0.48rem 0.75rem;" onchange="renderGradebookTable()">
+            <option value="all">All 7 Course Tracks</option>
+            <option value="excel_beginners">Excel for Beginners (27)</option>
+            <option value="excel_advanced">Excel Advanced (27)</option>
+            <option value="excel_dashboard">Executive Dashboards (20)</option>
+            <option value="sql_beginners">SQL Analytics (28)</option>
+            <option value="power_bi">Power BI (28)</option>
+            <option value="statistics">Statistics (28)</option>
+            <option value="python">Python (28)</option>
+          </select>
+          <select id="gbRiskFilter" class="lw-input" style="width:160px; padding:0.48rem 0.75rem;" onchange="renderGradebookTable()">
+            <option value="all">All Progress Levels</option>
+            <option value="at_risk">At-Risk (&lt; 25%)</option>
+            <option value="on_track">In Progress (25–79%)</option>
+            <option value="ready">Cert Ready (80%+)</option>
+          </select>
+          <button type="button" class="lw-btn gold" onclick="exportGradebookCSV()"><i class="fas fa-file-csv"></i> Export Gradebook CSV</button>
+        </div>
+      </div>
+      <div class="lw-table-wrap">
+        <table class="lw-table">
+          <thead>
+            <tr><th>Student</th><th>Course Track</th><th>Completion Progress</th><th>Last Active Lesson</th><th>Status</th><th>Last Updated</th></tr>
+          </thead>
+          <tbody id="lwGradebookBody">
+            <tr><td colspan="6" style="text-align:center; color:var(--muted); padding:1.6rem;">Loading cloud student progress...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TAB 3: CAPSTONE SPEEDGRADER -->
+    <section class="lw-panel" id="panel-grader">
+      <div class="lw-panel-head">
+        <div>
+          <h2><i class="fas fa-award" style="color:#F59E0B;"></i> Capstone SpeedGrader (Interactive 100-Point Rubric)</h2>
+          <p>Inspect student capstone links side-by-side with the official 4-criterion grading rubric, apply smart feedback macros, and approve verified QR certificates.</p>
+        </div>
+        <button type="button" class="lw-btn primary" onclick="loadCapstoneQueue()"><i class="fas fa-sync-alt"></i> Refresh Queue</button>
+      </div>
+      <div class="lw-grader-split">
+        <div>
+          <div style="font-size:0.78rem; font-weight:800; text-transform:uppercase; color:var(--muted); margin-bottom:8px;">Pending Submissions Queue</div>
+          <div class="lw-sub-list" id="lwSubQueueList">
+            <div style="padding:1.2rem; text-align:center; color:var(--muted); font-size:0.85rem;">Loading submissions...</div>
+          </div>
+        </div>
+        <div id="lwGraderWorkspace" style="border:1.5px solid var(--border); border-radius:14px; padding:1.2rem; background:var(--card);">
+          <div style="text-align:center; padding:3rem 1rem; color:var(--muted);">
+            <i class="fas fa-clipboard-check" style="font-size:2.2rem; opacity:0.45; margin-bottom:10px; display:block;"></i>
+            Select a student capstone submission from the queue on the left to grade it with the 100-point rubric.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: CLASS ANNOUNCEMENTS -->
+    <section class="lw-panel" id="panel-announcements">
+      <div class="lw-panel-head">
+        <div>
+          <h2><i class="fas fa-bullhorn" style="color:#0284c7;"></i> Cohort Announcements Stream</h2>
+          <p>Announcements published here sync via Supabase and appear immediately as a live banner inside every enrolled student's studio.</p>
+        </div>
+      </div>
+      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(300px, 1fr)); gap:1.3rem;">
+        <form id="lwAnnouncementForm" onsubmit="handlePublishAnnouncement(event)" style="background:var(--bg); border:1.5px solid var(--border); border-radius:14px; padding:1.15rem;">
+          <h3 style="font-size:1rem; margin-bottom:0.85rem;"><i class="fas fa-pen"></i> Post New Class Announcement</h3>
+          <div class="lw-field">
+            <label for="annCourse">Target Classroom</label>
+            <select id="annCourse" class="lw-input">
+              <option value="all">All Classrooms (Academy-Wide)</option>
+              <option value="excel_beginners">Excel for Beginners</option>
+              <option value="excel_advanced">Excel Advanced &amp; Analytics</option>
+              <option value="excel_dashboard">Executive Dashboard Studio</option>
+              <option value="sql_beginners">SQL Analytics Studio</option>
+              <option value="power_bi">Power BI Studio</option>
+              <option value="statistics">Statistics for Data Analysts</option>
+              <option value="python">Python for Beginners</option>
+            </select>
+          </div>
+          <div class="lw-field">
+            <label for="annPriority">Banner Priority</label>
+            <select id="annPriority" class="lw-input">
+              <option value="normal">Standard Update (Teal)</option>
+              <option value="live">Live Clinic / Workshop Alert (Green)</option>
+              <option value="urgent">Important Deadline / Exam Reminder (Amber)</option>
+            </select>
+          </div>
+          <div class="lw-field">
+            <label for="annTitle">Headline</label>
+            <input id="annTitle" type="text" class="lw-input" placeholder="e.g. Saturday Live SQL Joins Clinic @ 7:00 PM WAT" required />
+          </div>
+          <div class="lw-field">
+            <label for="annMessage">Message to Students</label>
+            <textarea id="annMessage" class="lw-input" rows="4" placeholder="Share session prep steps, dataset reminders, or assignment tips..." required></textarea>
+          </div>
+          <button type="submit" class="lw-btn primary" style="width:100%; justify-content:center; padding:0.75rem;">
+            <i class="fas fa-paper-plane"></i> Publish Live Announcement
+          </button>
+        </form>
+
+        <div>
+          <h3 style="font-size:1rem; margin-bottom:0.85rem;"><i class="fas fa-stream"></i> Published Announcements</h3>
+          <div id="lwAnnouncementsList" style="display:flex; flex-direction:column; gap:10px;">
+            <p style="color:var(--muted); font-size:0.86rem;">Loading announcements...</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: STUDENT LESSON Q&A -->
+    <section class="lw-panel" id="panel-qa">
+      <div class="lw-panel-head">
+        <div>
+          <h2><i class="fas fa-question-circle" style="color:#7c3aed;"></i> Student Lesson Q&amp;A Inbox</h2>
+          <p>Questions asked directly by students inside any lesson appear here. Your replies display immediately inside that student's studio.</p>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <select id="qaStatusFilter" class="lw-input" style="width:160px; padding:0.46rem 0.75rem;" onchange="renderQaInbox()">
+            <option value="open">Unanswered First</option>
+            <option value="all">All Questions</option>
+            <option value="answered">Answered Only</option>
+          </select>
+          <button type="button" class="lw-btn primary" onclick="loadQaInbox()"><i class="fas fa-sync-alt"></i> Refresh Q&amp;A</button>
+        </div>
+      </div>
+      <div id="lwQaList" style="display:flex; flex-direction:column; gap:12px;">
+        <p style="color:var(--muted); font-size:0.86rem;">Loading student Q&amp;A...</p>
+      </div>
+    </section>
+  </main>
+
+  <div class="lw-toast" id="lwToast"></div>
+
+  <script src="../js/greach-db.js?v=20261228"></script>
+  <script src="../js/lecturer-workbench.js?v=20261228"></script>
+</body>
+</html>

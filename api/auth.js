@@ -424,6 +424,35 @@ async function verifyCertificateAdmin(req, authSecret) {
   return { ok: true, payload, user };
 }
 
+async function verifyLecturerOrAdmin(req, authSecret) {
+  const token = certificateBearer(req);
+  const payload = verifyToken(token, authSecret);
+  if (!payload || !payload.sub) {
+    return { ok: false, status: 403, error: 'Verified Lecturer or Super Admin session is required.' };
+  }
+  if (payload.role === 'super_admin') {
+    return verifyCertificateAdmin(req, authSecret);
+  }
+  if (payload.role !== 'sub_admin') {
+    return { ok: false, status: 403, error: 'Verified Lecturer or Super Admin session is required.' };
+  }
+  let userRes;
+  try {
+    userRes = await fetch(`${SUPABASE_URL}/auth/v1/admin/users/${encodeURIComponent(payload.sub)}`, {
+      headers: serviceRoleHeaders(),
+      signal: AbortSignal.timeout(5000)
+    });
+  } catch (error) {
+    return { ok: false, status: 503, error: 'Lecturer authorization could not be verified.' };
+  }
+  if (!userRes.ok) return { ok: false, status: 403, error: 'Lecturer authorization is unavailable or revoked.' };
+  const user = await userRes.json();
+  if (user.app_metadata?.role !== 'sub_admin' || user.banned_until) {
+    return { ok: false, status: 403, error: 'Lecturer authorization is unavailable or revoked.' };
+  }
+  return { ok: true, payload, user };
+}
+
 function certificateVerificationBaseUrl() {
   const production = process.env.VERCEL_ENV === 'production';
   const configuredHost = production
@@ -1233,7 +1262,7 @@ export default async function handler(req, res) {
     }
 
     if (action === 'list_course_submissions') {
-      const admin = await verifyCertificateAdmin(req, AUTH_SECRET);
+      const admin = await verifyLecturerOrAdmin(req, AUTH_SECRET);
       if (!admin.ok) return res.status(admin.status).json({ success: false, error: admin.error });
       const submissionsRes = await certificateDb(
         'project_submissions?status=eq.pending_review&select=id,student_id,student_name,student_email,course_id,course_name,project_title,project_url,submission_notes,submitted_at,status&order=submitted_at.asc'
@@ -1243,7 +1272,7 @@ export default async function handler(req, res) {
     }
 
     if (action === 'review_course_submission') {
-      const admin = await verifyCertificateAdmin(req, AUTH_SECRET);
+      const admin = await verifyLecturerOrAdmin(req, AUTH_SECRET);
       if (!admin.ok) return res.status(admin.status).json({ success: false, error: admin.error });
       const submissionId = certificateText(req.body?.submissionId, 36);
       const decision = req.body?.decision;
