@@ -205,15 +205,15 @@
             <div>
               <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:6px;">
                 <strong style="font-size:0.96rem;"><i class="fas ${cls.icon || 'fa-laptop'}" style="color:${cls.color || '#0E9AA7'}; margin-right:6px;"></i>${esc(cls.label)}</strong>
-                <span class="lw-pill ${cls.isLive ? 'green' : 'red'}">${cls.isLive ? '● LIVE' : 'OFFLINE'}</span>
+                <span class="lw-pill ${cls.isLive ? 'green' : 'red'}" title="Controls whether enrolled students can enter this classroom">${cls.isLive ? 'DOOR OPEN' : 'LOCKED'}</span>
               </div>
               <div style="font-size:0.76rem; color:var(--muted); margin-bottom:8px;">
                 ${esc(cls.scheduleText || 'Scheduled Sessions')} &bull; <strong>${cls.participantsCount || 0} in room</strong>
               </div>
               <div style="background:var(--card); border:1px solid var(--border); border-radius:10px; padding:0.65rem; margin-bottom:8px;">
                 <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:5px; font-size:0.74rem; font-weight:800;">
-                  <span><i class="fas fa-satellite-dish" style="color:${bLive ? '#dc2626' : '#0E9AA7'};"></i> Live Stream / Zoom / Meet Link</span>
-                  <span class="lw-pill ${bLive ? 'red' : 'blue'}">${bLive ? 'BROADCASTING' : 'READY'}</span>
+                  <span><i class="fas fa-satellite-dish" style="color:${bLive ? '#dc2626' : '#0E9AA7'};"></i> Live Video Broadcast (Zoom / Meet / YouTube)</span>
+                  <span class="lw-pill ${bLive ? 'red' : 'blue'}">${bLive ? '● BROADCASTING' : 'NO STREAM'}</span>
                 </div>
                 <input type="url" id="lwBcastUrl_${cls.key}" class="lw-input" value="${esc(b.url || '')}" placeholder="https://zoom.us/j/... or YouTube Live URL" style="padding:5px 8px; font-size:0.78rem; margin-bottom:5px;" />
                 <div style="display:grid; grid-template-columns:1fr 1fr; gap:5px; margin-bottom:6px;">
@@ -227,9 +227,9 @@
               </div>
             </div>
             <div style="display:flex; gap:5px; flex-wrap:wrap;">
-              <button type="button" class="lw-btn soft" style="flex:1; justify-content:center; font-size:0.73rem; padding:5px 6px; ${cls.mode === 'auto' ? 'border-color:#0284c7; color:#0284c7;' : ''}" onclick="lecturerSetClassMode('${cls.key}', 'auto')">Auto</button>
-              <button type="button" class="lw-btn soft" style="flex:1; justify-content:center; font-size:0.73rem; padding:5px 6px; ${cls.mode === 'force_on' ? 'background:#107c41; color:#fff; border-color:#107c41;' : ''}" onclick="lecturerSetClassMode('${cls.key}', 'force_on')">Force ON</button>
-              <button type="button" class="lw-btn soft" style="flex:1; justify-content:center; font-size:0.73rem; padding:5px 6px; ${cls.mode === 'force_off' ? 'background:#dc2626; color:#fff; border-color:#dc2626;' : ''}" onclick="lecturerSetClassMode('${cls.key}', 'force_off')">Stop</button>
+              <button type="button" class="lw-btn soft" style="flex:1; justify-content:center; font-size:0.72rem; padding:5px 6px; ${cls.mode === 'auto' ? 'border-color:#0284c7; color:#0284c7;' : ''}" onclick="lecturerSetClassMode('${cls.key}', 'auto')" title="Open classroom automatically only during scheduled hours">Schedule</button>
+              <button type="button" class="lw-btn soft" style="flex:1; justify-content:center; font-size:0.72rem; padding:5px 6px; ${cls.mode === 'force_on' ? 'background:#107c41; color:#fff; border-color:#107c41;' : ''}" onclick="lecturerSetClassMode('${cls.key}', 'force_on')" title="Keep self-paced studio unlocked 24/7">Keep Open</button>
+              <button type="button" class="lw-btn soft" style="flex:1; justify-content:center; font-size:0.72rem; padding:5px 6px; ${cls.mode === 'force_off' ? 'background:#dc2626; color:#fff; border-color:#dc2626;' : ''}" onclick="lecturerSetClassMode('${cls.key}', 'force_off')" title="Lock classroom access immediately">Lock Room</button>
               <a href="${teachUrl}" target="_blank" rel="noopener noreferrer" class="lw-btn primary" style="font-size:0.73rem; padding:5px 9px;"><i class="fas fa-tv"></i> Teach &rarr;</a>
             </div>
           </div>
