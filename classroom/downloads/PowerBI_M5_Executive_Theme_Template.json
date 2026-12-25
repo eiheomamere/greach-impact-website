@@ -1,0 +1,54 @@
+{
+  "name": "Greach Impact Executive BI Theme",
+  "dataColors": [
+    "#0A0A5E",
+    "#0E9AA7",
+    "#D97706",
+    "#10B981",
+    "#4F46E5",
+    "#64748B",
+    "#EF4444",
+    "#0284C7"
+  ],
+  "background": "#F8FAFC",
+  "foreground": "#0F172A",
+  "tableAccent": "#0A0A5E",
+  "visualStyles": {
+    "*": {
+      "*": {
+        "background": [
+          {
+            "color": {
+              "solid": {
+                "color": "#FFFFFF"
+              }
+            },
+            "transparency": 0
+          }
+        ],
+        "border": [
+          {
+            "show": true,
+            "color": {
+              "solid": {
+                "color": "#E2E8F0"
+              }
+            },
+            "radius": 8
+          }
+        ],
+        "title": [
+          {
+            "fontColor": {
+              "solid": {
+                "color": "#0A0A5E"
+              }
+            },
+            "fontFamily": "Segoe UI Semibold",
+            "fontSize": 12
+          }
+        ]
+      }
+    }
+  }
+}

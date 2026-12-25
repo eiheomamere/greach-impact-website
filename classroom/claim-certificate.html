@@ -79,7 +79,7 @@
       <h2><i class="fas fa-upload"></i> Submit Course Completion Evidence</h2>
       <form id="submission">
         <label for="course">Completed Course Track</label>
-        <select id="course" required>
+        <select id="course" required onchange="renderMasteryReadiness()">
           <option value="excel_beginners">Microsoft Excel for Beginners</option>
           <option value="excel_advanced">Microsoft Excel Advanced &amp; Analytics</option>
           <option value="excel_dashboard">Excel Dashboard for Beginners</option>
@@ -89,6 +89,8 @@
           <option value="python">Python for Beginners</option>
           <option value="complete_package">Complete Analytics Suite (All Tracks)</option>
         </select>
+
+        <div id="masteryChecklistBox" style="margin:0.85rem 0 1rem; padding:0.9rem 1rem; border-radius:10px; border:1.5px solid #cbd5e1; background:#f8fafc; font-size:0.84rem; line-height:1.55;"></div>
 
         <label for="title">Capstone Project Title</label>
         <input id="title" required maxlength="150" placeholder="e.g. Regional Sales & Churn Statistical Audit" />
@@ -112,7 +114,7 @@
   </main>
 
   <footer>
-    &copy; 2027 <a href="../index.html">Greach Impact Academy</a> &bull; <a href="verify-certificate.html">Verify a Certificate</a> &bull; <a href="index.html">Classroom Portal</a>
+    &copy; 2026 <a href="../index.html">Greach Impact Academy</a> &bull; <a href="verify-certificate.html">Verify a Certificate</a> &bull; <a href="index.html">Classroom Portal</a>
   </footer>
 
   <script>
@@ -229,14 +231,62 @@
       }
     }
 
+    const MASTERY_MAP = {
+      excel_beginners: { completedKey: 'greach_excel_completed_v5', quizKey: 'greach_quiz_mastery_excel_beginners', labKey: 'greach_lab_mastery_excel_beginners', totalLessons: 31, totalQuizzes: 10, totalLabs: 0 },
+      excel_advanced: { completedKey: 'greach_excel_completed_v5', quizKey: 'greach_quiz_mastery_excel_advanced', labKey: 'greach_lab_mastery_excel_advanced', totalLessons: 33, totalQuizzes: 10, totalLabs: 0 },
+      excel_dashboard: { completedKey: 'greach_dash_completed_lessons', quizKey: 'greach_quiz_mastery_excel_dashboard', labKey: 'greach_lab_mastery_excel_dashboard', totalLessons: 16, totalQuizzes: 16, totalLabs: 0 },
+      sql_beginners: { completedKey: 'greach_sql_completed_lessons', quizKey: 'greach_quiz_mastery_sql_beginners', labKey: 'greach_lab_mastery_sql_beginners', totalLessons: 24, totalQuizzes: 24, totalLabs: 6 },
+      power_bi: { completedKey: 'greach_pbi_completed_lessons', quizKey: 'greach_quiz_mastery_power_bi', labKey: 'greach_lab_mastery_power_bi', totalLessons: 24, totalQuizzes: 24, totalLabs: 0 },
+      statistics: { completedKey: 'greach_stats_completed_lessons', quizKey: 'greach_quiz_mastery_statistics', labKey: 'greach_lab_mastery_statistics', totalLessons: 24, totalQuizzes: 24, totalLabs: 6 },
+      python: { completedKey: 'greach_python_completed_lessons', quizKey: 'greach_quiz_mastery_python', labKey: 'greach_lab_mastery_python', totalLessons: 24, totalQuizzes: 24, totalLabs: 6 },
+      complete_package: { completedKey: 'greach_dash_completed_lessons', quizKey: 'greach_quiz_mastery_excel_dashboard', labKey: 'greach_lab_mastery_excel_dashboard', totalLessons: 16, totalQuizzes: 16, totalLabs: 0 }
+    };
+
+    function getCourseMastery(courseKey) {
+      const cfg = MASTERY_MAP[courseKey] || MASTERY_MAP.excel_dashboard;
+      const readLen = (k) => { try { const a = JSON.parse(localStorage.getItem(k) || '[]'); return Array.isArray(a) ? a.length : 0; } catch { return 0; } };
+      const done = readLen(cfg.completedKey);
+      const qPassed = readLen(cfg.quizKey);
+      const lPassed = readLen(cfg.labKey);
+      const lessonPct = Math.min(100, Math.round((done / Math.max(1, cfg.totalLessons)) * 100));
+      const quizPct = Math.min(100, Math.round((qPassed / Math.max(1, cfg.totalQuizzes)) * 100));
+      return { done, totalLessons: cfg.totalLessons, lessonPct, qPassed, totalQuizzes: cfg.totalQuizzes, quizPct, lPassed, totalLabs: cfg.totalLabs, passedGate: lessonPct >= 70 && quizPct >= 70 };
+    }
+
+    function renderMasteryReadiness() {
+      const box = document.getElementById('masteryChecklistBox');
+      const sel = document.getElementById('course');
+      if (!box || !sel) return;
+      const m = getCourseMastery(sel.value);
+      const okColor = '#065f46', warnColor = '#92400e';
+      box.style.borderColor = m.passedGate ? '#34d399' : '#f59e0b';
+      box.style.background = m.passedGate ? '#ecfdf5' : '#fffbeb';
+      box.innerHTML = `
+        <strong style="display:block; margin-bottom:4px; color:${m.passedGate ? okColor : warnColor};">
+          ${m.passedGate ? 'Mastery Gate Passed — Ready for Capstone Review' : 'Course Mastery Readiness Check (70% Lessons + 70% Knowledge Checks Required)'}
+        </strong>
+        <div>&bull; Lessons Completed: <strong>${m.done} / ${m.totalLessons} (${m.lessonPct}%)</strong></div>
+        <div>&bull; Knowledge Checks Passed: <strong>${m.qPassed} / ${m.totalQuizzes} (${m.quizPct}%)</strong></div>
+        ${m.totalLabs > 0 ? `<div>&bull; Graded Lab Challenges Passed: <strong>${m.lPassed} / ${m.totalLabs}</strong></div>` : ''}
+      `;
+    }
+
     document.querySelector('#submission').addEventListener('submit', async e => {
       e.preventDefault();
+      const courseId = document.querySelector('#course').value;
+      const m = getCourseMastery(courseId);
+      if (!m.passedGate) {
+        const msg = `Complete at least 70% of lessons (currently ${m.lessonPct}%) and pass at least 70% of Knowledge Checks (currently ${m.quizPct}%) in this studio before submitting your Capstone.`;
+        setStatus(msg, 'error');
+        notify(msg, 'warning');
+        return;
+      }
       try {
         const r = await api('submit_course_project', {
-          courseId: document.querySelector('#course').value,
+          courseId,
           projectTitle: document.querySelector('#title').value,
           projectUrl: document.querySelector('#url').value,
-          submissionNotes: document.querySelector('#notes').value
+          submissionNotes: document.querySelector('#notes').value + `\n[Verified Mastery: Lessons ${m.lessonPct}%, Quizzes ${m.quizPct}%, Graded Labs ${m.lPassed}/${m.totalLabs}]`
         });
         const msg = `Evidence recorded for instructor review. Reference: ${r.submission.id}.`;
         setStatus(msg, 'success');
@@ -285,6 +335,7 @@
       }
     })();
 
+    renderMasteryReadiness();
     init();
   </script>
   <script src="../js/greach-sync.js"></script>

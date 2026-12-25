@@ -925,6 +925,35 @@
   }
 </style>
 
+  <style>
+    /* Round-10 Contrast, Sticky Header Clearance & Track Filter Polish */
+    .platform-navbar { position: sticky !important; top: 0 !important; z-index: 900 !important; flex-wrap: wrap !important; row-gap: 6px !important; padding: 0.55rem 1rem !important; }
+    .platform-workspace { margin-top: 0 !important; padding-top: 0.6rem !important; }
+    .platform-sidebar-col { top: var(--gi-hdr-h, 76px) !important; max-height: calc(100vh - var(--gi-hdr-h, 76px)) !important; }
+    .platform-sidebar-col .sidebar-header { background: #f8fafc !important; color: #0f172a !important; border-bottom: 1px solid #cbd5e1 !important; }
+    .platform-sidebar-col .sidebar-header h3 { color: #0f172a !important; font-weight: 800 !important; }
+    .slide .goal-box, .slide .tip-box, .slide .info-box, .slide .card, .slide .callout-box, .slide .box {
+      background: #f8fafc !important;
+      color: #0f172a !important;
+      border-color: #cbd5e1 !important;
+    }
+    .slide .goal-box *, .slide .tip-box *, .slide .info-box *, .slide .card *, .slide .callout-box * {
+      color: #1e293b !important;
+    }
+    .slide .goal-box strong, .slide .tip-box strong, .slide .card h3, .slide .card h4 { color: #0a0a5e !important; }
+    .gi-track-filter-bar { display: flex; flex-wrap: wrap; gap: 5px; padding: 8px 10px; background: #f1f5f9; border-bottom: 1px solid #e2e8f0; }
+    .gi-track-pill { flex: 1; min-width: 82px; padding: 5px 8px; border-radius: 7px; border: 1px solid #cbd5e1; background: #ffffff; color: #334155; font-size: 0.72rem; font-weight: 800; cursor: pointer; text-align: center; }
+    .gi-track-pill.active { background: #0a0a5e; border-color: #0a0a5e; color: #ffffff; }
+    html[data-theme="dark"] .platform-sidebar-col .sidebar-header,
+    html[data-theme="dark"] .gi-track-filter-bar { background: #131c2e !important; border-color: #1f2937 !important; color: #f8fafc !important; }
+    html[data-theme="dark"] .platform-sidebar-col .sidebar-header h3 { color: #f8fafc !important; }
+    html[data-theme="dark"] .gi-track-pill:not(.active) { background: #0f172a !important; border-color: #334155 !important; color: #e2e8f0 !important; }
+    html[data-theme="dark"] .slide .goal-box, html[data-theme="dark"] .slide .tip-box, html[data-theme="dark"] .slide .info-box, html[data-theme="dark"] .slide .card {
+      background: #131c2e !important; border-color: #334155 !important; color: #e2e8f0 !important;
+    }
+    html[data-theme="dark"] .slide .goal-box *, html[data-theme="dark"] .slide .tip-box *, html[data-theme="dark"] .slide .card * { color: #cbd5e1 !important; }
+    html[data-theme="dark"] .slide .goal-box strong, html[data-theme="dark"] .slide .card h3, html[data-theme="dark"] .slide .card h4 { color: #f8fafc !important; }
+  </style>
 </head>
 <body>
 
@@ -2505,9 +2534,20 @@
             Type your answers in the pale-yellow  <strong>[YOUR TURN]</strong> columns. Look for the green  <strong>Correct!</strong> checkmark for instant confirmation.
           </p>
         </div>
-        <a href="Master_Excel_Course_Exercises.xlsx" download class="c-btn" style="background:#107c41; color:white; border:none; padding:0.6rem 1.2rem;">
-          <i class="fas fa-download"></i> Download Master_Excel_Course_Exercises.xlsx
-        </a>
+        <div style="display:flex; flex-wrap:wrap; gap:0.6rem; margin-bottom:1rem;">
+          <a href="downloads/Excel_Beginners_Practice_Workbook.xlsx" download class="c-btn" style="background:#0a0a5e; color:white; border:none; padding:0.6rem 1.1rem; text-decoration:none;">
+            Download Beginners Workbook (.xlsx)
+          </a>
+          <a href="downloads/Excel_Advanced_Analytics_Workbook.xlsx" download class="c-btn" style="background:#0e9aa7; color:white; border:none; padding:0.6rem 1.1rem; text-decoration:none;">
+            Download Advanced Analytics Workbook (.xlsx)
+          </a>
+          <a href="Master_Excel_Course_Exercises.xlsx" download class="c-btn" style="background:#107c41; color:white; border:none; padding:0.6rem 1.1rem; text-decoration:none;">
+            Full 64-Lesson Exercise Pack (.xlsx)
+          </a>
+          <button type="button" class="c-btn" style="background:#f1f5f9; color:#0f172a; border:1px solid #cbd5e1; padding:0.6rem 1rem;" onclick="window.GreachStudioCore && window.GreachStudioCore.openPracticeTools && window.GreachStudioCore.openPracticeTools()">
+            Practice Tools (My PC)
+          </button>
+        </div>
       </div>
 
       <!-- Tab 3: Formulas & Shortcuts Panel -->
@@ -2545,10 +2585,13 @@
     <!-- Right Column: Collapsible Curriculum Accordion -->
     <div class="platform-sidebar-col" id="curriculumSidebar">
       <div class="sidebar-header">
-        <h3>Course Content (64 Lessons)</h3>
-        <button onclick="toggleSidebar()" title="Collapse Sidebar" style="background:none; border:none; color:var(--slate-600); cursor:pointer; font-size:1.1rem;">
-          <i class="fas fa-times"></i>
-        </button>
+        <h3 id="excelTrackHeading">Course Content (64 Lessons)</h3>
+        <button onclick="toggleSidebar()" title="Collapse Sidebar" style="background:none; border:none; color:inherit; cursor:pointer; font-size:1.1rem;">&times;</button>
+      </div>
+      <div class="gi-track-filter-bar" id="excelTrackFilterBar" role="tablist" aria-label="Excel Track Filter">
+        <button type="button" class="gi-track-pill" id="trackPillBeginners" onclick="setExcelTrackFilter('beginners')">Beginners (M1–M3)</button>
+        <button type="button" class="gi-track-pill" id="trackPillAdvanced" onclick="setExcelTrackFilter('advanced')">Advanced (M4–M6)</button>
+        <button type="button" class="gi-track-pill active" id="trackPillAll" onclick="setExcelTrackFilter('all')">All 64</button>
       </div>
       <div class="sidebar-sections-list" id="curriculumAccordion">
         <!-- Injected dynamically via JS -->
@@ -2851,8 +2894,8 @@
   <!-- ============================================================== -->
   <!-- MASTER UNIFIED JAVASCRIPT CONTROLLER                           -->
   <!-- ============================================================== -->
-  <script src="../js/greach-db.js"></script>
-  <script src="../js/greach-sync.js"></script>
+  <script src="../js/greach-db.js?v=20261225"></script>
+  <script src="../js/greach-sync.js?v=20261225"></script>
   <script>
     (function() {
       const slides = Array.from(document.querySelectorAll('.slide'));
@@ -3155,15 +3198,43 @@
         6: "M6_Charts_Visuals, M6_PivotTables_Slicers, M6_Mini_Dashboard & Capstone_Tracker"
       };
 
+      let activeExcelTrackFilter = (new URLSearchParams(window.location.search).get('track') || 'all').toLowerCase().trim();
+      if (!['beginners', 'advanced', 'all'].includes(activeExcelTrackFilter)) activeExcelTrackFilter = 'all';
+
+      window.setExcelTrackFilter = function (track) {
+        activeExcelTrackFilter = (track === 'beginners' || track === 'advanced') ? track : 'all';
+        renderCurriculumSidebar();
+        if (activeExcelTrackFilter === 'beginners' && (current < 0 || current > 30)) {
+          if (typeof goToSlide === 'function') goToSlide(0);
+        } else if (activeExcelTrackFilter === 'advanced' && current < 31) {
+          if (typeof goToSlide === 'function') goToSlide(31);
+        }
+      };
+
       function renderCurriculumSidebar() {
         const container = document.getElementById('curriculumAccordion');
         if (!container) return;
         container.innerHTML = '';
 
+        const headingEl = document.getElementById('excelTrackHeading');
+        if (headingEl) {
+          headingEl.textContent = activeExcelTrackFilter === 'beginners'
+            ? 'Excel Beginners Track (M1–M3 · 31 Lessons)'
+            : activeExcelTrackFilter === 'advanced'
+              ? 'Excel Advanced Track (M4–M6 · 33 Lessons)'
+              : 'Course Content (64 Lessons)';
+        }
+        ['Beginners', 'Advanced', 'All'].forEach(label => {
+          const el = document.getElementById('trackPill' + label);
+          if (el) el.classList.toggle('active', activeExcelTrackFilter === label.toLowerCase());
+        });
+
         const session = JSON.parse(localStorage.getItem(ACTIVE_SESSION_KEY) || '{}');
         const isLead = false;
 
         curriculumSections.forEach((sec, sIdx) => {
+          if (activeExcelTrackFilter === 'beginners' && sIdx > 2) return;
+          if (activeExcelTrackFilter === 'advanced' && sIdx < 3) return;
           const secItem = document.createElement('div');
           secItem.className = 'sidebar-section-item';
 
@@ -3295,6 +3366,9 @@
         if (tabWorksheet) tabWorksheet.textContent = worksheetMap[mod] || 'M1_Basics_Navigation';
 
         renderCurriculumSidebar();
+        if (activeExcelTrackFilter === 'advanced' && typeof goToSlide === 'function') {
+          setTimeout(() => goToSlide(31), 50);
+        }
         updateProgress();
 
         const stage = document.querySelector('.platform-stage');
@@ -4016,6 +4090,6 @@ window.openCertificateModal = function() { window.location.href = 'claim-certifi
 window.openSubmissionsInboxModal = function() { if (window.GreachToast) window.GreachToast('Local browser submissions cannot authorize course completion. Open the central Instructor Review Console to approve submissions.', 'info'); };
 window.approveSubmission = function() { if (window.GreachToast) window.GreachToast('Local browser actions cannot approve course completion or authorize a certificate.', 'warning'); };
 </script>
-<script src="../js/studio-core.js"></script>
+<script src="../js/studio-core.js?v=20261225"></script>
 </body>
 </html>

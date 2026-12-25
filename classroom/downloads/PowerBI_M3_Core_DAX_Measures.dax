@@ -1,0 +1,23 @@
+// =========================================================================
+// GREACH IMPACT ACADEMY — MODULE 3 CORE DAX MEASURES (Power BI Desktop)
+// Copy each measure via: Modeling -> New Measure in Power BI Desktop
+// =========================================================================
+
+Total Revenue = SUM(Fact_Sales[Revenue_NGN])
+
+Total Cost = SUM(Fact_Sales[Cost_NGN])
+
+Total Profit = [Total Revenue] - [Total Cost]
+
+Profit Margin % = DIVIDE([Total Profit], [Total Revenue], 0)
+
+Total Orders = DISTINCTCOUNT(Fact_Sales[OrderID])
+
+Average Order Value = DIVIDE([Total Revenue], [Total Orders], 0)
+
+// Filter Context Mastery with CALCULATE & ALL
+Lagos Revenue = CALCULATE([Total Revenue], Dim_Region[City] = "Lagos")
+
+All Regions Revenue = CALCULATE([Total Revenue], ALL(Dim_Region[City]))
+
+% of National Revenue = DIVIDE([Total Revenue], [All Regions Revenue], 0)

@@ -12,8 +12,10 @@
   
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <script src="../js/greach-db.js"></script>
-  <script src="../js/greach-sync.js"></script>
+  <script src="../js/greach-db.js?v=20261225"></script>
+  <script src="../js/greach-sync.js?v=20261225"></script>
+  <script src="../js/self-paced-studio-ui.js?v=20261225"></script>
+  <script src="../js/powerbi-curriculum.js?v=20261225"></script>
 
   <style>
     :root {
@@ -274,9 +276,21 @@
     .lesson-headline {
       font-size: 1.6rem;
       font-weight: 800;
-      color: var(--dark);
+      color: #0f172a;
       margin-top: 0.2rem;
     }
+    html[data-theme="dark"] .pbi-report-card,
+    html[data-theme="dark"] .pbi-slicer-bar,
+    html[data-theme="dark"] .pbi-kpi-card,
+    html[data-theme="dark"] .visual-panel {
+      background: #131c2e !important;
+      border-color: #26334d !important;
+      color: #e2e8f0 !important;
+    }
+    html[data-theme="dark"] .pbi-kpi-card strong,
+    html[data-theme="dark"] .visual-header,
+    html[data-theme="dark"] .chart-bar-val { color: #f8fafc !important; }
+    html[data-theme="dark"] .slicer-chip:not(.active) { background: #1e293b !important; color: #e2e8f0 !important; border-color: #334155 !important; }
     .lesson-actions {
       display: flex;
       gap: 0.5rem;
@@ -741,8 +755,7 @@
 
     <div class="nav-actions">
       <div class="user-pill" id="studentHeaderPill">
-        <i class="fas fa-user-graduate" style="color:var(--accent-pbi);"></i>
-        <span id="studentDisplayName">Loading...</span>
+        <span id="studentDisplayName">Verified Student</span>
       </div>
       <button class="btn-live-studio" onclick="openLiveStudio()">
         <i class="fas fa-satellite-dish"></i> Live Studio &amp; Recorder
@@ -800,15 +813,46 @@
 
       <div class="content-container">
 
+        <!-- 2-BUTTON SELF-PACED SWITCHER: Explanation vs View How It Looks -->
+        <div class="gi-sp-mode-bar" role="tablist" aria-label="Power BI Lesson View Switcher" style="--sp-accent:#d97706;">
+          <div class="gi-sp-mode-tabs">
+            <button type="button" id="btnModeExplanation" class="gi-sp-mode-btn active" role="tab" aria-selected="true" onclick="switchStudioMode('explanation')">
+              Explanation (Step-by-Step Guide)
+            </button>
+            <button type="button" id="btnModeLab" class="gi-sp-mode-btn" role="tab" aria-selected="false" onclick="switchStudioMode('lab')">
+              View How It Looks (Module 1 Power Query &amp; Ingestion Lab)
+            </button>
+          </div>
+          <div class="gi-sp-mode-hint" id="studioModeHint">
+            Module 1: Read the step-by-step guide first, then click <strong>View How It Looks</strong>.
+          </div>
+        </div>
+
+        <!-- PANE 1 (DEFAULT): DEEP SELF-PACED EXPLANATION & WORKED REAL-WORLD EXAMPLES -->
+        <article class="lesson-card" id="lessonContentCard">
+          <!-- Dynamic Content -->
+        </article>
+
+        <!-- PANE 2: MODULE-ADAPTIVE POWER BI, DAX & STAR SCHEMA LAB ("View How It Looks") -->
+        <div id="pbiLabPane" style="display:none;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; background:#0f172a; color:#fef3c7; border:1px solid #d97706; border-radius:12px; padding:0.7rem 1rem; margin-bottom:1rem; font-size:0.8rem; font-weight:700;">
+            <span id="pbiLabBadgeTitle">MODULE 1 LIVE BI LAB • Power BI Architecture, Power Query ETL &amp; Data Cleaning</span>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button type="button" onclick="switchStudioMode('explanation')" style="background:rgba(255,255,255,0.14); color:#ffffff; border:1px solid rgba(255,255,255,0.3); padding:0.38rem 0.72rem; border-radius:6px; font-size:0.75rem; font-weight:700; cursor:pointer;">&larr; Back to Explanation</button>
+              <button type="button" id="btnPbiLabDownload" onclick="downloadActivePbiFile()" style="background:#d97706; color:#ffffff; border:none; padding:0.38rem 0.78rem; border-radius:6px; font-size:0.75rem; font-weight:800; cursor:pointer;">Download Module 1 File</button>
+            </div>
+          </div>
+
+          <div class="gi-sp-tour-box light" id="pbiTourBox" style="--sp-accent:#d97706; margin-bottom:1rem;"></div>
+
         <!-- Interactive Power BI Report Simulator -->
         <div class="pbi-report-card">
           <div class="pbi-report-header">
             <div class="pbi-report-title">
-              <i class="fas fa-chart-pie"></i>
               <span>Interactive Executive Power BI Report Canvas (Live Slicer Simulator)</span>
             </div>
-            <span style="font-size:0.75rem; background:#27272a; color:#a1a1aa; padding:0.25rem 0.6rem; border-radius:4px;">
-              DirectQuery Simulated Model
+            <span style="font-size:0.75rem; background:#27272a; color:#e4e4e7; padding:0.25rem 0.6rem; border-radius:4px;">
+              Interactive Model Simulator
             </span>
           </div>
 
@@ -966,11 +1010,7 @@ SUMX (
             </div>
           </div>
         </div>
-
-        <!-- Lesson Detailed Narrative Card -->
-        <article class="lesson-card" id="lessonContentCard">
-          <!-- Dynamic Content -->
-        </article>
+        </div> <!-- /#pbiLabPane -->
 
       </div>
     </main>
@@ -1011,33 +1051,55 @@ SUMX (
 
   <!-- Downloads Modal -->
   <div class="modal-overlay" id="downloadsModal">
-    <div class="modal-content" style="max-width:600px;">
+    <div class="modal-content" style="max-width:650px; max-height:88vh; overflow-y:auto; background:#ffffff; color:#0f172a;">
       <button class="modal-close-btn" onclick="closeDownloadsModal()">&times;</button>
-      <div style="display:flex; align-items:center; gap:0.6rem; margin-bottom:1rem;">
-        <i class="fas fa-download" style="color:var(--accent-pbi); font-size:1.3rem;"></i>
-        <h2 style="font-size:1.3rem; color:var(--dark);">Power BI Student Resource Pack</h2>
+      <div style="margin-bottom:0.75rem;">
+        <h2 style="font-size:1.25rem; color:#0a0a5e;">Power BI Module Datasets, DAX Scripts &amp; Theme Files</h2>
       </div>
-      <p style="color:#64748b; font-size:0.85rem; margin-bottom:1.5rem;">Download official template workbooks, starter datasets, and DAX formula reference cards.</p>
+      <p style="color:#475569; font-size:0.84rem; margin-bottom:1.1rem;">Each module has its own dedicated practice file ready to load in Microsoft Power BI Desktop.</p>
 
-      <div style="display:flex; flex-direction:column; gap:0.8rem;">
-        <div style="border:1px solid var(--border); padding:1rem; border-radius:10px; display:flex; justify-content:space-between; align-items:center;">
+      <div style="display:flex; flex-direction:column; gap:0.65rem;">
+        <div style="border:1px solid #e2e8f0; padding:0.85rem; border-radius:10px; display:flex; justify-content:space-between; align-items:center; gap:10px;">
           <div>
-            <strong style="color:var(--dark); font-size:0.9rem;">Greach_PowerBI_Executive_Starter_Data.csv</strong>
-            <p style="color:#64748b; font-size:0.75rem;">Multi-year (2025–2026) Sales Fact starter dataset ready to import into Power BI Desktop</p>
+            <strong style="font-size:0.86rem;">Module 1: PowerBI_M1_Raw_Sales_Dataset.xlsx</strong>
+            <p style="font-size:0.74rem; margin:2px 0 0; opacity:0.8;">Dirty sales dataset (duplicates, spaces, nulls) + Power Query cleaning checklist</p>
           </div>
-          <button onclick="downloadPbiSampleFile()" style="background:var(--accent-pbi); color:#0f172a; border:none; padding:0.4rem 0.8rem; border-radius:6px; font-weight:700; font-size:0.78rem; cursor:pointer;">
-            Download
-          </button>
+          <a href="downloads/PowerBI_M1_Raw_Sales_Dataset.xlsx" download style="background:#d97706; color:#ffffff; text-decoration:none; padding:0.42rem 0.8rem; border-radius:6px; font-weight:700; font-size:0.76rem; white-space:nowrap;">Download .xlsx</a>
         </div>
-
-        <div style="border:1px solid var(--border); padding:1rem; border-radius:10px; display:flex; justify-content:space-between; align-items:center;">
+        <div style="border:1px solid #e2e8f0; padding:0.85rem; border-radius:10px; display:flex; justify-content:space-between; align-items:center; gap:10px;">
           <div>
-            <strong style="color:var(--dark); font-size:0.9rem;">Greach_PowerBI_DAX_Cheat_Sheet_2027.md</strong>
-            <p style="color:#64748b; font-size:0.75rem;">Comprehensive reference guide to CALCULATE, Time Intelligence, and Star Schema DAX patterns</p>
+            <strong style="font-size:0.86rem;">Module 2: PowerBI_M2_Star_Schema_Tables.xlsx</strong>
+            <p style="font-size:0.74rem; margin:2px 0 0; opacity:0.8;">4 clean Star Schema tabs: Fact_Sales, Dim_Region, Dim_Product &amp; Dim_Date</p>
           </div>
-          <button onclick="window.GreachStudioCore && window.GreachStudioCore.downloadResource('dax_cheatsheet')" style="background:var(--accent-pbi); color:#0f172a; border:none; padding:0.4rem 0.8rem; border-radius:6px; font-weight:700; font-size:0.78rem; cursor:pointer;">
-            Download
-          </button>
+          <a href="downloads/PowerBI_M2_Star_Schema_Tables.xlsx" download style="background:#d97706; color:#ffffff; text-decoration:none; padding:0.42rem 0.8rem; border-radius:6px; font-weight:700; font-size:0.76rem; white-space:nowrap;">Download .xlsx</a>
+        </div>
+        <div style="border:1px solid #e2e8f0; padding:0.85rem; border-radius:10px; display:flex; justify-content:space-between; align-items:center; gap:10px;">
+          <div>
+            <strong style="font-size:0.86rem;">Module 3: PowerBI_M3_Core_DAX_Measures.dax</strong>
+            <p style="font-size:0.74rem; margin:2px 0 0; opacity:0.8;">Total Revenue, Profit Margin %, CALCULATE Lagos Revenue &amp; ALL() Share %</p>
+          </div>
+          <a href="downloads/PowerBI_M3_Core_DAX_Measures.dax" download style="background:#d97706; color:#ffffff; text-decoration:none; padding:0.42rem 0.8rem; border-radius:6px; font-weight:700; font-size:0.76rem; white-space:nowrap;">Download .dax</a>
+        </div>
+        <div style="border:1px solid #e2e8f0; padding:0.85rem; border-radius:10px; display:flex; justify-content:space-between; align-items:center; gap:10px;">
+          <div>
+            <strong style="font-size:0.86rem;">Module 4: PowerBI_M4_Time_Intelligence_DAX.dax</strong>
+            <p style="font-size:0.74rem; margin:2px 0 0; opacity:0.8;">Revenue YTD, Prior Year (SAMEPERIODLASTYEAR), YoY Growth %, Rolling 3M &amp; RANKX</p>
+          </div>
+          <a href="downloads/PowerBI_M4_Time_Intelligence_DAX.dax" download style="background:#d97706; color:#ffffff; text-decoration:none; padding:0.42rem 0.8rem; border-radius:6px; font-weight:700; font-size:0.76rem; white-space:nowrap;">Download .dax</a>
+        </div>
+        <div style="border:1px solid #e2e8f0; padding:0.85rem; border-radius:10px; display:flex; justify-content:space-between; align-items:center; gap:10px;">
+          <div>
+            <strong style="font-size:0.86rem;">Module 5: PowerBI_M5_Executive_Theme_Template.json</strong>
+            <p style="font-size:0.74rem; margin:2px 0 0; opacity:0.8;">Importable Power BI Report Theme (View -> Themes -> Browse)</p>
+          </div>
+          <a href="downloads/PowerBI_M5_Executive_Theme_Template.json" download style="background:#d97706; color:#ffffff; text-decoration:none; padding:0.42rem 0.8rem; border-radius:6px; font-weight:700; font-size:0.76rem; white-space:nowrap;">Download .json</a>
+        </div>
+        <div style="border:1px solid #e2e8f0; padding:0.85rem; border-radius:10px; display:flex; justify-content:space-between; align-items:center; gap:10px;">
+          <div>
+            <strong style="font-size:0.86rem;">Module 6: PowerBI_M6_Capstone_BI_Starter_Pack.xlsx</strong>
+            <p style="font-size:0.74rem; margin:2px 0 0; opacity:0.8;">Complete Capstone Star Schema + Executive KPI Spec reconciliation sheet</p>
+          </div>
+          <a href="downloads/PowerBI_M6_Capstone_BI_Starter_Pack.xlsx" download style="background:#0a0a5e; color:#ffffff; text-decoration:none; padding:0.42rem 0.8rem; border-radius:6px; font-weight:700; font-size:0.76rem; white-space:nowrap;">Download Capstone</a>
         </div>
       </div>
     </div>
@@ -1176,7 +1238,7 @@ SUMX (
     }
 
     // 2. Power BI Curriculum: 6 Modules & 24 Lessons
-    const CURRICULUM = [
+    const _LEGACY_PBI_CURRICULUM = [
       {
         module: 'Module 1: BI Fundamentals & Power BI Architecture',
         tag: 'MODULE 1 • FOUNDATIONS',
@@ -1315,7 +1377,7 @@ SUMX (
           },
           {
             id: 'PBI_L11',
-            title: '11. Creating a Dedicated Dedicated Calendar / Date Table',
+            title: '11. Creating a Dedicated Calendar / Date Table',
             concept: 'Every robust Power BI model requires a continuous, contiguous Date Table to unlock DAX Time Intelligence functions.',
             formula: 'Dim_Date = \nCALENDAR ( DATE(2024, 1, 1), DATE(2026, 12, 31) )',
             quiz: {
@@ -1503,8 +1565,15 @@ SUMX (
       }
     ];
 
+    const PBIC = window.GreachPowerBICurriculum || {};
+    const CURRICULUM = (Array.isArray(PBIC.CURRICULUM) && PBIC.CURRICULUM.length) ? PBIC.CURRICULUM : _LEGACY_PBI_CURRICULUM;
+    const PBI_MODULE_META = PBIC.MODULE_META || {};
+    const PBI_MODULE_TOURS = PBIC.MODULE_TOURS || {};
+
     let currentModuleIdx = 0;
     let currentLessonIdx = 0;
+    let activePbiMode = 'explanation';
+    let activePbiTourId = '';
     let completedLessons = JSON.parse(localStorage.getItem('greach_pbi_completed_lessons') || '[]');
     window.__greachApplyCloudProgress = function (mergedIds) {
       if (!Array.isArray(mergedIds)) return;
@@ -1513,6 +1582,70 @@ SUMX (
       if (typeof renderCurriculumSidebar === 'function') renderCurriculumSidebar();
       if (typeof updateProgressStats === 'function') updateProgressStats();
     };
+
+    function getActivePbiModKey() {
+      const m = CURRICULUM[currentModuleIdx] || {};
+      return m.modKey || ('mod' + (currentModuleIdx + 1));
+    }
+
+    function getActivePbiModMeta() {
+      return PBI_MODULE_META[getActivePbiModKey()] || PBI_MODULE_META.mod1 || { moduleNum: 1, shortLabLabel: 'Power BI Lab', filePath: 'downloads/PowerBI_M1_Raw_Sales_Dataset.xlsx', fileName: 'PowerBI_M1_Raw_Sales_Dataset.xlsx' };
+    }
+
+    function downloadActivePbiFile() {
+      const meta = getActivePbiModMeta();
+      if (window.GreachSelfPacedUI && window.GreachSelfPacedUI.downloadFile) {
+        window.GreachSelfPacedUI.downloadFile(meta.filePath, meta.fileName, meta.name);
+      }
+    }
+
+    function renderPbiTour() {
+      const box = document.getElementById('pbiTourBox');
+      if (!box || !window.GreachSelfPacedUI) return;
+      const steps = PBI_MODULE_TOURS[getActivePbiModKey()] || PBI_MODULE_TOURS.mod1 || [];
+      if (!steps.some(s => s.id === activePbiTourId)) activePbiTourId = steps[0] ? steps[0].id : '';
+      box.innerHTML = window.GreachSelfPacedUI.renderTourHtml(steps, activePbiTourId, '#d97706', 'selectPbiTourStep');
+    }
+
+    function selectPbiTourStep(id) {
+      activePbiTourId = id;
+      renderPbiTour();
+    }
+
+    function switchStudioMode(mode) {
+      activePbiMode = (mode === 'lab') ? 'lab' : 'explanation';
+      const expCard = document.getElementById('lessonContentCard');
+      const labPane = document.getElementById('pbiLabPane');
+      const btnExp = document.getElementById('btnModeExplanation');
+      const btnLab = document.getElementById('btnModeLab');
+      const hint = document.getElementById('studioModeHint');
+      const meta = getActivePbiModMeta();
+
+      if (expCard) expCard.style.display = activePbiMode === 'explanation' ? 'block' : 'none';
+      if (labPane) labPane.style.display = activePbiMode === 'lab' ? 'block' : 'none';
+      if (btnExp) {
+        btnExp.classList.toggle('active', activePbiMode === 'explanation');
+        btnExp.setAttribute('aria-selected', activePbiMode === 'explanation' ? 'true' : 'false');
+      }
+      if (btnLab) {
+        btnLab.textContent = 'View How It Looks (' + meta.shortLabLabel + ')';
+        btnLab.classList.toggle('active', activePbiMode === 'lab');
+        btnLab.setAttribute('aria-selected', activePbiMode === 'lab' ? 'true' : 'false');
+      }
+      if (hint) {
+        hint.innerHTML = activePbiMode === 'explanation'
+          ? 'Module ' + meta.moduleNum + ': Read the step-by-step guide first, then click <strong>View How It Looks</strong>.'
+          : 'Viewing <strong>' + meta.shortLabLabel + '</strong> — interact with live Slicers, Star Schema, and DAX Evaluator.';
+      }
+      if (activePbiMode === 'lab') {
+        const tEl = document.getElementById('pbiLabBadgeTitle');
+        const dlBtn = document.getElementById('btnPbiLabDownload');
+        if (tEl && meta.badge) tEl.textContent = meta.badge;
+        if (dlBtn) dlBtn.textContent = 'Download Module ' + meta.moduleNum + ' ' + (meta.extLabel || 'File');
+        renderPbiTour();
+        updateSimulatedReport();
+      }
+    }
 
     // 3. Initialize Classroom & Authentication
     window.addEventListener('DOMContentLoaded', () => {
@@ -1756,37 +1889,33 @@ SUMX (
         ? window.GreachStudioCore.shuffleQuizOptions(lesson.id, lesson.quiz)
         : { options: lesson.quiz.options, correctIndex: lesson.quiz.correctIndex };
 
+      const meta = getActivePbiModMeta();
       const card = document.getElementById('lessonContentCard');
-      card.innerHTML = `
-        <h3><i class="fas fa-lightbulb" style="color:var(--accent-pbi);"></i> Core Concept</h3>
-        <p>${lesson.concept}</p>
-
-        <h3 style="margin-top:1.5rem;"><i class="fas fa-calculator" style="color:var(--accent-pbi);"></i> DAX / Architecture Pattern</h3>
-        <div style="background:#0f172a; border-radius:8px; padding:1.2rem 5.2rem 1.2rem 1.2rem; position:relative; margin:1.2rem 0;">
-          <button type="button" data-copy-formula="${escapeHtml(lesson.formula)}" onclick="window.GreachStudioCore && window.GreachStudioCore.copyFromAttr(this)" style="position:absolute; top:0.6rem; right:0.6rem; background:#334155; color:#cbd5e1; border:none; padding:0.35rem 0.7rem; border-radius:6px; font-size:0.75rem; cursor:pointer;">
-            <i class="fas fa-copy"></i> Copy
-          </button>
-          <pre style="color:#fde047; font-family:'JetBrains Mono',monospace; font-size:0.9rem; line-height:1.6; overflow-x:auto;"><code>${escapeHtml(lesson.formula)}</code></pre>
-        </div>
-
-        <div class="quiz-box">
-          <div class="quiz-title">
-            <i class="fas fa-question-circle"></i> Quick Knowledge Check
+      if (window.GreachSelfPacedUI && window.GreachSelfPacedUI.renderLessonHtml && lesson.steps) {
+        card.innerHTML = window.GreachSelfPacedUI.renderLessonHtml({
+          lesson: lesson,
+          modMeta: meta,
+          accent: '#d97706',
+          qData: qData,
+          codeTitle: '3. Exact DAX / Power Query Reference',
+          stepsTitle: '2. Step-by-Step Guide: How To Build This in Power BI Desktop',
+          labBtnLabel: 'View How It Looks (' + meta.shortLabLabel + ')',
+          quizHandlerName: 'checkQuizAnswer',
+          tryInLabOnclick: "switchStudioMode('lab')"
+        });
+      } else {
+        card.innerHTML = `
+          <h3>Core Concept</h3>
+          <p>${lesson.concept || ''}</p>
+          <div class="quiz-box">
+            <div class="quiz-title">Quick Knowledge Check</div>
+            <p style="font-size:0.9rem; font-weight:700; margin-bottom:0.8rem;">${lesson.quiz.q}</p>
+            <div>${qData.options.map((opt, i) => `<div class="quiz-option" data-quiz-explain="${escapeHtml(lesson.quiz.explanation)}" data-lesson-id="${escapeHtml(lesson.id)}" onclick="checkQuizAnswer(${i}, ${qData.correctIndex}, this.getAttribute('data-quiz-explain'), this)"><span>${String.fromCharCode(65 + i)}.</span><span>${opt}</span></div>`).join('')}</div>
+            <div class="quiz-feedback" id="quizFeedbackBox"></div>
           </div>
-          <p style="font-size:0.9rem; font-weight:700; color:#334155; margin-bottom:0.8rem;">
-            ${lesson.quiz.q}
-          </p>
-          <div>
-            ${qData.options.map((opt, i) => `
-              <div class="quiz-option" data-quiz-explain="${escapeHtml(lesson.quiz.explanation)}" data-lesson-id="${escapeHtml(lesson.id)}" onclick="checkQuizAnswer(${i}, ${qData.correctIndex}, this.getAttribute('data-quiz-explain'), this)">
-                <i class="far fa-circle"></i>
-                <span>${opt}</span>
-              </div>
-            `).join('')}
-          </div>
-          <div class="quiz-feedback" id="quizFeedbackBox"></div>
-        </div>
-      `;
+        `;
+      }
+      switchStudioMode('explanation');
     }
 
     function toggleCompleteCurrentLesson() {
@@ -2029,6 +2158,6 @@ CALCULATE (
       return String(text).replace(/\\/g, '\\\\').replace(/`/g, '\\`').replace(/\$/g, '\\$');
     }
   </script>
-  <script src="../js/studio-core.js"></script>
+  <script src="../js/studio-core.js?v=20261225"></script>
 </body>
 </html>

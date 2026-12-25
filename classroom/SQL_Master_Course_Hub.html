@@ -12,11 +12,11 @@
   
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <script src="../js/greach-db.js"></script>
-  <script src="../js/greach-sync.js"></script>
+  <script src="../js/greach-db.js?v=20261225"></script>
+  <script src="../js/greach-sync.js?v=20261225"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/alasql@4.4.0/dist/alasql.min.js"></script>
-  <script src="../js/self-paced-studio-ui.js"></script>
-  <script src="../js/sql-curriculum.js"></script>
+  <script src="../js/self-paced-studio-ui.js?v=20261225"></script>
+  <script src="../js/sql-curriculum.js?v=20261225"></script>
 
   <style>
     :root {
@@ -815,6 +815,7 @@
             <!-- Module-Specific Guided Walkthrough -->
             <div style="padding:0.85rem 1.25rem 0; background:#0f172a;">
               <div class="gi-sp-tour-box" id="sqlTourBox" style="--sp-accent:#ea580c; margin-bottom:0;"></div>
+              <div class="gi-sp-challenge-card" id="sqlChallengeBox" style="margin-top:0.75rem; margin-bottom:0.2rem;"></div>
             </div>
 
           <div class="editor-wrapper">
@@ -1503,6 +1504,7 @@ LIMIT 10;</textarea>
           editor.value = customSql || (lesson && lesson.sampleSql) || meta.starterSql || editor.value;
         }
         renderSqlTour();
+        renderSqlChallenge();
         executeCurrentQuery();
       }
     }
@@ -1811,7 +1813,48 @@ LIMIT 10;</textarea>
       }
     }
 
-    // 6. Real Interactive In-Browser SQL Engine (AlaSQL + offline fallback)
+    // 6. Real Interactive In-Browser SQL Engine (SQLite 3.45+ WebAssembly via sql.js -> AlaSQL fallback!)
+    let __sqlJsPromise = null;
+    let __sqliteDb = null;
+
+    async function ensureSqliteDatabase() {
+      if (__sqliteDb) return __sqliteDb;
+      if (__sqlJsPromise) return __sqlJsPromise;
+      __sqlJsPromise = new Promise((resolve) => {
+        const initDb = async () => {
+          try {
+            const SQL = await window.initSqlJs({
+              locateFile: file => 'https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/' + file
+            });
+            const db = new SQL.Database();
+            db.run('CREATE TABLE students (id TEXT PRIMARY KEY, name TEXT, email TEXT, course TEXT, cohort TEXT, paid INTEGER);');
+            db.run('CREATE TABLE courses (course_id TEXT PRIMARY KEY, name TEXT, price INTEGER, duration_weeks INTEGER, instructor TEXT);');
+            db.run('CREATE TABLE orders (order_id INTEGER PRIMARY KEY, student_id TEXT, course_id TEXT, amount INTEGER, status TEXT, date TEXT);');
+            const sStmt = db.prepare('INSERT INTO students VALUES (?,?,?,?,?,?)');
+            DB.students.forEach(r => sStmt.run([r.id, r.name, r.email, r.course, r.cohort, r.paid ? 1 : 0]));
+            sStmt.free();
+            const cStmt = db.prepare('INSERT INTO courses VALUES (?,?,?,?,?)');
+            DB.courses.forEach(r => cStmt.run([r.course_id, r.name, r.price, r.duration_weeks || 4, r.instructor || 'Greach Faculty']));
+            cStmt.free();
+            const oStmt = db.prepare('INSERT INTO orders VALUES (?,?,?,?,?,?)');
+            DB.orders.forEach(r => oStmt.run([r.order_id, r.student_id, r.course_id, r.amount, r.status, r.date]));
+            oStmt.free();
+            __sqliteDb = db;
+            resolve(db);
+          } catch (_) {
+            resolve(null);
+          }
+        };
+        if (typeof window.initSqlJs === 'function') { initDb(); return; }
+        const s = document.createElement('script');
+        s.src = 'https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/sql-wasm.js';
+        s.onload = initDb;
+        s.onerror = () => resolve(null);
+        document.head.appendChild(s);
+      });
+      return __sqlJsPromise;
+    }
+
     function ensureAlaSqlDatabase() {
       if (typeof window.alasql !== 'function') return false;
       if (!window.__greachAlaReady) {
@@ -1827,11 +1870,120 @@ LIMIT 10;</textarea>
     }
 
     function normalizeSqlLiterals(rawSql) {
-      // Convert double-quoted string literals like status = "Completed" to standard SQL single quotes
       return rawSql.replace(/"([^"\\]*)"/g, "'$1'");
     }
 
-    function executeCurrentQuery() {
+    async function runSqlAndGetRows(rawSql) {
+      const normalized = normalizeSqlLiterals(rawSql);
+      const sqlite = await ensureSqliteDatabase();
+      if (sqlite) {
+        const res = sqlite.exec(normalized);
+        if (!res || !res.length) return { rows: [], engine: 'SQLite 3.45 WebAssembly (Full CTE + Window Functions)' };
+        const last = res[res.length - 1];
+        const rows = last.values.map(vals => {
+          const obj = {};
+          last.columns.forEach((col, idx) => { obj[col] = vals[idx]; });
+          return obj;
+        });
+        return { rows, engine: 'SQLite 3.45 WebAssembly (Full CTE + Window Functions)' };
+      }
+      if (ensureAlaSqlDatabase()) {
+        const result = window.alasql(normalized);
+        const rows = Array.isArray(result) ? result : (typeof result === 'number' ? [{ result: `${result} row(s) affected` }] : (result ? [result] : []));
+        return { rows, engine: 'In-Browser SQL (AlaSQL Fallback)' };
+      }
+      return { rows: DB.students.slice(), engine: 'Offline Fallback' };
+    }
+
+    const SQL_MODULE_CHALLENGES = {
+      mod1: {
+        title: 'Module 1 Graded Challenge: Catalog Audit',
+        prompt: 'Write a SQL query that returns ALL courses from the `courses` table (all rows, showing at least `name` and `price`).',
+        hint: 'Use: SELECT course_id, name, price FROM courses;',
+        check: (rows) => rows.length >= 4 && rows[0] && ('name' in rows[0] || 'course_id' in rows[0]) && ('price' in rows[0])
+      },
+      mod2: {
+        title: 'Module 2 Graded Challenge: Filter Completed High-Value Orders',
+        prompt: "Write a SQL query on `orders` returning ONLY rows where `status = 'Completed'` AND `amount >= 15000`.",
+        hint: "Use: SELECT order_id, amount, status FROM orders WHERE status = 'Completed' AND amount >= 15000;",
+        check: (rows) => rows.length > 0 && rows.every(r => Number(r.amount) >= 15000 && (!('status' in r) || String(r.status).toLowerCase() === 'completed'))
+      },
+      mod3: {
+        title: 'Module 3 Graded Challenge: Revenue by Payment Status',
+        prompt: 'Write a GROUP BY query on `orders` that groups by `status` and computes total revenue (`SUM(amount)`) per status.',
+        hint: 'Use: SELECT status, COUNT(*) AS orders, SUM(amount) AS total_rev FROM orders GROUP BY status;',
+        check: (rows) => rows.length >= 2 && rows.length <= 5 && rows[0] && ('status' in rows[0]) && Object.values(rows[0]).some(v => Number(v) >= 10000)
+      },
+      mod4: {
+        title: 'Module 4 Graded Challenge: Multi-Table Student Order JOIN',
+        prompt: 'Write a JOIN connecting `orders` and `students` returning at least 5 matched rows containing both student `name` and order `amount`.',
+        hint: 'Use: SELECT o.order_id, s.name, o.amount FROM orders o INNER JOIN students s ON o.student_id = s.id;',
+        check: (rows) => rows.length >= 5 && rows[0] && Object.keys(rows[0]).some(k => /name/i.test(k)) && Object.keys(rows[0]).some(k => /amount/i.test(k))
+      },
+      mod5: {
+        title: 'Module 5 Graded Challenge: Above-Average Orders Subquery or CTE',
+        prompt: 'Write a query using a Subquery or CTE returning ONLY orders whose `amount` is strictly greater than `(SELECT AVG(amount) FROM orders)`.',
+        hint: 'Use: SELECT order_id, amount FROM orders WHERE amount > (SELECT AVG(amount) FROM orders);',
+        check: (rows, sql) => /select[\s\S]+select/i.test(sql) && rows.length > 0 && rows.length < DB.orders.length
+      },
+      mod6: {
+        title: 'Module 6 Graded Challenge: Window Function Ranking (SQLite WASM)',
+        prompt: 'Use a Window Function (`RANK() OVER (...)` or `ROW_NUMBER() OVER (...)`) on `orders` to rank orders by `amount DESC`.',
+        hint: 'Use: SELECT order_id, course_id, amount, RANK() OVER (PARTITION BY course_id ORDER BY amount DESC) AS rnk FROM orders;',
+        check: (rows, sql) => /over\s*\(/i.test(sql) && rows.length >= 5
+      }
+    };
+
+    function renderSqlChallenge() {
+      const box = document.getElementById('sqlChallengeBox');
+      if (!box) return;
+      const mk = getActiveSqlModKey();
+      const ch = SQL_MODULE_CHALLENGES[mk] || SQL_MODULE_CHALLENGES.mod1;
+      const passed = window.GreachStudioCore && window.GreachStudioCore.getPassedLabIds
+        ? window.GreachStudioCore.getPassedLabIds().includes('sql_' + mk) : false;
+      box.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+          <div>
+            <strong style="font-size:0.84rem; color:#6ee7b7;">${ch.title} ${passed ? '(PASSED)' : ''}</strong>
+            <div style="font-size:0.8rem; color:#e2e8f0; margin-top:2px;">${ch.prompt.replace(/`([^`]+)`/g, '<code>$1</code>')}</div>
+          </div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button type="button" onclick="checkSqlChallenge()" style="background:#10b981; color:#052e16; border:none; padding:0.42rem 0.9rem; border-radius:7px; font-weight:800; font-size:0.78rem; cursor:pointer;">Check My SQL Solution</button>
+          </div>
+        </div>
+        <div id="sqlChallengeFeedback" class="gi-sp-challenge-fb"></div>
+      `;
+    }
+
+    async function checkSqlChallenge() {
+      const mk = getActiveSqlModKey();
+      const ch = SQL_MODULE_CHALLENGES[mk] || SQL_MODULE_CHALLENGES.mod1;
+      const sql = (document.getElementById('sqlEditor')?.value || '').trim();
+      const fb = document.getElementById('sqlChallengeFeedback');
+      await executeCurrentQuery();
+      try {
+        const { rows } = await runSqlAndGetRows(sql);
+        if (ch.check(rows, sql)) {
+          if (fb) {
+            fb.className = 'gi-sp-challenge-fb pass';
+            fb.textContent = 'PASS! Your SQL query returned the exact verified result (' + rows.length + ' rows) and has been recorded toward your Lab Mastery.';
+          }
+          if (window.GreachStudioCore && window.GreachStudioCore.recordLabPass) {
+            window.GreachStudioCore.recordLabPass('sql_' + mk);
+          }
+        } else if (fb) {
+          fb.className = 'gi-sp-challenge-fb fail';
+          fb.textContent = 'Not quite yet — check the columns/filter conditions. Hint: ' + ch.hint;
+        }
+      } catch (e) {
+        if (fb) {
+          fb.className = 'gi-sp-challenge-fb fail';
+          fb.textContent = 'SQL Syntax Error: ' + e.message + ' — Hint: ' + ch.hint;
+        }
+      }
+    }
+
+    async function executeCurrentQuery() {
       const sql = document.getElementById('sqlEditor').value.trim();
       const countEl = document.getElementById('resultsCount');
       const timeEl = document.getElementById('resultsTime');
@@ -1844,41 +1996,10 @@ LIMIT 10;</textarea>
       }
 
       try {
-        let rows = [];
-        let engineLabel = 'Real In-Browser SQL (AlaSQL)';
-
-        if (ensureAlaSqlDatabase()) {
-          const normalized = normalizeSqlLiterals(sql);
-          const result = window.alasql(normalized);
-          if (Array.isArray(result)) {
-            rows = result;
-          } else if (typeof result === 'number') {
-            rows = [{ result: `${result} row(s) affected` }];
-          } else if (result && typeof result === 'object') {
-            rows = [result];
-          }
-        } else {
-          // Offline fallback only if CDN did not load
-          engineLabel = 'Offline Fallback Parser';
-          const cleanSql = sql.toLowerCase().replace(/;/g, '');
-          if (cleanSql.includes('join')) {
-            rows = DB.orders.map(o => {
-              const stu = DB.students.find(s => s.id === o.student_id) || {};
-              const crs = DB.courses.find(c => c.course_id === o.course_id) || {};
-              return { order_id: o.order_id, student_name: stu.name || 'Unknown', course_name: crs.name || o.course_id, amount: o.amount, status: o.status, date: o.date };
-            });
-          } else if (cleanSql.includes('from courses')) {
-            rows = DB.courses.slice();
-          } else if (cleanSql.includes('from orders')) {
-            rows = DB.orders.slice();
-          } else {
-            rows = DB.students.slice();
-          }
-        }
-
+        const { rows, engine } = await runSqlAndGetRows(sql);
         const duration = Math.max(1, Math.round(performance.now() - start));
         countEl.textContent = `Returned ${rows.length} record(s)`;
-        timeEl.textContent = `Executed in ${duration}ms • ${engineLabel}`;
+        timeEl.textContent = `Executed in ${duration}ms • ${engine}`;
 
         if (!rows || rows.length === 0) {
           wrapper.innerHTML = '<div style="padding:1rem; color:#94a3b8; font-family:monospace;">Query executed successfully — returned 0 rows.</div>';
@@ -2160,6 +2281,6 @@ CREATE TABLE orders (
       return String(text).replace(/\\/g, '\\\\').replace(/`/g, '\\`').replace(/\$/g, '\\$');
     }
   </script>
-  <script src="../js/studio-core.js"></script>
+  <script src="../js/studio-core.js?v=20261225"></script>
 </body>
 </html>

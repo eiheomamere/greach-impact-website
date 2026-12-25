@@ -21,6 +21,7 @@
     },
     mod2: {
       moduleNum: 2,
+      diagramKey: 'stats_bell_iqr',
       shortLabLabel: 'Module 2 IQR & Outliers Lab',
       badge: 'MODULE 2 LIVE LAB • Mean vs Median, Sample SD, Exact Quartiles & 1.5×IQR Outlier Fences',
       name: 'Module 2 Workbook: Spread, Quartiles & Outliers (.xlsx)',
@@ -33,6 +34,7 @@
     },
     mod3: {
       moduleNum: 3,
+      diagramKey: 'stats_bell_iqr',
       shortLabLabel: 'Module 3 Normal & Z-Score Lab',
       badge: 'MODULE 3 LIVE LAB • Normal Distribution, 68-95-99.7 Rule & Z-Score Standardization',
       name: 'Module 3 Workbook: Probability & Normal Bell Curve (.xlsx)',

@@ -742,7 +742,7 @@
   // 4b. Deep Explanations & Worked Real-World Examples for all 16 Dashboard Lessons
   const DASH_DEEP_ENRICHMENT = {
     DASH_L1: {
-      extraConcept: 'Think of an executive dashboard like the dashboard of a car: when you drive at 100 km/h on Third Mainland Bridge, you need Speed, Fuel Level, and Engine Warning Lights immediately at eye level — not an oil viscosity table! In corporate reporting, the exact same rule applies: put your 4 headline KPIs in the top 20% of the screen, trend and channel comparisons in the middle 50%, and detailed action tables in the bottom 30% so an executive spots risks in under 5 seconds.',
+      extraConcept: 'In corporate reporting, visual hierarchy determines whether leadership trusts your numbers immediately: place your 4 headline KPIs in the top 20% of the screen, trend and channel comparisons in the middle 50%, and detailed action tables in the bottom 30% so an executive spots risks in under 5 seconds without scrolling through raw rows.',
       workedExample: {
         title: 'Turning a 36-Row Sales Sheet into a 5-Second Executive Brief',
         scenario: 'Your CEO asks before a 9:00 AM board call: "How is our full-year revenue performing against our ₦55M target, and which quarter missed goal?"',

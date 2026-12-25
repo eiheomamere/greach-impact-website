@@ -6,10 +6,10 @@
   <title>Python for Beginners Coding Studio · Greach Impact Academy</title>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Outfit:wght@600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
-  <script src="../js/greach-db.js"></script>
-  <script src="../js/greach-sync.js"></script>
-  <script src="../js/self-paced-studio-ui.js"></script>
-  <script src="../js/python-curriculum.js"></script>
+  <script src="../js/greach-db.js?v=20261225"></script>
+  <script src="../js/greach-sync.js?v=20261225"></script>
+  <script src="../js/self-paced-studio-ui.js?v=20261225"></script>
+  <script src="../js/python-curriculum.js?v=20261225"></script>
   <style>
     :root {
       --primary: #0A0A5E;
@@ -198,6 +198,7 @@ print(f"Analyst: {student_name}")
 print(f"Gross Profit: NGN {profit:,}")
 print(f"Profit Margin: {margin:.1f}%")</textarea>
         <div id="pyConsoleOutput" class="py-console">▶ Output ready. Click "Run Python" to execute your script.</div>
+        <div id="pyChallengeBox" class="gi-sp-challenge-card"></div>
         <div id="pyTourBox" class="gi-sp-tour-box" style="margin-top:0.95rem; margin-bottom:0;"></div>
       </section>
     </main>
@@ -471,6 +472,7 @@ print(f"Profit Margin: {margin:.1f}%")</textarea>
           }
         }
         renderPyTour();
+        renderPyChallenge();
       } else {
         if (expBtn) { expBtn.classList.add('active'); expBtn.setAttribute('aria-selected', 'true'); }
         if (labBtn) { labBtn.classList.remove('active'); labBtn.setAttribute('aria-selected', 'false'); }
@@ -503,6 +505,16 @@ print(f"Profit Margin: {margin:.1f}%")</textarea>
       runPythonLab();
     }
 
+    const FALLBACK_SALES_CSV = [
+      'Order_ID,Date,City,Course,Revenue_NGN,Cost_NGN,Rating',
+      'ORD-01,2026-01-12,Lagos,Excel Mastery,420000,239400,4.9',
+      'ORD-02,2026-01-24,Abuja,SQL Analytics,310000,182900,4.8',
+      'ORD-03,2026-02-08,Enugu,Python Bootcamp,240000,151200,4.7',
+      'ORD-04,2026-02-19,Lagos,Complete Suite,560000,308000,5.0',
+      'ORD-05,2026-03-05,Port Harcourt,Power BI Pro,285000,165300,4.8',
+      'ORD-06,2026-03-21,Abuja,Statistics Lab,265000,159000,4.9'
+    ].join('\n');
+
     let __pyodideLoadingPromise = null;
     async function ensurePyodideRuntime() {
       if (window.__greachPyodide) return window.__greachPyodide;
@@ -511,9 +523,19 @@ print(f"Profit Margin: {margin:.1f}%")</textarea>
         const init = async () => {
           try {
             const py = await window.loadPyodide({ indexURL: 'https://cdn.jsdelivr.net/pyodide/v0.26.2/full/' });
+            // Pre-mount real Python_Greach_Sales_Dataset.csv into Pyodide virtual filesystem!
+            let csvText = FALLBACK_SALES_CSV;
+            try {
+              const r = await fetch('downloads/Python_Greach_Sales_Dataset.csv');
+              if (r.ok) csvText = await r.text();
+            } catch (_) {}
+            try {
+              py.FS.writeFile('Python_Greach_Sales_Dataset.csv', csvText);
+              py.FS.writeFile('sales.csv', csvText);
+            } catch (_) {}
             window.__greachPyodide = py;
             const badge = document.getElementById('pyEngineBadge');
-            if (badge) badge.textContent = 'Python 3.12 Live (Pyodide)';
+            if (badge) badge.textContent = 'Python 3.12 + NumPy/Pandas + CSV Mounted';
             resolve(py);
           } catch (e) {
             __pyodideLoadingPromise = null;
@@ -534,6 +556,84 @@ print(f"Profit Margin: {margin:.1f}%")</textarea>
         document.head.appendChild(s);
       });
       return __pyodideLoadingPromise;
+    }
+
+    const PY_MODULE_CHALLENGES = {
+      mod1: {
+        title: 'Module 1 Graded Challenge: Profit Margin Formatter',
+        prompt: 'Compute `profit = revenue - cost` for `revenue = 250000`, `cost = 145000` and print the exact Profit (`105,000` or `105000`) and Margin (`42.0%`).',
+        hint: 'Click "Module Starter" and click "Run Python" — or print(f"Profit: {250000-145000:,}, Margin: {((250000-145000)/250000)*100:.1f}%").',
+        check: (out) => /105,?000/.test(out) && /42\.0/.test(out)
+      },
+      mod2: {
+        title: 'Module 2 Graded Challenge: Filter Orders >= 15000',
+        prompt: 'Using a loop or list comprehension on `[8500, 22000, 15000, 48000, 6000, 31000]`, print the total sum of orders >= 15,000 (`116,000` or `116000`).',
+        hint: 'Run the Module 2 Starter or print(sum(x for x in [8500,22000,15000,48000,6000,31000] if x >= 15000)).',
+        check: (out) => /116,?000/.test(out)
+      },
+      mod3: {
+        title: 'Module 3 Graded Challenge: Lagos Revenue Grouping',
+        prompt: 'Aggregate our Module 3 `records` by city using a dictionary and print Lagos\'s combined revenue (`730,000` or `730000`).',
+        hint: 'Use dict.get(city, 0) + rev (see Module 3 Starter) and verify Lagos prints 730,000.',
+        check: (out) => /lagos/i.test(out) && /730,?000/.test(out)
+      },
+      mod4: {
+        title: 'Module 4 Graded Challenge: Crash-Proof Cleaning + Median',
+        prompt: 'Clean `["15,000", "22000", "CORRUPT_ROW", "NGN 31000", "18500"]` using `try/except` and print the Median (`20,250` or `20250`).',
+        hint: 'Use Module 4 Starter with safe_float() and statistics.median(clean).',
+        check: (out) => /20,?250/.test(out)
+      },
+      mod5: {
+        title: 'Module 5 Graded Challenge: Live Pandas CSV / Regional Summary',
+        prompt: 'Load `Python_Greach_Sales_Dataset.csv` (mounted right in this browser!) with `pandas` (or group Module 5 rows) and print total `Lagos` revenue.',
+        hint: 'Try: import pandas as pd; df = pd.read_csv("Python_Greach_Sales_Dataset.csv"); print(df.groupby("City")["Revenue_NGN"].sum())',
+        check: (out) => /lagos/i.test(out) && /\d{3},?\d{3}/.test(out)
+      },
+      mod6: {
+        title: 'Module 6 Graded Challenge: Deduplicated Capstone Brief',
+        prompt: 'Run the Module 6 Automated Pipeline deduplicating `ORD-03` and printing exact Valid Revenue (`1,530,000` or `1530000`) and Margin (`42.4%`).',
+        hint: 'Click "Module Starter" on Module 6 and run the 4-stage pipeline.',
+        check: (out) => /1,?530,?000/.test(out) && /42\.4/.test(out)
+      }
+    };
+
+    function renderPyChallenge() {
+      const box = document.getElementById('pyChallengeBox');
+      if (!box) return;
+      const mk = getActivePyModKey();
+      const ch = PY_MODULE_CHALLENGES[mk] || PY_MODULE_CHALLENGES.mod1;
+      const passed = window.GreachStudioCore && window.GreachStudioCore.getPassedLabIds
+        ? window.GreachStudioCore.getPassedLabIds().includes('py_' + mk) : false;
+      box.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+          <div>
+            <strong style="font-size:0.84rem; color:#6ee7b7;">${ch.title} ${passed ? '(PASSED)' : ''}</strong>
+            <div style="font-size:0.8rem; color:#e2e8f0; margin-top:2px;">${ch.prompt.replace(/`([^`]+)`/g, '<code>$1</code>')}</div>
+          </div>
+          <button type="button" onclick="checkPyChallenge()" style="background:#10b981; color:#052e16; border:none; padding:0.42rem 0.9rem; border-radius:7px; font-weight:800; font-size:0.78rem; cursor:pointer;">Check My Python Solution</button>
+        </div>
+        <div id="pyChallengeFeedback" class="gi-sp-challenge-fb"></div>
+      `;
+    }
+
+    async function checkPyChallenge() {
+      const mk = getActivePyModKey();
+      const ch = PY_MODULE_CHALLENGES[mk] || PY_MODULE_CHALLENGES.mod1;
+      const fb = document.getElementById('pyChallengeFeedback');
+      await runPythonLab();
+      const output = (document.getElementById('pyConsoleOutput')?.textContent || '').trim();
+      if (ch.check(output)) {
+        if (fb) {
+          fb.className = 'gi-sp-challenge-fb pass';
+          fb.textContent = 'PASS! Your Python 3.12 output matched all verification checks and was recorded toward your Lab Mastery.';
+        }
+        if (window.GreachStudioCore && window.GreachStudioCore.recordLabPass) {
+          window.GreachStudioCore.recordLabPass('py_' + mk);
+        }
+      } else if (fb) {
+        fb.className = 'gi-sp-challenge-fb fail';
+        fb.textContent = 'Output did not match expected target yet. Hint: ' + ch.hint;
+      }
     }
 
     function runLightweightPythonFallback(code) {
@@ -594,6 +694,14 @@ print(f"Profit Margin: {margin:.1f}%")</textarea>
           out.textContent = '⏳ Loading real Python 3.12 WebAssembly runtime (first run only, ~3–5 seconds)...';
         }
         const py = await ensurePyodideRuntime();
+        // Auto-load real NumPy & Pandas packages whenever student imports them!
+        const neededPkgs = [];
+        if (/\b(?:import\s+numpy|from\s+numpy)\b/.test(code)) neededPkgs.push('numpy');
+        if (/\b(?:import\s+pandas|from\s+pandas)\b/.test(code)) neededPkgs.push('pandas');
+        if (neededPkgs.length && typeof py.loadPackage === 'function') {
+          out.textContent = 'Loading ' + neededPkgs.join(' & ') + ' in Python 3.12 (first time only)...';
+          await py.loadPackage(neededPkgs);
+        }
         py.globals.set('__greach_user_code__', code);
         const result = await py.runPythonAsync(`
 import sys, io, traceback
@@ -934,6 +1042,6 @@ finally:
     window.addEventListener('click', () => { const m = document.getElementById('switcherMenu'); if (m) m.classList.remove('active'); });
     function logoutClassroom() { if (confirm('Log out of Python Studio?')) { localStorage.removeItem('greach_student_session'); window.location.href = 'index.html'; } }
   </script>
-  <script src="../js/studio-core.js"></script>
+  <script src="../js/studio-core.js?v=20261225"></script>
 </body>
 </html>

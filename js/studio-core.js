@@ -424,7 +424,12 @@
       '  .gi-notes-fab { right: 12px !important; bottom: 12px !important; padding: 8px 13px !important; font-size: 0.76rem !important; }',
       '}',
 
-      /* Night Study Dark Mode across all 6 classrooms (covers headers, simulators, filters & quizzes) */
+      /* Universal sticky sidebar clearance + Study Notes FAB bottom breathing room */
+      '@media (min-width: 961px) {',
+      '  .sidebar, aside.sidebar { top: var(--gi-hdr-h, 76px) !important; max-height: calc(100vh - var(--gi-hdr-h, 76px)) !important; }',
+      '}',
+      '.workspace, .workspace-area, .content-container { padding-bottom: 5.5rem !important; }',
+      /* Night Study Dark Mode across all 6 classrooms (covers headers, simulators, filters, modals & quizzes) */
       'html[data-theme="dark"] body { background: #0b1120 !important; color: #e2e8f0 !important; }',
       'html[data-theme="dark"] .curriculum-sidebar, html[data-theme="dark"] .sidebar, html[data-theme="dark"] #curriculumSidebar { background: #111827 !important; border-color: #1f2937 !important; color: #e2e8f0 !important; }',
       'html[data-theme="dark"] .sidebar-header, html[data-theme="dark"] .progress-box, html[data-theme="dark"] .gi-sidebar-search-wrap { background: #131c2e !important; border-color: #1f2937 !important; color: #f1f5f9 !important; }',
@@ -433,12 +438,13 @@
       'html[data-theme="dark"] .lesson-item:hover { background: #1e293b !important; color: #ffffff !important; }',
       'html[data-theme="dark"] .lesson-item.active { background: rgba(14,154,167,0.22) !important; color: #64C7D4 !important; }',
       'html[data-theme="dark"] .workspace-area, html[data-theme="dark"] .workspace, html[data-theme="dark"] .platform-main-col { background: #0b1120 !important; color: #e2e8f0 !important; }',
-      'html[data-theme="dark"] .lesson-header { background: #111827 !important; border-color: #1f2937 !important; color: #f8fafc !important; }',
-      'html[data-theme="dark"] .lesson-headline, html[data-theme="dark"] #lessonTitle { color: #f8fafc !important; }',
+      'html[data-theme="dark"] .lesson-header, html[data-theme="dark"] .workspace-area > .lesson-header, html[data-theme="dark"] .workspace > .lesson-header { background: #111827 !important; border-color: #1f2937 !important; color: #f8fafc !important; }',
+      'html[data-theme="dark"] .lesson-headline, html[data-theme="dark"] #lessonTitle, html[data-theme="dark"] .lesson-header h1, html[data-theme="dark"] .lesson-header h2 { color: #f8fafc !important; }',
       'html[data-theme="dark"] .btn-nav-step { background: #1e293b !important; border-color: #334155 !important; color: #f1f5f9 !important; }',
-      'html[data-theme="dark"] .lesson-card, html[data-theme="dark"] .concept-card, html[data-theme="dark"] .quiz-box, html[data-theme="dark"] .platform-tab-content-panel, html[data-theme="dark"] .modal-content, html[data-theme="dark"] .gate-modal-card, html[data-theme="dark"] .simulator-container, html[data-theme="dark"] .dashboard-sim-card, html[data-theme="dark"] .kpi-card, html[data-theme="dark"] .chart-panel, html[data-theme="dark"] .schema-card, html[data-theme="dark"] .results-container, html[data-theme="dark"] .pbi-canvas, html[data-theme="dark"] .filter-bar, html[data-theme="dark"] .slicer-bar { background: #131c2e !important; border-color: #26334d !important; color: #e2e8f0 !important; }',
-      'html[data-theme="dark"] .lesson-card h2, html[data-theme="dark"] .lesson-card h3, html[data-theme="dark"] .lesson-card h4, html[data-theme="dark"] .quiz-title, html[data-theme="dark"] .kpi-card strong, html[data-theme="dark"] .kpi-value { color: #f8fafc !important; }',
-      'html[data-theme="dark"] .lesson-card p, html[data-theme="dark"] .lesson-card li, html[data-theme="dark"] .quiz-box p, html[data-theme="dark"] .kpi-label { color: #cbd5e1 !important; }',
+      'html[data-theme="dark"] .lesson-card, html[data-theme="dark"] .concept-card, html[data-theme="dark"] .quiz-box, html[data-theme="dark"] .platform-tab-content-panel, html[data-theme="dark"] .modal-content, html[data-theme="dark"] .modal-card, html[data-theme="dark"] .gate-modal-card, html[data-theme="dark"] .simulator-container, html[data-theme="dark"] .dashboard-sim-card, html[data-theme="dark"] .dashboard-simulator-card, html[data-theme="dark"] .kpi-card, html[data-theme="dark"] .chart-panel, html[data-theme="dark"] .schema-card, html[data-theme="dark"] .schema-explorer, html[data-theme="dark"] .schema-diagram-card, html[data-theme="dark"] .dim-table-box, html[data-theme="dark"] .results-container, html[data-theme="dark"] .pbi-canvas, html[data-theme="dark"] .pbi-report-canvas, html[data-theme="dark"] .pbi-visual-card, html[data-theme="dark"] .filter-bar, html[data-theme="dark"] .slicer-bar, html[data-theme="dark"] .dash-action-strip, html[data-theme="dark"] .dash-tour-box, html[data-theme="dark"] .tour-detail-grid, html[data-theme="dark"] .lesson-dataset-bar, html[data-theme="dark"] .dash-worked-example, html[data-theme="dark"] .dash-worked-box, html[data-theme="dark"] .dash-tools-strip, html[data-theme="dark"] .dash-why-box { background: #131c2e !important; border-color: #26334d !important; color: #e2e8f0 !important; }',
+      'html[data-theme="dark"] .schema-explorer *, html[data-theme="dark"] .schema-card *, html[data-theme="dark"] .modal-card *, html[data-theme="dark"] .dash-worked-example *, html[data-theme="dark"] .dash-tools-strip * { border-color: #334155; }',
+      'html[data-theme="dark"] .schema-explorer h3, html[data-theme="dark"] .schema-explorer h4, html[data-theme="dark"] .schema-explorer strong, html[data-theme="dark"] .schema-card strong, html[data-theme="dark"] .table-box-header, html[data-theme="dark"] .modal-card h2, html[data-theme="dark"] .modal-card h3, html[data-theme="dark"] .modal-card strong, html[data-theme="dark"] .dash-worked-example strong, html[data-theme="dark"] .dash-tools-strip strong, html[data-theme="dark"] .lesson-dataset-bar div, html[data-theme="dark"] .lesson-card h2, html[data-theme="dark"] .lesson-card h3, html[data-theme="dark"] .lesson-card h4, html[data-theme="dark"] .quiz-title, html[data-theme="dark"] .kpi-card strong, html[data-theme="dark"] .kpi-value { color: #f8fafc !important; }',
+      'html[data-theme="dark"] .schema-explorer p, html[data-theme="dark"] .schema-explorer td, html[data-theme="dark"] .schema-explorer th, html[data-theme="dark"] .schema-explorer li, html[data-theme="dark"] .table-box-cols, html[data-theme="dark"] .modal-card p, html[data-theme="dark"] .modal-card div, html[data-theme="dark"] .dash-worked-example div, html[data-theme="dark"] .dash-tools-strip span, html[data-theme="dark"] .lesson-card p, html[data-theme="dark"] .lesson-card li, html[data-theme="dark"] .quiz-box p, html[data-theme="dark"] .kpi-label { color: #cbd5e1 !important; }',
       'html[data-theme="dark"] .quiz-option { background: #0f172a !important; border-color: #334155 !important; color: #f1f5f9 !important; }',
       'html[data-theme="dark"] .quiz-option:hover { border-color: #64C7D4 !important; }',
       'html[data-theme="dark"] .gi-sidebar-search-box { background: #0b1120 !important; border-color: #334155 !important; }',
@@ -1616,6 +1622,72 @@
     else actions.appendChild(btn);
   }
 
+  // Track Graded Hands-On Lab Mastery alongside Quiz Mastery
+  const LAB_MASTERY_KEY = 'greach_lab_mastery_' + STUDIO.courseKey;
+  function getPassedLabIds() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(LAB_MASTERY_KEY) || '[]');
+      return Array.isArray(raw) ? raw : [];
+    } catch (_) { return []; }
+  }
+  function recordLabPass(challengeId) {
+    if (!challengeId) return;
+    const passed = getPassedLabIds();
+    const id = String(challengeId);
+    if (passed.indexOf(id) === -1) {
+      passed.push(id);
+      try { localStorage.setItem(LAB_MASTERY_KEY, JSON.stringify(passed)); } catch (_) {}
+      updateQuizMasteryDisplay();
+    }
+  }
+
+  // Dynamic sticky header offset so wrapped 2-row topbars NEVER clip sidebar Course Progress
+  function syncHeaderOffset() {
+    const hdr = document.querySelector('header.topbar, header.top-nav, header.studio-header, #platformNavbar');
+    if (!hdr) return;
+    const apply = function () {
+      const h = Math.ceil(hdr.getBoundingClientRect().height || 68);
+      document.documentElement.style.setProperty('--gi-hdr-h', h + 'px');
+    };
+    apply();
+    window.addEventListener('resize', apply);
+    if (typeof ResizeObserver === 'function') {
+      try { new ResizeObserver(apply).observe(hdr); } catch (_) {}
+    }
+  }
+
+  // Hide exposed Admin Console links inside student headers unless verified Super Admin
+  function hideAdminLinksForStudents() {
+    const adminLinks = document.querySelectorAll('header a[href*="admin.html"]');
+    if (!adminLinks.length) return;
+    const check = async function () {
+      let isAdmin = false;
+      try {
+        if (window.GreachDB && window.GreachDB.getVerifiedAdminClassroomSession) {
+          isAdmin = Boolean(await window.GreachDB.getVerifiedAdminClassroomSession());
+        }
+      } catch (_) {}
+      adminLinks.forEach(function (a) {
+        if (!isAdmin) a.style.display = 'none';
+      });
+    };
+    check();
+  }
+
+  // Global Escape key closes any open modal overlay cleanly
+  function mountEscapeModalClose() {
+    document.addEventListener('keydown', function (e) {
+      if (e.key !== 'Escape') return;
+      document.querySelectorAll('.modal-overlay.active, .modal.active').forEach(function (m) {
+        if (m.id === 'securityGateModal' || m.id === 'securityGateOverlay') return;
+        m.classList.remove('active');
+      });
+      document.querySelectorAll('.gi-live-overlay.open').forEach(function (m) {
+        m.classList.remove('open');
+      });
+    });
+  }
+
   // Expose public API
   window.GreachStudioCore = {
     courseKey: STUDIO.courseKey,
@@ -1624,6 +1696,8 @@
     copyFromAttr: copyFromAttr,
     shuffleQuizOptions: shuffleQuizOptions,
     recordQuizPass: recordQuizPass,
+    recordLabPass: recordLabPass,
+    getPassedLabIds: getPassedLabIds,
     openPracticeTools: openPracticeToolsModal,
     getLocalTools: getLocalToolsForCurrentStudio,
     openCapstoneRubric: openCapstoneRubricModal,
@@ -1634,6 +1708,9 @@
 
   function init() {
     injectStyles();
+    syncHeaderOffset();
+    hideAdminLinksForStudents();
+    mountEscapeModalClose();
     mountThemeToggle();
     mountMobileDrawer();
     mountSidebarSearch();

@@ -12,9 +12,9 @@
   
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <script src="../js/greach-db.js"></script>
-  <script src="../js/greach-sync.js"></script>
-  <script src="../js/excel-dashboard-curriculum.js"></script>
+  <script src="../js/greach-db.js?v=20261225"></script>
+  <script src="../js/greach-sync.js?v=20261225"></script>
+  <script src="../js/excel-dashboard-curriculum.js?v=20261225"></script>
 
   <style>
     :root {
@@ -1124,8 +1124,7 @@
 
     <div class="nav-actions">
       <div class="user-pill" id="studentHeaderPill">
-        <i class="fas fa-user-graduate" style="color:#818cf8;"></i>
-        <span id="studentDisplayName">Loading...</span>
+        <span id="studentDisplayName">Verified Student</span>
       </div>
       <button class="btn-live-studio" onclick="openLiveStudio()">
         <i class="fas fa-satellite-dish"></i> Live Studio &amp; Recorder
@@ -2394,26 +2393,52 @@
         : { options: lesson.quiz.options, correctIndex: lesson.quiz.correctIndex };
       const ds = MODULE_DATASETS[mod.datasetKey] || MODULE_DATASETS.mod1 || {};
 
-      // Format multi-paragraph concept text cleanly
+      // Format multi-paragraph concept text cleanly (converts inline `code` spans cleanly)
+      const fmtDashText = (s) => escapeHtml(s)
+        .replace(/`([^`]+)`/g, '<code style="font-family:JetBrains Mono,monospace;font-size:0.84em;background:rgba(99,102,241,0.12);padding:1px 6px;border-radius:5px;">$1</code>')
+        .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+        .replace(/\n/g, '<br>');
       const conceptParagraphs = String(lesson.concept || '')
         .split(/\n\n+/)
-        .map(p => `<p style="margin-bottom:0.85rem; line-height:1.76; font-size:0.94rem;">${escapeHtml(p).replace(/\n/g, '<br>')}</p>`)
+        .map(p => `<p style="margin-bottom:0.85rem; line-height:1.76; font-size:0.94rem;">${fmtDashText(p)}</p>`)
         .join('');
 
-      // Render Worked Real-World Example if present
+      // Render 3-Layer Visual Architecture SVG Diagram on Module 1 & Module 2 lessons
+      const dashDiagramHtml = (ds.moduleNum === 1 || ds.moduleNum === 2) ? `
+        <div class="dash-worked-example" style="margin:1.05rem 0 1.15rem; border-radius:12px; border:1.5px solid #cbd5e1; background:#f8fafc; padding:0.95rem 1.05rem;">
+          <div style="font-size:0.78rem; font-weight:800; text-transform:uppercase; letter-spacing:0.03em; color:#475569; margin-bottom:0.65rem;">Visual Architecture: 3-Layer Executive Excel Dashboard Engine</div>
+          <svg viewBox="0 0 660 94" style="width:100%; max-width:660px; height:auto; display:block; margin:0 auto;" role="img" aria-label="3-Layer Excel Dashboard Architecture">
+            <g font-family="system-ui,sans-serif" font-size="11" font-weight="800" text-anchor="middle">
+              <rect x="8" y="16" width="186" height="58" rx="10" fill="#0A0A5E"/>
+              <text x="101" y="38" fill="#ffffff">Layer 1: Raw_Data</text>
+              <text x="101" y="56" fill="#93c5fd" font-size="9.5">Excel Table (Ctrl+T -> tbl_Sales)</text>
+              <text x="214" y="50" fill="#4f46e5" font-size="18">&rarr;</text>
+              <rect x="234" y="16" width="192" height="58" rx="10" fill="#4f46e5"/>
+              <text x="330" y="38" fill="#ffffff">Layer 2: Calc_Pivots</text>
+              <text x="330" y="56" fill="#e0e7ff" font-size="9.5">PT_Channel, PT_Quarter, GETPIVOTDATA</text>
+              <text x="446" y="50" fill="#4f46e5" font-size="18">&rarr;</text>
+              <rect x="466" y="16" width="186" height="58" rx="10" fill="#107c41"/>
+              <text x="559" y="38" fill="#ffffff">Layer 3: Dashboard</text>
+              <text x="559" y="56" fill="#d1fae5" font-size="9.5">KPI Cards, Charts, Slicers, Timelines</text>
+            </g>
+          </svg>
+        </div>
+      ` : '';
+
+      // Render Worked Real-World Example if present (dark-mode-safe CSS classes)
       const ex = lesson.workedExample || null;
       const workedExampleHtml = ex ? `
-        <div style="margin:1.15rem 0; border-radius:12px; border:1.5px solid #cbd5e1; border-left:5px solid #4f46e5; background:#f8fafc; padding:1.05rem 1.2rem;">
+        <div class="dash-worked-example" style="margin:1.15rem 0; border-radius:12px; border:1.5px solid #cbd5e1; border-left:5px solid #4f46e5; background:#f8fafc; padding:1.05rem 1.2rem;">
           <div style="font-size:0.92rem; font-weight:800; color:#0a0a5e; margin-bottom:0.5rem;">Worked Real-World Example: ${escapeHtml(ex.title || '')}</div>
-          <div style="font-size:0.86rem; line-height:1.65; color:#334155; margin-bottom:0.7rem;">${escapeHtml(ex.scenario || '')}</div>
+          <div style="font-size:0.86rem; line-height:1.65; color:#334155; margin-bottom:0.7rem;">${fmtDashText(ex.scenario || '')}</div>
           <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:0.75rem;">
-            <div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:8px; padding:0.75rem 0.9rem; font-size:0.84rem; line-height:1.58; color:#334155;">
+            <div class="dash-worked-box" style="background:#ffffff; border:1px solid #e2e8f0; border-radius:8px; padding:0.75rem 0.9rem; font-size:0.84rem; line-height:1.58; color:#334155;">
               <strong style="display:block; font-size:0.72rem; text-transform:uppercase; letter-spacing:0.04em; color:#4f46e5; margin-bottom:4px;">Step-by-Step Walkthrough</strong>
-              ${escapeHtml(ex.walkthrough || '').replace(/\n/g, '<br>')}
+              ${fmtDashText(ex.walkthrough || '')}
             </div>
-            <div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:8px; padding:0.75rem 0.9rem; font-size:0.84rem; line-height:1.58; color:#334155;">
+            <div class="dash-worked-box" style="background:#ffffff; border:1px solid #e2e8f0; border-radius:8px; padding:0.75rem 0.9rem; font-size:0.84rem; line-height:1.58; color:#334155;">
               <strong style="display:block; font-size:0.72rem; text-transform:uppercase; letter-spacing:0.04em; color:#047857; margin-bottom:4px;">Exact Result &amp; Business Meaning</strong>
-              ${escapeHtml(ex.result || '').replace(/\n/g, '<br>')}
+              ${fmtDashText(ex.result || '')}
             </div>
           </div>
         </div>
@@ -2473,7 +2498,9 @@
 
         <h3>1. Detailed Concept Explanation</h3>
         ${conceptParagraphs}
-        ${lesson.whyItMatters ? `<div style="background:#f8fafc; border-left:4px solid #10b981; padding:0.85rem 1rem; border-radius:8px; margin-top:0.5rem; font-size:0.88rem; line-height:1.68;"><strong>Why This Matters in Real Workplaces:</strong> ${escapeHtml(lesson.whyItMatters)}</div>` : ''}
+        ${lesson.whyItMatters ? `<div class="dash-why-box" style="background:#f8fafc; border-left:4px solid #10b981; padding:0.85rem 1rem; border-radius:8px; margin-top:0.5rem; font-size:0.88rem; line-height:1.68;"><strong>Why This Matters in Real Workplaces:</strong> ${fmtDashText(lesson.whyItMatters)}</div>` : ''}
+
+        ${dashDiagramHtml}
 
         ${workedExampleHtml}
 
@@ -2491,12 +2518,12 @@
           </div>
         </div>
 
-        <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:0.75rem; padding:0.85rem 1.05rem; border-radius:10px; background:#f0f9ff; border:1.5px solid #bae6fd; margin:0.9rem 0 1.1rem; font-size:0.82rem; color:#0c4a6e;">
+        <div class="dash-tools-strip" style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:0.75rem; padding:0.85rem 1.05rem; border-radius:10px; background:#f0f9ff; border:1.5px solid #bae6fd; margin:0.9rem 0 1.1rem; font-size:0.82rem; color:#0c4a6e;">
           <div style="flex:1; min-width:220px;">
             <strong style="display:block; font-size:0.82rem; margin-bottom:2px;">Practicing on Your Own Computer (Outside the Browser Lab)?</strong>
             <span style="font-size:0.78rem;">Tools you can use: Microsoft Excel Desktop (365 / 2021 / 2019) • Excel for the Web (Free) • LibreOffice Calc (Free Offline)</span>
           </div>
-          <button type="button" class="dash-btn indigo" onclick="window.GreachStudioCore && window.GreachStudioCore.openPracticeTools()">View Install &amp; Setup Guide</button>
+          <button type="button" class="dash-btn indigo" onclick="window.GreachStudioCore && window.GreachStudioCore.openPracticeTools && window.GreachStudioCore.openPracticeTools()">View Install &amp; Setup Guide</button>
         </div>
 
         <h3 style="margin-top:1.45rem;">2. Step-by-Step Guide: How To Do This Yourself in Microsoft Excel</h3>
@@ -2695,6 +2722,6 @@
       return String(text).replace(/\\/g, '\\\\').replace(/`/g, '\\`').replace(/\$/g, '\\$');
     }
   </script>
-  <script src="../js/studio-core.js"></script>
+  <script src="../js/studio-core.js?v=20261225"></script>
 </body>
 </html>

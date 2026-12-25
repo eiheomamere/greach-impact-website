@@ -23,6 +23,7 @@
     },
     mod2: {
       moduleNum: 2,
+      diagramKey: 'sql_execution',
       shortLabLabel: 'Module 2 WHERE & LIKE Lab',
       badge: 'MODULE 2 LIVE SQL LAB • Aliases, WHERE Filters, AND/OR/IN & LIKE Wildcards',
       name: 'Module 2 Lab Pack: Filtering & Pattern Matching (.sql)',
@@ -37,6 +38,7 @@
     },
     mod3: {
       moduleNum: 3,
+      diagramKey: 'sql_execution',
       shortLabLabel: 'Module 3 GROUP BY & HAVING Lab',
       badge: 'MODULE 3 LIVE SQL LAB • COUNT/SUM/AVG Aggregations, GROUP BY, HAVING & ORDER BY',
       name: 'Module 3 Lab Pack: Aggregations & HAVING (.sql)',
@@ -51,6 +53,7 @@
     },
     mod4: {
       moduleNum: 4,
+      diagramKey: 'sql_joins',
       shortLabLabel: 'Module 4 Relational JOINs Lab',
       badge: 'MODULE 4 LIVE SQL LAB • INNER JOIN, LEFT JOIN, 3-Table JOINs & COALESCE NULLs',
       name: 'Module 4 Lab Pack: Multi-Table Relational JOINs (.sql)',
@@ -145,7 +148,7 @@
           ['SELECT tells the database which columns to return (* means "all columns").', 'FROM courses tells the database which table to look inside.', 'The semicolon ; neatly marks the end of your SQL statement.'],
           'In production databases with millions of rows, avoid bare SELECT * without LIMIT — always add LIMIT 10 when peeking at a huge new table!',
           'Forgetting the FROM clause or misspelling a table name (typing student instead of students).',
-          'Open Module 1 Live Lab, run SELECT * FROM courses;, then switch courses to orders and inspect all 8 order records.',
+          'Open Module 1 Live Lab, run SELECT * FROM courses;, then switch courses to orders and inspect all 20 order records.',
           { q: 'What does RDBMS stand for?', options: ['Relational Database Management System', 'Random Data Binary Machine System', 'Row Dynamic Base Memory Storage', 'Rapid Database Migration Software'], correctIndex: 0, explanation: 'RDBMS stands for Relational Database Management System, storing data in structured tables linked by keys.' }
         ),
         makeLesson(

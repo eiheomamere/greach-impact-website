@@ -65,6 +65,7 @@
     },
     mod5: {
       moduleNum: 5,
+      diagramKey: 'python_pipeline',
       shortLabLabel: 'Module 5 GroupBy Analytics Lab',
       badge: 'MODULE 5 LIVE PYTHON LAB • Tabular Grouping, Margin Calculation & Pandas Analytics Workflows',
       name: 'Module 5 Lab Pack: GroupBy & Tabular Reporting (.py) + CSV',
@@ -79,6 +80,7 @@
     },
     mod6: {
       moduleNum: 6,
+      diagramKey: 'python_pipeline',
       shortLabLabel: 'Module 6 Capstone Pipeline Lab',
       badge: 'MODULE 6 LIVE PYTHON LAB • Automated End-to-End Sales Deduplication & Executive KPI Pipeline',
       name: 'Module 6 Lab Pack: Automated Sales Capstone Script (.py) + CSV',

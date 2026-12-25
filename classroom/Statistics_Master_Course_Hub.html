@@ -6,10 +6,10 @@
   <title>Statistics for Data Analysts Studio · Greach Impact Academy</title>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Outfit:wght@600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
-  <script src="../js/greach-db.js"></script>
-  <script src="../js/greach-sync.js"></script>
-  <script src="../js/self-paced-studio-ui.js"></script>
-  <script src="../js/statistics-curriculum.js"></script>
+  <script src="../js/greach-db.js?v=20261225"></script>
+  <script src="../js/greach-sync.js?v=20261225"></script>
+  <script src="../js/self-paced-studio-ui.js?v=20261225"></script>
+  <script src="../js/statistics-curriculum.js?v=20261225"></script>
   <style>
     :root {
       --primary: #0A0A5E;
@@ -267,6 +267,8 @@
           </div>
           <div id="regEquationBox" style="margin-top:0.8rem; padding:0.7rem 0.9rem; border-radius:8px; background:rgba(124,58,237,0.16); border:1px solid rgba(167,139,250,0.4); color:#e9d5ff; font-size:0.81rem; font-family:'JetBrains Mono',monospace;"></div>
         </div>
+
+        <div id="statsChallengeBox" class="gi-sp-challenge-card"></div>
       </section>
     </main>
   </div>
@@ -408,6 +410,57 @@
       runAbTestCalculator();
       runRegressionLab();
       renderStatsTour();
+      renderStatsChallenge();
+    }
+
+    const STATS_MODULE_CHALLENGES = {
+      mod1: { title: 'Module 1 Graded Challenge: Exact Median', prompt: 'Load the Sales Revenue preset (or enter `18, 20, 22, 25, 415`). What is the exact Median of `[18, 20, 22, 25, 415]`?', expected: 22, tol: 0.1, hint: 'Sort the 5 numbers and pick the middle (3rd) value: 22.' },
+      mod2: { title: 'Module 2 Graded Challenge: Upper Outlier Fence', prompt: 'Click "Skewed Retail + Outlier (850)". What is the 1.5x IQR Upper Outlier Fence (`Q3 + 1.5*IQR`)?', expected: 54.5, tol: 0.6, hint: 'Click the Skewed Retail preset and read the Upper Fence shown directly in the Outlier Audit strip (54.5).' },
+      mod3: { title: 'Module 3 Graded Challenge: Z-Score Calculation', prompt: 'If class Mean = 65 and SD = 8, what is the Z-Score for a student who scored 81? (`(81 - 65) / 8`)', expected: 2.0, tol: 0.05, hint: 'Z = (81 - 65) / 8 = 16 / 8 = 2.0.' },
+      mod4: { title: 'Module 4 Graded Challenge: Standard Error', prompt: 'If Sample SD = 60 and Sample Size n = 36, what is the Standard Error (`s / sqrt(n)`)?', expected: 10, tol: 0.1, hint: 'SE = 60 / sqrt(36) = 60 / 6 = 10.' },
+      mod5: { title: 'Module 5 Graded Challenge: A/B Test p-Value', prompt: 'Open the A/B Test tab with Control (1200, 48) vs Variant (1200, 72). Enter the two-tailed p-Value (e.g. 0.0245):', expected: 0.0245, tol: 0.004, hint: 'Switch to the A/B Test & p-Value tab and read the Two-Tailed p-Value KPI card (~0.0245).' },
+      mod6: { title: 'Module 6 Graded Challenge: ₦500k Ad Spend Forecast', prompt: 'Open the Regression Forecast tab and enter Ad Spend = 500 (₦k). What is Predicted Revenue (₦k, rounded integer)?', expected: 2324, tol: 25, hint: 'Open the Regression Forecast tab with 500 entered and read the green Predicted Revenue card (~2324).' }
+    };
+
+    function renderStatsChallenge() {
+      const box = document.getElementById('statsChallengeBox');
+      if (!box) return;
+      const mk = getActiveModKey();
+      const ch = STATS_MODULE_CHALLENGES[mk] || STATS_MODULE_CHALLENGES.mod1;
+      const passed = window.GreachStudioCore && window.GreachStudioCore.getPassedLabIds
+        ? window.GreachStudioCore.getPassedLabIds().includes('stats_' + mk) : false;
+      box.innerHTML = `
+        <strong style="font-size:0.84rem; color:#6ee7b7; display:block; margin-bottom:4px;">${ch.title} ${passed ? '(PASSED)' : ''}</strong>
+        <div style="font-size:0.8rem; color:#e2e8f0; margin-bottom:0.6rem;">${ch.prompt.replace(/`([^`]+)`/g, '<code>$1</code>')}</div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+          <input id="statsChallengeAns" type="number" step="any" placeholder="Enter numeric answer..." style="background:#0f172a; color:#f8fafc; border:1px solid #475569; border-radius:7px; padding:0.42rem 0.7rem; font-size:0.82rem; width:190px;" />
+          <button type="button" onclick="checkStatsChallenge()" style="background:#10b981; color:#052e16; border:none; padding:0.44rem 0.9rem; border-radius:7px; font-weight:800; font-size:0.78rem; cursor:pointer;">Check My Answer</button>
+        </div>
+        <div id="statsChallengeFeedback" class="gi-sp-challenge-fb"></div>
+      `;
+    }
+
+    function checkStatsChallenge() {
+      const mk = getActiveModKey();
+      const ch = STATS_MODULE_CHALLENGES[mk] || STATS_MODULE_CHALLENGES.mod1;
+      const val = parseFloat(document.getElementById('statsChallengeAns')?.value);
+      const fb = document.getElementById('statsChallengeFeedback');
+      if (isNaN(val)) {
+        if (fb) { fb.className = 'gi-sp-challenge-fb fail'; fb.textContent = 'Please enter a numeric answer first.'; }
+        return;
+      }
+      if (Math.abs(val - ch.expected) <= ch.tol) {
+        if (fb) {
+          fb.className = 'gi-sp-challenge-fb pass';
+          fb.textContent = 'PASS! Exact statistical verification passed (' + val + ') and recorded toward your Lab Mastery.';
+        }
+        if (window.GreachStudioCore && window.GreachStudioCore.recordLabPass) {
+          window.GreachStudioCore.recordLabPass('stats_' + mk);
+        }
+      } else if (fb) {
+        fb.className = 'gi-sp-challenge-fb fail';
+        fb.textContent = 'Not quite — try using the live lab calculator above. Hint: ' + ch.hint;
+      }
     }
 
     function switchStudioMode(mode) {
@@ -904,6 +957,6 @@
     window.addEventListener('click', () => { const m = document.getElementById('switcherMenu'); if (m) m.classList.remove('active'); });
     function logoutClassroom() { if (confirm('Log out of Statistics Studio?')) { localStorage.removeItem('greach_student_session'); window.location.href = 'index.html'; } }
   </script>
-  <script src="../js/studio-core.js"></script>
+  <script src="../js/studio-core.js?v=20261225"></script>
 </body>
 </html>

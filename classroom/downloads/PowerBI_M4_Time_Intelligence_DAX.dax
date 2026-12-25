@@ -1,0 +1,31 @@
+// =========================================================================
+// GREACH IMPACT ACADEMY — MODULE 4 TIME INTELLIGENCE & RANKING DAX
+// Prerequisite: Mark Dim_Date[DateKey] as your official Date Table!
+// =========================================================================
+
+Revenue YTD = TOTALYTD([Total Revenue], Dim_Date[DateKey])
+
+Revenue Prior Year = CALCULATE([Total Revenue], SAMEPERIODLASTYEAR(Dim_Date[DateKey]))
+
+YoY Growth NGN = [Total Revenue] - [Revenue Prior Year]
+
+YoY Growth % = DIVIDE([YoY Growth NGN], [Revenue Prior Year], 0)
+
+Rolling 3M Revenue =
+CALCULATE(
+    [Total Revenue],
+    DATESINPERIOD(Dim_Date[DateKey], MAX(Dim_Date[DateKey]), -3, MONTH)
+)
+
+Region Revenue Rank =
+RANKX(
+    ALL(Dim_Region[City]),
+    [Total Revenue],
+    ,
+    DESC,
+    DENSE
+)
+
+KPI Health Label =
+IF([YoY Growth %] >= 0.10, "Strong Growth (+10%+)",
+  IF([YoY Growth %] >= 0, "Steady Growth", "Needs Attention"))
