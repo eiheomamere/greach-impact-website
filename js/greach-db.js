@@ -460,6 +460,10 @@
       return this.authenticateAdmin(username, password);
     },
 
+    verifyAdminLogin: function(username, password) {
+      return this.authenticateAdmin(username, password);
+    },
+
     authenticateAdmin: async function(username, password) {
       const cleanUser = (username || '').trim();
       const cleanPass = (password || '').trim();
@@ -471,6 +475,7 @@
       try {
         const res = await fetch('/api/auth', {
           method: 'POST',
+          credentials: 'include',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ action: 'login', email: cleanUser, password: cleanPass })
         });

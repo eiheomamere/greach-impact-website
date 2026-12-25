@@ -1332,8 +1332,15 @@
         ? await window.GreachDB.getVerifiedAdminClassroomSession()
         : null;
 
-      if (!verifiedAdmin && rawEmail && rawPass && window.GreachDB && window.GreachDB.verifyAdminLogin) {
-        const loginRes = await window.GreachDB.verifyAdminLogin(rawEmail, rawPass);
+      if (!verifiedAdmin && rawEmail && rawPass && window.GreachDB && (window.GreachDB.authenticateAdmin || window.GreachDB.verifyAdminLogin)) {
+        if (window.GreachLoader) window.GreachLoader.show('Verifying Lecturer Credentials...');
+        let loginRes = null;
+        try {
+          const fn = window.GreachDB.authenticateAdmin ? window.GreachDB.authenticateAdmin.bind(window.GreachDB) : window.GreachDB.verifyAdminLogin.bind(window.GreachDB);
+          loginRes = await fn(rawEmail, rawPass);
+        } finally {
+          if (window.GreachLoader) window.GreachLoader.hide();
+        }
         if (loginRes && loginRes.success && loginRes.token && (loginRes.admin?.role === 'sub_admin' || loginRes.admin?.role === 'super_admin')) {
           sessionStorage.setItem('greach_admin_auth_v2', JSON.stringify({
             username: loginRes.admin.username,
