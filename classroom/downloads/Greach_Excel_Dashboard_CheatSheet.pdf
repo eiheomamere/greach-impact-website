@@ -1,0 +1,72 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [ 5 0 R ] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>
+endobj
+5 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 6 0 R >>
+endobj
+6 0 obj
+<< /Length 3818 >>
+stream
+0.04 0.04 0.37 rg 0 806 595 36 re f
+1 1 1 rg BT /F2 11 Tf 42 820 Td (GREACH IMPACT ACADEMY  |  OFFICIAL SELF-STUDY CHEAT SHEET & EXAM GUIDE) Tj ET
+0.04 0.04 0.37 rg BT /F2 16 Tf 42 782.0 Td (Executive Excel Dashboard Design Cheat Sheet) Tj ET
+0.05 0.60 0.65 rg BT /F2 10 Tf 42 760.0 Td (20 Lessons | 5-Second Rule, 3-Layer Architecture, Pivot Engine, Slicers, Form Controls & PDF Packs) Tj ET
+0.80 0.84 0.90 RG 1 w 42 748.0 m 553 748.0 l S
+0.04 0.04 0.37 rg BT /F2 11.5 Tf 42 734.0 Td (1. Executive UI/UX & 60-30-10 Design Discipline) Tj ET
+0.12 0.16 0.24 rg BT /F1 9.5 Tf 46 718.0 Td (- 5-Second Rule: Top = 4 KPI Cards, Middle = Core 2D Trend & Channel Charts, Bottom =) Tj ET
+0.12 0.16 0.24 rg BT /F1 9.5 Tf 46 705.0 Td (Breakdown Scorecard.) Tj ET
+0.12 0.16 0.24 rg BT /F1 9.5 Tf 46 692.0 Td (- Hide Gridlines \(View -> Uncheck Gridlines\), paint Canvas #F1F5F9, snap white cards) Tj ET
+0.12 0.16 0.24 rg BT /F1 9.5 Tf 46 679.0 Td (with Alt-dragging.) Tj ET
+0.12 0.16 0.24 rg BT /F1 9.5 Tf 46 666.0 Td (- 60% neutral canvas/white, 30% single Navy/Indigo brand fill, 10% Green/Red strictly) Tj ET
+0.12 0.16 0.24 rg BT /F1 9.5 Tf 46 653.0 Td (for Target signals.) Tj ET
+0.04 0.04 0.37 rg BT /F2 11.5 Tf 42 634.0 Td (2. The 3-Layer Automated Workbook Engine) Tj ET
+0.12 0.16 0.24 rg BT /F1 9.5 Tf 46 618.0 Td (- Layer 1 \(Raw_Data\): Clean tabular Ctrl+T Table \(tbl_Sales\) fed manually or via Power) Tj ET
+0.12 0.16 0.24 rg BT /F1 9.5 Tf 46 605.0 Td (Query From Folder.) Tj ET
+0.12 0.16 0.24 rg BT /F1 9.5 Tf 46 592.0 Td (- Layer 2 \(Calc_Pivots\): Shared-cache PivotTables \(Autofit column widths UNCHECKED!\) +) Tj ET
+0.12 0.16 0.24 rg BT /F1 9.5 Tf 46 579.0 Td (KPI staging cells.) Tj ET
+0.12 0.16 0.24 rg BT /F1 9.5 Tf 46 566.0 Td (- Layer 3 \(Executive_Dashboard\): KPI shapes linked via Formula Bar \(=Calc_Pivots!B4\),) Tj ET
+0.12 0.16 0.24 rg BT /F1 9.5 Tf 46 553.0 Td (Charts & Slicers.) Tj ET
+0.12 0.16 0.24 rg BT /F1 9.5 Tf 46 540.0 Td (- Safe Pivot Extraction: =IFERROR\(GETPIVOTDATA\("Revenue", Calc_Pivots!$A$4, "Quarter",) Tj ET
+0.12 0.16 0.24 rg BT /F1 9.5 Tf 46 527.0 Td ($A14\), 0\)) Tj ET
+0.04 0.04 0.37 rg BT /F2 11.5 Tf 42 508.0 Td (3. Interactivity, Dynamic Titles & Bulletproofing) Tj ET
+0.12 0.16 0.24 rg BT /F1 9.5 Tf 46 492.0 Td (- Wire EVERY Slicer and Timeline via Right-Click -> Report Connections -> check all) Tj ET
+0.12 0.16 0.24 rg BT /F1 9.5 Tf 46 479.0 Td (  PivotTables.) Tj ET
+0.12 0.16 0.24 rg BT /F1 9.5 Tf 46 466.0 Td (- Dynamic Headline: ="Executive Scorecard - " & H5 & " \(" & D5 & "\): " & TEXT\(B4, "NGN) Tj ET
+0.12 0.16 0.24 rg BT /F1 9.5 Tf 46 453.0 Td (  #,##0"\)) Tj ET
+0.12 0.16 0.24 rg BT /F1 9.5 Tf 46 440.0 Td (- Metric Switcher: Developer Option Buttons linked to $B$1 -> =CHOOSE\($B$1, Rev, Profit,) Tj ET
+0.12 0.16 0.24 rg BT /F1 9.5 Tf 46 427.0 Td (  Clients\).) Tj ET
+0.12 0.16 0.24 rg BT /F1 9.5 Tf 46 414.0 Td (- Protection: Unlock input dropdowns \(Ctrl+1 -> Protection -> Uncheck Locked\) BEFORE) Tj ET
+0.12 0.16 0.24 rg BT /F1 9.5 Tf 46 401.0 Td (Review -> Protect Sheet.) Tj ET
+0.12 0.16 0.24 rg BT /F1 9.5 Tf 46 388.0 Td (- Print/PDF Polish: Set Print Area -> Landscape -> Fit 1 Page Wide x 1 Page Tall ->) Tj ET
+0.12 0.16 0.24 rg BT /F1 9.5 Tf 46 375.0 Td (Ctrl+P verify.) Tj ET
+0.04 0.04 0.37 rg BT /F2 11.5 Tf 42 356.0 Td (4. Curated Online Dashboard References) Tj ET
+0.12 0.16 0.24 rg BT /F1 9.5 Tf 46 340.0 Td (- Leila Gharani Dashboards: https://www.youtube.com/@LeilaGharani) Tj ET
+0.12 0.16 0.24 rg BT /F1 9.5 Tf 46 327.0 Td (- XelPlus Tutorials Archive: https://www.xelplus.com/tutorials/) Tj ET
+0.12 0.16 0.24 rg BT /F1 9.5 Tf 46 314.0 Td (- Microsoft Excel Docs: https://support.microsoft.com/en-us/excel) Tj ET
+0.45 0.50 0.58 rg BT /F1 8.5 Tf 42 26 Td (Greach Impact Academy - Self-Paced Data Analytics Mastery Series   |   Page 1) Tj ET
+endstream
+endobj
+xref
+0 7
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000117 00000 n 
+0000000187 00000 n 
+0000000262 00000 n 
+0000000398 00000 n 
+trailer
+<< /Size 7 /Root 1 0 R >>
+startxref
+4268
+%%EOF

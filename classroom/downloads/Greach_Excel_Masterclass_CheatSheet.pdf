@@ -1,0 +1,73 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [ 5 0 R ] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>
+endobj
+5 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 6 0 R >>
+endobj
+6 0 obj
+<< /Length 4106 >>
+stream
+0.04 0.04 0.37 rg 0 806 595 36 re f
+1 1 1 rg BT /F2 11 Tf 42 820 Td (GREACH IMPACT ACADEMY  |  OFFICIAL SELF-STUDY CHEAT SHEET & EXAM GUIDE) Tj ET
+0.04 0.04 0.37 rg BT /F2 16 Tf 42 782.0 Td (Microsoft Excel Masterclass \(Beginners + Advanced\) Cheat Sheet) Tj ET
+0.05 0.60 0.65 rg BT /F2 10 Tf 42 760.0 Td (54 Lessons | Formulas, Shortcuts, Power Query, Dynamic Arrays, Power Pivot & Financial Modeling) Tj ET
+0.80 0.84 0.90 RG 1 w 42 748.0 m 553 748.0 l S
+0.04 0.04 0.37 rg BT /F2 11.5 Tf 42 734.0 Td (1. Core Beginners Formulas & Cell Locking) Tj ET
+0.12 0.16 0.24 rg BT /F1 9.5 Tf 46 718.0 Td (- =SUM\(D2:D100\), =AVERAGE\(D2:D100\), =MIN\(D2:D100\), =MAX\(D2:D100\), =COUNT\(D2:D100\),) Tj ET
+0.12 0.16 0.24 rg BT /F1 9.5 Tf 46 705.0 Td (  =COUNTA\(A2:A100\)) Tj ET
+0.12 0.16 0.24 rg BT /F1 9.5 Tf 46 692.0 Td (- Lock fixed cells with F4 \($B$1 = fully locked; $B1 = column locked; B$1 = row locked\).) Tj ET
+0.12 0.16 0.24 rg BT /F1 9.5 Tf 46 679.0 Td (- Date math: =NETWORKDAYS\(start, end, holidays\), =EOMONTH\(date, 0\), =DATEDIF\(start,) Tj ET
+0.12 0.16 0.24 rg BT /F1 9.5 Tf 46 666.0 Td (TODAY\(\), "Y"\).) Tj ET
+0.12 0.16 0.24 rg BT /F1 9.5 Tf 46 653.0 Td (- Data cleanliness: =TRIM\(A2\), =PROPER\(A2\), Ctrl+T official Excel Table, Data -> Data) Tj ET
+0.12 0.16 0.24 rg BT /F1 9.5 Tf 46 640.0 Td (Validation dropdowns.) Tj ET
+0.04 0.04 0.37 rg BT /F2 11.5 Tf 42 621.0 Td (2. Decision Logic & Multi-Criteria Analytics) Tj ET
+0.12 0.16 0.24 rg BT /F1 9.5 Tf 46 605.0 Td (- =IF\(D2>=250000, "Above Target", "Standard"\) | Combine with AND\(\) and OR\(\).) Tj ET
+0.12 0.16 0.24 rg BT /F1 9.5 Tf 46 592.0 Td (- =SUMIFS\(sum_range, crit_range1, "Lagos", crit_range2, ">=2026-01-01"\)) Tj ET
+0.12 0.16 0.24 rg BT /F1 9.5 Tf 46 579.0 Td (- =COUNTIFS\(branch_col, "Lagos", status_col, "Paid"\) | =AVERAGEIFS\(rev_col, branch_col,) Tj ET
+0.12 0.16 0.24 rg BT /F1 9.5 Tf 46 566.0 Td (  "Abuja"\)) Tj ET
+0.04 0.04 0.37 rg BT /F2 11.5 Tf 42 547.0 Td (3. Modern Lookups, Dynamic Arrays & Financial Modeling) Tj ET
+0.12 0.16 0.24 rg BT /F1 9.5 Tf 46 531.0 Td (- =XLOOKUP\(lookup_val, lookup_arr, return_arr, "Not Found"\) - replaces fragile VLOOKUP!) Tj ET
+0.12 0.16 0.24 rg BT /F1 9.5 Tf 46 518.0 Td (- =INDEX\(return_col, MATCH\(val, key_col, 0\)\) - works cleanly in every legacy Excel) Tj ET
+0.12 0.16 0.24 rg BT /F1 9.5 Tf 46 505.0 Td (  version.) Tj ET
+0.12 0.16 0.24 rg BT /F1 9.5 Tf 46 492.0 Td (- Dynamic Arrays: =SORT\(FILTER\(tbl_Sales, tbl_Sales[Branch]="Lagos"\), 4, -1\) |) Tj ET
+0.12 0.16 0.24 rg BT /F1 9.5 Tf 46 479.0 Td (  =UNIQUE\(E2:E100\)) Tj ET
+0.12 0.16 0.24 rg BT /F1 9.5 Tf 46 466.0 Td (- Financial Modeling: =PMT\(Rate/12, Years*12, -Loan\) | =NPV\(Rate, Y1:Yn\) + Y0_Negative |) Tj ET
+0.12 0.16 0.24 rg BT /F1 9.5 Tf 46 453.0 Td (  =IRR\(Y0:Yn\)) Tj ET
+0.04 0.04 0.37 rg BT /F2 11.5 Tf 42 434.0 Td (4. Must-Know Workplace Keyboard Shortcuts) Tj ET
+0.12 0.16 0.24 rg BT /F1 9.5 Tf 46 418.0 Td (- Ctrl+Shift+Arrow \(Select full block\) | Alt+= \(AutoSum\) | Ctrl+T \(Table\) | Ctrl+Shift+L) Tj ET
+0.12 0.16 0.24 rg BT /F1 9.5 Tf 46 405.0 Td (  \(Filter\)) Tj ET
+0.12 0.16 0.24 rg BT /F1 9.5 Tf 46 392.0 Td (- Ctrl+~ \(Show All Formulas Audit Mode\) | Ctrl+; \(Static Today Date\) | Ctrl+F1 \(Collapse) Tj ET
+0.12 0.16 0.24 rg BT /F1 9.5 Tf 46 379.0 Td (  Ribbon\)) Tj ET
+0.04 0.04 0.37 rg BT /F2 11.5 Tf 42 360.0 Td (5. Curated Global Online Study Resources) Tj ET
+0.12 0.16 0.24 rg BT /F1 9.5 Tf 46 344.0 Td (- Microsoft Support Excel Docs: https://support.microsoft.com/en-us/excel) Tj ET
+0.12 0.16 0.24 rg BT /F1 9.5 Tf 46 331.0 Td (- Microsoft Power Query Docs: https://learn.microsoft.com/en-us/power-query/) Tj ET
+0.12 0.16 0.24 rg BT /F1 9.5 Tf 46 318.0 Td (- ExcelIsFun Free Video Courses: https://www.youtube.com/@excelisfun) Tj ET
+0.12 0.16 0.24 rg BT /F1 9.5 Tf 46 305.0 Td (- Leila Gharani \(XelPlus\): https://www.youtube.com/@LeilaGharani | Exceljet:) Tj ET
+0.12 0.16 0.24 rg BT /F1 9.5 Tf 46 292.0 Td (  https://exceljet.net/formulas) Tj ET
+0.45 0.50 0.58 rg BT /F1 8.5 Tf 42 26 Td (Greach Impact Academy - Self-Paced Data Analytics Mastery Series   |   Page 1) Tj ET
+endstream
+endobj
+xref
+0 7
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000117 00000 n 
+0000000187 00000 n 
+0000000262 00000 n 
+0000000398 00000 n 
+trailer
+<< /Size 7 /Root 1 0 R >>
+startxref
+4556
+%%EOF

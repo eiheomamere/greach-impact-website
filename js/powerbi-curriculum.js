@@ -781,6 +781,1786 @@
     }
   ];
 
+
+  // === HUMANIZED GRANULAR DEPTH & 4-QUESTION QUIZ ENRICHMENT ===
+  const PBI_ENRICHMENT = {
+  "PBI_1": {
+    "zeroAssumption": "Never opened Microsoft Power BI Desktop before? Don't let the fancy 'Business Intelligence' label intimidate you! If you know what an Excel spreadsheet and a bar chart are, you already understand 80% of Power BI — it is simply Microsoft's dedicated, free desktop tool built to connect to millions of rows, clean them once automatically, and publish live interactive dashboards to the web.",
+    "extraConcept": "Think of Power BI's 4-stage pipeline just like building a modern restaurant:\n1. **Power Query (Get & Transform)**: Automatically washes and chops raw ingredients every time new data arrives — zero manual copy-paste ever again!\n2. **Data Model (Star Schema)**: Connects your clean tables cleanly (Sales linked to Products, Customers, and Dates) inside Power BI's ultra-fast VertiPaq compression engine.\n3. **DAX Measures**: Dynamic formulas (`Total Revenue`, `YoY Growth %`) that recalculate instantly whenever a boss clicks ANY chart or filter.\n4. **Report Canvas & Power BI Service**: Visual pages published securely online so directors view live numbers on laptops and phones with automatic scheduled refresh!",
+    "workedExample": {
+      "title": "Chinedu Replaces 18 Emailed Excel Attachments With One Live Power BI Link",
+      "scenario": "At an FMCG distributor in Ikeja, Chinedu used to email 18 separate regional Excel files every Monday morning. By Tuesday afternoon, three managers were quoting outdated numbers from last week's attachment.",
+      "walkthrough": "Chinedu connected Power BI Desktop directly to their central sales folder, automated cleanup once in Power Query, modeled a clean Star Schema, and published one live interactive report to Power BI Service.",
+      "result": "Every director now opens ONE bookmarked link with fresh 7:00 AM daily numbers — saving Chinedu 8 hours a week and ending 'which spreadsheet is the latest?' arguments forever."
+    },
+    "extraQuizzes": [
+      {
+        "q": "What is the role of **Power BI Desktop** compared to **Power BI Service (`app.powerbi.com`)**?",
+        "options": [
+          "Power BI Desktop is the free Windows authoring tool where you clean data, model tables, write DAX, and design reports; Power BI Service is the cloud portal where you publish, share, and schedule automatic refreshes",
+          "Power BI Desktop only runs on smartphones",
+          "Power BI Service cannot display charts",
+          "They are two completely unrelated companies"
+        ],
+        "correctIndex": 0,
+        "explanation": "You build in Desktop (free) and publish to the cloud Service for secure executive sharing and scheduled refreshes."
+      },
+      {
+        "q": "In Power BI's 4-stage workflow, what happens inside **Power Query** BEFORE data ever reaches your charts?",
+        "options": [
+          "Raw files are imported, cleaned, reshaped, and standardized into repeatable Applied Steps that replay automatically on every Refresh",
+          "Charts are colored and aligned",
+          "Row-Level Security emails are typed",
+          "DAX time-intelligence measures are written"
+        ],
+        "correctIndex": 0,
+        "explanation": "Power Query is Power BI's repeatable ETL (Extract-Transform-Load) kitchen — clean once, refresh forever."
+      },
+      {
+        "q": "Why can Power BI smoothly analyze 10 million sales rows on an ordinary laptop where Excel would freeze?",
+        "options": [
+          "Power BI's in-memory VertiPaq columnar compression engine compresses repetitive columns up to 10× smaller and scans columns directly in RAM",
+          "Power BI deletes 90% of the rows randomly",
+          "Power BI ignores all decimal numbers",
+          "Power BI only allows 1 column per table"
+        ],
+        "correctIndex": 0,
+        "explanation": "Columnar compression (VertiPaq) is the secret powerhouse underneath both Power BI and Excel Power Pivot."
+      }
+    ]
+  },
+  "PBI_2": {
+    "zeroAssumption": "The very first habit separating beginner Power BI builders from pros happens inside the Get Data preview popup: **ALWAYS click 'Transform Data' — NEVER click 'Load' directly!** Clicking Transform Data opens Power Query Editor so you can inspect and fix dirty data before it pollutes your model.",
+    "extraConcept": "Inside Power Query Editor, look at the right-hand panel called **Applied Steps**. Think of Applied Steps as an invisible macro recorder that writes clean M-code behind the scenes for every click you make (Promoted Headers -> Changed Type -> Filtered Rows -> Removed Duplicates)!\n\nWhy is this life-changing? Because next month, when a brand-new CSV lands in the exact same folder and you click **Refresh**, Power Query silently replays EVERY single Applied Step from top to bottom in 2 seconds — zero repetitive manual work ever again! And remember: Power Query NEVER edits your original source Excel/CSV file (it is 100% non-destructive!).",
+    "workedExample": {
+      "title": "Ngozi Eliminates 45 Minutes of Monthly CSV Prep Using Power Query Applied Steps",
+      "scenario": "Every month, Ngozi's accounting software exported a messy CSV with 3 useless title rows at the top and a 'Grand Total' row at the bottom that accidentally doubled her Power BI revenue!",
+      "walkthrough": "Ngozi clicked **Transform Data**, clicked Remove Top Rows (3), clicked Use First Row as Headers, filtered out `Branch <> 'Grand Total'`, and verified every column's Data Type icon (`123`, `$`, Calendar, `ABC`) before clicking Close & Apply.",
+      "result": "Next month she simply replaced the CSV file and clicked Refresh — all 4 cleanup steps replayed automatically in 1.4 seconds with zero double-counting!"
+    },
+    "extraQuizzes": [
+      {
+        "q": "When connecting to a new Excel or CSV file in Power BI Desktop, why should you click **Transform Data** instead of **Load**?",
+        "options": [
+          "Transform Data opens Power Query Editor so you can inspect headers, fix data types, remove junk rows, and clean text BEFORE loading into your model",
+          "Clicking Load deletes the Excel file from your computer",
+          "Transform Data automatically publishes the report to the public internet",
+          "Load only imports 5 rows"
+        ],
+        "correctIndex": 0,
+        "explanation": "Inspecting and cleaning inside Power Query first prevents broken data types and garbage rows from poisoning your visuals."
+      },
+      {
+        "q": "What happens to your original raw Excel or CSV file on your hard drive when you delete columns or filter rows inside Power Query Editor?",
+        "options": [
+          "Nothing! Power Query is strictly read-only and non-destructive — your original source file remains 100% untouched",
+          "Power Query permanently overwrites and erases those columns from your original Excel file",
+          "The original file is converted into a PDF",
+          "The original file is moved to the Recycle Bin"
+        ],
+        "correctIndex": 0,
+        "explanation": "Non-destructive transformation lets you experiment fearlessly — you can even undo any step by clicking its `X` in Applied Steps!"
+      },
+      {
+        "q": "How do you undo an accidental transformation step inside Power Query Editor?",
+        "options": [
+          "Click the small `X` icon next to that step in the right-hand **Applied Steps** list (there is no Ctrl+Z in Power Query!)",
+          "Press Ctrl + Z five times",
+          "Close Power BI without saving your computer",
+          "Delete the entire dataset"
+        ],
+        "correctIndex": 0,
+        "explanation": "Every transformation lives transparently in Applied Steps; clicking `X` cleanly reverses it (or click the gear icon to edit it!)."
+      }
+    ]
+  },
+  "PBI_3": {
+    "zeroAssumption": "Just like in SQL and Python, real company spreadsheets arrive dirty: extra spaces (`' lagos '`), mixed capitalization (`'ABUJA'` vs `'Abuja'`), blank cells (`null`), and duplicate invoices. Power Query fixes ALL of these in 4 right-click menu steps with ZERO coding!",
+    "extraConcept": "Follow this exact 4-step Power Query Cleaning Sequence on every new table:\n1. **Trim & Clean**: Right-click text columns -> Transform -> **Trim** (strips leading/trailing spaces) + **Clean** (strips invisible line-break characters copied from web forms!) + **Capitalize Each Word**.\n2. **Verify Data Types Explicitly**: Never leave a Revenue column as `ABC` (Text) or a Date column as `ABC` — click the top-left icon of every column and set Fixed Decimal Number (`Currency`), Whole Number (`123`), or Date!\n3. **Handle `null`s Deliberately**: Right-click -> Replace Values (`null` -> `0` for optional discounts, or `'Unassigned'` for missing regions).\n4. **Deduplicate Carefully**: Select `Order_ID` -> Remove Rows -> **Remove Duplicates** (ONLY on true unique ID columns, never on Category or Region!).",
+    "workedExample": {
+      "title": "Amina Fixes Split 'Lagos' Bars and Broken Date Sorting in 60 Seconds",
+      "scenario": "Amina's Power BI chart showed THREE separate bars for `'Lagos'`, `'lagos'`, and `'Lagos '` — and her Revenue column refused to sum because 3 rows contained `'₦150,000'` as text!",
+      "walkthrough": "In Power Query, Amina applied Transform -> Trim -> Capitalize Each Word on `Region`, replaced `'₦'` with blank on `Revenue`, changed Data Type to Fixed Decimal Number, and turned on View -> Column Quality to verify 100% Valid / 0% Error / 0% Empty!",
+      "result": "All three Lagos variants merged instantly into one accurate bar, and every KPI summed cleanly with zero errors."
+    },
+    "extraQuizzes": [
+      {
+        "q": "In Power Query's `View` ribbon, what does turning on **Column Quality** display right under every column header?",
+        "options": [
+          "Instant green/red/gray health percentages showing `% Valid`, `% Error`, and `% Empty` rows across the preview",
+          "The font color of each bar chart",
+          "The author's email address",
+          "How much RAM Excel is using"
+        ],
+        "correctIndex": 0,
+        "explanation": "Column Quality + Column Distribution + Column Profile give you an instant X-ray of data dirtiness before modeling."
+      },
+      {
+        "q": "Why should you be VERY careful before clicking 'Remove Duplicates' on a `Customer_City` column inside a `Sales` table?",
+        "options": [
+          "Removing duplicates on `Customer_City` would delete 99% of your sales orders, keeping only ONE single order per city! Only deduplicate on true unique ID columns like `Order_ID` or Dimension keys!",
+          "Power Query refuses to remove duplicates on text",
+          "It doubles all revenue values",
+          "It converts cities into dates"
+        ],
+        "correctIndex": 0,
+        "explanation": "Always select the exact primary key column(s) before removing duplicates so you never accidentally wipe out legitimate sales."
+      },
+      {
+        "q": "What is the difference between Power Query's **Trim** and **Clean** transformations?",
+        "options": [
+          "**Trim** removes leading and trailing spaces; **Clean** removes hidden non-printable control characters like invisible line breaks or tabs",
+          "Trim deletes rows while Clean deletes columns",
+          "Clean converts numbers to currency",
+          "They do the exact same thing"
+        ],
+        "correctIndex": 0,
+        "explanation": "Running Trim + Clean together eliminates invisible copy-paste gremlins that break relationships and grouping."
+      }
+    ]
+  },
+  "PBI_4": {
+    "zeroAssumption": "Ever inherited an ugly 'wide' Excel budget sheet where columns are `Jan`, `Feb`, `Mar`, `Apr` ... `Dec` across the top? Power BI HATES wide month columns — you can't slice by Month or build a 12-month line chart! Power Query's **Unpivot Other Columns** fixes that entire table in TWO clicks!",
+    "extraConcept": "Master the 3 powerhouse reshaping moves in Power Query:\n1. **Unpivot Other Columns**: Select your fixed ID columns (`Region`, `Product`) -> right-click -> **Unpivot Other Columns**! Instantly `Jan..Dec` columns flip neatly into TWO vertical columns (`Month` and `Sales`), AND if `Jan_2027` is added next year, it auto-unpivots too!\n2. **Append Queries (Stack Vertically)**: Like SQL `UNION ALL` — stacks `Q1_Sales`, `Q2_Sales`, `Q3_Sales`, and `Q4_Sales` cleanly on top of each other (just make sure column names match identically!).\n3. **Merge Queries (Join Horizontally)**: Like Excel `XLOOKUP` or SQL `LEFT JOIN` — looks up columns from another table by matching key IDs.",
+    "workedExample": {
+      "title": "Emeka Flips a 12-Column Wide Budget Sheet Into a Dynamic Power BI Model in 2 Clicks",
+      "scenario": "Finance handed Emeka a spreadsheet with `Department` in Column A and `Jan` through `Dec` spread across Columns B–M. Dropping it straight into Power BI made building an Actual-vs-Budget trend line impossible.",
+      "walkthrough": "In Power Query, Emeka selected `Department`, clicked **Unpivot Other Columns**, renamed `Attribute` -> `Month` and `Value` -> `Budget_NGN`, and appended it cleanly alongside actuals.",
+      "result": "Within 3 minutes he had a sleek 12-month Actual vs Budget variance chart that automatically absorbs next year's columns on Refresh!"
+    },
+    "extraQuizzes": [
+      {
+        "q": "Why is selecting your fixed anchor columns (like `Region`, `Product`) and clicking **Unpivot Other Columns** smarter than selecting `Jan..Dec` and clicking 'Unpivot Selected Columns'?",
+        "options": [
+          "When future months (`Jan_2027`, `Feb_2027`) appear next year, 'Unpivot Other Columns' automatically unpivots them too without you editing Power Query!",
+          "It runs 50× faster on 3 rows",
+          "It deletes the `Region` column",
+          "Unpivot Selected Columns doesn't work on numbers"
+        ],
+        "correctIndex": 0,
+        "explanation": "Future-proofing your Applied Steps with 'Unpivot Other Columns' stops annual spreadsheet refresh failures."
+      },
+      {
+        "q": "What is the exact difference between **Append Queries** and **Merge Queries** in Power Query?",
+        "options": [
+          "**Append** stacks tables vertically (adding more ROWS, like `Jan + Feb + Mar`); **Merge** joins tables horizontally (adding matching COLUMNS, like `XLOOKUP` / SQL `JOIN`)",
+          "Append joins columns while Merge stacks rows",
+          "Append deletes duplicate columns",
+          "Merge converts CSVs into JSON"
+        ],
+        "correctIndex": 0,
+        "explanation": "Memory hook: **A**ppend = **A**dd rows down; **M**erge = **M**atch columns sideways."
+      },
+      {
+        "q": "When using **Append Queries** to stack `Lagos_Sales` and `Abuja_Sales`, what happens if one table names the column `Revenue` and the other names it `Total_Revenue`?",
+        "options": [
+          "Power Query creates TWO separate half-empty columns (`Revenue` and `Total_Revenue`) full of `null`s — always standardize identical column names BEFORE appending!",
+          "Power Query reads your mind and merges them automatically",
+          "Power Query deletes Abuja's rows",
+          "Power BI crashes immediately"
+        ],
+        "correctIndex": 0,
+        "explanation": "Append matches strictly by exact case-sensitive column header spelling."
+      }
+    ]
+  },
+  "PBI_5": {
+    "zeroAssumption": "The #1 mistake beginners make in Power BI is dumping ONE gigantic 40-column 'flat' Excel sheet straight into Power BI! Instead, world-class BI engineers organize data like a **Star**: ONE central **Fact Table** (`Fact_Sales` holding numbers & IDs) surrounded by crisp **Dimension Tables** (`Dim_Date`, `Dim_Product`, `Dim_Customer`, `Dim_Region`) that filter it!",
+    "extraConcept": "Tell **Fact** and **Dimension** tables apart in 2 seconds with this simple rule:\n- **Fact Table (The 'Events & Numbers' — tall & narrow)**: Records business transactions (each sale, invoice, or shipment). Contains numeric metrics (`Revenue`, `Cost`, `Quantity`) + Foreign Key IDs (`Product_ID`, `Date`, `Region_ID`). Lots of rows, very few text columns!\n- **Dimension Table (The 'Who, What, Where, When' — short & wide)**: Lookup tables describing each unique entity ONCE (`Dim_Product`: Product_ID, Name, Category, Brand). Every Slicer, axis label, and chart legend MUST come from your Dimension tables — while every `SUM()` measure reads from your Fact table!",
+    "workedExample": {
+      "title": "Femi Shrinks a Laggy 90MB Flat Power BI Model Down to 12MB With a Clean Star Schema",
+      "scenario": "Femi imported one giant 1.2-million-row flat sales table repeating full customer addresses, product descriptions, and regional manager names on every single row. Visuals took 9 seconds to update on every click.",
+      "walkthrough": "Femi split the flat file into `Fact_Sales` (numeric columns + integer IDs) surrounded by `Dim_Date`, `Dim_Customer`, `Dim_Product`, and `Dim_Region` in Model View.",
+      "result": "Model size dropped 86% (90MB -> 12MB), slicers responded instantaneously, and DAX formulas became half as long and far simpler to debug!"
+    },
+    "extraQuizzes": [
+      {
+        "q": "In a Power BI **Star Schema**, where should the fields you place on Slicers, Bar Chart Axes, and Matrix Row Headers come from?",
+        "options": [
+          "From your **Dimension Tables** (`Dim_Date`, `Dim_Product`, `Dim_Region`), while your aggregated DAX Measures calculate on your **Fact Table** (`Fact_Sales`)",
+          "Only from the Fact Table",
+          "From a separate Excel sheet",
+          "From random unlinked tables"
+        ],
+        "correctIndex": 0,
+        "explanation": "Dimensions filter; Facts measure. Following this rule makes DAX filter propagation predictable and effortless."
+      },
+      {
+        "q": "Which of the following tables is a classic **Fact Table**?",
+        "options": [
+          "`Fact_Sales` (500,000 transaction rows with `Order_Date`, `Product_ID`, `Region_ID`, `Quantity`, `Revenue`, `Cost`)",
+          "`Dim_Product` (80 unique products with Name, Category, and SKU)",
+          "`Dim_Date` (365 unique calendar dates with Year, Quarter, Month)",
+          "`Dim_Region` (6 unique Nigerian geopolitical zones)"
+        ],
+        "correctIndex": 0,
+        "explanation": "Fact tables store recurring measurable events/transactions along with foreign keys linking out to Dimensions."
+      },
+      {
+        "q": "Why should you hide Foreign Key columns (like `Fact_Sales[Product_ID]`) in Report View once your Star Schema relationships are wired?",
+        "options": [
+          "So report builders don't accidentally drag raw `Product_ID` onto a chart instead of `Dim_Product[Product_Name]` — keeping the Fields pane clean and foolproof",
+          "Hiding a column deletes all its values",
+          "Relationships break unless keys are visible",
+          "Power BI requires hiding every numeric column"
+        ],
+        "correctIndex": 0,
+        "explanation": "Hiding fact foreign keys prevents accidental filtering from the wrong side of a relationship."
+      }
+    ]
+  },
+  "PBI_6": {
+    "zeroAssumption": "In Power BI's Model View, those thin lines connecting your tables have a `1` on one end, a `*` (Many) on the other, and a tiny **arrow** in the middle. That arrow is like a one-way traffic sign: **filters flow DOWNHILL from the `1` (Dimension) to the `*` (Fact), NEVER uphill!**",
+    "extraConcept": "Master two critical Model View rules that prevent 90% of mysterious wrong Power BI numbers:\n1. **Always aim for `One-to-Many (1:*)`, Single-Direction Filtering**: Each unique `Product_ID` appears ONCE (`1`) in `Dim_Product` and MANY times (`*`) in `Fact_Sales`. Clicking `'Laptops'` on `Dim_Product` flows cleanly down the arrow to filter `Fact_Sales`!\n2. **Avoid Bi-Directional (`Both`) and Many-to-Many (`*:*`) shortcuts!** Beginners turn on `Cross filter direction = Both` to make slicers sync, unknowingly creating circular filter loops, ambiguity errors, and silently broken totals! Keep relationships Single-Direction (`1 -> *`) and use `CROSSFILTER()` inside a specific DAX measure only when truly needed.",
+    "workedExample": {
+      "title": "Sola Fixes a Identical-Repeating-Number Chart Caused by a Reversed/Missing Relationship",
+      "scenario": "Sola dragged `Dim_Region[Region_Name]` onto a bar chart with `[Total Revenue]`, and every single region bar displayed the EXACT SAME Grand Total `₦79,800,000`!",
+      "walkthrough": "Sola opened Model View and immediately spotted the problem: there was NO active relationship line (or the arrow pointed the wrong way!) between `Dim_Region` and `Fact_Sales`. Dragging `Dim_Region[Region_ID]` -> `Fact_Sales[Region_ID]` created a clean `1 -> *` single-direction link.",
+      "result": "The instant the `1 -> *` relationship activated, every region bar snapped immediately to its true individual revenue!"
+    },
+    "extraQuizzes": [
+      {
+        "q": "Every single bar on your Power BI bar chart (`Dim_Product[Category]` vs `[Total Revenue]`) shows the EXACT SAME Grand Total number! What is the #1 most likely cause?",
+        "options": [
+          "There is a missing, inactive, or wrongly-directed relationship between `Dim_Product` and `Fact_Sales`, so the Category filter cannot flow to `Fact_Sales`",
+          "Power BI cannot sum numbers over ₦1,000,000",
+          "You forgot to turn on a JSON theme",
+          "You need a 3D pie chart"
+        ],
+        "correctIndex": 0,
+        "explanation": "Identical repeated Grand Totals across every category is the unmistakable signature of an unlinked or wrong-direction relationship!"
+      },
+      {
+        "q": "In a `1 -> *` single-direction relationship from `Dim_Customer` (1) to `Fact_Sales` (*), which way do filters flow?",
+        "options": [
+          "From `Dim_Customer` (the `1` side) TO `Fact_Sales` (the `*` side)",
+          "From `Fact_Sales` UP to `Dim_Customer`",
+          "Neither direction",
+          "Randomly depending on the day"
+        ],
+        "correctIndex": 0,
+        "explanation": "Filters always travel in the direction of the arrow: Dimension (`1`) filters Fact (`*`)."
+      },
+      {
+        "q": "Why do senior Power BI architects avoid setting relationship Cross-Filter Direction to **Both (Bi-Directional)** across a model?",
+        "options": [
+          "Bi-directional filters hurt performance, risk ambiguous filter paths between multiple Fact tables, and can silently distort totals",
+          "Power BI Desktop does not allow single-direction relationships",
+          "Bi-directional relationships delete Dimension tables",
+          "Single-direction relationships don't work with Slicers"
+        ],
+        "correctIndex": 0,
+        "explanation": "Clean Star Schemas rely on single-direction `1 -> *` filtering from shared Dimensions into one or more Fact tables."
+      }
+    ]
+  },
+  "PBI_7": {
+    "zeroAssumption": "Why can't you just use the `Order_Date` column inside `Fact_Sales` for Year-to-Date (YTD) and Year-over-Year (YoY) reports? Because if your shop closed on Sundays or public holidays, `Fact_Sales` has MISSING calendar dates — and Power BI Time Intelligence breaks silently whenever a single day is missing!",
+    "extraConcept": "Building a **Dedicated Date Table (`Dim_Date`)** is a 60-second mandatory ritual on EVERY Power BI project:\n1. Create a continuous unbroken calendar spanning full years (`Jan 1` through `Dec 31`) with `CALENDAR(DATE(2025,1,1), DATE(2027,12,31))` or `CALENDARAUTO()`.\n2. Add clean human columns: `Year`, `Quarter`, `Month Name` (`January`), `Month Number` (`1–12`).\n3. **Sort `Month Name` by `Month Number`** (Column Tools -> Sort by Column) — otherwise Power BI sorts months alphabetically: *April, August, December, February*!\n4. Click **Table Tools -> Mark as Date Table** and link `Dim_Date[Date]` (`1`) -> `Fact_Sales[Order_Date]` (`*`). Also turn OFF 'Auto Date/Time' in Options so Power BI stops bloating your file with hidden auto calendars!",
+    "workedExample": {
+      "title": "Damilola Fixes Alphabetical Months ('April, August, December') & Broken YoY Math",
+      "scenario": "Damilola's 12-month line chart started with April, then August, then December — and `SAMEPERIODLASTYEAR()` threw blank values whenever a weekend had zero sales.",
+      "walkthrough": "She generated a clean unbroken `Dim_Date` table covering Jan 1 to Dec 31, marked it as a Date Table, sorted `Month Name` by `Month Number`, and switched all visuals and DAX measures to `Dim_Date[Date]`.",
+      "result": "Her chart snapped cleanly to `Jan -> Feb -> Mar ... Dec` and every YTD, QTD, and YoY growth measure worked flawlessly!"
+    },
+    "extraQuizzes": [
+      {
+        "q": "Your Power BI monthly column chart displays months in alphabetical order (`April, August, December, February...`). What 2-click fix puts them in true `Jan -> Dec` order?",
+        "options": [
+          "Select `Dim_Date[Month Name]` -> Column Tools -> **Sort by Column** -> pick `Dim_Date[Month Number]` (`1` to `12`)",
+          "Rename January to `'A_January'`",
+          "Change the chart to a Pie Chart",
+          "Delete April and August"
+        ],
+        "correctIndex": 0,
+        "explanation": "Sort by Column lets text labels (`Jan`, `Feb`, `Mar`) inherit true chronological order from their numeric helper column (`1`, `2`, `3`)."
+      },
+      {
+        "q": "What strict requirement must a **Dedicated Date Table (`Dim_Date`)** meet for DAX Time Intelligence (`TOTALYTD`, `SAMEPERIODLASTYEAR`) to work reliably?",
+        "options": [
+          "One unique row per calendar day with ZERO gaps/missing days across full calendar years, linked `1 -> *` to your Fact table, and Marked as Date Table",
+          "Only Mondays and Fridays included",
+          "Dates stored as text strings",
+          "Duplicate dates for busy sales days"
+        ],
+        "correctIndex": 0,
+        "explanation": "Unbroken contiguous dates from Jan 1 to Dec 31 ensure shift functions like `SAMEPERIODLASTYEAR` always find exact matching windows."
+      },
+      {
+        "q": "Why do Power BI pros recommend turning OFF Power BI's built-in **Auto Date/Time** setting?",
+        "options": [
+          "Auto Date/Time silently generates a hidden calendar table behind EVERY date column in your model, bloating file size and slowing refreshes",
+          "Auto Date/Time deletes all dates from 2026",
+          "It prevents charts from showing Naira symbols",
+          "It disables Power Query"
+        ],
+        "correctIndex": 0,
+        "explanation": "Replacing hidden auto-date tables with ONE shared `Dim_Date` keeps models slim and lets one Date slicer filter multiple Fact tables together!"
+      }
+    ]
+  },
+  "PBI_8": {
+    "zeroAssumption": "Every Power BI learner asks this exact question on Week 2: *'Should I write a Calculated Column or a Measure?'* Memorize one golden rule and you will sound like a Microsoft Certified BI Architect: **Use Calculated Columns ONLY for row-level labels/buckets you want to put on a Slicer; use Measures for ALL numbers, totals, ratios, and KPIs!**",
+    "extraConcept": "Look at WHY Measures crush Calculated Columns for business KPIs:\n- **Calculated Column**: Runs once at data refresh, evaluates **row by row (Row Context)**, and **physically stores every single result in RAM** — bloating large tables! Worse: if you build a Calculated Column for `Margin % = (Rev - Cost) / Rev` and drag it to a card, Power BI SUMS or AVERAGES row percentages — giving a **mathematically WRONG weighted margin**!\n- **Measure**: Uses **ZERO extra RAM**, recalculates dynamically on the fly under whatever Slicers/Filters are clicked (**Filter Context**), and computes true weighted corporate ratios cleanly (`DIVIDE([Gross Profit], [Total Revenue])`)!",
+    "workedExample": {
+      "title": "Uche Catches a 9% Profit Margin Error Caused by Averaging a Calculated Column",
+      "scenario": "A junior analyst created a Calculated Column `Row_Margin = (Rev - Cost)/Rev` and dragged `Average of Row_Margin` onto a KPI card: it showed `46.5%`, while Finance's audited P&L proved true company margin was `37.4%`!",
+      "walkthrough": "Tiny ₦5,000 accessories had 60% margins while massive ₦5,000,000 enterprise deals had 35% margins — averaging the column gave every tiny row equal weight! Uche replaced it with a true DAX Measure: `Profit Margin % = DIVIDE([Gross Profit], [Total Revenue], 0)`.",
+      "result": "The KPI card snapped straight to the audited `37.4%` — matching Finance's books across every single slice of the dashboard!"
+    },
+    "extraQuizzes": [
+      {
+        "q": "Why MUST `Gross Profit Margin %` ALWAYS be written as a **DAX Measure** (`DIVIDE(SUM(Profit), SUM(Revenue))`) rather than a Calculated Column?",
+        "options": [
+          "A Measure computes the true weighted ratio-of-sums dynamically for ANY slicer filter, whereas averaging a Calculated Column gives mathematically wrong unweighted percentages!",
+          "Calculated Columns cannot divide two numbers",
+          "Measures take up 10× more RAM than Calculated Columns",
+          "Power BI forbids percentages inside Calculated Columns"
+        ],
+        "correctIndex": 0,
+        "explanation": "Ratios and percentages can NEVER be summed or blindly averaged across rows — always compute `SUM(Numerator) / SUM(Denominator)` in a Measure!"
+      },
+      {
+        "q": "When IS a **Calculated Column** (or Power Query custom column) the exact right tool?",
+        "options": [
+          "When you need a static row-level category label to place on a Slicer, Legend, or Axis (e.g., `Price Tier = 'High' / 'Medium' / 'Low'`)",
+          "When calculating Year-over-Year revenue growth",
+          "When summing total sales",
+          "When calculating % of Grand Total"
+        ],
+        "correctIndex": 0,
+        "explanation": "If you need to slice or group BY the result, you need a column (preferably built in Power Query!); if you need to aggregate a KPI, you need a Measure!"
+      },
+      {
+        "q": "How much extra permanent RAM does storing a brand-new **DAX Measure** consume inside your Power BI data model?",
+        "options": [
+          "Virtually ZERO RAM — Measures are just tiny formula definitions evaluated at query time only for the visuals currently on screen",
+          "100 MB per Measure",
+          "Double the size of `Fact_Sales`",
+          "It duplicates every row in the Fact table"
+        ],
+        "correctIndex": 0,
+        "explanation": "Measures keep your VertiPaq model lean, fast, and responsive even with hundreds of business KPIs."
+      }
+    ]
+  },
+  "PBI_9": {
+    "zeroAssumption": "Writing your very first real **DAX Measures** feels just like writing clean Excel formulas (`SUM`, `DISTINCTCOUNT`, `DIVIDE`) — except you write them ONCE in a dedicated `_Measures` table and reuse them across every single chart in your entire report!",
+    "extraConcept": "Build 3 professional DAX habits right from Measure #1:\n1. **Always write Explicit Measures** (`Total Revenue = SUM(Fact_Sales[Revenue])`) instead of dragging raw columns into visuals ('Implicit Measures') — Explicit Measures stay reusable inside future DAX formulas like `[YoY Growth %]`!\n2. **ALWAYS use `DIVIDE(numerator, denominator, 0)` instead of `/`!** Why? If a filtered slice has `0` revenue, `A / B` displays an ugly `Infinity` or `NaN` on your executive card, whereas `DIVIDE(A, B, 0)` cleanly returns `0` (or `BLANK()`) — and is faster than `IF(B=0, 0, A/B)`!\n3. **Use `DISTINCTCOUNT(Fact_Sales[Customer_ID])`** for unique buyers (never `COUNTROWS` when one customer buys 4 times!).",
+    "workedExample": {
+      "title": "Ireti Builds a Clean `_Measures` Folder and Eliminates `Infinity` KPI Errors",
+      "scenario": "Whenever an executive filtered Ireti's dashboard to a newly opened branch with ₦0 sales in Q1, her `Margin % = [Profit] / [Revenue]` card displayed an embarrassing `Infinity`!",
+      "walkthrough": "Ireti created a dedicated `_Measures` home table (via Enter Data), organized base measures (`Total Revenue`, `Total Cost`, `Gross Profit`, `Unique Customers`), and replaced `/` with `DIVIDE([Gross Profit], [Total Revenue], 0)`.",
+      "result": "Every single empty filter slice now showed clean `0.0%` instead of `Infinity`, and teammates found every KPI neatly in one folder at the top of the Fields list."
+    },
+    "extraQuizzes": [
+      {
+        "q": "Why do Power BI specialists ALWAYS write `DIVIDE([Gross Profit], [Total Revenue], 0)` instead of `[Gross Profit] / [Total Revenue]`?",
+        "options": [
+          "`DIVIDE()` safely handles divide-by-zero slices by returning `0` (or `BLANK()`) instead of breaking executive KPI cards with `Infinity` or errors",
+          "`/` is invalid syntax in DAX",
+          "`DIVIDE()` multiplies by 100 automatically",
+          "`DIVIDE()` works only on Date tables"
+        ],
+        "correctIndex": 0,
+        "explanation": "Safe division is one of the simplest, highest-polish DAX habits you can adopt."
+      },
+      {
+        "q": "Why should you create an explicit measure `Total Revenue = SUM(Fact_Sales[Revenue])` instead of simply dragging the raw `Revenue` column onto a visual?",
+        "options": [
+          "Explicit measures can be formatted once, referenced inside advanced measures (`CALCULATE`, `YoY %`, `Margin %`), and stay 100% consistent across every page",
+          "Dragging raw columns deletes the column",
+          "Explicit measures automatically build a Star Schema",
+          "Power BI forbids dragging numeric columns"
+        ],
+        "correctIndex": 0,
+        "explanation": "Measure branching (building complex KPIs cleanly on top of base Explicit Measures) is the heart of scalable DAX."
+      },
+      {
+        "q": "In a `Fact_Sales` table with 500 invoice rows placed by 180 returning customers, which DAX measure counts unique active buyers?",
+        "options": [
+          "`Unique Customers = DISTINCTCOUNT(Fact_Sales[Customer_ID])`",
+          "`COUNTROWS(Fact_Sales)`",
+          "`SUM(Fact_Sales[Customer_ID])`",
+          "`AVERAGE(Fact_Sales[Customer_ID])`"
+        ],
+        "correctIndex": 0,
+        "explanation": "`DISTINCTCOUNT` deduplicates customer IDs within the active filter context, giving exact unique customer reach."
+      }
+    ]
+  },
+  "PBI_10": {
+    "zeroAssumption": "Suppose `Fact_Sales` has `Quantity` and `Unit_Price` columns, but NO `Revenue` column! If you try `SUM(Quantity) * SUM(Unit_Price)`, you will get a wildly wrong, astronomical number (multiplying ALL quantities by ALL prices combined!). **`SUMX()`** solves this cleanly by multiplying row-by-row first, then summing!",
+    "extraConcept": "Think of the **`X`** at the end of `SUMX`, `AVERAGEX`, `MINX`, `MAXX` as standing for **'eXpress row-by-row iterator'**:\n```dax\nTotal Revenue = SUMX(\n    Fact_Sales,\n    Fact_Sales[Quantity] * Fact_Sales[Unit_Price]\n)\n```\nWatch what happens under the hood: Step 1 — `SUMX` walks through `Fact_Sales` one row at a time (**Row Context**), multiplying `Quantity × Unit_Price` in memory without ever saving a bloated Calculated Column to RAM! Step 2 — Once every row finishes, `SUMX` adds all those temporary products together into one spotless total!\n\nEven better: `AVERAGEX(VALUES(Dim_Date[Month]), [Total Revenue])` lets you calculate **Average Monthly Revenue** cleanly in 1 line!",
+    "workedExample": {
+      "title": "Bamidele Saves 40MB of Model Memory by Replacing 3 Calculated Columns With SUMX",
+      "scenario": "Bamidele had 2 million order line-items with `Qty`, `Unit_Price`, and `Discount_Pct`. Adding 3 physical Calculated Columns (`Gross`, `Discount_Amt`, `Net_Rev`) bloated his Power BI file by 40MB.",
+      "walkthrough": "He deleted all 3 Calculated Columns and wrote ONE clean iterator measure: `Net Revenue = SUMX(Fact_Sales, Fact_Sales[Qty] * Fact_Sales[Unit_Price] * (1 - Fact_Sales[Discount_Pct]))`.",
+      "result": "The workbook shrank by 40MB, refreshed twice as fast, and calculated exact net revenue on every single slicer combination!"
+    },
+    "extraQuizzes": [
+      {
+        "q": "Row 1 sold `2` units at `₦100`, and Row 2 sold `3` units at `₦200` (true total = `₦200 + ₦600 = ₦800`). What wrong number does `SUM(Qty) * SUM(Price)` return vs `SUMX(Sales, Sales[Qty] * Sales[Price])`?",
+        "options": [
+          "`SUM(Qty) * SUM(Price)` returns `5 × 300 = ₦1,500` (WRONG!), while `SUMX` multiplies row-by-row and returns exact `₦800`!",
+          "Both return `₦800`",
+          "`SUMX` returns `₦1,500`",
+          "Both return `₦300`"
+        ],
+        "correctIndex": 0,
+        "explanation": "Multiplying sums mixes prices across unrelated rows; `SUMX` evaluates `Qty × Price` inside each row before summing."
+      },
+      {
+        "q": "What does `AVERAGEX(VALUES(Dim_Region[Region]), [Total Revenue])` calculate?",
+        "options": [
+          "Average revenue PER REGION (it computes `[Total Revenue]` for each unique region, then averages those regional totals!)",
+          "Average of every single individual invoice row",
+          "Total revenue summed across all regions",
+          "Count of regions"
+        ],
+        "correctIndex": 0,
+        "explanation": "Iterating over a Dimension table with `AVERAGEX(VALUES(...), [Measure])` unlocks clean executive benchmarks like Average Daily or Regional Sales."
+      },
+      {
+        "q": "What kind of evaluation context does an iterator function (`SUMX`, `AVERAGEX`) create over its first-argument table?",
+        "options": [
+          "Row Context (processing the specified table one row at a time before aggregating the results)",
+          "Only Slicer Context",
+          "Page Theme Context",
+          "SQL Index Context"
+        ],
+        "correctIndex": 0,
+        "explanation": "Knowing Row Context (iterators & calculated columns) vs Filter Context (visuals & `CALCULATE`) is the master key to all of DAX."
+      }
+    ]
+  },
+  "PBI_11": {
+    "zeroAssumption": "If you learn ONLY ONE function in all of DAX, make it **`CALCULATE()`**! `CALCULATE(expression, filter1, filter2, ...)` is literally the boss of Power BI — the ONLY function in DAX that can **add, overwrite, or remove filters** on the fly!",
+    "extraConcept": "Look at how clean and readable `CALCULATE()` is in action:\n```dax\nLagos Revenue = CALCULATE(\n    [Total Revenue],\n    Dim_Region[Region] = \"Lagos\"\n)\n```\nNotice what happens if a manager puts `Dim_Region[Region]` on a table visual alongside `[Lagos Revenue]`: `CALCULATE()` **OVERWRITES** the visual's row filter (`Abuja`, `Kano`, `Enugu`) with `\"Lagos\"`! Want to respect the user's existing slicer instead of overwriting it? Wrap the filter in **`KEEPFILTERS(Dim_Region[Region] = \"Lagos\")`** so non-Lagos rows cleanly show BLANK instead of repeating Lagos's number!\n\nThink of `CALCULATE()` as Excel's `SUMIFS` on rocket fuel — because it works on *any* measure (`[Profit Margin %]`, `[Unique Customers]`, `[YoY Growth %]`), not just plain `SUM`!",
+    "workedExample": {
+      "title": "Kola Builds Side-by-Side Online vs Retail KPI Comparison Cards With CALCULATE()",
+      "scenario": "Executives wanted to see `Enterprise Revenue`, `Online Portal Revenue`, and `Enterprise Share %` side-by-side in a single executive summary table without clicking Slicers back and forth.",
+      "walkthrough": "Kola wrote `Enterprise Rev = CALCULATE([Total Revenue], Dim_Division[Division] = \"Enterprise\")` and `Enterprise Share % = DIVIDE([Enterprise Rev], [Total Revenue], 0)`.",
+      "result": "One clean scorecard immediately displayed total revenue alongside Enterprise's exact ₦ value and % share across every single quarter!"
+    },
+    "extraQuizzes": [
+      {
+        "q": "What unique superpower makes `CALCULATE()` the single most important function in DAX?",
+        "options": [
+          "It is the ONLY DAX function that modifies Filter Context (adding, overwriting, or clearing filters before evaluating any measure)",
+          "It is the only function that can add two numbers",
+          "It replaces Power Query completely",
+          "It changes chart colors to green"
+        ],
+        "correctIndex": 0,
+        "explanation": "Nearly every advanced BI KPI — segment shares, YTD, YoY growth, and dynamic benchmarks — runs through `CALCULATE()`."
+      },
+      {
+        "q": "What happens when you write `CALCULATE([Total Revenue], Dim_Region[Region] = \"Lagos\")` inside a table visual grouped by `Dim_Region[Region]`?",
+        "options": [
+          "`CALCULATE` overwrites the row's Region filter with `\"Lagos\"`, so every row (Abuja, Kano, Enugu) shows Lagos's revenue — wrap in `KEEPFILTERS(...)` if you want ONLY the Lagos row to show a value!",
+          "It shows zero for every row",
+          "It deletes Abuja from the table",
+          "It throws a syntax error"
+        ],
+        "correctIndex": 0,
+        "explanation": "Understanding overwrite behavior vs `KEEPFILTERS()` separates true DAX pros from people confused by repeated numbers."
+      },
+      {
+        "q": "Inside `CALCULATE([Total Revenue], Dim_Region[Region] = \"Lagos\", Fact_Sales[Status] = \"Paid\")`, how are multiple comma-separated filters combined?",
+        "options": [
+          "With logical **AND** (BOTH `Region = \"Lagos\"` AND `Status = \"Paid\"` must be true simultaneously)",
+          "With logical **OR**",
+          "Only the first filter runs",
+          "Only the last filter runs"
+        ],
+        "correctIndex": 0,
+        "explanation": "Comma-separated filter arguments inside `CALCULATE()` intersect with `AND` logic (use `||` or `IN { ... }` for `OR`)."
+      }
+    ]
+  },
+  "PBI_12": {
+    "zeroAssumption": "How do you calculate **'% of Total Revenue'** for every Sales Channel when each row of your table is already filtered to ONE single channel? You tell `CALCULATE()` to temporarily **erase** that channel filter in the denominator using **`ALL()` or `ALLSELECTED()`**!",
+    "extraConcept": "Know the exact difference between **`ALL()`** and **`ALLSELECTED()`** — this is one of the top 3 Power BI job interview questions worldwide:\n- **`ALL(Dim_Channel)`** ignores EVERY filter on Channel (even external Slicers!), so `% of Grand Total` always divides by 100% of all channels combined!\n- **`ALLSELECTED(Dim_Channel)`** removes ONLY the inner chart/row filter while **RESPECTING the user's external Slicer**! So if a boss selects ONLY `Direct Sales` and `Online Portal` in a Slicer, `% of Selected Total` neatly sums up to **100.0%** across those two chosen channels instead of 64%!\n```dax\n% of Selected Revenue = DIVIDE(\n    [Total Revenue],\n    CALCULATE([Total Revenue], ALLSELECTED(Dim_Channel)),\n    0\n)\n```",
+    "workedExample": {
+      "title": "Miriam Fixes Broken Slicer Percentages by Switching ALL() to ALLSELECTED()",
+      "scenario": "When Miriam's director selected ONLY Lagos and Abuja in the Region Slicer, her `% Share` column showed `38%` and `24%` (adding up to `62%` instead of `100%`!), confusing the meeting.",
+      "walkthrough": "Miriam switched the denominator from `ALL(Dim_Region)` to `ALLSELECTED(Dim_Region)`.",
+      "result": "Now whenever any subset of regions is clicked in the Slicer, the visible shares always sum cleanly to `100.0%` (`61.3%` Lagos vs `38.7%` Abuja)!"
+    },
+    "extraQuizzes": [
+      {
+        "q": "Your manager filters a Region Slicer to `Lagos` and `Abuja` only, and wants the `% Share` column in the table to sum cleanly to **100%** across those two selected regions. Which function goes inside your denominator's `CALCULATE()`?",
+        "options": [
+          "`ALLSELECTED(Dim_Region)` (respects external Slicers while clearing the inner table row filter!)",
+          "`ALL(Dim_Region)` (ignores the Slicer and divides by all regions nationwide)",
+          "`SUMX(Dim_Region)`",
+          "`DISTINCTCOUNT(Dim_Region)`"
+        ],
+        "correctIndex": 0,
+        "explanation": "`ALLSELECTED()` dynamically recalculates the 100% denominator to match whatever subset the viewer sliced."
+      },
+      {
+        "q": "When SHOULD you use `ALL(Dim_Region)` (or `REMOVEFILTERS(Dim_Region)`) instead of `ALLSELECTED()`?",
+        "options": [
+          "When you want each region's true fixed **% of Nationwide Company Total** even when a user filters down to a single region!",
+          "Never — `ALL()` is useless",
+          "Only when creating a Date table",
+          "Only when exporting to CSV"
+        ],
+        "correctIndex": 0,
+        "explanation": "`ALL()` / `REMOVEFILTERS()` anchors the denominator permanently to the entire company regardless of slicer clicks."
+      },
+      {
+        "q": "What is `REMOVEFILTERS(Dim_Channel)` in modern DAX?",
+        "options": [
+          "A clearer, self-documenting synonym for using `ALL(Dim_Channel)` as a filter-clearing modifier inside `CALCULATE()`",
+          "A button that deletes Slicers from the report page",
+          "A Power Query step",
+          "A function that removes rows from Excel"
+        ],
+        "correctIndex": 0,
+        "explanation": "`REMOVEFILTERS()` makes your DAX intent crystal clear to teammates reading your code."
+      }
+    ]
+  },
+  "PBI_13": {
+    "zeroAssumption": "Every CFO asks two questions in the first 30 seconds of a financial review: *'What did we sell THIS month, and what is our cumulative **Year-to-Date (YTD)** total since January 1st?'* With a properly Marked `Dim_Date` table, DAX gives you YTD in ONE clean line!",
+    "extraConcept": "Look how clean **Time Intelligence YTD** is:\n```dax\nRevenue YTD = TOTALYTD([Total Revenue], Dim_Date[Date])\n```\n(Under the hood, `TOTALYTD` is simply shorthand for `CALCULATE([Total Revenue], DATESYTD(Dim_Date[Date]))`!) Notice how it automatically accumulates `Jan -> Jan+Feb -> Jan+Feb+Mar ... -> Dec` AND automatically **resets cleanly back to zero on January 1st of the next year**! Need a Nigerian or UK **Fiscal Year** ending March 31 instead of Dec 31? Just pass the optional 3rd parameter: `TOTALYTD([Total Revenue], Dim_Date[Date], \"03/31\")`!",
+    "workedExample": {
+      "title": "Tunde Builds an Automated Cumulative Fiscal-Year Scorecard in 1 Line of DAX",
+      "scenario": "Every month-end, Tunde manually added up running January-to-Current-Month totals in Excel and constantly forgot to reset the running formula every new fiscal year.",
+      "walkthrough": "He wrote `Revenue YTD = TOTALYTD([Total Revenue], Dim_Date[Date])` and plotted Monthly Revenue (bars) alongside Revenue YTD (smooth line) on a Combo Chart.",
+      "result": "Leadership tracked both monthly spikes and cumulative progress toward the ₦100M annual target on one single crystal-clear visual."
+    },
+    "extraQuizzes": [
+      {
+        "q": "What does `TOTALYTD([Total Revenue], Dim_Date[Date])` automatically do when a line chart crosses from December 2025 into January 2026?",
+        "options": [
+          "It automatically resets the running cumulative total back to zero on January 1, 2026 and starts accumulating 2026 fresh!",
+          "It keeps adding 2025 and 2026 together forever",
+          "It throws an error on January 1",
+          "It deletes 2025 from the model"
+        ],
+        "correctIndex": 0,
+        "explanation": "`TOTALYTD` / `DATESYTD` scopes accumulation strictly within each calendar (or configured fiscal) year."
+      },
+      {
+        "q": "Which date column MUST you pass inside `TOTALYTD([Total Revenue], ...)`?",
+        "options": [
+          "`Dim_Date[Date]` from your continuous, unbroken Dedicated Date Table (Marked as Date Table)",
+          "`Fact_Sales[Order_Date]` (which may have missing weekend dates)",
+          "`Dim_Date[Month Name]` (text)",
+          "`Dim_Region[Region]`"
+        ],
+        "correctIndex": 0,
+        "explanation": "Time intelligence functions require the contiguous date column of your Marked Date Table."
+      },
+      {
+        "q": "If your company's Fiscal Year ends on **June 30** instead of December 31, how do you adjust `TOTALYTD()`?",
+        "options": [
+          "Pass the year-end date as the optional 3rd parameter: `TOTALYTD([Total Revenue], Dim_Date[Date], \"06/30\")`",
+          "Delete July through December from `Dim_Date`",
+          "You cannot do fiscal years in Power BI",
+          "Multiply `[Total Revenue]` by `0.5`"
+        ],
+        "correctIndex": 0,
+        "explanation": "The optional `year_end_date` parameter adapts YTD cleanly to any corporate or government fiscal calendar worldwide."
+      }
+    ]
+  },
+  "PBI_14": {
+    "zeroAssumption": "Knowing you sold ₦28M in Q4 sounds exciting — until someone asks, *'Wait, didn't we sell ₦31M in Q4 LAST YEAR?!'* **Prior Year (PY) & Year-over-Year (YoY %) Growth** compare every month or quarter directly against the exact same period 12 months ago — automatically!",
+    "extraConcept": "Watch how cleanly **Measure Branching** builds Executive YoY Growth in 3 tiny reusable steps:\n```dax\nRevenue PY = CALCULATE([Total Revenue], SAMEPERIODLASTYEAR(Dim_Date[Date]))\nRevenue YoY Diff = [Total Revenue] - [Revenue PY]\nRevenue YoY % = DIVIDE([Revenue YoY Diff], [Revenue PY])\n```\nWhy leave the 3rd argument of `DIVIDE()` empty (so it returns `BLANK()` instead of `0%`) when `Revenue PY` is missing in your very first year of business? Because showing `BLANK` hides nonsensical '0% growth' bars in Year 1 when there was no prior year to compare against! Also know `DATEADD(Dim_Date[Date], -1, MONTH)` for smooth **Month-over-Month (MoM %)** comparisons!",
+    "workedExample": {
+      "title": "Folake Exposes a Hidden Seasonal Illusion Using YoY % Instead of MoM %",
+      "scenario": "Every January, retail sales dropped 22% compared to festive December (`MoM = -22%`), making new managers panic that the business was failing.",
+      "walkthrough": "Folake added `Revenue PY` (`SAMEPERIODLASTYEAR`) and `Revenue YoY %` side-by-side — revealing that January 2026 was actually **+19.4% HIGHER than January 2025**!",
+      "result": "Comparing apples-to-apples seasons with YoY % eliminated annual January panic and gave leadership honest growth clarity."
+    },
+    "extraQuizzes": [
+      {
+        "q": "Which DAX Time Intelligence pattern shifts the current date filter (whether a Month, Quarter, or Year) backward by exactly 1 year?",
+        "options": [
+          "`CALCULATE([Total Revenue], SAMEPERIODLASTYEAR(Dim_Date[Date]))` (or `DATEADD(Dim_Date[Date], -1, YEAR)`)",
+          "`SUM(Fact_Sales[Revenue]) - 365`",
+          "`TOTALYTD([Total Revenue], Dim_Date[Date])`",
+          "`ALL(Dim_Date)`"
+        ],
+        "correctIndex": 0,
+        "explanation": "`SAMEPERIODLASTYEAR` works seamlessly at Day, Month, Quarter, and Year granularity automatically."
+      },
+      {
+        "q": "Why is **Year-over-Year (YoY %)** often much more reliable than **Month-over-Month (MoM %)** in seasonal businesses like retail, tourism, or education?",
+        "options": [
+          "YoY compares December to last December (holding holiday/seasonal spikes equal), whereas MoM compares festive December directly against quiet January",
+          "MoM cannot be computed in DAX",
+          "YoY is always a positive number",
+          "MoM ignores Revenue"
+        ],
+        "correctIndex": 0,
+        "explanation": "YoY strips out recurring seasonal calendar swings so true underlying growth stands out clearly."
+      },
+      {
+        "q": "How do you compute **Prior Month Revenue** cleanly in DAX so you can track Month-over-Month momentum?",
+        "options": [
+          "`CALCULATE([Total Revenue], DATEADD(Dim_Date[Date], -1, MONTH))` (or `PREVIOUSMONTH(Dim_Date[Date])`)",
+          "`[Total Revenue] / 12`",
+          "`SAMEPERIODLASTYEAR(Dim_Date[Date])`",
+          "`ALLSELECTED(Dim_Date)`"
+        ],
+        "correctIndex": 0,
+        "explanation": "`DATEADD(Dim_Date[Date], -1, MONTH)` shifts any active selection backward by exactly one month."
+      }
+    ]
+  },
+  "PBI_15": {
+    "zeroAssumption": "Writing long nested DAX formulas with repeating `[Total Revenue]` calls 4 times in one equation is slow AND hard to read! **`VAR` and `RETURN`** let you name each intermediate step cleanly — making your DAX run **faster** AND read like clear everyday language!",
+    "extraConcept": "Look at how crystal-clear `VAR / RETURN` makes a YoY Growth or **90-Day Rolling Average** measure:\n```dax\nRevenue YoY % =\nVAR CurrentRev = [Total Revenue]\nVAR PriorRev   = CALCULATE([Total Revenue], SAMEPERIODLASTYEAR(Dim_Date[Date]))\nRETURN\n    IF(NOT ISBLANK(CurrentRev) && NOT ISBLANK(PriorRev),\n       DIVIDE(CurrentRev - PriorRev, PriorRev))\n```\nTwo huge perks of `VAR`: (1) **Performance**: Each variable is evaluated ONLY ONCE and cached in memory — even if you reuse `PriorRev` three times inside `RETURN`! (2) **Easy Debugging**: Need to verify `PriorRev`? Temporarily change `RETURN PriorRev` to inspect it directly on a card! Pair `VAR` with `DATESINPERIOD(Dim_Date[Date], MAX(Dim_Date[Date]), -3, MONTH)` to build smooth **3-Month Rolling Averages** that calm noisy daily spikes!",
+    "workedExample": {
+      "title": "Derrick Speeds Up a Sluggish Matrix Visual 3× Using VAR Caching + 3-Month Rolling Trend",
+      "scenario": "Derrick's complex variance measure called `[Revenue PY]` four separate times inside nested `IF`s, causing a 200-row matrix to lag for 4 seconds on every scroll.",
+      "walkthrough": "He refactored the measure using `VAR CurrentRev = ...` and `VAR PriorRev = ...` (evaluated once!) and added a smooth 3-Month Rolling Average using `DATESINPERIOD`.",
+      "result": "Matrix render time dropped below 1 second, and executives loved the smooth rolling trendline showing true underlying momentum."
+    },
+    "extraQuizzes": [
+      {
+        "q": "What are the TWO biggest advantages of using `VAR` and `RETURN` inside complex DAX measures?",
+        "options": [
+          "1) Better performance (each variable calculates ONCE and is reused) and 2) Much cleaner readability & step-by-step debugging",
+          "It lets you skip building a Star Schema",
+          "It automatically turns tables into Pie Charts",
+          "Variables dynamically recalculate to a different value inside `CALCULATE`"
+        ],
+        "correctIndex": 0,
+        "explanation": "Variables are evaluated ONCE in their defining filter context, cutting duplicate engine scans and clarifying complex logic."
+      },
+      {
+        "q": "Watch this senior DAX gotcha: if you store `VAR Rev = [Total Revenue]` BEFORE `CALCULATE(Rev, Dim_Region[Region] = \"Lagos\")`, does `CALCULATE` change `Rev`?",
+        "options": [
+          "NO! A `VAR` is frozen as a constant value at the moment it is declared — put `[Total Revenue]` (NOT `Rev`) inside `CALCULATE()`!",
+          "Yes, `CALCULATE` always recalculates every `VAR` above it",
+          "DAX forbids `VAR` and `CALCULATE` in the same measure",
+          "It returns `0`"
+        ],
+        "correctIndex": 0,
+        "explanation": "Remembering that DAX variables are immutable constants prevents one of the sneakiest bugs in advanced DAX!"
+      },
+      {
+        "q": "Which DAX function builds a sliding 3-Month or 90-Day window ending on the latest visible date for a smooth **Rolling Average**?",
+        "options": [
+          "`DATESINPERIOD(Dim_Date[Date], MAX(Dim_Date[Date]), -3, MONTH)`",
+          "`TOTALYTD(Dim_Date[Date])`",
+          "`DISTINCTCOUNT(Dim_Date[Date])`",
+          "`ALL(Dim_Region)`"
+        ],
+        "correctIndex": 0,
+        "explanation": "`DATESINPERIOD(dateCol, startDate, -N, interval)` cleanly defines moving rolling windows for trend smoothing."
+      }
+    ]
+  },
+  "PBI_16": {
+    "zeroAssumption": "Every sales director loves a live leaderboard: *'Who are our Top 5 Products right now in Lagos?'* **`RANKX()`** ranks every product dynamically in real time as Slicers change — without ever needing manual sorting!",
+    "extraConcept": "Avoid the #1 beginner mistake that makes EVERY row show Rank `1` in `RANKX()`:\n```dax\nProduct Rank =\nIF(\n    HASONEVALUE(Dim_Product[Product_Name]),\n    RANKX(\n        ALLSELECTED(Dim_Product[Product_Name]),\n        [Total Revenue],\n        ,\n        DESC,\n        DENSE\n    )\n)\n```\nWhy MUST you wrap the first argument inside **`ALLSELECTED(Dim_Product[Product_Name])`**? Because on a single table row (say `'Vitamin C'`), the row's own filter hides every other product — ranking `'Vitamin C'` against ONLY itself always gives Rank `1`! Clearing the row filter with `ALLSELECTED()` lets `'Vitamin C'` compete fairly against ALL visible products — and `HASONEVALUE()` hides a silly Rank `1` on the Grand Total row!",
+    "workedExample": {
+      "title": "Adaeze Builds a Dynamic 'Top 5 Products' Board That Adapts to Every Regional Slicer",
+      "scenario": "Adaeze initially wrote `RANKX(Dim_Product, [Total Revenue])` without `ALLSELECTED()`, and every single product in her table displayed Rank `1`!",
+      "walkthrough": "She wrapped the table argument in `ALLSELECTED(Dim_Product[Product_Name])`, guarded the Total row with `HASONEVALUE()`, and used `DENSE` so ties didn't skip rank numbers.",
+      "result": "Clicking `Lagos`, `Abuja`, or `Q4` instantly re-ranked all products live with crisp `1, 2, 3, 4, 5` badges and zero fake rank on the Grand Total row."
+    },
+    "extraQuizzes": [
+      {
+        "q": "You write `RANKX(Dim_Product, [Total Revenue])` in a Product table visual and EVERY SINGLE product shows Rank `1`! Why?",
+        "options": [
+          "Each table row filters `Dim_Product` down to just 1 product, so it ranks against ONLY itself — wrap the 1st argument in `ALLSELECTED(Dim_Product[Product_Name])`!",
+          "Every product has identical revenue",
+          "`RANKX` only returns `1`",
+          "You forgot `ASC`"
+        ],
+        "correctIndex": 0,
+        "explanation": "Passing `ALL()` or `ALLSELECTED()` as the first argument of `RANKX()` exposes the full peer list needed for real ranking."
+      },
+      {
+        "q": "Why do pros wrap `RANKX()` inside `IF(HASONEVALUE(Dim_Product[Product_Name]), ...)`?",
+        "options": [
+          "So the bottom **Grand Total** row cleanly shows BLANK instead of displaying a confusing `Rank = 1` next to the company total!",
+          "To make `RANKX` sort ascending",
+          "Because `RANKX` crashes without `HASONEVALUE`",
+          "To delete the #1 product"
+        ],
+        "correctIndex": 0,
+        "explanation": "A Grand Total row isn't a single product — returning `BLANK()` on totals keeps executive leaderboards spotless."
+      },
+      {
+        "q": "How does Power BI's built-in visual **Top N Filter** compare to a `RANKX()` measure?",
+        "options": [
+          "Visual Top N Filter quickly keeps only the Top 5 bars in one chart; a `RANKX()` measure also lets you display explicit `#1, #2, #3` rank columns and drive conditional formatting or 'Top 5 vs Others' logic",
+          "Visual Top N Filter deletes rows from Power Query",
+          "`RANKX` cannot filter Top 5",
+          "They cannot be used in the same report"
+        ],
+        "correctIndex": 0,
+        "explanation": "Use visual Top N filters for quick Top-5 charts and `RANKX()` whenever you need visible rank numbers or dynamic tiering."
+      }
+    ]
+  },
+  "PBI_17": {
+    "zeroAssumption": "Power BI gives you 30+ chart icons — and beginners often try to squeeze 8 different fancy visuals onto one page! Senior BI designers stick to **5 crisp, universally understood visuals** and ruthlessly strip away every pixel of chart junk.",
+    "extraConcept": "Match the exact right visual to the business question every single time:\n- **Single Big Metric** -> **KPI Card** (with vs-Target or YoY subtitle).\n- **Compare Categories (Cities, Channels, Products)** -> **Clustered Bar Chart** (horizontal bars sorted largest-to-smallest — NEVER a 10-slice Pie Chart!).\n- **Trend Over Time (Jan -> Dec)** -> **Line Chart** (or Area Chart).\n- **Two Different Scales Together (Revenue ₦ + Margin %)** -> **Line and Clustered Column Combo Chart**.\n- **Exact Multi-Metric Drilldown** -> **Clean Matrix** with subtle Data Bars or conditional icons.\n\nApply the **30-Second Declutter Pass** to every visual: turn off redundant Axis Titles when the Chart Title already says 'Revenue by Region (₦)', use direct Data Labels instead of cluttered gridlines, and keep at most 4–6 visuals per page!",
+    "workedExample": {
+      "title": "Nkem Redesigns a 12-Visual Cluttered Report Page Into a Crisp 5-Visual Executive Story",
+      "scenario": "A cluttered Sales Overview page packed 3 pie charts, 2 gauges, 4 tables, and 3 bar charts onto one 16:9 canvas. Executives complained it gave them a headache.",
+      "walkthrough": "Nkem kept ONLY 4 clean KPI cards across the top, 1 Horizontal Bar Chart (Revenue by Channel), 1 12-Month Line Chart (Actual vs Prior Year), and 1 clean Regional Matrix — with generous whitespace and clear action titles.",
+      "result": "Executive weekly report opens jumped 3× because leaders could read the entire business narrative in 5 seconds flat."
+    },
+    "extraQuizzes": [
+      {
+        "q": "Why do data visualization specialists warn against using **Pie Charts or Donut Charts** when comparing 7 different Sales Channels?",
+        "options": [
+          "Human eyes are terrible at comparing subtle slice angles and areas — a sorted Horizontal Bar Chart communicates exact rank and size gaps 5× faster and more accurately",
+          "Power BI cannot draw more than 3 pie slices",
+          "Pie charts break DAX formulas",
+          "Bar charts cannot show percentages"
+        ],
+        "correctIndex": 0,
+        "explanation": "Reserve Donut/Pie charts strictly for simple 2-or-3-part shares (e.g., Paid vs Pending); use sorted Bar Charts for 4+ categories."
+      },
+      {
+        "q": "You want to display **Monthly Revenue (₦ Millions)** and **Gross Profit Margin (%)** on the exact same 12-month visual. Which visual fits cleanly?",
+        "options": [
+          "Line and Clustered Column Chart (Columns = Revenue on left axis, Line = Margin % on secondary right axis)",
+          "A single Pie Chart",
+          "A single Card visual",
+          "A Treemap"
+        ],
+        "correctIndex": 0,
+        "explanation": "Combo charts gracefully combine a volume metric (bars) with a percentage/rate metric (line) over time."
+      },
+      {
+        "q": "How many core visuals (excluding KPI cards and Slicers) fit comfortably on one clean 16:9 Power BI Executive page?",
+        "options": [
+          "3 to 5 focused visuals with generous whitespace so every chart breathes and reads clearly",
+          "15 to 20 cramped tiny charts",
+          "Only 1 giant 40-column raw table",
+          "Zero visuals — only paragraphs of text"
+        ],
+        "correctIndex": 0,
+        "explanation": "Clean whitespace and focus turn overwhelming dashboards into executive decision engines."
+      }
+    ]
+  },
+  "PBI_18": {
+    "zeroAssumption": "Out of the box, clicking a bar in Power BI **Cross-Highlights** neighboring bar charts (fading unselected slices) — which often makes tiny slices impossible to read! Two clicks in **Format -> Edit Interactions** switches that to crisp **Cross-Filtering** AND lets you sync Slicers smoothly across every page!",
+    "extraConcept": "Know these 2 high-polish interaction controls:\n1. **Edit Interactions (Filter vs Highlight vs None)**: Click a chart -> Format tab -> **Edit Interactions**. Now tiny icons appear over every other visual! Switch bar charts from Highlight to **Filter** (so the bars cleanly rescale to 100% height for the chosen segment!), and set fixed benchmark cards (like 'Annual Target') to **None** so clicking a single region never accidentally distorts a company-wide goal!\n2. **Sync Slicers (View -> Sync Slicers)**: Put a `Year` or `Region` slicer on Page 1 and check the **Sync** column for Pages 2 and 3 — now when an executive picks `2026` on Page 1 and flips to Page 2, `2026` stays smoothly active!",
+    "workedExample": {
+      "title": "Oluwafemi Turns Confusing Dimmed Bars Into Crisp Interactive Cross-Filtering",
+      "scenario": "When executives clicked `'Affiliates'` (a small 6% channel), the neighboring Monthly Column Chart showed tiny slivers at the bottom of faded ghost bars that nobody could read.",
+      "walkthrough": "Oluwafemi clicked Format -> Edit Interactions and switched the interaction from Cross-Highlight to **Cross-Filter**, then enabled Sync Slicers on `Year` and `Region` across all 3 pages.",
+      "result": "Clicking `'Affiliates'` now rescaled the monthly chart cleanly to full height so its exact Q4 growth spike jumped right off the screen!"
+    },
+    "extraQuizzes": [
+      {
+        "q": "What is the visual difference between **Cross-Highlighting** and **Cross-Filtering** when you click `'Retail'` on a Division bar chart?",
+        "options": [
+          "**Cross-Highlighting** keeps full bars faded and highlights only Retail's sliver inside them; **Cross-Filtering** removes other divisions completely and rescales the bars cleanly for Retail only",
+          "Cross-Filtering deletes data from the database",
+          "Cross-Highlighting hides the entire chart",
+          "They look 100% identical"
+        ],
+        "correctIndex": 0,
+        "explanation": "Use Cross-Filter on detailed trend charts so small segments stay easy to read, and Cross-Highlight when seeing share-of-whole matters."
+      },
+      {
+        "q": "How do you stop a `Region` slicer from filtering one specific `'Company Nationwide Benchmark'` KPI card on the same page?",
+        "options": [
+          "Select the `Region` slicer -> Format -> **Edit Interactions** -> click the **None** (`⊘`) icon on the corner of that KPI card",
+          "Delete the `Region` slicer",
+          "Move the KPI card to PowerPoint",
+          "Break the Star Schema relationship"
+        ],
+        "correctIndex": 0,
+        "explanation": "Edit Interactions gives you pinpoint control over exactly which visuals respond to each slicer or click."
+      },
+      {
+        "q": "What does the **Sync Slicers** pane let you do in a multi-page Power BI report?",
+        "options": [
+          "Keep a user's Slicer selection (like `2026` or `Lagos`) automatically synchronized across multiple report pages — even if the slicer itself is only visible on Page 1!",
+          "Connect Power BI to Excel spreadsheets",
+          "Auto-save the file every 5 minutes",
+          "Sync font colors with Windows Dark Mode"
+        ],
+        "correctIndex": 0,
+        "explanation": "Synced slicers eliminate the frustration of re-selecting filters every time an executive clicks to Page 2 or Page 3."
+      }
+    ]
+  },
+  "PBI_19": {
+    "zeroAssumption": "Ever seen a Power BI report that feels like a sleek mobile app — with a **'Reset All Filters'** button, a **pop-up Hover Tooltip chart** when your mouse glides over a region, and a **Right-Click -> Drill Through** into individual customer invoices? All three are 100% built-in zero-code features!",
+    "extraConcept": "Build these 3 crowd-pleasing executive UX features in minutes:\n1. **Bookmarks + Buttons**: Capture a clean 'All Filters Cleared' state inside View -> Bookmarks -> name it `Reset_All` -> wire a crisp `'Reset Filters'` button to Action -> Bookmark -> `Reset_All`! (Pro tip: uncheck 'Data' on layout-only bookmarks so switching charts doesn't wipe out the user's chosen Region!)\n2. **Drill-Through Detail Page**: Create a hidden `Region_Detail` page and drag `Dim_Region[Region]` into its **Add drill-through fields here** well. Right-clicking `'Lagos'` on Page 1 now lets executives jump straight into Lagos's invoice ledger — with an automatic Back arrow!\n3. **Custom Report Page Tooltip**: Create a small 320×240 canvas page (`Page Information -> Allow use as tooltip`) with a mini 6-month trend sparkline — hovering over ANY bar pops up a gorgeous live mini-dashboard!",
+    "workedExample": {
+      "title": "Yusuf Replaces a Massive 50-Row Cluttered Table With Right-Click Drill-Through & Hover Tooltips",
+      "scenario": "Directors wanted an ultra-clean high-level overview page AND wanted instant access to individual overdue invoices whenever a region looked weak.",
+      "walkthrough": "Yusuf kept Page 1 pure executive KPIs + charts, added a sleek Custom Hover Tooltip showing 6-month margin trend, wired a Drill-Through `Invoice_Audit` page, and placed a 1-click `Reset Filters` Bookmark button in the top-right corner.",
+      "result": "Executives got BOTH 5-second executive simplicity AND instant invoice-level drilldown in two clicks."
+    },
+    "extraQuizzes": [
+      {
+        "q": "When building a **Bookmark** that simply toggles between showing a Bar Chart vs a Table (without resetting the executive's active `Region` and `Year` Slicers), which Bookmark option MUST you uncheck?",
+        "options": [
+          "Uncheck **Data** (click `...` on the Bookmark -> uncheck `Data` so only visual Show/Hide display state toggles while Slicer filters stay intact!)",
+          "Uncheck Display",
+          "Delete the Bookmark",
+          "Uncheck Current Page"
+        ],
+        "correctIndex": 0,
+        "explanation": "Unchecking `Data` on visual-toggle bookmarks keeps the user's chosen filters intact while swapping views smoothly."
+      },
+      {
+        "q": "How does a **Drill-Through Page** improve dashboard cleanliness?",
+        "options": [
+          "It keeps heavy row-level invoice tables tucked neatly off the Executive Overview — executives right-click any Region or Product to jump straight to its pre-filtered details",
+          "It deletes raw invoices from the model",
+          "It replaces DAX Measures",
+          "It disables Slicers"
+        ],
+        "correctIndex": 0,
+        "explanation": "Drill-through delivers 'Overview first, details on demand' — the golden mantra of great information design."
+      },
+      {
+        "q": "What makes a **Custom Report Page Tooltip** better than Power BI's default black text hover box?",
+        "options": [
+          "Hovering over a single bar or region dynamically renders a live mini-chart, KPI breakdown, or trend sparkline filtered to that exact hovered item",
+          "It permanently covers the entire screen",
+          "It prints the report to PDF automatically",
+          "It changes the data source to SQL"
+        ],
+        "correctIndex": 0,
+        "explanation": "Rich hover tooltips pack secondary insights cleanly on demand without crowding the main canvas."
+      }
+    ]
+  },
+  "PBI_20": {
+    "zeroAssumption": "Tired of manually changing font family, Navy brand colors, and card rounded corners on 15 separate visuals one by one? One tiny **JSON Report Theme file** (like our downloadable `PowerBI_M5_Executive_Theme_Template.json`) brands your ENTIRE multi-page report in ONE click!",
+    "extraConcept": "Combine two visual polish superpowers:\n1. **JSON Theme File** (`View -> Themes -> Browse for themes`): Locks in your exact corporate Hex palette (`#0A0A5E` Navy, `#0E9AA7` Teal, `#107C41` Green), clean typography (`Segoe UI` / `DIN`), and uniform card styling across every page instantly!\n2. **DAX-Driven Conditional Formatting (`fx`)**: Write one reusable color measure:\n```dax\nTarget Status Color = IF([Total Revenue] >= [Target Revenue], \"#10B981\", \"#EF4444\")\n```\nThen click the tiny `fx` icon next to any KPI Card font color or Bar color -> Format Style: **Field value** -> pick `[Target Status Color]`! Every visual dynamically paints itself Green when hitting goal and Red when missing — 100% consistently across the entire workbook!",
+    "workedExample": {
+      "title": "Grace Brands a 6-Page Corporate BI Pack in 10 Seconds Using a JSON Theme + fx Color Measure",
+      "scenario": "Grace's company rebranded its corporate colors two days before a major board deck. Re-coloring 28 visuals by hand would have taken half a day and left mismatched shades.",
+      "walkthrough": "Grace updated 4 Hex codes inside her JSON Theme file, imported it once via View -> Themes -> Browse for themes, and wired her KPI cards and variance bars to `[Target Status Color]` via `fx` Field Value formatting.",
+      "result": "All 28 visuals snapped cleanly to the exact new corporate identity in 10 seconds with zero missed hex codes."
+    },
+    "extraQuizzes": [
+      {
+        "q": "What happens when you import a custom **JSON Theme file** via `View -> Themes -> Browse for themes` in Power BI Desktop?",
+        "options": [
+          "Your corporate color palette, typography, and default visual styles apply consistently across the ENTIRE report in one click",
+          "It replaces your Fact_Sales data with JSON rows",
+          "It publishes your report publicly",
+          "It deletes all existing DAX measures"
+        ],
+        "correctIndex": 0,
+        "explanation": "JSON themes enforce instant agency-grade brand consistency across every page and future visual."
+      },
+      {
+        "q": "Why is **Field Value Conditional Formatting** powered by a DAX measure (`IF([YoY %] >= 0, \"#10B981\", \"#EF4444\")`) better than setting manual color rules inside every single visual?",
+        "options": [
+          "You define the business threshold and Hex color ONCE in DAX and reuse it across 10 visuals — changing the threshold once updates every card and bar simultaneously!",
+          "Manual rules cannot use green or red",
+          "DAX color measures double your revenue",
+          "Field Value formatting disables Slicers"
+        ],
+        "correctIndex": 0,
+        "explanation": "Centralized DAX formatting measures obey DRY engineering discipline and prevent inconsistent red/green rules across pages."
+      },
+      {
+        "q": "What small icon inside Power BI's Format Pane lets you bind a chart title, bar color, or card font color dynamically to a DAX measure?",
+        "options": [
+          "The **`fx`** (Conditional Formatting) button right beside the property",
+          "The Trash Can icon",
+          "The Zoom slider",
+          "The Refresh icon"
+        ],
+        "correctIndex": 0,
+        "explanation": "Look for `fx` across Power BI's Format Pane — it unlocks dynamic titles, dynamic colors, and dynamic icons everywhere!"
+      }
+    ]
+  },
+  "PBI_21": {
+    "zeroAssumption": "Imagine a nationwide company with 10 Regional Managers. You do NOT build 10 separate Power BI files so Lagos can't peek at Abuja's numbers! **Row-Level Security (RLS)** lets you build **ONE single report** that automatically filters each person's view to ONLY the rows they are authorized to see!",
+    "extraConcept": "Understand the 2 clean flavors of Row-Level Security:\n1. **Static RLS**: Inside `Modeling -> Manage Roles`, create a role `Lagos_Manager` with DAX filter `Dim_Region[Region] = \"Lagos\"`, then assign Lagos managers in Power BI Service Security. Great for 3–5 fixed regions!\n2. **Dynamic RLS (Enterprise Scale!)**: Store an `Access_Table` mapping `User_Email` -> `Allowed_Region`, and write ONE single role rule using **`USERPRINCIPALNAME()`**: `Access_Table[User_Email] = USERPRINCIPALNAME()`! When 500 managers log in with their Microsoft work email, ONE single role automatically filters each person to their exact territory!\n\nAlways verify BEFORE publishing using **`Modeling -> View As`** — AND remember: RLS ONLY restricts users with the **Viewer** workspace role (Admins, Members, and Contributors bypass RLS!).",
+    "workedExample": {
+      "title": "Seyi Secures 12 Regional P&L Dashboards Using One Dynamic USERPRINCIPALNAME() Role",
+      "scenario": "Seyi's retail chain previously maintained 12 cloned Power BI files — one per branch manager — because salaries and branch profits were strictly confidential.",
+      "walkthrough": "Seyi built ONE master Star Schema report, added a `User_Security` mapping table (`Manager_Email -> Branch_ID`), defined ONE Dynamic RLS role `User_Security[Manager_Email] = USERPRINCIPALNAME()`, tested every manager with `View As`, and assigned managers strictly as Workspace **Viewers**.",
+      "result": "Maintenance dropped from 12 files down to 1 single source of truth, with airtight branch confidentiality verified!"
+    },
+    "extraQuizzes": [
+      {
+        "q": "In Dynamic Row-Level Security (RLS), which DAX function returns the logged-in user's exact email address (`manager@company.com`) in Power BI Service?",
+        "options": [
+          "`USERPRINCIPALNAME()`",
+          "`TODAY()`",
+          "`DISTINCTCOUNT()`",
+          "`ALLSELECTED()`"
+        ],
+        "correctIndex": 0,
+        "explanation": "`USERPRINCIPALNAME()` matches the signed-in executive's email against your security mapping table dynamically."
+      },
+      {
+        "q": "A manager is assigned to the `Lagos_Only` RLS role, yet when they open the report in Power BI Service they can STILL see Abuja and Kano! What workspace permission mistake happened?",
+        "options": [
+          "They were given **Admin, Member, or Contributor** workspace access instead of **Viewer** — RLS ONLY enforces restrictions on Workspace **Viewers**!",
+          "Power BI RLS only works on Tuesdays",
+          "They used Google Chrome instead of Edge",
+          "JSON Themes disable RLS"
+        ],
+        "correctIndex": 0,
+        "explanation": "This is the #1 real-world RLS security trap: always grant report consumers **Viewer** permissions (or share via a Power BI App) so RLS enforces strictly!"
+      },
+      {
+        "q": "How do you test and verify your RLS filters directly inside Power BI Desktop BEFORE publishing to executives?",
+        "options": [
+          "Click `Modeling -> View As` -> check your RLS role (and enter a test email for Dynamic RLS) to preview the exact filtered canvas",
+          "Publish it to the whole company and hope for the best",
+          "Export the file to `.csv`",
+          "Delete `Dim_Region`"
+        ],
+        "correctIndex": 0,
+        "explanation": "`View As` lets you impersonate any role or user email safely on your desktop before going live."
+      }
+    ]
+  },
+  "PBI_22": {
+    "zeroAssumption": "Building a gorgeous report on your laptop is only half the job — executives need it live in their browser with fresh numbers every morning at 7:00 AM! **Publishing to Power BI Service + Gateways + Scheduled Refresh** completes the last mile into real corporate production.",
+    "extraConcept": "Understand how cloud refresh actually connects back to your files:\n- **Cloud Sources** (SharePoint Online, OneDrive for Business, Azure SQL, BigQuery, Supabase/Postgres): Power BI Service refreshes directly in the cloud — **NO Gateway needed!**\n- **On-Premises / Local Office Sources** (local SQL Server behind company firewall, local network folder): Install Microsoft's free **On-Premises Data Gateway (Standard Mode)** on an always-on server so Power BI Service can securely pull fresh data without opening firewall ports!\n- **Publish via Power BI Apps**: Never share raw Workspace edit views with 50 executives — package polished reports into a clean, read-only **Power BI App** with a sleek left-hand navigation menu!",
+    "workedExample": {
+      "title": "Chukwudi Moves Local Excel Files to SharePoint Online for Zero-Gateway 7 AM Refreshes",
+      "scenario": "Chukwudi's Power BI report failed to auto-refresh whenever he closed his laptop lid because the source Excel file sat on his local `C:\\Users\\Desktop` drive!",
+      "walkthrough": "He moved the source workbook to the team's SharePoint Online folder, updated the Power Query web path, published to a dedicated Finance Workspace, scheduled a 7:00 AM daily refresh, and distributed it via a read-only Power BI App.",
+      "result": "Fresh daily numbers refreshed reliably every morning at 7:00 AM even while Chukwudi was on vacation!"
+    },
+    "extraQuizzes": [
+      {
+        "q": "Why does a Power BI Scheduled Refresh FAIL if your source Excel file is stored on your personal laptop's `C:\\Desktop` folder and you turn your laptop off at night?",
+        "options": [
+          "Power BI Service runs in the cloud and cannot reach a turned-off personal `C:\\` drive — store shared files in SharePoint/OneDrive (cloud) OR connect an always-on server via an On-Premises Data Gateway!",
+          "Power BI Service cannot read `.xlsx` files",
+          "Scheduled Refresh only works on Sundays",
+          "Excel files delete themselves at midnight"
+        ],
+        "correctIndex": 0,
+        "explanation": "Moving source files to SharePoint/OneDrive or cloud databases eliminates fragile laptop dependencies."
+      },
+      {
+        "q": "When is an **On-Premises Data Gateway** required for Power BI Scheduled Refresh?",
+        "options": [
+          "Whenever Power BI Service in the cloud needs to securely pull fresh data from an internal company database or file server behind a private office firewall",
+          "Whenever connecting to SharePoint Online",
+          "Whenever creating a Bar Chart in Desktop",
+          "Whenever writing a `SUM()` measure"
+        ],
+        "correctIndex": 0,
+        "explanation": "The Data Gateway acts as an encrypted bridge between Power BI Service and private on-premises servers."
+      },
+      {
+        "q": "What is the cleanest, safest way to distribute finished reports to 100 executives in Power BI Service?",
+        "options": [
+          "Package the reports into a read-only **Power BI App** (or assign Viewer roles) so executives get a clean portal without accidentally editing your workspace models",
+          "Email the `.pbix` file attachment to all 100 executives every week",
+          "Make all 100 executives Workspace Admins",
+          "Paste static screenshots into WhatsApp"
+        ],
+        "correctIndex": 0,
+        "explanation": "Power BI Apps provide clean navigation, controlled release cycles, and strict Viewer security."
+      }
+    ]
+  },
+  "PBI_23": {
+    "zeroAssumption": "Ever opened a Power BI report where clicking ONE Slicer makes every chart spin for 8 painful seconds? Power BI's built-in **Performance Analyzer** acts like a stopwatch, telling you to the exact millisecond which specific visual or DAX formula is causing the lag!",
+    "extraConcept": "Follow the 5 High-Impact Power BI Speed Optimizations used by enterprise BI architects:\n1. **Run `Optimize -> Performance Analyzer -> Start Recording -> Refresh Visuals`**: Sort by slowest duration and inspect the 3 timings (`DAX Query`, `Visual Display`, `Other`).\n2. **Keep Visual Count Lean**: Too many visuals (15+ cards/charts) on one page queue up and choke `Visual Display` time! Consolidate using a Matrix or New Card visual.\n3. **Drop Unused Columns in Power Query**: Every unnecessary high-cardinality column (like `Transaction_Timestamp_Milliseconds` or `Long_Notes`) eats massive VertiPaq RAM — remove unused columns early!\n4. **Enable Query Folding** (SQL/Database sources): Right-click Applied Steps -> if `View Native Query` is lit up, Power BI pushed your filter straight to the SQL server for blazing refresh speeds!\n5. **Prefer `Import` Mode + Star Schema** over `DirectQuery` unless strict sub-minute real-time data is truly required.",
+    "workedExample": {
+      "title": "Efe Cuts a 9-Second Laggy Executive Page Down to 0.9 Seconds Using Performance Analyzer",
+      "scenario": "Executives complained the Finance Overview page felt painfully slow every time they clicked a Quarter slicer.",
+      "walkthrough": "Efe ran Performance Analyzer and spotted two culprits: (1) 14 separate individual Card visuals queuing up, and (2) an unused 200-character `Audit_Log_Text` column bloating the 3M-row Fact table. He dropped unused columns in Power Query, consolidated KPIs into a single multi-card layout, and refactored a slow nested `FILTER(Fact_Sales, ...)` into a crisp column filter inside `CALCULATE()`.",
+      "result": "Page load time dropped 90% from 9.2 seconds down to 0.9 seconds — silky instant clicks!"
+    },
+    "extraQuizzes": [
+      {
+        "q": "Which built-in Power BI Desktop tool measures the exact millisecond cost of `DAX Query`, `Visual Display`, and `Other` for every visual on a page?",
+        "options": [
+          "**Performance Analyzer** (under the Optimize / View ribbon)",
+          "Sync Slicers",
+          "Conditional Formatting",
+          "JSON Theme Viewer"
+        ],
+        "correctIndex": 0,
+        "explanation": "Always measure with Performance Analyzer first so you optimize the real bottleneck instead of guessing."
+      },
+      {
+        "q": "Why does removing unused high-cardinality columns (like unique millisecond timestamps or free-text comments) in Power Query dramatically speed up Power BI?",
+        "options": [
+          "High-cardinality columns with millions of unique values compress poorly in VertiPaq RAM; dropping unused ones slashes model size and accelerates scans",
+          "Power BI cannot load more than 3 columns",
+          "Text columns disable Star Schemas",
+          "Removing columns makes bar charts taller"
+        ],
+        "correctIndex": 0,
+        "explanation": "VertiPaq loves narrow Fact tables with low-cardinality columns — remove every column your report doesn't use!"
+      },
+      {
+        "q": "What is **Query Folding** when connecting Power Query to a SQL database?",
+        "options": [
+          "Power Query translates your click-based filters, joins, and renames back into a single native SQL query so the fast database server does the heavy lifting BEFORE sending data to Power BI",
+          "Folding a chart in half",
+          "Merging two PDF files",
+          "Hiding columns in Report View"
+        ],
+        "correctIndex": 0,
+        "explanation": "Preserving Query Folding speeds up refreshes massively and unlocks Incremental Refresh on huge enterprise tables."
+      }
+    ]
+  },
+  "PBI_24": {
+    "zeroAssumption": "You now command the entire Microsoft Power BI stack from messy raw CSV -> Power Query ETL -> Star Schema -> DAX Time Intelligence & Ranking -> Executive UI -> Row-Level Security -> Cloud Publishing! This Capstone brings all 6 modules into ONE portfolio-grade Interactive Executive BI Report.",
+    "extraConcept": "Build your Capstone `.pbix` using this world-class 4-Page Enterprise Blueprint:\n- **Page 1 — Executive Overview**: 4 dynamic KPI cards (Revenue, Gross Margin %, Unique Customers, YoY Growth %) + Regional Bar Chart + 12-Month Actual vs PY Line Chart + Top 5 Products leaderboard + 1-click Reset Filters Bookmark.\n- **Page 2 — Profitability & Channel Mix**: Combo Chart (Revenue + Margin %), `% of Selected Revenue` (`ALLSELECTED`), and Dynamic `RANKX` Channel Matrix with conditional `fx` color arrows.\n- **Page 3 — Drill-Through Regional Audit** (hidden): Pre-filtered transaction ledger + Custom Hover Tooltip.\n- **Under the Hood**: Clean Power Query ETL -> Star Schema (`Fact_Sales` + `Dim_Date` Marked + `Dim_Product` + `Dim_Region`) -> `_Measures` folder -> JSON Theme -> Tested Dynamic RLS + Performance Analyzer < 1.5s!",
+    "workedExample": {
+      "title": "Oluwaseun Publishes His Interactive Star-Schema Power BI Capstone and Lands a BI Developer Role",
+      "scenario": "Oluwaseun interviewed for a Business Intelligence Analyst role requiring hands-on proof of Star Schema modeling and DAX Time Intelligence.",
+      "walkthrough": "During the live interview, he shared his Greach Power BI Capstone: opened Model View to walk through his clean `1 -> *` Star Schema + Marked `Dim_Date`, explained `DIVIDE()`, `SUMX()`, `ALLSELECTED()`, and `SAMEPERIODLASTYEAR()` in `_Measures`, and demonstrated live Drill-Through + `View As` RLS.",
+      "result": "The hiring lead praised his production-grade Star Schema and DAX discipline, offering him the BI Analyst position that week."
+    },
+    "extraQuizzes": [
+      {
+        "q": "During a Power BI technical interview, what is the FIRST screen a senior BI hiring manager often asks to see inside your Capstone `.pbix` file?",
+        "options": [
+          "**Model View** (to verify a clean single-direction `1 -> *` Star Schema with a Marked `Dim_Date` table) AND your `_Measures` DAX code (`DIVIDE`, `CALCULATE`, `VAR/RETURN`)!",
+          "Only the cover splash image",
+          "A single giant unmodeled flat CSV table",
+          "Ten spinning 3D pie charts"
+        ],
+        "correctIndex": 0,
+        "explanation": "Pretty visuals catch the eye, but clean Star Schema modeling and bulletproof DAX are what earn senior BI offers!"
+      },
+      {
+        "q": "Before publishing your Capstone `.pbix` report, which 4-point Pre-Flight QA Checklist guarantees an executive-ready release?",
+        "options": [
+          "1) Verify totals match raw source data, 2) Test every Slicer & Reset Bookmark, 3) Test RLS via `View As`, and 4) Confirm Performance Analyzer loads every page cleanly under ~1.5s",
+          "Turn Auto Date/Time back ON and add 20 extra visuals",
+          "Replace all Measures with Calculated Columns",
+          "Delete `Dim_Date`"
+        ],
+        "correctIndex": 0,
+        "explanation": "Reconciled accuracy, clean UX, verified security, and snappy speed define world-class BI delivery."
+      },
+      {
+        "q": "Why should every KPI on your Capstone Executive Overview include a comparison (Target, Prior Year, or % Share) alongside the raw headline number?",
+        "options": [
+          "A standalone number lacks decision context — pairing Revenue with YoY % and vs-Target status tells executives immediately whether to celebrate or intervene",
+          "Power BI Cards require at least 5 numbers",
+          "Without comparisons, Slicers stop working",
+          "To make the font smaller"
+        ],
+        "correctIndex": 0,
+        "explanation": "Great BI reports never just display numbers — they spotlight variance, momentum, and actionable business decisions."
+      }
+    ]
+  }
+};
+  CURRICULUM.forEach(function (mod) {
+    (mod.lessons || []).forEach(function (l) {
+      const e = PBI_ENRICHMENT[l.id];
+      if (!e) return;
+      l.zeroAssumption = e.zeroAssumption;
+      if (e.extraConcept && String(l.concept || '').indexOf(e.extraConcept.slice(0, 40)) === -1) {
+        l.concept = String(l.concept || '') + '\n\n' + e.extraConcept;
+      }
+      if (e.workedExample) l.workedExample = e.workedExample;
+      const baseQuiz = l.quiz ? [l.quiz] : [];
+      l.quizzes = baseQuiz.concat(e.extraQuizzes || []);
+    });
+  });
+
+
+  // === MODULE EXPANSION, ONLINE RESOURCES & END-OF-MODULE EXAMS ===
+  const EXTRA_LESSONS = {
+  "mod4": [
+    {
+      "id": "PBI_25",
+      "title": "25. Advanced Time Intelligence: QTD, Rolling 12M & Semi-Additive Balances (CLOSINGBALANCEMONTH)",
+      "duration": "19 min self-paced",
+      "zeroAssumption": "Not every business metric can be summed across time! You CAN sum January + February + March Revenue, yet you can NEVER sum January Inventory (500 units) + February Inventory (480 units) + March Inventory (510 units) into '1,490 units'! **Semi-Additive DAX** handles bank balances, headcount, and warehouse stock honestly!",
+      "concept": "Finance and Operations analysts hit this exact puzzle constantly: **Flow Metrics** (Revenue, Units Sold, Expenses) add up cleanly across days and months (`SUM()`). **Snapshot / Semi-Additive Metrics** (Cash Balance, Employee Headcount, Warehouse Stock on Hand) can be summed across *Branches* (Lagos stock + Abuja stock = Company stock), yet MUST take ONLY the **LAST visible date** across *Time*!\n\nDAX gives you crystal-clear functions for this:\n- **`LASTNONBLANKVALUE(Dim_Date[Date], [Stock Balance])`** (or `CLOSINGBALANCEMONTH([Cash Balance], Dim_Date[Date])`): Automatically pulls the exact end-of-month or end-of-quarter closing balance — NEVER triple-counting January + February + March inventory!\n- **`Rolling 12M Revenue = CALCULATE([Total Revenue], DATESINPERIOD(Dim_Date[Date], MAX(Dim_Date[Date]), -12, MONTH))`**: Smooths away ALL 12-month seasonal spikes into one rock-steady Trailing Twelve Months (TTM) curve beloved by investors and CFOs!\n\nAlways test your Semi-Additive closing balance measure at EVERY level of your Date hierarchy — Day, Month, Quarter, and Full Year — inside a Matrix visual so you verify with 100% certainty that Q1 shows March's true closing balance rather than summing January, February, and March together.",
+      "workedExample": {
+        "title": "Seyi Stops Triple-Counted Quarterly Warehouse Stock With LASTNONBLANKVALUE",
+        "scenario": "A logistics dashboard summed monthly closing stock (`Jan 400 + Feb 420 + Mar 410 = 1,230 cartons`), tricking procurement into thinking Q1 had 3× more inventory than actually existed!",
+        "walkthrough": "Seyi replaced `SUM(Inventory[Qty])` with `Closing Stock = CALCULATE(SUM(Inventory[Qty]), LASTDATE(Inventory[Snapshot_Date]))` (via `LASTNONBLANKVALUE`) and added a Rolling 12M Sales curve with `DATESINPERIOD(..., -12, MONTH)`.",
+        "result": "Q1 stock immediately corrected from fake `1,230` to true closing balance `410` cartons — preventing a costly stockout."
+      },
+      "glossary": [
+        {
+          "term": "Semi-Additive Measure",
+          "meaning": "A metric (Inventory, Cash Balance, Headcount) that sums cleanly across Locations/Products, yet must show the **Closing / Latest Value** across Time!"
+        },
+        {
+          "term": "TTM (Trailing Twelve Months)",
+          "meaning": "Rolling 12-month sum (`DATESINPERIOD(..., -12, MONTH)`) that eliminates calendar seasonality to show pure annualized run-rate."
+        },
+        {
+          "term": "LASTNONBLANKVALUE",
+          "meaning": "Finds the most recent date that actually has data and returns its balance cleanly (even if month-end fell on a Sunday!)."
+        }
+      ],
+      "steps": [
+        {
+          "title": "Identify Additive vs Semi-Additive metrics first",
+          "detail": "Ask: 'Does adding Jan + Feb + Mar make business sense?' Yes = Revenue (`SUM`). No = Cash/Headcount/Stock (`LASTNONBLANKVALUE`).",
+          "result": "Zero triple-counted balance sheet KPIs."
+        },
+        {
+          "title": "Write a Rolling 12-Month (TTM) Revenue measure",
+          "detail": "Use `CALCULATE([Total Revenue], DATESINPERIOD(Dim_Date[Date], MAX(Dim_Date[Date]), -12, MONTH))`.",
+          "result": "Smooth annualized revenue run-rate across every month."
+        },
+        {
+          "title": "Write a Quarter-to-Date (QTD) measure",
+          "detail": "Add `Revenue QTD = TOTALQTD([Total Revenue], Dim_Date[Date])` right beside `Revenue YTD`.",
+          "result": "Executives track both quarterly and annual cumulative pace simultaneously."
+        }
+      ],
+      "formula": "Closing Cash Balance =\nVAR LastDataDate = LASTNONBLANK(Dim_Date[Date], [Cash Balance])\nRETURN CALCULATE([Cash Balance], LastDataDate)\n\nRevenue Rolling 12M =\nCALCULATE([Total Revenue], DATESINPERIOD(Dim_Date[Date], MAX(Dim_Date[Date]), -12, MONTH))",
+      "syntax": "Closing Cash Balance =\nVAR LastDataDate = LASTNONBLANK(Dim_Date[Date], [Cash Balance])\nRETURN CALCULATE([Cash Balance], LastDataDate)\n\nRevenue Rolling 12M =\nCALCULATE([Total Revenue], DATESINPERIOD(Dim_Date[Date], MAX(Dim_Date[Date]), -12, MONTH))",
+      "code": "Closing Cash Balance =\nVAR LastDataDate = LASTNONBLANK(Dim_Date[Date], [Cash Balance])\nRETURN CALCULATE([Cash Balance], LastDataDate)\n\nRevenue Rolling 12M =\nCALCULATE([Total Revenue], DATESINPERIOD(Dim_Date[Date], MAX(Dim_Date[Date]), -12, MONTH))",
+      "breakdown": [
+        "`LASTNONBLANK` safely ignores trailing empty weekend dates where no balance snapshot was recorded.",
+        "`DATESINPERIOD(..., -12, MONTH)` builds a crisp Trailing Twelve Months (TTM) trend line.",
+        "Every bank, HR, and supply-chain BI interview tests semi-additive balance handling!"
+      ],
+      "proTip": "Whenever you plot a Rolling 12M (`TTM`) curve on a 24-month dataset, hide the first 11 incomplete months cleanly with `IF(COUNTROWS(DATESINPERIOD(...)) >= 360, ...)` so Month 1 doesn't look artificially tiny!",
+      "commonMistake": "Leaving Employee Headcount or Inventory Quantity on plain `SUM()` inside a Quarterly or Yearly matrix — silently multiplying actual headcount by 3× or 12×!",
+      "practiceTask": "Audit your own company KPIs right now and sort them into two columns: Additive (`Revenue`, `Units`, `Cost`) vs Semi-Additive (`Headcount`, `Stock`, `Cash`, `Active Subscribers`).",
+      "quizzes": [
+        {
+          "q": "If a warehouse holds `500` laptops in Jan, `520` in Feb, and `490` in Mar, why is `SUM(Inventory[Qty])` WRONG for Q1 Inventory?",
+          "options": [
+            "It triple-counts the exact same laptops as `1,510`! Inventory is **semi-additive** and must return the **closing balance (`490`)** using `LASTNONBLANK` / `CLOSINGBALANCEMONTH`",
+            "DAX `SUM()` cannot add numbers over 1,000",
+            "Q1 has 4 months",
+            "Inventory should be multiplied by 3"
+          ],
+          "correctIndex": 0,
+          "explanation": "Balance-sheet snapshots (cash, headcount, stock) never sum across time — take the latest period value."
+        },
+        {
+          "q": "Which DAX pattern calculates a **Trailing Twelve Months (TTM / Rolling 12M)** revenue total?",
+          "options": [
+            "`CALCULATE([Total Revenue], DATESINPERIOD(Dim_Date[Date], MAX(Dim_Date[Date]), -12, MONTH))`",
+            "`TOTALYTD([Total Revenue], Dim_Date[Date])`",
+            "`SUMX(Dim_Date, 12)`",
+            "`ALL(Dim_Date)`"
+          ],
+          "correctIndex": 0,
+          "explanation": "`DATESINPERIOD` with `-12, MONTH` rolls smoothly across year boundaries unlike `TOTALYTD` which resets every January 1st."
+        },
+        {
+          "q": "Why is `LASTNONBLANK(Dim_Date[Date], [Cash Balance])` often safer than `CLOSINGBALANCEMONTH` in real corporate data?",
+          "options": [
+            "If March 31 falls on a Sunday with no bank ledger entry, `LASTNONBLANK` smartly grabs Friday March 29's real closing balance instead of returning BLANK!",
+            "`CLOSINGBALANCEMONTH` only works in leap years",
+            "`LASTNONBLANK` adds all days together",
+            "They return random numbers"
+          ],
+          "correctIndex": 0,
+          "explanation": "Real banking and stock snapshots often skip weekends/holidays; `LASTNONBLANK` finds the exact last populated date."
+        },
+        {
+          "q": "Which of the following is a classic **Semi-Additive** metric?",
+          "options": [
+            "Monthly Active Subscribers (or Employee Headcount / Bank Account Balance)",
+            "Daily Coffee Cups Sold",
+            "Monthly Electricity Expense (₦)",
+            "Website Page Clicks"
+          ],
+          "correctIndex": 0,
+          "explanation": "Headcount, account balances, and active subscribers can be summed across departments, never across consecutive months."
+        }
+      ],
+      "quiz": {
+        "q": "If a warehouse holds `500` laptops in Jan, `520` in Feb, and `490` in Mar, why is `SUM(Inventory[Qty])` WRONG for Q1 Inventory?",
+        "options": [
+          "It triple-counts the exact same laptops as `1,510`! Inventory is **semi-additive** and must return the **closing balance (`490`)** using `LASTNONBLANK` / `CLOSINGBALANCEMONTH`",
+          "DAX `SUM()` cannot add numbers over 1,000",
+          "Q1 has 4 months",
+          "Inventory should be multiplied by 3"
+        ],
+        "correctIndex": 0,
+        "explanation": "Balance-sheet snapshots (cash, headcount, stock) never sum across time — take the latest period value."
+      }
+    }
+  ],
+  "mod5": [
+    {
+      "id": "PBI_26",
+      "title": "26. Field Parameters & Calculation Groups (Modern Dynamic Axis & Metric Switchers)",
+      "duration": "18 min self-paced",
+      "zeroAssumption": "Remember how Excel dashboards used radio buttons + `CHOOSE()` to switch one chart between Revenue, Profit, and Clients? Power BI has a native 3-click superpower called **Field Parameters** that lets executives swap BOTH the **Metric** AND the **Axis** (`By Region` vs `By Channel` vs `By Product`) inside ONE single chart!",
+      "concept": "Previously in Power BI, switching a bar chart dynamically between `[Total Revenue]`, `[Gross Profit]`, and `[Profit Margin %]` forced analysts to write ugly `SWITCH(SELECTEDVALUE(...))` measures — which broke number formatting because Revenue needed `₦#,##0` while Margin needed `0.0%`!\n\nModern Power BI solves this effortlessly with **Field Parameters** (`Modeling -> New Parameter -> Fields`):\n1. **Dynamic Metric Switcher**: Check `[Total Revenue]`, `[Gross Profit]`, `[Profit Margin %]`, and `[Unique Customers]` -> click Create! Power BI automatically builds a clean Slicer AND preserves EVERY measure's exact native format (`₦` vs `%` vs whole number)!\n2. **Dynamic Axis Switcher**: Create a 2nd Field Parameter containing `Dim_Region[Region]`, `Dim_Channel[Channel]`, and `Dim_Product[Category]`. Drop it on your bar chart's Y-Axis! Now executives can explore 12 different chart combinations inside ONE ultra-clean visual with ZERO bookmarks and ZERO ugly `SWITCH()` formatting hacks!\n\nBecause a Field Parameter creates a small calculated table inside your model, you can even group related metrics into folders (`Financials` vs `Operations`) by adding a 4th column to the parameter table — turning one parameter into a sleek executive navigation hub.",
+      "workedExample": {
+        "title": "Grace Replaces 9 Cluttered Report Tabs With 2 Clean Field-Parameter Interactive Pages",
+        "scenario": "Executives kept asking for Revenue, Profit, and Margin broken down separately by Region, Channel, and Product — causing Grace's report to swell to 9 nearly identical tabs.",
+        "walkthrough": "Grace added two **Field Parameters** (`Select Metric` and `Slice By Dimension`), placed both on one flagship bar chart and line chart, and kept native `₦` and `%` formatting spotless.",
+        "result": "Executives explored all 9 views smoothly from ONE clean Overview page, cutting report maintenance by 75%."
+      },
+      "glossary": [
+        {
+          "term": "Field Parameter",
+          "meaning": "A built-in Power BI feature (`Modeling -> New Parameter -> Fields`) letting end-users dynamically switch which Measures or Dimension columns appear inside a visual."
+        },
+        {
+          "term": "Calculation Group",
+          "meaning": "An enterprise Model View feature (e.g., `Actual`, `YTD`, `PY`, `YoY %`) that applies time intelligence dynamically to ANY measure without creating 40 separate measures!"
+        },
+        {
+          "term": "Dynamic Format Strings",
+          "meaning": "Allows one dynamic visual or Calculation Item to format Revenue as `₦#,##0` AND YoY Growth as `+0.0%;-0.0%` seamlessly."
+        }
+      ],
+      "steps": [
+        {
+          "title": "Create a Dynamic Metric Field Parameter",
+          "detail": "Click `Modeling` tab -> `New Parameter` -> `Fields` -> name it `Metric Selector` -> drag `[Total Revenue]`, `[Gross Profit]`, `[Profit Margin %]`, and `[Unique Customers]` -> keep 'Add slicer to this page' checked -> Create!",
+          "result": "A sleek clickable Metric Slicer appears on canvas immediately."
+        },
+        {
+          "title": "Bind your Bar Chart to the Field Parameter",
+          "detail": "Replace your chart's X-Axis measure with `Metric Selector` and click between Revenue (`₦`) and Margin (`%`)!",
+          "result": "Watch both the bar lengths AND the `₦` / `%` number formatting update cleanly in one click."
+        },
+        {
+          "title": "Add a Dynamic Axis Field Parameter",
+          "detail": "Repeat `New Parameter -> Fields` with `Dim_Region[Region]`, `Dim_Channel[Channel]`, and `Dim_Product[Category]` and drag it onto the chart's Y-Axis.",
+          "result": "One single sleek chart now replaces 9 separate static visuals!"
+        }
+      ],
+      "formula": "// Auto-Generated Field Parameter DAX Table:\nMetric Selector = {\n    (\"Total Revenue\", NAMEOF('_Measures'[Total Revenue]), 0),\n    (\"Gross Profit\",  NAMEOF('_Measures'[Gross Profit]),  1),\n    (\"Margin %\",      NAMEOF('_Measures'[Profit Margin %]), 2)\n}",
+      "syntax": "// Auto-Generated Field Parameter DAX Table:\nMetric Selector = {\n    (\"Total Revenue\", NAMEOF('_Measures'[Total Revenue]), 0),\n    (\"Gross Profit\",  NAMEOF('_Measures'[Gross Profit]),  1),\n    (\"Margin %\",      NAMEOF('_Measures'[Profit Margin %]), 2)\n}",
+      "code": "// Auto-Generated Field Parameter DAX Table:\nMetric Selector = {\n    (\"Total Revenue\", NAMEOF('_Measures'[Total Revenue]), 0),\n    (\"Gross Profit\",  NAMEOF('_Measures'[Gross Profit]),  1),\n    (\"Margin %\",      NAMEOF('_Measures'[Profit Margin %]), 2)\n}",
+      "breakdown": [
+        "`NAMEOF()` binds cleanly to your real Explicit Measures so renaming a measure never breaks the parameter!",
+        "Each selected measure keeps its exact native currency/percentage formatting automatically.",
+        "Combine a Metric Field Parameter + Dimension Field Parameter for maximum self-service exploration on a calm, uncluttered canvas."
+      ],
+      "proTip": "Turn your Field Parameter Slicer into sleek horizontal **Tile / Button** pills (`Format Visual -> Slicer settings -> Style: Tile`) tucked neatly right above your chart title!",
+      "commonMistake": "Writing a giant manual `SWITCH()` measure that mixes `₦` currency and `%` percentages in one measure without Dynamic Format Strings — causing `38.5%` to display awkwardly as `₦0`!",
+      "practiceTask": "In Power BI Desktop, create a 3-metric Field Parameter (`Total Revenue`, `Gross Profit`, `Unique Customers`) and test clicking each tile live on a Regional Bar Chart.",
+      "quizzes": [
+        {
+          "q": "What major headache do Power BI **Field Parameters** eliminate compared to older manual `SWITCH()` metric switchers?",
+          "options": [
+            "Field Parameters automatically preserve each measure's native formatting (`₦` currency vs `%` vs integers) AND let users swap chart axes dynamically in 3 clicks!",
+            "Field Parameters delete all Dimension tables",
+            "Field Parameters replace SQL databases",
+            "Field Parameters disable Slicers"
+          ],
+          "correctIndex": 0,
+          "explanation": "Native format preservation plus dynamic axis switching makes Field Parameters a modern Power BI essential."
+        },
+        {
+          "q": "What enterprise problem do **Calculation Groups** solve when a Finance model has 15 KPIs (`Revenue`, `COGS`, `Profit`, `EBITDA`...) that all need `Actual`, `YTD`, `PY`, and `YoY %`?",
+          "options": [
+            "Instead of writing `15 × 4 = 60` repetitive DAX measures, you write just ONE 4-item Calculation Group that applies `YTD`/`PY`/`YoY %` dynamically to all 15 measures!",
+            "They compress `.csv` files into `.zip`",
+            "They replace Row-Level Security",
+            "They remove the Date table"
+          ],
+          "correctIndex": 0,
+          "explanation": "Calculation Groups eliminate measure sprawl across large enterprise finance models."
+        },
+        {
+          "q": "Inside a Field Parameter's auto-generated DAX table, what does the `NAMEOF('_Measures'[Total Revenue])` function ensure?",
+          "options": [
+            "It dynamically tracks the measure reference so even if you rename `[Total Revenue]` later, the Field Parameter updates cleanly without breaking!",
+            "It prints the user's username",
+            "It converts numbers into uppercase text",
+            "It sorts rows descending"
+          ],
+          "correctIndex": 0,
+          "explanation": "`NAMEOF()` provides refactoring safety across your semantic model."
+        },
+        {
+          "q": "Which Slicer style turns a Field Parameter into clean horizontal app-style toggle pills above a chart?",
+          "options": [
+            "`Format Visual -> Slicer settings -> Style: Tile` (or Button Slicer)",
+            "Dropdown list hidden off screen",
+            "Pie Chart",
+            "Vertical scrollbar"
+          ],
+          "correctIndex": 0,
+          "explanation": "Horizontal Tile/Button slicers look clean, modern, and instantly inviting to executives."
+        }
+      ],
+      "quiz": {
+        "q": "What major headache do Power BI **Field Parameters** eliminate compared to older manual `SWITCH()` metric switchers?",
+        "options": [
+          "Field Parameters automatically preserve each measure's native formatting (`₦` currency vs `%` vs integers) AND let users swap chart axes dynamically in 3 clicks!",
+          "Field Parameters delete all Dimension tables",
+          "Field Parameters replace SQL databases",
+          "Field Parameters disable Slicers"
+        ],
+        "correctIndex": 0,
+        "explanation": "Native format preservation plus dynamic axis switching makes Field Parameters a modern Power BI essential."
+      }
+    }
+  ],
+  "mod6": [
+    {
+      "id": "PBI_27",
+      "title": "27. Enterprise Governance: Incremental Refresh, Deployment Pipelines & Certified Semantic Models",
+      "duration": "18 min self-paced",
+      "zeroAssumption": "Refreshing 50,000 rows takes 4 seconds — but what happens when you join a bank or telecom with **80 million rows** spanning 5 years? Reloading all 5 years every morning would time out! **Incremental Refresh** refreshes ONLY the last 7 days while leaving historical years safely archived!",
+      "concept": "Moving from solo Power BI reports to **Enterprise BI Architecture** rests on 3 clean governance pillars:\n1. **Incremental Refresh**: Instead of re-downloading 5 years of frozen 2021–2025 invoices every morning, you create two Power Query DateTime parameters (`RangeStart` and `RangeEnd`), filter your Fact table (`>= RangeStart` and `< RangeEnd` — ensuring Query Folding stays active!), and configure Incremental Refresh: *'Archive 5 Years, Refresh ONLY the last 7 Days!'* Refresh time drops from 40 minutes down to 90 seconds!\n2. **Shared Semantic Models (Golden Datasets)**: Publish ONE vetted, certified Star Schema Semantic Model (`Finance_Core_Model`), and connect 5 separate thin reports directly to it — zero conflicting definitions of `'Gross Revenue'` across departments!\n3. **Deployment Pipelines (`Dev -> Test -> Prod`)**: Build new measures safely in **Development**, let Finance verify numbers in **Test**, and promote cleanly to **Production** with 1 click — never breaking a live executive dashboard mid-meeting!",
+      "workedExample": {
+        "title": "Femi Cuts a Bank's 45-Minute Nightly Power BI Refresh Down to 2 Minutes With Incremental Refresh",
+        "scenario": "A 40-million-row banking ledger timed out during scheduled refresh every week because Power BI re-imported 4 years of unchanged historical transactions from scratch.",
+        "walkthrough": "Femi added `RangeStart` and `RangeEnd` DateTime parameters with verified Query Folding (`View Native Query`), configured Incremental Refresh (Store 4 Years, Refresh last 7 Days), and split out a Certified Golden Semantic Model.",
+        "result": "Nightly refresh completed reliably in 2 minutes flat with 100% uptime and zero broken downstream reports."
+      },
+      "glossary": [
+        {
+          "term": "Incremental Refresh",
+          "meaning": "Splits huge Fact tables into time partitions so Power BI Service refreshes ONLY recent changing days/months while freezing historical years."
+        },
+        {
+          "term": "RangeStart & RangeEnd",
+          "meaning": "The two exact case-sensitive DateTime Power Query parameters required by Microsoft Power BI to activate Incremental Refresh."
+        },
+        {
+          "term": "Deployment Pipeline (Dev -> Test -> Prod)",
+          "meaning": "Structured release workflow letting BI teams test new changes safely before pushing to live executive Production workspaces."
+        }
+      ],
+      "steps": [
+        {
+          "title": "Create exact RangeStart & RangeEnd parameters",
+          "detail": "In Power Query -> Manage Parameters -> create two DateTime parameters named EXACTLY `RangeStart` and `RangeEnd` (case-sensitive!).",
+          "result": "Incremental Refresh hooks activated cleanly."
+        },
+        {
+          "title": "Apply >= RangeStart AND < RangeEnd filter",
+          "detail": "Filter `Fact_Sales[Order_Date]` strictly `>= RangeStart` and strictly `< RangeEnd` (NEVER `<=` on both ends, or midnight rows get duplicated across partitions!).",
+          "result": "Exact non-overlapping partition boundaries with Query Folding preserved."
+        },
+        {
+          "title": "Separate Model from Reports (Thin Reports)",
+          "detail": "Publish your clean Star Schema once, mark it Certified/Promoted, and connect new executive reports via `Get Data -> Power BI Semantic Models`.",
+          "result": "One single source of truth across the entire enterprise."
+        }
+      ],
+      "formula": "// Incremental Refresh Filter Rule (Power Query M):\nTable.SelectRows(Source, each [Order_Date] >= RangeStart and [Order_Date] < RangeEnd)\n// Architecture: Dev Workspace -> Test Workspace -> Production App",
+      "syntax": "// Incremental Refresh Filter Rule (Power Query M):\nTable.SelectRows(Source, each [Order_Date] >= RangeStart and [Order_Date] < RangeEnd)\n// Architecture: Dev Workspace -> Test Workspace -> Production App",
+      "code": "// Incremental Refresh Filter Rule (Power Query M):\nTable.SelectRows(Source, each [Order_Date] >= RangeStart and [Order_Date] < RangeEnd)\n// Architecture: Dev Workspace -> Test Workspace -> Production App",
+      "breakdown": [
+        "Using `>= RangeStart` and strictly `< RangeEnd` guarantees zero duplicate rows at midnight partition boundaries!",
+        "Query Folding MUST hold on the date filter so the SQL server sends only the last 7 days instead of all 5 years.",
+        "Separating a Certified Semantic Model from thin visual reports stops 'dueling numbers' across departments."
+      ],
+      "proTip": "In enterprise BI interviews, mentioning **'Separate a Certified Star Schema Semantic Model from thin reports, and promote via Dev -> Test -> Prod Deployment Pipelines'** immediately signals senior-level architectural maturity!",
+      "commonMistake": "Using `<= RangeEnd` alongside `>= RangeStart` in Incremental Refresh — silently duplicating midnight transactions at the boundary of every partition!",
+      "practiceTask": "Sketch your company's ideal 3-stage BI Governance diagram: `Source DB -> Certified Semantic Model (Incremental Refresh + RLS) -> Dev / Test / Prod Power BI App`.",
+      "quizzes": [
+        {
+          "q": "What are the two exact, case-sensitive Power Query parameter names required to configure **Incremental Refresh** in Power BI?",
+          "options": [
+            "`RangeStart` and `RangeEnd` (DateTime type)",
+            "`StartDate` and `EndDate`",
+            "`MinRow` and `MaxRow`",
+            "`From` and `To`"
+          ],
+          "correctIndex": 0,
+          "explanation": "Power BI Service specifically looks for `RangeStart` and `RangeEnd` to dynamically build time partitions."
+        },
+        {
+          "q": "Why MUST your Incremental Refresh filter use `>= RangeStart` and strictly **`< RangeEnd`** (NOT `<= RangeEnd`)?",
+          "options": [
+            "Using `<=` on both edges causes rows sitting on exact midnight boundaries (`00:00:00`) to fall into TWO neighboring partitions and get double-counted!",
+            "Power Query forbids `<=`",
+            "`<` makes dates sort alphabetically",
+            "It skips Mondays"
+          ],
+          "correctIndex": 0,
+          "explanation": "Half-open intervals `[RangeStart, RangeEnd)` ensure every timestamp lands in strictly ONE partition."
+        },
+        {
+          "q": "What is the main advantage of building **Thin Reports** connected to ONE **Certified Semantic Model**?",
+          "options": [
+            "Every department builds its own tailored visuals while sharing ONE single, audited, consistent definition of Revenue, Margin, and RLS security!",
+            "Thin reports don't need an internet connection",
+            "It deletes all DAX measures",
+            "It allows unlimited pie charts"
+          ],
+          "correctIndex": 0,
+          "explanation": "Decoupling the semantic model from visual reports creates enterprise 'single version of truth' governance."
+        },
+        {
+          "q": "Why do mature BI teams use **Deployment Pipelines (`Dev -> Test -> Prod`)** instead of editing live Production reports directly?",
+          "options": [
+            "So new DAX measures and layout edits are thoroughly audited in Test BEFORE executives ever see them, preventing mid-meeting Production breakages",
+            "Because Power BI forbids saving in Production",
+            "To double license costs",
+            "To turn off Scheduled Refresh"
+          ],
+          "correctIndex": 0,
+          "explanation": "Structured release gates protect executive trust in company dashboards."
+        }
+      ],
+      "quiz": {
+        "q": "What are the two exact, case-sensitive Power Query parameter names required to configure **Incremental Refresh** in Power BI?",
+        "options": [
+          "`RangeStart` and `RangeEnd` (DateTime type)",
+          "`StartDate` and `EndDate`",
+          "`MinRow` and `MaxRow`",
+          "`From` and `To`"
+        ],
+        "correctIndex": 0,
+        "explanation": "Power BI Service specifically looks for `RangeStart` and `RangeEnd` to dynamically build time partitions."
+      }
+    },
+    {
+      "id": "PBI_28",
+      "title": "28. Microsoft PL-300 Certification Prep & Global Power BI Technical Interview Drills",
+      "duration": "18 min self-paced",
+      "zeroAssumption": "Ready to earn the globally respected **Microsoft Certified: Power BI Data Analyst Associate (Exam PL-300)** credential AND crush global BI interviews? This final capstone briefing aligns every skill you mastered directly against Microsoft's official 4-domain PL-300 blueprint!",
+      "concept": "The **PL-300 Certification Exam** (passing score: `700 / 1000`, ~45–60 scenario & case-study questions) is one of the highest-ROI analytics credentials recognized by employers across Nigeria, the UK, Europe, Canada, and the US — and you have ALREADY studied all 4 official domains right inside this studio!\n\nMap your final 2-week PL-300 revision directly to Microsoft's exact exam weights:\n1. **Prepare the Data (25–30%)**: Power Query connectors, Import vs DirectQuery, Column Quality/Profile, Unpivot, Merge vs Append, Query Folding, and resolving Data Type errors.\n2. **Model the Data (25–30%)**: Star Schema (`1 -> *` Single-Direction), Role-Playing Dimensions (`USERELATIONSHIP`), Marked `Dim_Date` + Sort by Column, Explicit Measures vs Calculated Columns, `CALCULATE`, `SUMX`, `ALL`/`ALLSELECTED`, Time Intelligence, `RANKX`, and Performance Analyzer.\n3. **Visualize & Analyze the Data (25–30%)**: Right visual choice, Edit Interactions, Sync Slicers, Bookmarks, Drill-Through, Custom Tooltips, Field Parameters, Conditional Formatting (`fx`), and Key Influencers / Decomposition Tree.\n4. **Manage & Secure Power BI (15–20%)**: Workspace Roles (Viewer vs Contributor/Member/Admin), Static & Dynamic RLS (`USERPRINCIPALNAME()`), Power BI Apps, On-Premises Data Gateways, Scheduled Refresh, and Sensitivity Labels.",
+      "workedExample": {
+        "title": "Kemi Passes Microsoft PL-300 on Her First Attempt With 865 / 1000",
+        "scenario": "Kemi wanted an internationally verifiable Microsoft credential to stand out for remote European BI Analyst roles.",
+        "walkthrough": "After finishing all 6 Greach Power BI modules, Kemi spent 10 days completing Microsoft Learn's free PL-300 Practice Assessment, drilling SQLBI's `dax.guide` context puzzles, and reviewing Workspace Role + RLS edge cases.",
+        "result": "She scored `865 / 1000` on her first sitting and added her verified Microsoft PL-300 badge to LinkedIn — triggering recruiter outreach within 2 weeks!"
+      },
+      "glossary": [
+        {
+          "term": "Exam PL-300",
+          "meaning": "Microsoft's flagship global certification for Power BI Data Analysts (passing score `700/1000`), covering Prepare, Model, Visualize, and Manage/Secure."
+        },
+        {
+          "term": "USERELATIONSHIP(col1, col2)",
+          "meaning": "PL-300 favorite! Activates a dotted inactive relationship (e.g., `Dim_Date[Date]` -> `Fact_Sales[Ship_Date]`) inside `CALCULATE()` for Role-Playing Dimensions!"
+        },
+        {
+          "term": "Microsoft Learn Free Practice Assessment",
+          "meaning": "Official free unlimited PL-300 mock exam on `learn.microsoft.com` with full answer rationales."
+        }
+      ],
+      "steps": [
+        {
+          "title": "Master Role-Playing Dimensions with USERELATIONSHIP",
+          "detail": "When `Fact_Sales` has BOTH `Order_Date` (active solid line) and `Ship_Date` (inactive dotted line) linked to `Dim_Date`, write `Shipped Rev = CALCULATE([Total Revenue], USERELATIONSHIP(Dim_Date[Date], Fact_Sales[Ship_Date]))`!",
+          "result": "You nail one of the most frequent PL-300 exam scenarios effortlessly."
+        },
+        {
+          "title": "Memorize the Workspace Role vs RLS matrix",
+          "detail": "Only **Viewers** are restricted by RLS; **Contributors, Members, and Admins** can edit workspace items and bypass RLS!",
+          "result": "Guaranteed easy points on Domain 4 security questions."
+        },
+        {
+          "title": "Take Microsoft's official free PL-300 Practice Assessment",
+          "detail": "Open the Microsoft Learn PL-300 link in the End-of-Module Resource Hub below and aim for 85%+ consistently before booking your exam.",
+          "result": "Total confidence for both PL-300 certification and live BI interviews."
+        }
+      ],
+      "formula": "// Classic PL-300 Role-Playing Dimension Measure:\nShipped Revenue =\nCALCULATE(\n    [Total Revenue],\n    USERELATIONSHIP(Dim_Date[Date], Fact_Sales[Ship_Date])\n)",
+      "syntax": "// Classic PL-300 Role-Playing Dimension Measure:\nShipped Revenue =\nCALCULATE(\n    [Total Revenue],\n    USERELATIONSHIP(Dim_Date[Date], Fact_Sales[Ship_Date])\n)",
+      "code": "// Classic PL-300 Role-Playing Dimension Measure:\nShipped Revenue =\nCALCULATE(\n    [Total Revenue],\n    USERELATIONSHIP(Dim_Date[Date], Fact_Sales[Ship_Date])\n)",
+      "breakdown": [
+        "Only ONE active relationship can exist between `Dim_Date` and `Fact_Sales` at a time — additional date links stay inactive (dotted) and activate cleanly via `USERELATIONSHIP()`.",
+        "Always read PL-300 case studies for clues like 'minimize model size' (-> Import + drop columns + Measures) vs 'restrict branch managers' (-> Dynamic RLS + Viewer role).",
+        "Pairing our Capstone `.pbix` portfolio with PL-300 certification creates an unstoppable global BI resume!"
+      ],
+      "proTip": "During PL-300 case studies, read the **actual question sentence FIRST** before reading the 4-paragraph company background — you'll spot the exact relevant requirement in half the time!",
+      "commonMistake": "Relying only on memorizing definitions without opening Power BI Desktop to test `CALCULATE`, `USERELATIONSHIP`, `View As` RLS, and `Performance Analyzer` hands-on.",
+      "practiceTask": "Take our Module 6 Mastery Exam below, then click the official Microsoft Learn PL-300 link in the Resource Hub to benchmark your readiness score today!",
+      "quizzes": [
+        {
+          "q": "Your `Fact_Sales` table has BOTH `Order_Date` (active solid link to `Dim_Date`) and `Ship_Date` (inactive dotted link to `Dim_Date`). How do you calculate `Shipped Revenue` without duplicating `Dim_Date`?",
+          "options": [
+            "`CALCULATE([Total Revenue], USERELATIONSHIP(Dim_Date[Date], Fact_Sales[Ship_Date]))`",
+            "`SUM(Fact_Sales[Ship_Date])`",
+            "`ALL(Dim_Date)`",
+            "`TOTALYTD([Total Revenue], Fact_Sales[Ship_Date])`"
+          ],
+          "correctIndex": 0,
+          "explanation": "`USERELATIONSHIP()` temporarily activates a dotted inactive relationship for the duration of that `CALCULATE()` call — a classic PL-300 staple!"
+        },
+        {
+          "q": "Which Power BI Workspace role allows a business analyst to publish and edit reports inside a workspace WITHOUT being able to delete the workspace or add new Admin users?",
+          "options": [
+            "**Contributor** (can publish/edit content, cannot manage workspace access or delete the workspace)",
+            "**Viewer** (read-only)",
+            "**Admin** (full control including deletion)",
+            "Guest"
+          ],
+          "correctIndex": 0,
+          "explanation": "PL-300 loves testing least-privilege workspace roles: Viewer (read + RLS) < Contributor (publish/edit) < Member (share/apps) < Admin (full control)."
+        },
+        {
+          "q": "A PL-300 question asks how to minimize `.pbix` file size and maximize refresh speed on a 10M-row table. Which 2 actions help MOST?",
+          "options": [
+            "Remove unused high-cardinality columns in Power Query AND replace numeric Calculated Columns with Explicit DAX Measures (plus disable Auto Date/Time)",
+            "Switch every measure to a Calculated Column and turn Auto Date/Time ON",
+            "Duplicate `Dim_Date` 5 times",
+            "Use 3D pie charts"
+          ],
+          "correctIndex": 0,
+          "explanation": "Lean Star Schemas + Explicit Measures + disabling Auto Date/Time maximize VertiPaq compression."
+        },
+        {
+          "q": "Which built-in Power BI AI visual lets executives interactively break down `Total Revenue` step-by-step across ANY order of dimensions (`Region -> Channel -> Product` or `Product -> Region`) to find root causes?",
+          "options": [
+            "**Decomposition Tree** (interactive root-cause drilldown visual)",
+            "Pie Chart",
+            "Gauge Visual",
+            "Plain Card"
+          ],
+          "correctIndex": 0,
+          "explanation": "Decomposition Tree and Key Influencers are Microsoft's flagship built-in AI exploratory visuals frequently tested on PL-300."
+        }
+      ],
+      "quiz": {
+        "q": "Your `Fact_Sales` table has BOTH `Order_Date` (active solid link to `Dim_Date`) and `Ship_Date` (inactive dotted link to `Dim_Date`). How do you calculate `Shipped Revenue` without duplicating `Dim_Date`?",
+        "options": [
+          "`CALCULATE([Total Revenue], USERELATIONSHIP(Dim_Date[Date], Fact_Sales[Ship_Date]))`",
+          "`SUM(Fact_Sales[Ship_Date])`",
+          "`ALL(Dim_Date)`",
+          "`TOTALYTD([Total Revenue], Fact_Sales[Ship_Date])`"
+        ],
+        "correctIndex": 0,
+        "explanation": "`USERELATIONSHIP()` temporarily activates a dotted inactive relationship for the duration of that `CALCULATE()` call — a classic PL-300 staple!"
+      }
+    }
+  ]
+};
+  const MOD_RESOURCES = {
+  "mod1": [
+    {
+      "type": "Official Path",
+      "title": "Microsoft Learn PL-300: Get & Clean Data With Power Query",
+      "description": "Free official Microsoft modules on connecting sources, Applied Steps, Trim/Clean, Unpivot, and Merge/Append.",
+      "url": "https://learn.microsoft.com/en-us/credentials/certifications/data-analyst-associate/",
+      "actionLabel": "Microsoft Learn"
+    },
+    {
+      "type": "Free Video Course",
+      "title": "Guy in a Cube: Power BI Beginner & Power Query Tips",
+      "description": "Clear, real-world workplace Power BI walkthroughs by former Microsoft engineers.",
+      "url": "https://www.youtube.com/@GuyInACube",
+      "actionLabel": "Watch Videos"
+    },
+    {
+      "type": "Practice Dataset",
+      "title": "Power BI Module 1 Raw Sales Dataset (.xlsx)",
+      "description": "Load this messy real-world sales file into Power Query Desktop to practice ETL steps.",
+      "downloadPath": "downloads/PowerBI_M1_Raw_Sales_Dataset.xlsx",
+      "downloadName": "PowerBI_M1_Raw_Sales_Dataset.xlsx",
+      "actionLabel": "Raw Data (.xlsx)"
+    },
+    {
+      "type": "Official Docs",
+      "title": "Microsoft Official Power Query M Reference",
+      "description": "Authoritative guide to every Power Query transformation and connector.",
+      "url": "https://learn.microsoft.com/en-us/power-query/",
+      "actionLabel": "Power Query Docs"
+    }
+  ],
+  "mod2": [
+    {
+      "type": "Official Guide",
+      "title": "Microsoft Learn: Understand Star Schema & Data Modeling",
+      "description": "The single most important official Microsoft guide on Fact vs Dimension tables and `1 -> *` relationships.",
+      "url": "https://learn.microsoft.com/en-us/power-bi/guidance/star-schema",
+      "actionLabel": "Read Star Schema Guide"
+    },
+    {
+      "type": "Free Video Course",
+      "title": "Guy in a Cube: Star Schema, Date Tables & Measures vs Columns",
+      "description": "Visual whiteboard explanations proving why flat tables fail and Star Schemas fly.",
+      "url": "https://www.youtube.com/@GuyInACube",
+      "actionLabel": "Watch Videos"
+    },
+    {
+      "type": "Practice Dataset",
+      "title": "Power BI Module 2 Star Schema Tables (.xlsx)",
+      "description": "Clean `Fact_Sales`, `Dim_Product`, `Dim_Region`, and `Dim_Date` sheets ready for Model View.",
+      "downloadPath": "downloads/PowerBI_M2_Star_Schema_Tables.xlsx",
+      "downloadName": "PowerBI_M2_Star_Schema_Tables.xlsx",
+      "actionLabel": "Star Schema (.xlsx)"
+    },
+    {
+      "type": "Free Video Course",
+      "title": "SQLBI: Free Data Modeling & Introducing DAX Course",
+      "description": "Marco Russo & Alberto Ferrari's gold-standard free foundational BI course.",
+      "url": "https://www.sqlbi.com/p/introducing-dax-video-course/",
+      "actionLabel": "Open SQLBI"
+    }
+  ],
+  "mod3": [
+    {
+      "type": "Official Reference",
+      "title": "DAX Guide (SQLBI): Complete Interactive DAX Dictionary",
+      "description": "The #1 global reference for `SUMX`, `CALCULATE`, `DIVIDE`, `ALL`, `ALLSELECTED`, and `KEEPFILTERS`.",
+      "url": "https://dax.guide/",
+      "actionLabel": "Open dax.guide"
+    },
+    {
+      "type": "Free Video Course",
+      "title": "SQLBI: Introducing DAX (Complete Free Video Course)",
+      "description": "Master Row Context vs Filter Context directly from the world's top DAX authors.",
+      "url": "https://www.sqlbi.com/p/introducing-dax-video-course/",
+      "actionLabel": "Watch Free Course"
+    },
+    {
+      "type": "DAX Script",
+      "title": "Power BI Module 3 Core DAX Measures (.dax)",
+      "description": "Copy-ready Explicit Measures, `DIVIDE`, `SUMX`, `CALCULATE`, and `% of Selected Total` script.",
+      "downloadPath": "downloads/PowerBI_M3_Core_DAX_Measures.dax",
+      "downloadName": "PowerBI_M3_Core_DAX_Measures.dax",
+      "actionLabel": "Core DAX (.dax)"
+    },
+    {
+      "type": "Free Video Course",
+      "title": "Guy in a Cube: CALCULATE & Filter Context Demystified",
+      "description": "Short, visual breakdowns of tricky DAX filter propagation scenarios.",
+      "url": "https://www.youtube.com/@GuyInACube",
+      "actionLabel": "Watch Videos"
+    }
+  ],
+  "mod4": [
+    {
+      "type": "Pattern Library",
+      "title": "SQLBI DAX Patterns: Time Intelligence & Semi-Additive Balances",
+      "description": "Battle-tested production patterns for YTD, YoY %, Rolling 12M, and Closing Balances.",
+      "url": "https://www.daxpatterns.com/",
+      "actionLabel": "Browse DAX Patterns"
+    },
+    {
+      "type": "Official Reference",
+      "title": "DAX Guide: DATESYTD, SAMEPERIODLASTYEAR, DATESINPERIOD & RANKX",
+      "description": "Exact syntax, notes, and pitfalls for every Time Intelligence and Ranking function.",
+      "url": "https://dax.guide/",
+      "actionLabel": "Open dax.guide"
+    },
+    {
+      "type": "DAX Script",
+      "title": "Power BI Module 4 Time Intelligence DAX (.dax)",
+      "description": "Downloadable YTD, PY, YoY %, `VAR/RETURN`, Rolling Average, and `RANKX` script.",
+      "downloadPath": "downloads/PowerBI_M4_Time_Intelligence_DAX.dax",
+      "downloadName": "PowerBI_M4_Time_Intelligence_DAX.dax",
+      "actionLabel": "Time DAX (.dax)"
+    },
+    {
+      "type": "Official Path",
+      "title": "Microsoft Learn: Advanced DAX Calculations Module",
+      "description": "Structured official training exercises on variables, iterators, and time intelligence.",
+      "url": "https://learn.microsoft.com/en-us/credentials/certifications/data-analyst-associate/",
+      "actionLabel": "Microsoft Learn"
+    }
+  ],
+  "mod5": [
+    {
+      "type": "Free Video Course",
+      "title": "Guy in a Cube: Bookmarks, Drill-Through, Tooltips & Field Parameters",
+      "description": "Hands-on walkthroughs for building clean app-like interactive Power BI dashboards.",
+      "url": "https://www.youtube.com/@GuyInACube",
+      "actionLabel": "Watch Videos"
+    },
+    {
+      "type": "Theme Template",
+      "title": "Greach Executive Power BI Theme (.json)",
+      "description": "Import straight into `View -> Themes -> Browse for themes` for instant Greach Navy/Teal branding!",
+      "downloadPath": "downloads/PowerBI_M5_Executive_Theme_Template.json",
+      "downloadName": "PowerBI_M5_Executive_Theme_Template.json",
+      "actionLabel": "Theme (.json)"
+    },
+    {
+      "type": "Official Docs",
+      "title": "Microsoft Learn: Design Effective Power BI Reports",
+      "description": "Official design guidance on visual hierarchy, Edit Interactions, Sync Slicers, and Field Parameters.",
+      "url": "https://learn.microsoft.com/en-us/credentials/certifications/data-analyst-associate/",
+      "actionLabel": "Microsoft Learn"
+    },
+    {
+      "type": "Pattern Library",
+      "title": "SQLBI: Dynamic Format Strings & Calculation Groups",
+      "description": "Clean enterprise patterns for dynamic currency/percentage formatting inside switchable visuals.",
+      "url": "https://www.daxpatterns.com/",
+      "actionLabel": "Explore Patterns"
+    }
+  ],
+  "mod6": [
+    {
+      "type": "Certification Prep",
+      "title": "Microsoft Learn: Official PL-300 Study Guide & Free Practice Exam",
+      "description": "Take Microsoft's official free PL-300 Practice Assessment and review all 4 exam domains!",
+      "url": "https://learn.microsoft.com/en-us/credentials/certifications/data-analyst-associate/",
+      "actionLabel": "Launch PL-300 Prep"
+    },
+    {
+      "type": "Capstone Pack",
+      "title": "Power BI Module 6 Capstone BI Starter Pack (.xlsx)",
+      "description": "Complete multi-sheet Capstone dataset ready to build your Star Schema + RLS `.pbix` portfolio.",
+      "downloadPath": "downloads/PowerBI_M6_Capstone_BI_Starter_Pack.xlsx",
+      "downloadName": "PowerBI_M6_Capstone_BI_Starter_Pack.xlsx",
+      "actionLabel": "Capstone (.xlsx)"
+    },
+    {
+      "type": "Free Video Course",
+      "title": "Guy in a Cube: Row-Level Security, Gateways & Performance Analyzer",
+      "description": "Step-by-step enterprise walkthroughs on Dynamic RLS, Incremental Refresh, and Deployment Pipelines.",
+      "url": "https://www.youtube.com/@GuyInACube",
+      "actionLabel": "Watch Videos"
+    },
+    {
+      "type": "Official Reference",
+      "title": "DAX Guide: USERELATIONSHIP & USERPRINCIPALNAME Reference",
+      "description": "Review the exact DAX functions tested repeatedly on PL-300 and senior BI interviews.",
+      "url": "https://dax.guide/",
+      "actionLabel": "Open dax.guide"
+    }
+  ]
+};
+  CURRICULUM.forEach(function (mod) {
+    const add = EXTRA_LESSONS[mod.modKey];
+    if (add && add.length) {
+      add.forEach(function (nl) {
+        if (!mod.lessons.some(function (x) { return x.id === nl.id; })) {
+          mod.lessons.push(nl);
+        }
+      });
+    }
+    const res = MOD_RESOURCES[mod.modKey] || [];
+    mod.resources = res;
+    if (MODULE_META[mod.modKey]) MODULE_META[mod.modKey].resources = res;
+    const examQs = [];
+    mod.lessons.forEach(function (l) {
+      if (examQs.length >= 5) return;
+      const ql = Array.isArray(l.quizzes) && l.quizzes.length ? l.quizzes : (l.quiz ? [l.quiz] : []);
+      if (ql.length) examQs.push(ql[ql.length - 1]);
+    });
+    if (examQs.length < 5 && mod.lessons.length) {
+      const ql0 = mod.lessons[0].quizzes || [];
+      if (ql0.length >= 2) examQs.push(ql0[1]);
+    }
+    mod.moduleExam = examQs;
+    if (MODULE_META[mod.modKey]) MODULE_META[mod.modKey].moduleExam = examQs;
+  });
+
+
+  // === ATTACH DOWNLOADABLE COURSE PDF CHEAT SHEET ===
+  const COURSE_PDF_CARD = {"type": "PDF Cheat Sheet", "title": "Greach Power BI, DAX & PL-300 Cheat Sheet (.pdf)", "description": "Downloadable printable PDF covering Power Query, Star Schema, CALCULATE/SUMX/ALLSELECTED, Time Intelligence, Field Parameters & Dynamic RLS.", "downloadPath": "downloads/Greach_PowerBI_DAX_CheatSheet.pdf", "downloadName": "Greach_PowerBI_DAX_CheatSheet.pdf", "actionLabel": "PDF Cheat Sheet"};
+  CURRICULUM.forEach(function (mod) {
+    mod.resources = Array.isArray(mod.resources) ? mod.resources : [];
+    if (!mod.resources.some(function (r) { return r.downloadName === COURSE_PDF_CARD.downloadName; })) {
+      mod.resources.push(COURSE_PDF_CARD);
+    }
+  });
+
   window.GreachPowerBICurriculum = {
     MODULE_META: MODULE_META,
     MODULE_TOURS: MODULE_TOURS,

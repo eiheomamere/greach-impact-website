@@ -940,6 +940,1787 @@
     });
   });
 
+
+  // === HUMANIZED GRANULAR DEPTH & 4-QUESTION QUIZ ENRICHMENT ===
+  const PY_ENRICHMENT = {
+  "PY_1": {
+    "zeroAssumption": "Never coded in your life? You are in the exact right room! Python was invented specifically to read like calm, clear everyday language — no tangled curly braces `{}` or cryptic symbols. If you can write a cooking recipe step-by-step, you can write Python!",
+    "extraConcept": "Picture what happens when you hit **Run** on a Python script: Python reads your instructions strictly from **top to bottom, line by line**, doing exactly what you wrote at lightning speed without getting tired or making copy-paste mistakes.\n\nTwo tiny beginner habits unlock everything on Day 1:\n1. **`print(...)`** displays results on your screen so you can check your work at every step.\n2. **`# Comments`** let you leave plain-English notes for your future self and teammates — Python skips any line starting with `#`!",
+    "workedExample": {
+      "title": "Kemi Automates a 3-Hour Weekly Sales Cleanup Into a 2-Second Python Script",
+      "scenario": "Every Friday afternoon at her distribution company in Ikeja, Kemi opened 12 branch CSV exports in Excel, deleted blank header rows, fixed messy city names, and pasted them into one master file — taking 3 hours every single week.",
+      "walkthrough": "After learning Python basics, Kemi wrote a clean 25-line script that read all 12 files, cleaned them identically, and wrote out one ready-to-share Excel summary.",
+      "result": "Her 3-hour Friday chore shrank to 2 seconds — freeing up 150 hours a year for actual business analysis and earning her a fast-track promotion."
+    },
+    "extraQuizzes": [
+      {
+        "q": "In what order does Python execute statements inside a basic script?",
+        "options": [
+          "Strictly from top to bottom, one line at a time",
+          "From the bottom line up to line 1",
+          "Alphabetically by variable name",
+          "All lines in random order"
+        ],
+        "correctIndex": 0,
+        "explanation": "Top-to-bottom sequential execution means you must define a variable BEFORE you try to print or use it."
+      },
+      {
+        "q": "What does Python do when it sees a line starting with `# Calculate Lagos gross profit`?",
+        "options": [
+          "Ignores it completely — `#` marks a human-readable comment to document your logic",
+          "Prints it in bold red letters",
+          "Crashes with a SyntaxError",
+          "Deletes the previous variable"
+        ],
+        "correctIndex": 0,
+        "explanation": "Clear comments explain *why* a business rule exists, making your scripts easy for teammates (and future you!) to maintain."
+      },
+      {
+        "q": "Why is Python the #1 programming language worldwide for data analysts and data scientists?",
+        "options": [
+          "Clean English-like syntax paired with powerhouse free analytics libraries (`pandas`, `numpy`, `matplotlib`, `seaborn`) that automate Excel, CSV, SQL, and ML workflows",
+          "Because Python can only run inside Microsoft Excel",
+          "Because Python has no variables",
+          "Because Python forbids working with CSV files"
+        ],
+        "correctIndex": 0,
+        "explanation": "Python bridges easy beginner readability with industrial-strength analytics automation."
+      }
+    ]
+  },
+  "PY_2": {
+    "zeroAssumption": "Think of a **Variable** like a labeled plastic storage jar in your kitchen! Writing `revenue = 450000` puts `450000` inside a jar labeled `revenue`. Whenever you need that number later, just call the jar by its name!",
+    "extraConcept": "Python cares deeply about **4 Core Data Types** — and mixing them carelessly causes the #1 beginner crash (`TypeError`):\n- **`int`** (Whole integer: `45`, `250000`) — no quotes, no commas!\n- **`float`** (Decimal number: `38.5`, `0.075`) — used for rates, margins, prices.\n- **`str`** (Text string inside quotes: `'Lagos'`, `'25000'`) — remember `'25000' + '5000'` glues text into `'250005000'`, NOT `30000`! Always convert text digits using `int()` or `float()` first!\n- **`bool`** (True / False switch: `True`, `False` — capital T and F!).\n\nUnsure what type sits inside a jar? Run `print(type(my_var))` to inspect it instantly!",
+    "workedExample": {
+      "title": "Dapo Debugs a Classic '250005000' String-Concatenation Bug on His First CSV Import",
+      "scenario": "Dapo read two sales columns from a raw CSV file and ran `total = jan_sales + feb_sales`. Instead of `75000`, Python printed `'4500030000'`!",
+      "walkthrough": "Dapo ran `print(type(jan_sales))` and saw `<class 'str'>` — CSV files always read raw cells as text strings! Casting them with `float(jan_sales) + float(feb_sales)` immediately yielded `75000.0`.",
+      "result": "Checking `type()` and casting cleanly with `int()`/`float()` saved him from silent math bugs on every future project."
+    },
+    "extraQuizzes": [
+      {
+        "q": "What does Python print if you run `print('150' + '50')`?",
+        "options": [
+          "`'15050'` (because both values are quoted strings `str`, `+` glues text together instead of adding numbers!)",
+          "`200`",
+          "`100`",
+          "`True`"
+        ],
+        "correctIndex": 0,
+        "explanation": "Use `int('150') + int('50')` to convert strings into integers before doing arithmetic."
+      },
+      {
+        "q": "Which of the following is a valid, clean Python variable name following snake_case best practice?",
+        "options": [
+          "`monthly_revenue_ngn`",
+          "`2026_revenue` (cannot start with a digit)",
+          "`monthly revenue` (cannot contain spaces)",
+          "`monthly-revenue` (hyphen means subtraction!)"
+        ],
+        "correctIndex": 0,
+        "explanation": "Python variable names start with a letter or underscore and use lowercase words joined by underscores (`snake_case`)."
+      },
+      {
+        "q": "What does `type(3.14)` return in Python?",
+        "options": [
+          "`<class 'float'>`",
+          "`<class 'int'>`",
+          "`<class 'str'>`",
+          "`<class 'bool'>`"
+        ],
+        "correctIndex": 0,
+        "explanation": "Any number containing a decimal point is stored as a `float` (floating-point decimal)."
+      }
+    ]
+  },
+  "PY_3": {
+    "zeroAssumption": "Real-world text data always arrives ugly: `'  abuja  '`, `'LAGOS'`, `'chinedu okafor'`. Python gives you one-line string cleaning tools (`.strip()`, `.title()`, `.replace()`) PLUS **f-Strings** (`f'Revenue: ₦{rev:,.0f}'`) so your printed reports look crisp and executive-ready!",
+    "extraConcept": "Look at how clean Python string methods chain together in ONE line:\n`clean_city = raw_city.strip().title()` -> turns `'   port harcourt  '` into `'Port Harcourt'`!\n\nAnd once your numbers are calculated, **f-Strings** (put the letter `f` right before the opening quote!) let you drop live variables AND professional number formatting straight inside sentences:\n- `f'₦{rev:,.0f}'` -> formats `1450000` into `'₦1,450,000'` (comma thousands + 0 decimals!).\n- `f'{margin:.1%}'` -> formats `0.3846` cleanly into `'38.5%'` automatically!",
+    "workedExample": {
+      "title": "Zainab Generates 40 Personalized Branch Summary Messages in 1 Second Using f-Strings",
+      "scenario": "Zainab had to send every branch manager a neat WhatsApp/email headline like 'Ikeja Branch: Revenue ₦4,250,000 | Gross Margin 41.2%'. Typing and formatting 40 messages manually took an hour.",
+      "walkthrough": "Zainab standardized raw branch names with `.strip().title()` and formatted each message cleanly with `f'{branch}: Revenue ₦{rev:,.0f} | Margin {margin:.1%}'`.",
+      "result": "All 40 error-free executive summaries printed cleanly in under a second with zero missing commas or ugly 12-decimal numbers like `0.412398471`."
+    },
+    "extraQuizzes": [
+      {
+        "q": "If `rev = 2500000`, what does `f'Total: ₦{rev:,.0f}'` produce?",
+        "options": [
+          "`'Total: ₦2,500,000'`",
+          "`'Total: ₦{rev:,.0f}'`",
+          "`'Total: ₦2500000.00'`",
+          "A `SyntaxError`"
+        ],
+        "correctIndex": 0,
+        "explanation": "Inside an f-string, `:,` adds thousands commas and `.0f` rounds cleanly to zero decimal places."
+      },
+      {
+        "q": "What happens if you forget the leading `f` and write `'Margin is {margin:.1%}'`?",
+        "options": [
+          "Python prints the literal text `'Margin is {margin:.1%}'` without substituting the variable!",
+          "Python automatically adds the `f` for you",
+          "Python crashes immediately",
+          "Python deletes `margin`"
+        ],
+        "correctIndex": 0,
+        "explanation": "The leading `f` before the quote tells Python to evaluate expressions inside `{...}`."
+      },
+      {
+        "q": "What does `'  ₦45,000  '.strip().replace('₦', '').replace(',', '')` return?",
+        "options": [
+          "`'45000'` — clean digits ready to convert with `int()` or `float()`!",
+          "`'₦45000'`",
+          "`45000` as an integer already",
+          "`'  45000  '`"
+        ],
+        "correctIndex": 0,
+        "explanation": "Chaining `.strip()` and `.replace()` turns messy formatted currency text into clean numeric strings ready for `float()`."
+      }
+    ]
+  },
+  "PY_4": {
+    "zeroAssumption": "Python works like the fastest scientific calculator on Earth — plus comparison operators (`==`, `!=`, `>=`) that output `True` or `False` so your script can automatically test business rules like *'Did this branch beat its ₦2M target?'*",
+    "extraConcept": "Watch out for three super-useful Python math & comparison details:\n1. **Single `=` vs Double `==`**: Single `=` *assigns* a value (`target = 500000`), while double `==` *asks a Yes/No question* (`sales == target` -> `True` or `False`). Confusing them is the #1 Week-1 typo!\n2. **Division `/`, Floor Division `//`, Modulo `%`, Power `**`**: `10 / 4 = 2.5` (always float!), `10 // 4 = 2` (whole groups), `10 % 4 = 2` (remainder — great for checking even/odd or every Nth row!), and `2 ** 3 = 8` (exponent, NOT `^`!).\n3. **Parentheses First**: Always write `(revenue - cost) / revenue` for Gross Margin % — forgetting parentheses computes `revenue - (cost / revenue)` and ruins your profit figure!",
+    "workedExample": {
+      "title": "Emeka Fixes a Missing-Parentheses Margin Formula Before Sending Pricing Sheets",
+      "scenario": "Emeka wrote `margin = rev - cost / rev` for a product selling at `₦100,000` with cost `₦60,000`. Python returned `99999.4` instead of `0.40` (40%)!",
+      "walkthrough": "Because division `/` runs BEFORE subtraction `-` (PEMDAS), Python divided `60000 / 100000 = 0.6` and subtracted it from `100000`! Adding parentheses `(rev - cost) / rev` returned exact `0.40` (`40.0%`).",
+      "result": "Checking order of operations with clear parentheses guaranteed rock-solid unit economics across all 120 SKUs."
+    },
+    "extraQuizzes": [
+      {
+        "q": "What is the critical difference between `=` and `==` in Python?",
+        "options": [
+          "`=` assigns/stores a value into a variable (`x = 10`); `==` compares two values and returns `True` or `False` (`x == 10`)",
+          "They do the exact same thing",
+          "`==` is only used for text",
+          "`=` is used inside `if` checks"
+        ],
+        "correctIndex": 0,
+        "explanation": "Read `=` aloud as 'gets' (`x gets 10`) and `==` aloud as 'is equal to?'."
+      },
+      {
+        "q": "In Python, how do you calculate `1.08` raised to the power of `5` (5 years of 8% compound growth)?",
+        "options": [
+          "`1.08 ** 5`",
+          "`1.08 ^ 5`",
+          "`1.08 * 5`",
+          "`1.08 // 5`"
+        ],
+        "correctIndex": 0,
+        "explanation": "Python uses double asterisk `**` for exponents (`^` is bitwise XOR, a sneaky trap for Excel users!)."
+      },
+      {
+        "q": "What does `17 % 5` (Modulo operator) return?",
+        "options": [
+          "`2` (the remainder after 5 goes into 17 three times with 2 left over)",
+          "`3.4`",
+          "`0.85`",
+          "`12`"
+        ],
+        "correctIndex": 0,
+        "explanation": "Modulo `%` returns the integer remainder — widely used to check divisibility (`n % 2 == 0` for even numbers)."
+      }
+    ]
+  },
+  "PY_5": {
+    "zeroAssumption": "Just like Excel's `=IF()` teaches a spreadsheet how to make decisions, Python's `if / elif / else` lets your program automatically route orders, flag risky accounts, or calculate tiered commissions — and Python's clean **4-space indentation** shows which actions belong inside each decision!",
+    "extraConcept": "Two simple rules make `if / elif / else` 100% painless:\n1. **Always end `if`, `elif`, and `else` lines with a colon `:`** and indent the lines underneath by **4 spaces** (one Tab).\n2. **Order matters!** Python tests `if`, then each `elif` from top to bottom, and **exits immediately after the FIRST match**! Just like SQL `CASE WHEN`, always put your highest/strictest threshold FIRST (`>= 500000` before `>= 200000`) so VIP accounts never accidentally get caught in the lower tier!\n\nCombine conditions cleanly with readable English words: `and`, `or`, `not` (`if revenue >= 200000 and margin >= 0.35:`).",
+    "workedExample": {
+      "title": "Ngozi Automates 3-Tier Sales Commission Rules Across 60 Reps With Zero Disputes",
+      "scenario": "HR previously calculated monthly sales bonuses manually in Excel (`>= ₦5M` = 10%, `>= ₦2M` = 6%, else 3%), leading to occasional formula drag mistakes and heated payroll disputes.",
+      "walkthrough": "Ngozi wrote a crystal-clear `if / elif / else` block checking `>= 5_000_000` first, then `>= 2_000_000`, then `else` — with underscore digit separators (`5_000_000`) so every HR manager could verify the numbers at a glance!",
+      "result": "Monthly commission runs became instant, auditable, and 100% dispute-free."
+    },
+    "extraQuizzes": [
+      {
+        "q": "Why does Python require consistent **4-space indentation** underneath `if`, `elif`, and `else` statements?",
+        "options": [
+          "Indentation defines WHICH lines of code belong inside that decision block (replacing the `{ }` braces used in other languages)",
+          "Only to make code look pretty; Python ignores indentation",
+          "To make variables uppercase",
+          "Because Python cannot run more than 4 lines"
+        ],
+        "correctIndex": 0,
+        "explanation": "In Python, whitespace indentation IS syntax — consistent 4-space indentation makes code blocks unmistakably clear."
+      },
+      {
+        "q": "Suppose `score = 92`. What does `if score >= 50: grade = 'Pass' / elif score >= 90: grade = 'Distinction'` assign to `grade`?",
+        "options": [
+          "`'Pass'`! Because `92 >= 50` is checked FIRST and succeeds, Python skips `elif score >= 90` — always check `>= 90` FIRST!",
+          "`'Distinction'`",
+          "Both `'Pass'` and `'Distinction'`",
+          "Nothing (`None`)"
+        ],
+        "correctIndex": 0,
+        "explanation": "`if / elif` short-circuits on the first true condition; put the highest cutoff at the top."
+      },
+      {
+        "q": "What punctuation symbol MUST appear at the end of every `if`, `elif`, and `else` header line?",
+        "options": [
+          "A colon `:`",
+          "A semicolon `;`",
+          "A comma `,`",
+          "A question mark `?`"
+        ],
+        "correctIndex": 0,
+        "explanation": "The colon `:` signals 'an indented code block starts on the next line'."
+      }
+    ]
+  },
+  "PY_6": {
+    "zeroAssumption": "Imagine sending 500 individual invoices or checking 10,000 sales rows for errors by hand — you'd be at your desk until midnight! A **`for` loop** tells Python: *'Do this exact task cleanly for EVERY item in my list, one after another, without me lifting a finger!'*",
+    "extraConcept": "Look at the classic **Accumulator Pattern** — one of the most useful 4-line patterns in all of programming:\n```python\ntotal_rev = 0\nfor sale in [120000, 85000, 210000]:\n    total_rev += sale   # shorthand for total_rev = total_rev + sale\nprint(f'Total: ₦{total_rev:,}')\n```\nAlso know two handy built-ins that supercharge `for` loops:\n- **`range(1, 6)`**: Generates `1, 2, 3, 4, 5` (remember the stop number `6` is EXCLUSIVE!).\n- **`enumerate(items, start=1)`**: Gives you BOTH the clean item number (`1, 2, 3...`) AND the item value at the same time — perfect for numbered leaderboards!",
+    "workedExample": {
+      "title": "Bola Computes Branch Tax & Net Payouts Across 180 Transactions in One 5-Line Loop",
+      "scenario": "Bola needed to deduct 7.5% VAT and flag any order above ₦200,000 across 180 daily POS records.",
+      "walkthrough": "She initialized `total_net = 0` and `vip_count = 0`, looped through every order with `for amount in daily_orders:`, computed `net = amount / 1.075`, added to `total_net`, and incremented `vip_count` inside an indented `if`.",
+      "result": "What used to take 30 minutes of manual filtering ran in 0.0004 seconds with zero missed rows."
+    },
+    "extraQuizzes": [
+      {
+        "q": "What numbers does `list(range(1, 5))` generate in Python?",
+        "options": [
+          "`[1, 2, 3, 4]` (start `1` is inclusive; stop `5` is EXCLUSIVE)",
+          "`[1, 2, 3, 4, 5]`",
+          "`[0, 1, 2, 3, 4, 5]`",
+          "`[2, 3, 4, 5]`"
+        ],
+        "correctIndex": 0,
+        "explanation": "Python's `range(start, stop)` always stops one number BEFORE `stop`."
+      },
+      {
+        "q": "In a `for` loop summing sales (`total = 0` before the loop, `total += sale` inside), why MUST `total = 0` be placed OUTSIDE (above) the loop?",
+        "options": [
+          "If you put `total = 0` INSIDE the loop, it resets `total` back to zero on every single iteration and you only end up with the very last sale!",
+          "Python forbids creating variables above loops",
+          "It makes the loop run backwards",
+          "It turns integers into strings"
+        ],
+        "correctIndex": 0,
+        "explanation": "Initialize accumulator variables once BEFORE the loop starts, update them inside, and print the final result AFTER the loop."
+      },
+      {
+        "q": "Why is `for idx, city in enumerate(cities, start=1):` cleaner than manually tracking `idx = idx + 1`?",
+        "options": [
+          "`enumerate()` automatically yields both the human-friendly position number (`1, 2, 3...`) and each element in one clean line",
+          "`enumerate()` sorts the list alphabetically",
+          "`enumerate()` deletes duplicate cities",
+          "`enumerate()` converts text into floats"
+        ],
+        "correctIndex": 0,
+        "explanation": "`enumerate()` is idiomatic Python for numbered rankings and clean progress reports."
+      }
+    ]
+  },
+  "PY_7": {
+    "zeroAssumption": "Use a `for` loop when you already have a fixed list of items (`10 orders`). Use a **`while` loop** when you don't know upfront how many steps it will take — like *'Keep adding 8% monthly compound interest UNTIL our savings hit ₦5,000,000!'*",
+    "extraConcept": "Three tiny keywords give you total control over loops:\n- **`while condition:`**: Repeats as long as `condition` stays `True`. Golden safety rule: **ALWAYS update a variable inside the loop so the condition eventually turns `False`**, otherwise you create an Infinite Loop!\n- **`break`**: Emergency exit — immediately stops the entire loop the moment you find what you're looking for (e.g., first fraudulent transaction!).\n- **`continue`**: Skip ONLY the current bad item (e.g., a refunded or negative row) and jump straight to the next item in the loop!",
+    "workedExample": {
+      "title": "Sadiq Models Exact Months to Reach a ₦10M Savings Target With a while Loop",
+      "scenario": "A client asked: 'If I start with ₦2,000,000 and add ₦350,000 every month earning 1% monthly interest, in how many exact months will I hit ₦10,000,000?'",
+      "walkthrough": "Sadiq wrote `months = 0` and `while balance < 10_000_000: balance = balance * 1.01 + 350_000; months += 1`.",
+      "result": "In 0.0001 seconds Python answered `19 months` (balance ₦10,126,541) — instant goal-seek modeling with zero manual spreadsheet dragging!"
+    },
+    "extraQuizzes": [
+      {
+        "q": "What is the exact difference between `break` and `continue` inside a Python loop?",
+        "options": [
+          "`break` exits the ENTIRE loop immediately; `continue` skips only the remainder of the CURRENT iteration and moves on to the next item",
+          "They are identical",
+          "`continue` shuts down Python completely",
+          "`break` skips only one row and keeps looping"
+        ],
+        "correctIndex": 0,
+        "explanation": "Use `continue` to bypass dirty/irrelevant rows while processing the rest; use `break` to stop searching once a target is reached."
+      },
+      {
+        "q": "What causes a dreaded **Infinite Loop** in a `while` loop?",
+        "options": [
+          "Forgetting to update the condition variable inside the loop body so the `while` condition stays `True` forever",
+          "Using `for` instead of `while`",
+          "Having more than 10 items in a list",
+          "Printing inside a loop"
+        ],
+        "correctIndex": 0,
+        "explanation": "Always verify that every path through a `while` loop moves closer to ending (and add a safety counter cap in production!)."
+      },
+      {
+        "q": "When should you prefer a `for` loop over a `while` loop?",
+        "options": [
+          "Whenever you are iterating over a known collection (a list of sales, rows of a CSV, or `range(n)`)",
+          "Never — always use `while` for everything",
+          "Only when calculating percentages",
+          "Only when reading text strings"
+        ],
+        "correctIndex": 0,
+        "explanation": "`for` loops are safer and cleaner for fixed collections because they can never accidentally become infinite."
+      }
+    ]
+  },
+  "PY_8": {
+    "zeroAssumption": "Once you get comfortable with 4-line `for` loops that build a filtered list, Python lets you write the EXACT same thing in one crisp, readable line called a **List Comprehension** — and Python analysts use it every single day!",
+    "extraConcept": "Compare both side by side so it clicks immediately:\n- **Classic 4-line loop**:\n```python\nhigh_sales = []\nfor s in sales:\n    if s >= 100000:\n        high_sales.append(s)\n```\n- **1-Line List Comprehension**:\n`high_sales = [s for s in sales if s >= 100000]`\n\nRead it aloud like clear everyday language: *'Give me `s` for every `s` in `sales` IF `s >= 100000`!'* You can even transform values at the same time — like applying a 10% discount to every qualifying order: `[round(s * 0.9, 2) for s in sales if s >= 100000]`! Keep them to one clear line; if logic gets nested or messy, stick with a regular `for` loop for readability.",
+    "workedExample": {
+      "title": "Aisha Cleans 1,200 Raw Customer Emails in One Readable Line",
+      "scenario": "Aisha received a raw signup list containing blanks, extra spaces, and random capital letters (`['  ADA@GMAIL.COM ', '', ' Tobi@Company.NG ']`).",
+      "walkthrough": "She wrote `clean_emails = [e.strip().lower() for e in raw_emails if e.strip()]`.",
+      "result": "In one single readable line, Python dropped blank strings, stripped trailing spaces, and lowercased every email ready for CRM import!"
+    },
+    "extraQuizzes": [
+      {
+        "q": "Given `nums = [10, 25, 40, 5]`, what does `[n * 2 for n in nums if n >= 20]` return?",
+        "options": [
+          "`[50, 80]` (keeps `25` and `40`, then doubles each)",
+          "`[20, 50, 80, 10]`",
+          "`[25, 40]`",
+          "`[20, 10]`"
+        ],
+        "correctIndex": 0,
+        "explanation": "The `if n >= 20` filter runs first (`25`, `40`), and the left expression `n * 2` transforms each surviving item (`50`, `80`)."
+      },
+      {
+        "q": "What is the cleanest 1-line List Comprehension to strip spaces and Title-Case every city in `raw_cities`?",
+        "options": [
+          "`[c.strip().title() for c in raw_cities]`",
+          "`for c in raw_cities: c.strip()`",
+          "`[raw_cities.title()]`",
+          "`{c for c in 10}`"
+        ],
+        "correctIndex": 0,
+        "explanation": "List comprehensions apply string cleaners uniformly across entire lists in milliseconds."
+      },
+      {
+        "q": "When should you avoid squeezing logic into a List Comprehension and use a standard multi-line `for` loop instead?",
+        "options": [
+          "When the logic requires multiple nested conditions, complex `try/except` error handling, or becomes hard for a teammate to read in 3 seconds",
+          "Whenever the list has more than 5 numbers",
+          "Whenever you want to filter with `if`",
+          "List comprehensions should never be used"
+        ],
+        "correctIndex": 0,
+        "explanation": "Clarity always beats cleverness — great code is written for humans to read first."
+      }
+    ]
+  },
+  "PY_9": {
+    "zeroAssumption": "A **Python List** (`['Lagos', 'Abuja', 'Enugu']`) is simply an ordered row of items inside square brackets `[]`. One tiny quirk surprises EVERY single beginner on Earth: **Python starts counting at `0`, NOT `1`!** Once you know that, indexing and Top-N slicing feel effortless!",
+    "extraConcept": "Picture 4 ranked cities: `cities = ['Lagos', 'Abuja', 'Port Harcourt', 'Enugu']`:\n- `cities[0]` -> `'Lagos'` (1st item!)\n- `cities[-1]` -> `'Enugu'` (LAST item — super handy without needing to know list length!)\n- **Slicing `[start : stop]`** (stop is EXCLUSIVE!): `cities[:3]` grabs the **Top 3** (`['Lagos', 'Abuja', 'Port Harcourt']`)!\n\nWatch one famous sorting trap: `sorted(sales, reverse=True)` returns a **brand-new sorted copy** without touching your original list, whereas `sales.sort(reverse=True)` changes `sales` in-place and returns `None`! Beginners often write `top = sales.sort()` and wonder why `top` became `None`!",
+    "workedExample": {
+      "title": "Chidi Extracts the Top 3 & Bottom 1 Branch Revenues Without Mutating Original Order",
+      "scenario": "Chidi had branch revenues aligned in calendar order and accidentally called `revs.sort()`, scrambling the original order needed for his month-by-month chart.",
+      "walkthrough": "Chidi switched to `ranked = sorted(revs, reverse=True)` -> `top_3 = ranked[:3]` and `lowest = ranked[-1]` — leaving original `revs` untouched!",
+      "result": "He got instant Top-3 and Bottom-1 insights while preserving his chronological trend intact."
+    },
+    "extraQuizzes": [
+      {
+        "q": "Given `scores = [95, 88, 76, 64, 52]`, what do `scores[0]`, `scores[-1]`, and `scores[:3]` return?",
+        "options": [
+          "`95`, `52`, and `[95, 88, 76]`",
+          "`88`, `95`, and `[95, 88, 76, 64]`",
+          "`95`, `64`, and `[88, 76, 64]`",
+          "`0`, `-1`, and `[3]`"
+        ],
+        "correctIndex": 0,
+        "explanation": "Index `0` is first, `-1` is last, and `[:3]` slices indexes `0, 1, 2` (the Top 3)."
+      },
+      {
+        "q": "Why does `x = my_list.sort()` store `None` inside `x`?",
+        "options": [
+          "`.sort()` modifies `my_list` directly in-place and returns `None`; use `x = sorted(my_list)` when you want a newly returned sorted list!",
+          "Because `.sort()` only works on text",
+          "Because `my_list` was empty",
+          "Because Python cannot sort numbers"
+        ],
+        "correctIndex": 0,
+        "explanation": "Knowing `sorted(list)` (returns copy) vs `list.sort()` (in-place, returns `None`) avoids one of Python's most common beginner surprises."
+      },
+      {
+        "q": "How do you safely add a new item `'Kano'` to the end of an existing list `cities`?",
+        "options": [
+          "`cities.append('Kano')`",
+          "`cities.add('Kano')`",
+          "`cities[0] = 'Kano'` (that overwrites the first item!)",
+          "`cities - 'Kano'`"
+        ],
+        "correctIndex": 0,
+        "explanation": "`.append(item)` attaches one new element neatly to the tail of a list."
+      }
+    ]
+  },
+  "PY_10": {
+    "zeroAssumption": "Imagine a real paper dictionary: you don't flip through 1,000 pages looking for page 412 — you jump straight to the word (the **Key**) to grab its definition (the **Value**)! A Python **Dictionary (`{'city': 'Lagos', 'revenue': 450000}`)** stores labeled business facts in `{key: value}` pairs!",
+    "extraConcept": "Dictionaries are the backbone of JSON web APIs, configuration settings, and fast lookup maps (like Python's instant `XLOOKUP`!):\n- **Safe Lookup with `.get()`**: If you ask for `order['coupon']` and `'coupon'` doesn't exist, Python crashes with `KeyError`! Asking `order.get('coupon', 'NONE')` returns `'NONE'` cleanly with ZERO crash!\n- **Grouping / Counting with a Dictionary**: Looping through sales and running `totals[city] = totals.get(city, 0) + amount` builds a live PivotTable right in pure Python in 3 lines!",
+    "workedExample": {
+      "title": "Uche Builds a Crash-Proof Revenue-by-City Aggregator Using dict.get()",
+      "scenario": "Uche processed webhook payment payloads from Paystack where optional fields like `'discount_code'` were sometimes missing — crashing his script with `KeyError`.",
+      "walkthrough": "Uche replaced `payload['discount_code']` with `payload.get('discount_code', 'NONE')`, and totaled revenue per city with `rev_by_city[city] = rev_by_city.get(city, 0) + amt`.",
+      "result": "Zero `KeyError` crashes ever interrupted his nightly payment sync again."
+    },
+    "extraQuizzes": [
+      {
+        "q": "Why is `student.get('phone', 'Missing')` safer in production data scripts than `student['phone']`?",
+        "options": [
+          "If the `'phone'` key is missing from a record, `.get()` returns `'Missing'` cleanly instead of crashing the whole script with a `KeyError`",
+          "`.get()` automatically calls the student's phone",
+          "`student['phone']` is invalid syntax",
+          "`.get()` deletes the dictionary"
+        ],
+        "correctIndex": 0,
+        "explanation": "Real-world APIs and JSON files frequently omit optional fields; `.get(key, default)` keeps pipelines rock-solid."
+      },
+      {
+        "q": "How do you loop cleanly over BOTH the keys AND values of a dictionary `branch_rev` at the same time?",
+        "options": [
+          "`for branch, rev in branch_rev.items():`",
+          "`for branch, rev in branch_rev:`",
+          "`for branch in branch_rev.append():`",
+          "`while branch_rev:`"
+        ],
+        "correctIndex": 0,
+        "explanation": "`.items()` yields `(key, value)` pairs cleanly on every loop iteration."
+      },
+      {
+        "q": "Can a single Python Dictionary contain two identical keys like `{'Lagos': 100, 'Lagos': 250}`?",
+        "options": [
+          "No — dictionary keys must be unique, so the second `'Lagos'` overwrites the first (`{'Lagos': 250}`)",
+          "Yes, both keys stay side by side",
+          "Python adds them into `350` automatically",
+          "Python crashes with a SyntaxError"
+        ],
+        "correctIndex": 0,
+        "explanation": "Because keys are unique hash lookups, assigning to an existing key updates its value cleanly."
+      }
+    ]
+  },
+  "PY_11": {
+    "zeroAssumption": "Python gives you two more super-handy containers besides Lists and Dictionaries: **Tuples `(a, b)`** (locked lists that nobody can accidentally alter) and **Sets `{a, b}`** (magical bags that instantly erase duplicates in 1 line!).",
+    "extraConcept": "Know exactly when to reach for each one:\n- **Tuple `('Lagos', 6.5244, 3.3792)`**: Uses round parentheses `()` and is **immutable** (read-only). Perfect for fixed records (GPS coordinates, database credentials, returning multiple values from a function) so no stray line of code can accidentally corrupt it!\n- **Set `set(email_list)`**: Uses curly braces `{}` (like a dictionary without values!) and enforces **100% uniqueness**! Even better, Set math lets you compare two customer lists in ONE line:\n  - `jan_buyers & feb_buyers` (**Intersection** -> Repeat loyal buyers!)\n  - `jan_buyers - feb_buyers` (**Difference** -> Churned buyers who bought in Jan but NOT Feb!)",
+    "workedExample": {
+      "title": "Miriam Finds Exact Repeat Buyers vs Churned Customers in 2 Lines of Set Math",
+      "scenario": "Miriam had 800 customer emails from January and 950 from February and needed to know: (1) how many bought in BOTH months, and (2) who bought in January and vanished in February.",
+      "walkthrough": "She converted both lists with `jan = set(jan_list)` and `feb = set(feb_list)`, then ran `loyal = jan & feb` and `churned = jan - feb`.",
+      "result": "In 2 milliseconds she had exact counts and win-back email lists — zero slow nested Excel `VLOOKUP`s required!"
+    },
+    "extraQuizzes": [
+      {
+        "q": "What does `len(set(['Lagos', 'Abuja', 'Lagos', 'Enugu', 'Abuja']))` return?",
+        "options": [
+          "`3` (`set()` removes duplicates automatically, leaving `{'Lagos', 'Abuja', 'Enugu'}`)",
+          "`5`",
+          "`2`",
+          "`0`"
+        ],
+        "correctIndex": 0,
+        "explanation": "`len(set(col))` is Python's instant equivalent to SQL's `COUNT(DISTINCT col)`!"
+      },
+      {
+        "q": "If `jan = {'Ada', 'Tobi', 'Musa'}` and `feb = {'Tobi', 'Kemi'}`, what do `jan & feb` and `jan - feb` return?",
+        "options": [
+          "`{'Tobi'}` (bought in BOTH months) and `{'Ada', 'Musa'}` (bought in Jan ONLY — churned in Feb)",
+          "`{'Ada', 'Tobi', 'Musa', 'Kemi'}` and `{'Kemi'}`",
+          "`set()` and `{'Tobi'}`",
+          "A `TypeError`"
+        ],
+        "correctIndex": 0,
+        "explanation": "Set intersection (`&`) finds overlaps; set difference (`-`) finds records present in the first group but missing from the second."
+      },
+      {
+        "q": "What is the main structural difference between a Python **List `[1, 2, 3]`** and a **Tuple `(1, 2, 3)`**?",
+        "options": [
+          "Lists are mutable (you can append or edit items); Tuples are immutable (locked after creation to protect fixed records)",
+          "Tuples cannot hold text strings",
+          "Lists cannot be indexed from `0`",
+          "Tuples automatically remove duplicates"
+        ],
+        "correctIndex": 0,
+        "explanation": "Immutability protects fixed values and even lets Tuples serve as dictionary keys!"
+      }
+    ]
+  },
+  "PY_12": {
+    "zeroAssumption": "How does Python represent an entire Excel spreadsheet or database table BEFORE you even install Pandas? Simple! A **List of Dictionaries** — where each Dictionary is one row, and the List holds all the rows stacked in order!",
+    "extraConcept": "Look at how familiar this structure looks:\n```python\norders = [\n  {'id': 101, 'city': 'Lagos', 'rev': 145000},\n  {'id': 102, 'city': 'Abuja', 'rev': 120000}\n]\n```\nThis exact `list[dict]` shape is **100% identical to JSON arrays returned by modern REST APIs** (Paystack, Stripe, Shopify, Supabase, GitHub) AND what Python's built-in `csv.DictReader` produces! Master filtering (`[r for r in orders if r['city'] == 'Lagos']`), summing (`sum(r['rev'] for r in orders)`), and sorting (`sorted(orders, key=lambda r: r['rev'], reverse=True)`) on lists of dicts, and you can parse ANY real-world API or CSV on Earth!",
+    "workedExample": {
+      "title": "Tobi Ranks Top-Performing Regions Directly From a Raw JSON API Response",
+      "scenario": "Tobi fetched live sales JSON from his company's checkout API — a list of 650 order dictionaries — and needed the Top 5 largest orders plus Lagos total revenue.",
+      "walkthrough": "He ran `lagos_rev = sum(r['rev'] for r in orders if r['city'] == 'Lagos')` and `top5 = sorted(orders, key=lambda r: r['rev'], reverse=True)[:5]`.",
+      "result": "Pure zero-dependency Python answered both questions cleanly in 3 milliseconds."
+    },
+    "extraQuizzes": [
+      {
+        "q": "Given `orders = [{'city': 'Lagos', 'rev': 500}, {'city': 'Abuja', 'rev': 300}]`, how do you access `'Abuja'`?",
+        "options": [
+          "`orders[1]['city']` (2nd dictionary at index `1`, then key `'city'`)",
+          "`orders['city'][1]`",
+          "`orders[2]['city']`",
+          "`orders.Abuja`"
+        ],
+        "correctIndex": 0,
+        "explanation": "Index the outer list first (`[1]` for row 2), then look up the column key (`['city']`) inside that row dictionary."
+      },
+      {
+        "q": "How do you sort a list of order dictionaries `orders` from HIGHEST `rev` to LOWEST `rev`?",
+        "options": [
+          "`sorted(orders, key=lambda r: r['rev'], reverse=True)`",
+          "`sorted(orders)`",
+          "`orders.sort('rev')`",
+          "`max(orders)`"
+        ],
+        "correctIndex": 0,
+        "explanation": "Passing `key=lambda r: r['rev']` tells Python which dictionary field to rank rows by!"
+      },
+      {
+        "q": "Why is mastering `list[dict]` so important even if you also plan to use Pandas?",
+        "options": [
+          "Almost every web API (JSON), NoSQL database, and `csv.DictReader` returns a list of dictionaries — and Pandas `pd.DataFrame(records)` reads it directly!",
+          "Because Pandas cannot read CSV files",
+          "Because dictionaries only hold numbers",
+          "Lists of dictionaries replace SQL servers"
+        ],
+        "correctIndex": 0,
+        "explanation": "`list[dict]` is the universal interchange format between APIs, raw files, and Pandas DataFrames."
+      }
+    ]
+  },
+  "PY_13": {
+    "zeroAssumption": "Ever copied and pasted the exact same 6 lines of tax or margin code into 5 different places in your script? The moment the tax rate changes from 7.5% to 10%, you have to hunt down all 5 copies! **Functions (`def ... return`)** let you wrap that formula into ONE reusable named tool!",
+    "extraConcept": "Understand the #1 distinction that trips up beginners: **`print()` vs `return`**!\n- **`print()`** ONLY writes text onto the screen for human eyes — the function hands back `None` to Python, so you CANNOT use its result in the next calculation!\n- **`return`** hands the real calculated value back to your program so you can store it (`m = calc_margin(100000, 60000)`), add it, format it, or write it to Excel!\n\nAdding **default parameters** (`def add_vat(amount, rate=0.075):`) makes functions flexible — call `add_vat(50000)` for standard 7.5% VAT or `add_vat(50000, rate=0.05)` for a custom region!",
+    "workedExample": {
+      "title": "Favour Wraps Profit Margin & Zero-Division Guard Into One Reusable Function",
+      "scenario": "Favour kept hitting `ZeroDivisionError` whenever a free promo order had `revenue = 0` across four different reporting scripts.",
+      "walkthrough": "She wrote `def calc_margin(rev, cost): return 0.0 if rev <= 0 else round((rev - cost) / rev * 100, 1)` once and reused it everywhere.",
+      "result": "Every single report stayed crash-proof, consistent, and half as long to read."
+    },
+    "extraQuizzes": [
+      {
+        "q": "What happens if your function ends with `print(result)` instead of `return result`, and you write `total = calc_tax(1000) + 500`?",
+        "options": [
+          "Python crashes with `TypeError` (`NoneType + int`) because a function without `return` hands back `None`!",
+          "Python adds `500` to whatever was printed on screen",
+          "Python turns `500` into a string",
+          "It runs silently and outputs `1500`"
+        ],
+        "correctIndex": 0,
+        "explanation": "Always `return` computed values from analytical functions so callers can reuse them downstream."
+      },
+      {
+        "q": "Given `def apply_discount(price, pct=0.10): return price * (1 - pct)`, what do `apply_discount(10000)` and `apply_discount(10000, 0.25)` return?",
+        "options": [
+          "`9000.0` (uses default `0.10`) and `7500.0` (overrides with `0.25`)",
+          "Both return `9000.0`",
+          "The first call crashes for missing `pct`",
+          "`1000.0` and `2500.0`"
+        ],
+        "correctIndex": 0,
+        "explanation": "Default arguments give callers smart standard behavior while allowing easy overrides."
+      },
+      {
+        "q": "What is the **DRY** engineering principle that functions help you obey?",
+        "options": [
+          "Don't Repeat Yourself — define core business logic once cleanly so updates happen in ONE single place",
+          "Delete Raw Yearly data",
+          "Data Requires YAML",
+          "Divide Rows Yearly"
+        ],
+        "correctIndex": 0,
+        "explanation": "DRY functions eliminate copy-paste bugs and keep analytics codebases clean and auditable."
+      }
+    ]
+  },
+  "PY_14": {
+    "zeroAssumption": "You never have to reinvent the wheel in Python! Python ships 'batteries included' with a massive **Standard Library** (`statistics`, `math`, `datetime`, `csv`, `json`, `collections`) already installed for free — just `import` and use!",
+    "extraConcept": "Meet the 4 built-in modules data analysts import constantly:\n- **`import statistics as stats`**: `stats.mean(x)`, `stats.median(x)`, `stats.stdev(x)` — exact sample standard deviation in 1 word!\n- **`import math`**: `math.sqrt()`, `math.ceil()` (round UP for truckloads or server counts!), `math.floor()`.\n- **`from datetime import date, timedelta`**: Date arithmetic made painless (`due_date = date.today() + timedelta(days=30)` and `(d2 - d1).days` for invoice aging!).\n- **`from collections import Counter`**: `Counter(cities).most_common(3)` finds your Top 3 cities in ONE single line!",
+    "workedExample": {
+      "title": "Ibrahim Automates 30-Day Overdue Invoice Aging Using datetime & Counter",
+      "scenario": "Ibrahim had to flag every unpaid invoice older than 30 days and count which branch had the most overdue accounts.",
+      "walkthrough": "Using `date.fromisoformat(inv_date)` and `(date.today() - inv_dt).days > 30`, plus `Counter(overdue_branches).most_common(3)`, he built the entire aging audit in 12 lines with zero external installs!",
+      "result": "His script ran natively on every locked-down company laptop with zero package installation hurdles."
+    },
+    "extraQuizzes": [
+      {
+        "q": "Which built-in Python standard library module gives you instant `.mean()`, `.median()`, and `.stdev()` without installing anything extra?",
+        "options": [
+          "`statistics` (`import statistics`)",
+          "`datetime`",
+          "`json`",
+          "`os`"
+        ],
+        "correctIndex": 0,
+        "explanation": "Python's built-in `statistics` module computes accurate descriptive statistics right out of the box."
+      },
+      {
+        "q": "You need to calculate how many trucks are required to carry `103` crates if each truck fits `25` crates (4.12 -> must round UP to `5` trucks!). Which `math` function do you use?",
+        "options": [
+          "`math.ceil(103 / 25)` -> `5`",
+          "`math.floor(103 / 25)` -> `4`",
+          "`round(103 / 25)` -> `4`",
+          "`103 // 25` -> `4`"
+        ],
+        "correctIndex": 0,
+        "explanation": "`math.ceil()` always rounds upward to the next whole integer — vital for capacity, staffing, and shipping calculations."
+      },
+      {
+        "q": "What does `from collections import Counter; Counter(['Lagos', 'Abuja', 'Lagos']).most_common(1)` return?",
+        "options": [
+          "`[('Lagos', 2)]` — the #1 most frequent category and its exact count!",
+          "`['Abuja']`",
+          "`3`",
+          "`{'Lagos': 1}`"
+        ],
+        "correctIndex": 0,
+        "explanation": "`Counter.most_common(n)` builds instant frequency leaderboards in one line."
+      }
+    ]
+  },
+  "PY_15": {
+    "zeroAssumption": "Typing sample data inside your script is only for day-one practice — real analysts read live `.csv` and `.json` files straight off disk and save clean output files automatically! Python's `with open(...)` pattern handles files safely with zero leaked memory.",
+    "extraConcept": "Always follow these 3 production file-handling habits:\n1. **Always use `with open(path, mode, encoding='utf-8') as f:`** — Python automatically closes the file cleanly even if an error happens halfway through!\n2. **Use `csv.DictReader(f)` instead of plain `csv.reader(f)`**: Access columns by clean header names (`row['Revenue_NGN']`) instead of fragile column numbers (`row[4]`) that break if someone adds a column!\n3. **Use `newline=''` when writing CSVs on Windows** (`open('out.csv', 'w', newline='', encoding='utf-8')`) — otherwise Windows inserts annoying blank empty rows between every single record!",
+    "workedExample": {
+      "title": "Nneka Stops Windows Double-Blank-Row CSV Exports and UTF-8 Naira Garbling",
+      "scenario": "When Nneka saved a Nigerian sales CSV on Windows, Excel showed a blank row after every order AND turned `₦` into ugly gibberish characters (`â‚¦`).",
+      "walkthrough": "Adding `newline=''` and `encoding='utf-8-sig'` inside `with open('report.csv', 'w', newline='', encoding='utf-8-sig') as f:` fixed BOTH issues immediately!",
+      "result": "Her exported CSV opened in Microsoft Excel with crisp `₦` symbols and zero blank gaps."
+    },
+    "extraQuizzes": [
+      {
+        "q": "Why should you always open files using `with open('data.csv', 'r', encoding='utf-8') as f:` instead of calling `f = open(...)` by itself?",
+        "options": [
+          "The `with` context manager guarantees the file is automatically closed cleanly as soon as the block finishes — even if an error occurs inside",
+          "`with` makes CSV files run 100× larger",
+          "Without `with`, Python cannot read text",
+          "`with` converts CSV into SQL"
+        ],
+        "correctIndex": 0,
+        "explanation": "Context managers prevent file-handle leaks and half-written corrupted files."
+      },
+      {
+        "q": "Why is `csv.DictReader(f)` usually better than `csv.reader(f)` for real business CSVs?",
+        "options": [
+          "It lets you reference columns by clear header names (`row['Region']`) instead of brittle index positions (`row[2]`) that break if columns shift",
+          "`DictReader` automatically converts strings into integers",
+          "`DictReader` deletes empty rows",
+          "`csv.reader` cannot read more than 10 rows"
+        ],
+        "correctIndex": 0,
+        "explanation": "Name-based column access makes scripts self-documenting and resilient to column reordering."
+      },
+      {
+        "q": "What is the difference between file modes `'w'` and `'a'` in `open('log.txt', mode)`?",
+        "options": [
+          "`'w'` OVERWRITES/wipes the entire file from scratch; `'a'` APPENDS new lines safely to the end of the existing file",
+          "`'w'` is for Windows and `'a'` is for Apple",
+          "`'a'` deletes the file",
+          "They behave identically"
+        ],
+        "correctIndex": 0,
+        "explanation": "Always double-check `'w'` vs `'a'` before opening an important log or ledger file!"
+      }
+    ]
+  },
+  "PY_16": {
+    "zeroAssumption": "Imagine a script processing 5,000 sales rows — and Row 4,102 has `'TBD'` instead of a number in the Revenue column! Without `try / except`, your entire script crashes and produces ZERO output. With `try / except`, Python catches that ONE bad row, logs it cleanly, and finishes all 4,999 good rows!",
+    "extraConcept": "Write clean, defensive error handling like a senior engineer:\n```python\nerrors = []\nfor idx, row in enumerate(rows, start=2):\n    try:\n        rev = float(row['Revenue'])\n    except (ValueError, KeyError) as err:\n        errors.append(f'Row {idx}: {err}')\n        continue\n```\nTwo golden rules: (1) **Catch SPECIFIC exceptions** (`ValueError`, `ZeroDivisionError`, `FileNotFoundError`) instead of a silent bare `except: pass` that hides real bugs! (2) **Always log skipped rows** so you know *how many* rows failed and *why* — silent data loss is worse than a loud crash!",
+    "workedExample": {
+      "title": "Rotimi Bulletproofs a Nightly 20,000-Row POS Importer Against Bad Cashier Entries",
+      "scenario": "Every few nights, a cashier accidentally entered `'N/A'` in the price column, crashing the 2 AM automated sales sync so executives woke up to empty dashboards.",
+      "walkthrough": "Rotimi wrapped row parsing in `try / except ValueError`, routed bad rows into a `quarantine_errors.csv` audit file, and printed a clean summary: `'Loaded 19,998 rows | Quarantined 2 bad rows'`.",
+      "result": "Morning dashboards loaded 100% on time every day while Ops received an exact 2-row fix list by 8 AM."
+    },
+    "extraQuizzes": [
+      {
+        "q": "Why is writing a bare `except: pass` (silently ignoring all errors) considered a dangerous bad habit in analytics scripts?",
+        "options": [
+          "It silently hides real bugs (like typos or missing columns) and drops rows without warning, producing quietly wrong revenue totals!",
+          "Python forbids the word `pass`",
+          "It makes the script run infinitely",
+          "It deletes the input CSV"
+        ],
+        "correctIndex": 0,
+        "explanation": "Always catch specific expected exceptions and log or count quarantined records transparently."
+      },
+      {
+        "q": "Which specific Python exception occurs when you try to run `float('N/A')`?",
+        "options": [
+          "`ValueError`",
+          "`ZeroDivisionError`",
+          "`FileNotFoundError`",
+          "`KeyError`"
+        ],
+        "correctIndex": 0,
+        "explanation": "`ValueError` fires when a function receives the right type (`str`) but an unconvertible value (`'N/A'`)."
+      },
+      {
+        "q": "In a `try / except / finally` block, when does the `finally` block run?",
+        "options": [
+          "ALWAYS — whether the `try` block succeeded OR raised an exception (ideal for cleanup tasks)",
+          "Only when an error happens",
+          "Only when zero errors happen",
+          "Only on the first loop iteration"
+        ],
+        "correctIndex": 0,
+        "explanation": "`finally` guarantees cleanup code executes no matter what happened inside `try`."
+      }
+    ]
+  },
+  "PY_17": {
+    "zeroAssumption": "Need to multiply 1,000,000 prices by 1.075 VAT? A regular Python `for` loop does them one-by-one like a single cashier; **NumPy** runs **Vectorized Math** — applying `prices * 1.075` across all 1,000,000 numbers simultaneously in C-level speed (50× faster!) with ZERO loops!",
+    "extraConcept": "Notice how clean and readable NumPy array operations are compared to plain Python lists:\n- On a plain Python list, `[100, 200] * 2` repeats the list (`[100, 200, 100, 200]`) — NOT math!\n- On a **NumPy array** `arr = np.array([100, 200])`, `arr * 2` performs true element-by-element math (`array([200, 400])`)!\n- **Boolean Masking**: `arr[arr >= 150]` filters a million numbers cleanly in 1 line!\n- **Instant Stats**: `np.mean(arr)`, `np.median(arr)`, `np.percentile(arr, [25, 75])`, `np.std(arr, ddof=1)` (remember `ddof=1` for Sample Standard Deviation matching Excel `STDEV.S`!).",
+    "workedExample": {
+      "title": "Obinna Cuts a 500,000-Row Pricing Simulation From 14 Seconds Down to 0.03 Seconds",
+      "scenario": "Obinna ran a 12-scenario discount simulation over 500,000 retail transactions using nested Python `for` loops, waiting 14 seconds per scenario.",
+      "walkthrough": "He converted `units` and `prices` into NumPy arrays and computed `revs = units * prices * (1 - discount)` plus `np.percentile(revs, 90)` vectorized.",
+      "result": "All 12 scenarios finished in under half a second — a 300× speedup that also forms the exact mathematical engine underneath Pandas!"
+    },
+    "extraQuizzes": [
+      {
+        "q": "What is the difference between `[10, 20, 30] * 2` (Python list) and `np.array([10, 20, 30]) * 2` (NumPy array)?",
+        "options": [
+          "The Python list duplicates itself into `[10, 20, 30, 10, 20, 30]`, while the NumPy array multiplies every element mathematically into `[20, 40, 60]`!",
+          "Both return `[20, 40, 60]`",
+          "The NumPy array throws a `TypeError`",
+          "Both return `120`"
+        ],
+        "correctIndex": 0,
+        "explanation": "Element-wise vectorized arithmetic is NumPy's core superpower."
+      },
+      {
+        "q": "When computing **Sample Standard Deviation** in NumPy to match Excel's `STDEV.S`, which parameter MUST you pass to `np.std()`?",
+        "options": [
+          "`np.std(arr, ddof=1)` (because NumPy defaults to `ddof=0` Population SD!)",
+          "`np.std(arr, ddof=0)`",
+          "`np.std(arr, sample=True)`",
+          "`np.std(arr, axis=99)`"
+        ],
+        "correctIndex": 0,
+        "explanation": "`ddof=1` divides by `n - 1` (Bessel's correction), matching Excel `STDEV.S` and Pandas `.std()` (which already defaults to `ddof=1`!)."
+      },
+      {
+        "q": "What does `sales[sales > 100000]` do on a NumPy array `sales`?",
+        "options": [
+          "Boolean masking — returns a filtered NumPy array containing ONLY values strictly greater than `100000`",
+          "Replaces every element with `100000`",
+          "Returns `True` only",
+          "Sorts the array descending"
+        ],
+        "correctIndex": 0,
+        "explanation": "Boolean masks filter massive numeric arrays cleanly in one line with zero loops."
+      }
+    ]
+  },
+  "PY_18": {
+    "zeroAssumption": "If you love Microsoft Excel tables, you are about to fall in love with **Pandas**! A **Pandas DataFrame (`df`)** is literally a super-fast programmable Excel worksheet inside Python — handling 1,000,000 rows in 1 second with 3 lines of code!",
+    "extraConcept": "Memorize this 5-command First-Minute EDA Ritual every time you load a new CSV with `df = pd.read_csv('Python_Greach_Sales_Dataset.csv')`:\n1. `df.head()` -> Peek at the first 5 rows.\n2. `df.shape` -> Exact `(rows, columns)` dimensions.\n3. `df.info()` -> Every column's data type AND non-null count (spots missing values + text-as-numbers immediately!).\n4. `df.describe()` -> Instant count, mean, std, min, Q1, median, Q3, max across every numeric column!\n5. Creating new calculated columns is effortless vectorized math: `df['Gross_Profit'] = df['Revenue_NGN'] - df['Cost_NGN']` — zero formula dragging required!",
+    "workedExample": {
+      "title": "Adaeze Audits a 180,000-Row Telecom Billing CSV in 4 Lines of Pandas",
+      "scenario": "Opening a 180,000-row billing export in Excel took 2 minutes just to load and froze every time Adaeze applied a filter.",
+      "walkthrough": "She ran `df = pd.read_csv('billing.csv')`, `df.info()`, `df.describe()`, and added `df['Margin_Pct'] = (df['Revenue'] - df['Cost']) / df['Revenue'] * 100`.",
+      "result": "Complete structural audit, missing-value check, and margin calculation finished in 0.6 seconds flat."
+    },
+    "extraQuizzes": [
+      {
+        "q": "What is the difference between a Pandas **Series** and a Pandas **DataFrame**?",
+        "options": [
+          "A Series is a single 1-dimensional labeled column (`df['Revenue_NGN']`); a DataFrame is the full 2-dimensional table of rows and columns (`df`)",
+          "A Series holds 10 tables while a DataFrame holds 1 number",
+          "Series only hold text; DataFrames only hold integers",
+          "They are completely unrelated libraries"
+        ],
+        "correctIndex": 0,
+        "explanation": "Every column inside a DataFrame is a Pandas Series."
+      },
+      {
+        "q": "Which single Pandas command shows every column's data type (`int64`, `float64`, `object`) AND exact non-null counts to spot missing values immediately?",
+        "options": [
+          "`df.info()`",
+          "`df.head()`",
+          "`df.sort_values()`",
+          "`df.tail()`"
+        ],
+        "correctIndex": 0,
+        "explanation": "`df.info()` is the fastest X-ray of schema types and missingness in any DataFrame."
+      },
+      {
+        "q": "How do you create a new column `Profit` equal to `Revenue` minus `Cost` across every row of DataFrame `df`?",
+        "options": [
+          "`df['Profit'] = df['Revenue'] - df['Cost']`",
+          "`df.Profit = Revenue - Cost`",
+          "`for row in df: Profit = Revenue - Cost`",
+          "`df['Profit'] == df['Revenue'] - df['Cost']`"
+        ],
+        "correctIndex": 0,
+        "explanation": "Pandas performs clean vectorized column arithmetic across all rows in one expression."
+      }
+    ]
+  },
+  "PY_19": {
+    "zeroAssumption": "Data analysts spend up to 70% of real jobs cleaning messy data: blanks (`NaN`), duplicate orders, trailing spaces, and multi-condition filtering! Pandas gives you 5 razor-sharp cleaning commands that turn filthy raw exports into spotless analytics tables.",
+    "extraConcept": "Keep these 5 everyday Pandas cleaners right beside your keyboard:\n- **Missing Values**: `df.isna().sum()` counts blanks per column; `df['Discount'].fillna(0)` fills numeric gaps safely; `df.dropna(subset=['Order_ID'])` drops rows missing critical IDs.\n- **Deduplication**: `df = df.drop_duplicates(subset=['Order_ID'])` removes double-imported invoices cleanly.\n- **Text Cleaning**: `df['Region'] = df['Region'].str.strip().str.title()` fixes `' lagos '` -> `'Lagos'` across 100,000 rows in milliseconds!\n- **Multi-Condition Filtering (WATCH THE PARENTHESES!)**: Use `&` (AND), `|` (OR), and `~` (NOT) — NEVER Python words `and`/`or` — and wrap EVERY condition in parentheses: `df[(df['Region'] == 'Lagos') & (df['Revenue_NGN'] >= 150000)]`!",
+    "workedExample": {
+      "title": "Samson Rescues a Corrupted Multi-Branch CSV With a 6-Line Pandas Cleaning Pipeline",
+      "scenario": "A merged branch file had 34 duplicate order IDs, 18 missing costs (`NaN`), and messy region spellings (`'abuja '`, `'ABUJA'`).",
+      "walkthrough": "Samson ran `.drop_duplicates(subset=['Order_ID'])`, `.str.strip().str.title()`, `.fillna({'Cost_NGN': df['Cost_NGN'].median()})`, and filtered cleanly with `&` and `.isin(['Lagos', 'Abuja'])`.",
+      "result": "Clean, reproducible cleaning code replaced 45 minutes of error-prone manual Excel Find-and-Replace."
+    },
+    "extraQuizzes": [
+      {
+        "q": "Why does `df[df['Region'] == 'Lagos' and df['Revenue'] > 100000]` raise a `ValueError` in Pandas?",
+        "options": [
+          "Pandas element-wise filtering requires `&` (not `and`) AND parentheses around each condition: `df[(df['Region'] == 'Lagos') & (df['Revenue'] > 100000)]`",
+          "Pandas cannot filter by two columns at once",
+          "Strings must use `=` instead of `==`",
+          "Revenue must be converted to text first"
+        ],
+        "correctIndex": 0,
+        "explanation": "Using `&`, `|`, `~` with explicit parentheses `(cond1) & (cond2)` is mandatory in Pandas filtering."
+      },
+      {
+        "q": "How do you cleanly check how many missing (`NaN`) values exist in EVERY column of a Pandas DataFrame `df`?",
+        "options": [
+          "`df.isna().sum()` (or `df.isnull().sum()`)",
+          "`df.count(0)`",
+          "`df.missing()`",
+          "`len(df)`"
+        ],
+        "correctIndex": 0,
+        "explanation": "`df.isna()` builds a True/False grid and `.sum()` totals the `True` (missing) count per column."
+      },
+      {
+        "q": "Which method cleanly cleans leading/trailing whitespace across an entire Pandas text column `df['City']`?",
+        "options": [
+          "`df['City'].str.strip()`",
+          "`df['City'].strip()`",
+          "`strip(df['City'])`",
+          "`df['City'].fillna()`"
+        ],
+        "correctIndex": 0,
+        "explanation": "Use the `.str` vectorized string accessor (`.str.strip()`, `.str.lower()`, `.str.contains()`) on Pandas Series."
+      }
+    ]
+  },
+  "PY_20": {
+    "zeroAssumption": "If you loved SQL `GROUP BY` and Excel PivotTables, Pandas **`.groupby()` and `.pivot_table()`** give you the EXACT same multi-metric executive summarization power right inside Python!",
+    "extraConcept": "Look how expressive **Named Aggregation (`.agg()`)** is in modern Pandas:\n```python\nsummary = (\n  df.groupby('Region', as_index=False)\n    .agg(\n      orders=('Order_ID', 'count'),\n      total_rev=('Revenue_NGN', 'sum'),\n      avg_order=('Revenue_NGN', 'mean')\n    )\n    .sort_values('total_rev', ascending=False)\n)\n```\nNotice two pro tricks right there: (1) `as_index=False` keeps `Region` as a normal clean column (instead of hiding it in the index!), ready for charts and Excel export. (2) `.pivot_table(index='Region', columns='Channel', values='Revenue_NGN', aggfunc='sum', fill_value=0)` builds a 2D cross-tab executive matrix in ONE line!",
+    "workedExample": {
+      "title": "Halima Builds a Multi-Metric Regional Leaderboard + Channel Matrix in 8 Lines of Pandas",
+      "scenario": "Every Monday morning, Halima produced two summaries: (1) Orders, Total Revenue, and Avg Ticket per Region sorted descending, and (2) a Region × Channel cross-tab matrix.",
+      "walkthrough": "She chained `.groupby('Region', as_index=False).agg(...).sort_values('total_rev', ascending=False)` plus one `pd.pivot_table(..., fill_value=0)` call.",
+      "result": "Both executive tables generated identically every Monday in 0.05 seconds with zero manual PivotTable dragging."
+    },
+    "extraQuizzes": [
+      {
+        "q": "In Pandas `.groupby('Region', as_index=False).agg(total_rev=('Revenue', 'sum'))`, what does `as_index=False` do?",
+        "options": [
+          "Keeps `'Region'` as a standard regular column in the output DataFrame instead of turning it into the row index",
+          "Sorts `'Region'` alphabetically descending",
+          "Drops the `'Region'` column",
+          "Ignores missing values"
+        ],
+        "correctIndex": 0,
+        "explanation": "Keeping group keys as normal columns makes downstream plotting, merging, and Excel export super smooth."
+      },
+      {
+        "q": "In `df.pivot_table(index='Region', columns='Channel', values='Revenue', aggfunc='sum', fill_value=0)`, why is `fill_value=0` helpful?",
+        "options": [
+          "It replaces empty Region × Channel combinations with a clean `0` instead of ugly `NaN` cells",
+          "It deletes rows with zero sales",
+          "It turns every revenue into zero",
+          "It changes `sum` into `mean`"
+        ],
+        "correctIndex": 0,
+        "explanation": "Replacing sparse matrix `NaN`s with `0` produces clean, presentation-ready cross-tabs."
+      },
+      {
+        "q": "How do you sort a grouped Pandas summary `summary` from HIGHEST `total_rev` to LOWEST `total_rev`?",
+        "options": [
+          "`summary.sort_values('total_rev', ascending=False)`",
+          "`summary.sort_values('total_rev', ascending=True)`",
+          "`summary.order_by('total_rev')`",
+          "`sorted(summary)`"
+        ],
+        "correctIndex": 0,
+        "explanation": "`ascending=False` puts top-performing regions or products right at row 1."
+      }
+    ]
+  },
+  "PY_21": {
+    "zeroAssumption": "Building charts manually in Excel every week gets old fast — **Matplotlib** lets Python automatically draw crisp, publication-grade bar, line, and scatter charts and save them as high-resolution PNG images (`300 DPI`) ready to drop into board decks!",
+    "extraConcept": "Follow the clean Object-Oriented Matplotlib pattern (`fig, ax = plt.subplots(figsize=(8, 4.5))`) used by senior analysts:\n1. Draw your visual cleanly (`ax.barh(regions, revs, color='#0A0A5E')` — horizontal bars make long category names easy to read!).\n2. Always strip clutter: remove top and right borders (`ax.spines['top'].set_visible(False)` and `right`), add a clear action title (`ax.set_title(...)`), axis label, and exact data labels!\n3. Save cleanly BEFORE closing (`plt.tight_layout(); plt.savefig('regional_sales.png', dpi=300)` — always call `savefig()` BEFORE `plt.show()`, otherwise `plt.show()` clears the canvas and saves a blank white image!).",
+    "workedExample": {
+      "title": "Damilare Auto-Generates 6 High-Res Branch Charts Every Monday at 7:00 AM",
+      "scenario": "Damilare used to spend 45 minutes screenshotting Excel charts into PowerPoint slides every Monday, often getting blurry images with cut-off axis labels.",
+      "walkthrough": "He wrote a clean Matplotlib helper function with `figsize=(8, 4.5)`, stripped top/right spines, added direct Naira bar labels, called `plt.tight_layout()`, and saved crisp `300 DPI` PNGs.",
+      "result": "Every single slide looked magazine-sharp and generated automatically in 1.2 seconds."
+    },
+    "extraQuizzes": [
+      {
+        "q": "Why should you ALWAYS call `plt.savefig('chart.png', dpi=300)` BEFORE calling `plt.show()` in Matplotlib?",
+        "options": [
+          "Because `plt.show()` clears/resets the figure canvas after displaying it — calling `savefig()` afterward saves a blank white image!",
+          "`plt.show()` deletes the `.png` file",
+          "`savefig()` only works with `dpi=10`",
+          "Order does not matter at all"
+        ],
+        "correctIndex": 0,
+        "explanation": "Calling `plt.tight_layout()` followed by `plt.savefig()` BEFORE `plt.show()` guarantees crisp, non-blank saved charts."
+      },
+      {
+        "q": "What does `plt.tight_layout()` fix in Matplotlib figures?",
+        "options": [
+          "Automatically adjusts outer margins and padding so long titles or rotated axis labels don't get awkwardly clipped off",
+          "Changes bar colors to green",
+          "Converts a bar chart into a pie chart",
+          "Sorts the bars from largest to smallest"
+        ],
+        "correctIndex": 0,
+        "explanation": "`tight_layout()` prevents cut-off x-axis labels in saved PNGs and PDFs."
+      },
+      {
+        "q": "When plotting Revenue across 8 Nigerian cities with long names like `'Port Harcourt'`, which chart orientation is easiest for executives to read?",
+        "options": [
+          "Horizontal Bar Chart (`ax.barh()`) sorted descending — so long city names read naturally left-to-right without neck-twisting diagonal text!",
+          "A 3D Pie Chart",
+          "A vertical chart with 90-degree rotated tiny labels",
+          "A line chart connecting unrelated cities"
+        ],
+        "correctIndex": 0,
+        "explanation": "Horizontal bars give generous space for long category labels and make length comparison effortless."
+      }
+    ]
+  },
+  "PY_22": {
+    "zeroAssumption": "Need to spot outliers across 4 regions or inspect correlations across 6 financial KPIs in ONE single line of code? **Seaborn** sits right on top of Matplotlib and produces gorgeous statistical visuals — **Boxplots, Histograms + KDE, and Correlation Heatmaps** — directly from Pandas DataFrames!",
+    "extraConcept": "Know the 3 high-impact statistical visuals Seaborn makes effortless:\n- **`sns.boxplot(data=df, x='Region', y='Revenue_NGN')`**: Instantly draws Q1, Median, Q3, `1.5×IQR` whiskers, AND outlier dots side-by-side across every Region in 1 line!\n- **`sns.histplot(data=df, x='Revenue_NGN', kde=True)`**: Reveals skew, peaks, and distribution shape immediately.\n- **`sns.heatmap(df.corr(numeric_only=True), annot=True, cmap='coolwarm', center=0)`**: Paints an entire correlation matrix with exact `r` numbers printed right inside every square — spotting strong drivers and multicollinearity in 2 seconds!",
+    "workedExample": {
+      "title": "Ifeoma Spots an Extreme Discount-vs-Margin Trade-Off With One Seaborn Heatmap",
+      "scenario": "Leadership couldn't see which of 7 operational metrics drove Gross Profit Margin up or down across 1,500 orders.",
+      "walkthrough": "Ifeoma ran `sns.heatmap(df.corr(numeric_only=True), annot=True, fmt='.2f', cmap='coolwarm', center=0)` plus `sns.boxplot(data=df, x='Channel', y='Margin_Pct')`.",
+      "result": "The heatmap glowed deep blue (`r = -0.84`) on Discount % vs Margin %, while the boxplot instantly exposed that Affiliate orders had 3× wider margin volatility than Direct Sales."
+    },
+    "extraQuizzes": [
+      {
+        "q": "In `sns.heatmap(df.corr(numeric_only=True), annot=True, cmap='coolwarm', center=0)`, what does `annot=True` do?",
+        "options": [
+          "Prints the exact numerical correlation value (`r`, e.g. `0.85` or `-0.72`) inside every colored square of the heatmap",
+          "Hides all negative numbers",
+          "Removes the color legend",
+          "Turns the heatmap into a Boxplot"
+        ],
+        "correctIndex": 0,
+        "explanation": "Combining color intensity with printed numeric annotations makes heatmaps immediately readable without guessing shades."
+      },
+      {
+        "q": "Which Seaborn plot displays Median, Q1–Q3 box, `1.5×IQR` whiskers, and individual outlier dots side-by-side across categories like `Region`?",
+        "options": [
+          "`sns.boxplot(data=df, x='Region', y='Revenue_NGN')`",
+          "`sns.lineplot()`",
+          "`sns.heatmap()`",
+          "`plt.pie()`"
+        ],
+        "correctIndex": 0,
+        "explanation": "Boxplots condense 5-number statistical summaries plus outlier detection into one compact visual comparison."
+      },
+      {
+        "q": "Why should you pass `numeric_only=True` inside `df.corr(numeric_only=True)` in modern Pandas 2.x?",
+        "options": [
+          "To tell Pandas to ignore text columns like `Region` and `Channel` instead of throwing a `ValueError` trying to correlate words!",
+          "To convert strings into random numbers",
+          "To delete text columns permanently",
+          "To only correlate the first 2 rows"
+        ],
+        "correctIndex": 0,
+        "explanation": "Modern Pandas strictly requires `numeric_only=True` when text columns exist in your DataFrame."
+      }
+    ]
+  },
+  "PY_23": {
+    "zeroAssumption": "Here is the skill that makes non-technical managers think you have actual superpowers: **generating clean, multi-sheet Microsoft Excel (`.xlsx`) reports directly from Python** — so your Finance and Operations bosses receive polished Excel workbooks every Monday without you ever touching Copy-Paste!",
+    "extraConcept": "With `pd.ExcelWriter('Executive_Weekly_Report.xlsx', engine='openpyxl') as writer:`, you can export MULTIPLE clean tabs into ONE single Excel workbook in 5 lines:\n- Sheet 1: `Executive_Summary` (your grouped Regional KPI leaderboard)\n- Sheet 2: `Channel_Matrix` (your Region × Channel pivot table)\n- Sheet 3: `Clean_Raw_Data` (your deduplicated, validated order rows)\n\nAlways pass **`index=False`** on standard tables (`summary.to_excel(writer, sheet_name='Executive_Summary', index=False)`) so Python doesn't dump an ugly meaningless `0, 1, 2, 3` column in Column A! And using `openpyxl`, you can even auto-fit column widths, apply Navy headers, and write Naira currency formats (`₦#,##0`) automatically!",
+    "workedExample": {
+      "title": "Gbenga Automates a 4-Tab Board Excel Pack Every Friday Using pd.ExcelWriter",
+      "scenario": "Gbenga's directors refused to look at Python terminals — they wanted a clean 4-tab Excel workbook emailed every Friday at 5:00 PM.",
+      "walkthrough": "Gbenga piped his cleaned Pandas DataFrame, Regional Summary, Channel Pivot, and Exception Audit into `with pd.ExcelWriter('Weekly_Board_Pack.xlsx', engine='openpyxl') as writer:` with `index=False` and formatted Naira currency columns.",
+      "result": "Executives received their beloved native Excel workbook with zero manual effort, and Gbenga never worked late on Fridays again."
+    },
+    "extraQuizzes": [
+      {
+        "q": "Why do analysts routinely pass `index=False` inside `df.to_excel(writer, sheet_name='Summary', index=False)`?",
+        "options": [
+          "To prevent Pandas from exporting its meaningless internal `0, 1, 2, 3...` row index numbers as an extra unnamed Column A in Excel",
+          "To delete the column headers",
+          "To disable Excel formulas",
+          "To save as `.csv` instead of `.xlsx`"
+        ],
+        "correctIndex": 0,
+        "explanation": "Dropping the default integer index keeps exported Excel sheets crisp and boardroom-ready."
+      },
+      {
+        "q": "How do you write **3 different DataFrames** into **3 separate tabs** inside ONE single `.xlsx` workbook?",
+        "options": [
+          "Open one `with pd.ExcelWriter('Report.xlsx', engine='openpyxl') as writer:` block and call `.to_excel(writer, sheet_name=...)` for each DataFrame",
+          "Call `df.to_excel('Report.xlsx')` three times in a row (that overwrites the file each time!)",
+          "Rename `.csv` to `.xlsx`",
+          "Pandas can only export 1 tab per file"
+        ],
+        "correctIndex": 0,
+        "explanation": "A single `ExcelWriter` context writes multiple named sheets cleanly into one workbook without overwriting earlier tabs."
+      },
+      {
+        "q": "What happens if your script tries to overwrite `'Report.xlsx'` while Microsoft Excel currently has `'Report.xlsx'` open on your desktop?",
+        "options": [
+          "Windows raises a `PermissionError` — close the file in Excel first (or stamp the filename with today's date like `Report_2026-12-25.xlsx`!)",
+          "Excel automatically updates live without saving",
+          "Python deletes Microsoft Excel",
+          "Nothing — Windows ignores open locks"
+        ],
+        "correctIndex": 0,
+        "explanation": "Date-stamping automated output filenames prevents file-lock crashes AND builds a clean historical archive automatically!"
+      }
+    ]
+  },
+  "PY_24": {
+    "zeroAssumption": "Congratulations — you just went from zero coding experience to building an **End-to-End Automated Python Analytics Pipeline** (Extract -> Clean -> Validate -> Aggregate -> Visualize -> Export Excel)! This is the exact workflow companies pay junior and mid-level data analysts to build every day.",
+    "extraConcept": "A production-grade Python Capstone Pipeline separates cleanly into 5 modular functions so anyone on Earth can read, test, and reuse it:\n1. `load_data(path)`: Reads raw CSV safely with `try / except`.\n2. `clean_data(df)`: Strips text, fixes types, drops duplicates, handles missing values, computes `Gross_Profit` and `Margin_Pct`.\n3. `build_summaries(df)`: Generates Regional Leaderboard (`groupby().agg()`), Channel Matrix (`pivot_table`), and Statistical Outlier flags (`1.5×IQR`).\n4. `export_outputs(summary, df)`: Writes multi-tab Excel report (`ExcelWriter`) + high-res Matplotlib chart.\n5. `print_executive_brief(summary)`: Prints a crisp 4-line headline memo with exact Naira KPIs and top recommendation!",
+    "workedExample": {
+      "title": "Chisom Showcases Her Automated Python Sales Pipeline to Land a Data Analyst Offer",
+      "scenario": "Chisom wanted her portfolio to prove she could automate real business reporting end-to-end, not just solve toy quiz puzzles.",
+      "walkthrough": "She built the Greach Capstone Sales Pipeline reading `Python_Greach_Sales_Dataset.csv`, cleaning dirty rows, generating Regional & Channel summaries, saving a 3-tab Excel pack + 300-DPI chart, and pushing clean documented code to GitHub.",
+      "result": "During her technical screen, she ran the entire pipeline live in 1.1 seconds — demonstrating production-ready Python fluency immediately."
+    },
+    "extraQuizzes": [
+      {
+        "q": "What does the **ETL** acronym describe in your Python Automated Sales Pipeline Capstone?",
+        "options": [
+          "Extract (read raw CSV/SQL/API) -> Transform (clean, deduplicate, compute KPIs & aggregations) -> Load (export clean Excel/DB/charts)",
+          "Excel Tables Locally",
+          "Error Testing Loops",
+          "Estimate Total Loss"
+        ],
+        "correctIndex": 0,
+        "explanation": "ETL pipelines are the core backbone of modern data analytics and data engineering teams."
+      },
+      {
+        "q": "Why should you split your Capstone Pipeline into modular functions (`load_data`, `clean_data`, `summarize`, `export_excel`) instead of one giant 200-line script?",
+        "options": [
+          "Each stage is easy to test independently, debug quickly, reuse on new datasets, and read clearly by teammates or interviewers",
+          "Python crashes after 50 lines without functions",
+          "Functions double the revenue values",
+          "Pandas refuses to run outside a function"
+        ],
+        "correctIndex": 0,
+        "explanation": "Clean modular functions separate hobby scripts from maintainable production analytics pipelines."
+      },
+      {
+        "q": "Before emailing an automated Excel pack generated by your Python pipeline, what automated **Data Quality Assertion** should your script verify?",
+        "options": [
+          "Verify non-zero row count, zero duplicate `Order_ID`s, no negative prices/costs, and confirm summed summary revenue equals raw cleaned revenue!",
+          "Check that the script has zero comments",
+          "Confirm `index=True` exported extra numbers",
+          "Verify at least 50 `NaN` cells remain"
+        ],
+        "correctIndex": 0,
+        "explanation": "Automated sanity checks catch upstream data corruption BEFORE executives ever see bad numbers."
+      }
+    ]
+  }
+};
+  CURRICULUM.forEach(function (mod) {
+    (mod.lessons || []).forEach(function (l) {
+      const e = PY_ENRICHMENT[l.id];
+      if (!e) return;
+      l.zeroAssumption = e.zeroAssumption;
+      if (e.extraConcept && String(l.concept || '').indexOf(e.extraConcept.slice(0, 40)) === -1) {
+        l.concept = String(l.concept || '') + '\n\n' + e.extraConcept;
+      }
+      if (e.workedExample) l.workedExample = e.workedExample;
+      const baseQuiz = l.quiz ? [l.quiz] : [];
+      l.quizzes = baseQuiz.concat(e.extraQuizzes || []);
+    });
+  });
+
+
+  // === MODULE EXPANSION, ONLINE RESOURCES & END-OF-MODULE EXAMS ===
+  const EXTRA_LESSONS = {
+  "mod4": [
+    {
+      "id": "PY_25",
+      "title": "25. Fetching Live Data From Web REST APIs (requests & JSON Parsing)",
+      "duration": "19 min self-paced",
+      "zeroAssumption": "Ever wondered how Python scripts pull live FX exchange rates, weather feeds, or Paystack/Shopify sales directly from the internet without manually downloading CSVs? **REST APIs** hand Python clean JSON dictionaries over HTTPS in 4 simple lines!",
+      "concept": "Think of a REST API like ordering food from a restaurant menu: your Python script sends an HTTP `GET` request to a URL endpoint (passing clean parameters and any API key safely in `headers` — NEVER hardcode secret keys inside code pushed to GitHub!), checks `resp.raise_for_status()` to confirm HTTP `200 OK`, and calls `data = resp.json()` to convert the response directly into a standard Python Dictionary or List of Dictionaries!\n\nOnce `data` is a `list[dict]`, one single line — `df = pd.json_normalize(data)` — flattens nested JSON fields (`customer.city`, `payment.amount`) directly into a crisp Pandas DataFrame ready for analysis or Excel export! Always add `timeout=15` to every `requests.get()` call so a slow server never hangs your automated script forever.\n\nWhen working with live web APIs in real analytics jobs, always inspect the HTTP status code (`200` = success, `401` = bad API key, `429` = rate-limit slow down!) and print one single sample record (`json.dumps(records[0], indent=2)`) so you understand the exact nested keys before flattening into Pandas.",
+      "workedExample": {
+        "title": "Dapo Automates Daily Live Naira/USD FX Conversion Inside His Sales Pipeline",
+        "scenario": "Dapo manually Googled the USD/NGN exchange rate every morning and typed it into Excel to convert international client invoices.",
+        "walkthrough": "Dapo added `resp = requests.get(url, timeout=15); resp.raise_for_status(); fx_rate = resp.json()['rates']['NGN']` inside a `try / except requests.RequestException` block with a clean fallback.",
+        "result": "His daily currency conversion ran 100% hands-free with live rates and zero manual typing errors."
+      },
+      "glossary": [
+        {
+          "term": "REST API (HTTP GET)",
+          "meaning": "A structured web URL that returns machine-readable JSON data instead of a human webpage."
+        },
+        {
+          "term": "resp.raise_for_status()",
+          "meaning": "Immediately raises an error if the server returned `401 Unauthorized`, `404 Not Found`, or `500 Server Error` instead of silently parsing garbage."
+        },
+        {
+          "term": "pd.json_normalize()",
+          "meaning": "Flattens nested JSON dictionaries into clean tabular Pandas DataFrame columns automatically."
+        }
+      ],
+      "steps": [
+        {
+          "title": "Send a safe GET request with timeout",
+          "detail": "Write `resp = requests.get(url, params={'limit': 50}, timeout=15)` and call `resp.raise_for_status()`.",
+          "result": "Confirmed HTTP `200 OK` response without hanging indefinitely."
+        },
+        {
+          "title": "Parse JSON directly into Python dicts/lists",
+          "detail": "Call `payload = resp.json()` and inspect top-level keys with `print(payload.keys())`.",
+          "result": "Exact visibility into where the records array lives inside the API response."
+        },
+        {
+          "title": "Convert nested JSON into a Pandas DataFrame",
+          "detail": "Pass the records array to `df = pd.json_normalize(payload['data'])`.",
+          "result": "A flat, analysis-ready table ready for groupby and Excel export!"
+        }
+      ],
+      "formula": "import os, requests, pandas as pd\n\nheaders = {'Authorization': f\"Bearer {os.getenv('API_TOKEN', '')}\"}\nresp = requests.get('https://api.example.com/v1/orders', headers=headers, timeout=15)\nresp.raise_for_status()\ndf = pd.json_normalize(resp.json()['data'])",
+      "syntax": "import os, requests, pandas as pd\n\nheaders = {'Authorization': f\"Bearer {os.getenv('API_TOKEN', '')}\"}\nresp = requests.get('https://api.example.com/v1/orders', headers=headers, timeout=15)\nresp.raise_for_status()\ndf = pd.json_normalize(resp.json()['data'])",
+      "code": "import os, requests, pandas as pd\n\nheaders = {'Authorization': f\"Bearer {os.getenv('API_TOKEN', '')}\"}\nresp = requests.get('https://api.example.com/v1/orders', headers=headers, timeout=15)\nresp.raise_for_status()\ndf = pd.json_normalize(resp.json()['data'])",
+      "breakdown": [
+        "`os.getenv('API_TOKEN')` reads secret keys from environment variables instead of hardcoding secrets in source code!",
+        "`timeout=15` guarantees a dead API server never freezes your scheduled job.",
+        "`pd.json_normalize()` effortlessly unpacks nested JSON objects like `customer.email` into flat columns."
+      ],
+      "proTip": "When calling paginated APIs (e.g., 100 rows per page across 2,000 orders), loop cleanly over `page = 1, 2, 3...` and pause gently (`time.sleep(0.2)`) to stay polite to rate limits!",
+      "commonMistake": "Pasting a live secret API key directly into a `.py` file and pushing it to a public GitHub repo — ALWAYS use environment variables (`os.getenv`) and `.gitignore` your `.env` file!",
+      "practiceTask": "Practice `pd.json_normalize([{'id': 1, 'cust': {'name': 'Ada', 'city': 'Lagos'}, 'amt': 25000}])` in our Live Python Pyodide Lab to see nested JSON flatten cleanly into columns!",
+      "quizzes": [
+        {
+          "q": "What does calling `resp.raise_for_status()` right after `requests.get(url, timeout=15)` protect you from?",
+          "options": [
+            "It immediately catches HTTP errors (`401`, `404`, `500`) instead of letting your script try to parse an error webpage as valid JSON data",
+            "It speeds up internet Wi-Fi",
+            "It converts CSV to Excel",
+            "It hides secret tokens"
+          ],
+          "correctIndex": 0,
+          "explanation": "Failing loudly on bad HTTP status codes makes API bugs easy to diagnose inside `try/except`."
+        },
+        {
+          "q": "Where should a responsible analyst store API keys and database passwords used by a Python script?",
+          "options": [
+            "Inside environment variables (`os.getenv('API_KEY')` loaded from a `.gitignore`d `.env` file), NEVER hardcoded in committed `.py` code!",
+            "Typed as plain text on line 1 and pushed publicly to GitHub",
+            "Inside the CSV filename",
+            "Inside a Matplotlib title"
+          ],
+          "correctIndex": 0,
+          "explanation": "Leaking hardcoded credentials in Git repositories is a major security breach — environment variables keep secrets safe."
+        },
+        {
+          "q": "Which Pandas helper flattens nested JSON dictionaries (like `{'customer': {'city': 'Lagos'}}`) cleanly into flat table columns (`customer.city`)?",
+          "options": [
+            "`pd.json_normalize(records)`",
+            "`pd.read_excel()`",
+            "`df.dropna()`",
+            "`plt.savefig()`"
+          ],
+          "correctIndex": 0,
+          "explanation": "`pd.json_normalize()` saves dozens of lines of manual dictionary unpacking."
+        },
+        {
+          "q": "Why should EVERY `requests.get()` call in an automated script include a `timeout=15` argument?",
+          "options": [
+            "Without a timeout, a hanging remote server can freeze your script forever until manually killed",
+            "Without a timeout, Python refuses to import `requests`",
+            "Timeout makes the JSON twice as big",
+            "Timeout deletes `NULL` rows"
+          ],
+          "correctIndex": 0,
+          "explanation": "Explicit timeouts keep production data pipelines resilient and predictable."
+        }
+      ],
+      "quiz": {
+        "q": "What does calling `resp.raise_for_status()` right after `requests.get(url, timeout=15)` protect you from?",
+        "options": [
+          "It immediately catches HTTP errors (`401`, `404`, `500`) instead of letting your script try to parse an error webpage as valid JSON data",
+          "It speeds up internet Wi-Fi",
+          "It converts CSV to Excel",
+          "It hides secret tokens"
+        ],
+        "correctIndex": 0,
+        "explanation": "Failing loudly on bad HTTP status codes makes API bugs easy to diagnose inside `try/except`."
+      }
+    }
+  ],
+  "mod5": [
+    {
+      "id": "PY_26",
+      "title": "26. Connecting Python Directly to SQL Databases (sqlite3 + pd.read_sql)",
+      "duration": "18 min self-paced",
+      "zeroAssumption": "Why manually export a CSV from your SQL database every morning just to read it into Python? Python's built-in **`sqlite3`** (and SQLAlchemy for PostgreSQL/MySQL) lets Pandas run a SQL query and pull results STRAIGHT into a DataFrame in 3 lines!",
+      "concept": "Combining **SQL + Python** is one of the highest-paid analyst superpowers on Earth: let SQL do what databases do best (fast indexed filtering, 3-table JOINs, and initial aggregation across 10 million rows on the server), and pull ONLY the clean summarized result straight into a Pandas DataFrame via `pd.read_sql_query(sql, conn)` for statistical testing, forecasting, Seaborn charts, and formatted Excel packs!\n\nWatch one crucial security rule when passing user or date variables into SQL from Python: **ALWAYS use Parameterized Queries (`?` in SQLite, `%s` in Postgres)** like `pd.read_sql_query('SELECT * FROM orders WHERE city = ?', conn, params=('Lagos',))` — NEVER glue text into SQL with f-strings (`f\"WHERE city = '{city}'\"`), which opens the door to dangerous **SQL Injection** attacks and crashes on apostrophes like `'O'Connor'`!\n\nUsing `sqlite3` together with Pandas gives you the best of both worlds on any laptop: you can run complex multi-table `JOIN`s, `CTE`s, and Window Functions in SQL, then hand the exact summarized table straight into Pandas, Seaborn, or `openpyxl` Excel exports in one unified script.",
+      "workedExample": {
+        "title": "Adaeze Eliminates Intermediate CSV Exports by Pairing SQLite + Pandas",
+        "scenario": "Adaeze used to run 3 SQL queries in DB Browser, save 3 CSV files to Desktop, and load all 3 into Pandas — sometimes accidentally loading yesterday's stale CSV.",
+        "walkthrough": "She opened `with sqlite3.connect('academy.db') as conn:` and loaded her parameterized SQL query directly with `df = pd.read_sql_query(sql, conn, params=('Paid',))`.",
+        "result": "Zero stale CSV files on her Desktop — one single Python command pulled live database truth and produced her finished Excel board pack!"
+      },
+      "glossary": [
+        {
+          "term": "sqlite3 (Built-In Module)",
+          "meaning": "Python's zero-install built-in SQL database driver — works right inside our browser Pyodide lab AND on every laptop!"
+        },
+        {
+          "term": "pd.read_sql_query(sql, conn)",
+          "meaning": "Executes any SQL `SELECT` query against a live database connection and returns the result straight as a Pandas DataFrame."
+        },
+        {
+          "term": "Parameterized Query (`?` + `params=`)",
+          "meaning": "Safely passes filter values separately from SQL code to prevent SQL Injection and apostrophe syntax crashes."
+        }
+      ],
+      "steps": [
+        {
+          "title": "Open a safe SQLite connection with a context manager",
+          "detail": "Use `import sqlite3, pandas as pd` and `with sqlite3.connect(':memory:') as conn:` (or a `.db` file path).",
+          "result": "Clean auto-closing database connection."
+        },
+        {
+          "title": "Write a Pandas DataFrame INTO SQL (`to_sql`)",
+          "detail": "Run `df.to_sql('sales', conn, if_exists='replace', index=False)` to create a live queryable SQL table from any CSV in 1 line!",
+          "result": "Instant SQL database table created inside Python."
+        },
+        {
+          "title": "Query SQL straight BACK into Pandas (`read_sql_query`)",
+          "detail": "Run `summary = pd.read_sql_query('SELECT Region, SUM(Revenue_NGN) AS rev FROM sales WHERE Region = ? GROUP BY Region', conn, params=('Lagos',))`.",
+          "result": "Live SQL results returned straight inside a Pandas DataFrame!"
+        }
+      ],
+      "formula": "import sqlite3, pandas as pd\n\nwith sqlite3.connect(':memory:') as conn:\n    df = pd.read_csv('Python_Greach_Sales_Dataset.csv')\n    df.to_sql('sales', conn, if_exists='replace', index=False)\n    res = pd.read_sql_query(\n        'SELECT Region, SUM(Revenue_NGN) AS total_rev FROM sales WHERE Region = ? GROUP BY Region',\n        conn, params=('Lagos',)\n    )\nprint(res)",
+      "syntax": "import sqlite3, pandas as pd\n\nwith sqlite3.connect(':memory:') as conn:\n    df = pd.read_csv('Python_Greach_Sales_Dataset.csv')\n    df.to_sql('sales', conn, if_exists='replace', index=False)\n    res = pd.read_sql_query(\n        'SELECT Region, SUM(Revenue_NGN) AS total_rev FROM sales WHERE Region = ? GROUP BY Region',\n        conn, params=('Lagos',)\n    )\nprint(res)",
+      "code": "import sqlite3, pandas as pd\n\nwith sqlite3.connect(':memory:') as conn:\n    df = pd.read_csv('Python_Greach_Sales_Dataset.csv')\n    df.to_sql('sales', conn, if_exists='replace', index=False)\n    res = pd.read_sql_query(\n        'SELECT Region, SUM(Revenue_NGN) AS total_rev FROM sales WHERE Region = ? GROUP BY Region',\n        conn, params=('Lagos',)\n    )\nprint(res)",
+      "breakdown": [
+        "`df.to_sql('sales', conn, if_exists='replace', index=False)` lets you run full SQL queries on ANY CSV file instantly!",
+        "`params=('Lagos',)` safely binds variables to `?` placeholders (never forget the trailing comma in a 1-item Python tuple `('Lagos',)`!).",
+        "For PostgreSQL, MySQL, or SQL Server at work, simply swap `sqlite3.connect(...)` for a `sqlalchemy.create_engine(...)` connection string!"
+      ],
+      "proTip": "You can run that exact `sqlite3` + `pd.read_sql_query` snippet LIVE right now inside our Python Studio browser lab — SQLite is built into Python 3.12!",
+      "commonMistake": "Writing `f\"SELECT * FROM users WHERE name = '{user_input}'\"` instead of parameterized `params=(user_input,)` — creates SQL Injection security holes and breaks on names with apostrophes!",
+      "practiceTask": "Click 'Try in Lab' to load `Python_Greach_Sales_Dataset.csv` into an in-memory SQLite table and run a `GROUP BY Region` SQL query right inside Python!",
+      "quizzes": [
+        {
+          "q": "Which Pandas function executes a SQL `SELECT` query on a live database connection and returns a DataFrame directly?",
+          "options": [
+            "`pd.read_sql_query(sql, conn, params=...)`",
+            "`pd.read_csv()`",
+            "`df.groupby()`",
+            "`json.loads()`"
+          ],
+          "correctIndex": 0,
+          "explanation": "`pd.read_sql_query()` bridges SQL databases directly into Pandas with zero intermediate CSV exports."
+        },
+        {
+          "q": "Why should you ALWAYS use parameterized placeholders (`?` with `params=('Lagos',)`) instead of f-strings inside SQL queries?",
+          "options": [
+            "Parameterized queries block SQL Injection security attacks AND safely handle text containing quotes/apostrophes like `O'Brien`",
+            "f-strings don't work in Python 3",
+            "Placeholders double query results",
+            "SQLite forbids `WHERE` without `?`"
+          ],
+          "correctIndex": 0,
+          "explanation": "Never interpolate untrusted text directly into SQL strings — always pass values via `params`."
+        },
+        {
+          "q": "In a large enterprise with 50 million database rows, where should heavy filtering (`WHERE year = 2026`) and initial grouping happen?",
+          "options": [
+            "Inside SQL on the database server FIRST, pulling only the clean needed rows/aggregates into Pandas!",
+            "Pull all 50 million raw rows into laptop RAM first and filter in Python",
+            "Export 50 million rows to Microsoft Excel first",
+            "Filter manually in Notepad"
+          ],
+          "correctIndex": 0,
+          "explanation": "Pushing filtering and joins down to the SQL database prevents out-of-memory crashes and runs 20× faster."
+        },
+        {
+          "q": "Notice the trailing comma in `params=('Lagos',)` — why is that comma needed in Python?",
+          "options": [
+            "In Python, `('Lagos')` is just a plain string in parentheses; adding the comma `('Lagos',)` makes it a true 1-element Tuple (or pass a list `['Lagos']`)!",
+            "It tells SQL to sort descending",
+            "It adds a comma to the city name",
+            "It is optional syntax decoration"
+          ],
+          "correctIndex": 0,
+          "explanation": "A 1-item Python tuple strictly requires a trailing comma `(val,)` — or simply use a 1-item list `[val]`!"
+        }
+      ],
+      "quiz": {
+        "q": "Which Pandas function executes a SQL `SELECT` query on a live database connection and returns a DataFrame directly?",
+        "options": [
+          "`pd.read_sql_query(sql, conn, params=...)`",
+          "`pd.read_csv()`",
+          "`df.groupby()`",
+          "`json.loads()`"
+        ],
+        "correctIndex": 0,
+        "explanation": "`pd.read_sql_query()` bridges SQL databases directly into Pandas with zero intermediate CSV exports."
+      }
+    },
+    {
+      "id": "PY_27",
+      "title": "27. Time-Series Dates & Resampling in Pandas (to_datetime, dt & resample)",
+      "duration": "18 min self-paced",
+      "zeroAssumption": "When you load a CSV into Pandas, dates like `'2026-03-14'` start out as plain dumb text (`object`)! One single line — `pd.to_datetime()` — unlocks instant month extraction, monthly/quarterly `.resample('ME').sum()`, and 7-day `.rolling(7).mean()` moving averages!",
+      "concept": "Trying to sort or group raw text dates in Pandas causes the exact same headaches as Excel text dates (`'April'` before `'January'`, impossible date subtraction). Convert your date column cleanly right during your cleaning stage:\n```python\ndf['Order_Date'] = pd.to_datetime(df['Order_Date'], errors='coerce')\ndf['Year_Month'] = df['Order_Date'].dt.to_period('M')\ndf['Day_Name']   = df['Order_Date'].dt.day_name()\n```\nNotice **`errors='coerce'`** — if one dirty row says `'Invalid Date'`, Pandas turns just that cell into `NaT` (Not-a-Time) instead of crashing your entire script! Once indexed by datetime (`df.set_index('Order_Date')`), **`.resample('ME')['Revenue'].sum()`** rolls daily orders cleanly into Monthly totals (`'QE'` for Quarterly, `'W'` for Weekly), and **`.rolling(3).mean()`** computes exact 3-Month Moving Averages + **`.pct_change() * 100`** calculates instant Month-over-Month `%` growth in ONE line!\n\nRemember to sort chronologically (`df = df.sort_values('Order_Date')`) BEFORE calling `.rolling()` or `.pct_change()` — if raw CSV rows arrive out of date order, `.pct_change()` compares the wrong days together and produces nonsensical growth spikes!",
+      "workedExample": {
+        "title": "Tobi Rolls 40,000 Daily POS Timestamps Into Monthly MoM Growth & 7-Day Moving Averages in 4 Lines",
+        "scenario": "Tobi's retail POS exported 40,000 individual minute-by-minute receipt timestamps and management wanted weekly trends, monthly totals, and MoM % growth.",
+        "walkthrough": "Tobi converted timestamps with `pd.to_datetime(..., errors='coerce')`, resampled monthly with `monthly = df.set_index('Date')['Revenue'].resample('ME').sum()`, and added `mom_pct = monthly.pct_change() * 100`.",
+        "result": "Four clean lines replaced 45 minutes of Excel PivotTable date grouping and produced zero-gap chronological series."
+      },
+      "glossary": [
+        {
+          "term": "pd.to_datetime(col, errors='coerce')",
+          "meaning": "Converts text date strings into true Pandas `datetime64` timestamps, turning unparseable typos cleanly into `NaT` instead of crashing."
+        },
+        {
+          "term": ".dt Accessor",
+          "meaning": "Unlocks `.dt.year`, `.dt.month`, `.dt.day_name()`, and `.dt.quarter` across an entire datetime column in one vectorized line."
+        },
+        {
+          "term": ".resample('ME').sum()",
+          "meaning": "Time-based GroupBy that rolls daily/hourly series neatly into Month-End (`'ME'`), Quarter-End (`'QE'`), or Weekly (`'W'`) buckets."
+        }
+      ],
+      "steps": [
+        {
+          "title": "Parse text dates safely with errors='coerce'",
+          "detail": "Run `df['Order_Date'] = pd.to_datetime(df['Order_Date'], errors='coerce')` and check `df['Order_Date'].isna().sum()` for any bad date typos.",
+          "result": "True `datetime64` column ready for calendar math."
+        },
+        {
+          "title": "Extract calendar features with .dt",
+          "detail": "Create `df['Quarter'] = 'Q' + df['Order_Date'].dt.quarter.astype(str)` and `df['Weekday'] = df['Order_Date'].dt.day_name()`.",
+          "result": "Instant weekday vs weekend sales analysis!"
+        },
+        {
+          "title": "Resample & compute MoM % growth in 2 lines",
+          "detail": "Set datetime index -> `.resample('ME')['Revenue_NGN'].sum()` -> call `.pct_change() * 100` and `.rolling(3).mean()`.",
+          "result": "Instant monthly revenue, MoM % growth, and 3-month rolling trend!"
+        }
+      ],
+      "formula": "df['Order_Date'] = pd.to_datetime(df['Order_Date'], errors='coerce')\nmonthly = df.set_index('Order_Date')['Revenue_NGN'].resample('ME').sum()\nmom_pct = monthly.pct_change() * 100\nrolling_3m = monthly.rolling(3).mean()",
+      "syntax": "df['Order_Date'] = pd.to_datetime(df['Order_Date'], errors='coerce')\nmonthly = df.set_index('Order_Date')['Revenue_NGN'].resample('ME').sum()\nmom_pct = monthly.pct_change() * 100\nrolling_3m = monthly.rolling(3).mean()",
+      "code": "df['Order_Date'] = pd.to_datetime(df['Order_Date'], errors='coerce')\nmonthly = df.set_index('Order_Date')['Revenue_NGN'].resample('ME').sum()\nmom_pct = monthly.pct_change() * 100\nrolling_3m = monthly.rolling(3).mean()",
+      "breakdown": [
+        "`errors='coerce'` prevents one malformed text date from crashing a 50,000-row pipeline.",
+        "`.resample('ME')` (Month-End in Pandas 2.2+) automatically inserts `0` for empty months so no calendar gaps hide in your line chart!",
+        "`.pct_change()` computes `(Current - Prior) / Prior` across the whole time series in one call."
+      ],
+      "proTip": "Always check `df['Order_Date'].dt.day_name()` on retail or e-commerce data — discovering that Friday/Saturday generates 42% of weekly sales is one of the fastest actionable insights you can hand a marketing team!",
+      "commonMistake": "Calling `.resample()` on a column that is still `object` (text string) instead of converting with `pd.to_datetime()` and setting it as the index first.",
+      "practiceTask": "Test `pd.to_datetime` and `.dt.day_name()` in our Python Pyodide Studio to check which day of the week sells the most in `Python_Greach_Sales_Dataset.csv`!",
+      "quizzes": [
+        {
+          "q": "What does passing `errors='coerce'` inside `pd.to_datetime(df['Date'], errors='coerce')` do when Row 842 contains `'TBD'`?",
+          "options": [
+            "Turns `'TBD'` safely into `NaT` (missing timestamp) so the rest of the column parses cleanly instead of crashing the whole script",
+            "Deletes the entire column",
+            "Replaces `'TBD'` with today's date",
+            "Turns all dates back into strings"
+          ],
+          "correctIndex": 0,
+          "explanation": "`errors='coerce'` lets you parse cleanly and then audit `df['Date'].isna().sum()` explicitly."
+        },
+        {
+          "q": "Which Pandas method rolls daily revenue indexed by timestamp cleanly into **Monthly totals**, even preserving zero-sales months?",
+          "options": [
+            "`df.set_index('Date')['Revenue'].resample('ME').sum()`",
+            "`df.head(12)`",
+            "`df['Date'].str.strip()`",
+            "`df.drop_duplicates()`"
+          ],
+          "correctIndex": 0,
+          "explanation": "`.resample()` is Pandas's dedicated calendar-aware time-series aggregator."
+        },
+        {
+          "q": "Which single Pandas method computes **Period-over-Period % change** (`(Current - Previous) / Previous`) across a sorted monthly Series `monthly`?",
+          "options": [
+            "`monthly.pct_change() * 100`",
+            "`monthly.cumsum()`",
+            "`monthly.nunique()`",
+            "`monthly.fillna(0)`"
+          ],
+          "correctIndex": 0,
+          "explanation": "`.pct_change()` delivers instant MoM or YoY percentage growth with `NaN` cleanly on Row 1."
+        },
+        {
+          "q": "What does `df['Order_Date'].dt.day_name()` return on a parsed Pandas datetime column?",
+          "options": [
+            "The human weekday name for every row (`'Monday'`, `'Tuesday'`, ..., `'Sunday'`)",
+            "The year number (`2026`)",
+            "The total sales per day",
+            "A Boolean True/False"
+          ],
+          "correctIndex": 0,
+          "explanation": "The `.dt` accessor exposes every calendar attribute cleanly without loops."
+        }
+      ],
+      "quiz": {
+        "q": "What does passing `errors='coerce'` inside `pd.to_datetime(df['Date'], errors='coerce')` do when Row 842 contains `'TBD'`?",
+        "options": [
+          "Turns `'TBD'` safely into `NaT` (missing timestamp) so the rest of the column parses cleanly instead of crashing the whole script",
+          "Deletes the entire column",
+          "Replaces `'TBD'` with today's date",
+          "Turns all dates back into strings"
+        ],
+        "correctIndex": 0,
+        "explanation": "`errors='coerce'` lets you parse cleanly and then audit `df['Date'].isna().sum()` explicitly."
+      }
+    }
+  ],
+  "mod6": [
+    {
+      "id": "PY_28",
+      "title": "28. Packaging Your Python Analytics Portfolio on GitHub (Clean Scripts, README & Requirements)",
+      "duration": "16 min self-paced",
+      "zeroAssumption": "Writing great Python code on your own laptop won't land interviews if nobody can see or run it! Packaging your Capstone neatly on **GitHub** (`README.md`, `requirements.txt`, clean folder layout, and chart preview images) turns your work into a 24/7 global proof of skill!",
+      "concept": "When a recruiter or Lead Data Analyst clicks a candidate's GitHub repository, they spend roughly **30 seconds** deciding whether to invite them for an interview. Messy repos packed with `untitled3_final_FINAL.ipynb` and zero explanation get closed immediately!\n\nFollow the **5-Piece World-Class Analytics Repo Blueprint**:\n1. **Clean Folder Structure**: `data/` (sample CSV — NEVER private customer PII!), `src/pipeline.py` (clean modular functions with `if __name__ == '__main__':`), and `outputs/` (generated chart PNG + Excel summary).\n2. **`requirements.txt`**: Lists exact libraries (`pandas>=2.0`, `numpy`, `matplotlib`, `seaborn`, `openpyxl`) so anyone can reproduce your work in one `pip install -r requirements.txt` command!\n3. **`.gitignore`**: Excludes `.env` secrets, `__pycache__/`, and giant temporary files.\n4. **Executive `README.md`**: Opens with **Business Problem -> Key Quantified Findings (3 bullets) -> Embedded Chart PNG -> How to Run**!\n5. **Zero Hardcoded Local Paths**: Use `pathlib.Path(__file__).resolve().parent` instead of `'C:\\Users\\MyName\\Desktop\\sales.csv'` so your script runs cleanly on Windows, Mac, and Linux!",
+      "workedExample": {
+        "title": "Chiamaka's 30-Second GitHub README Lands Remote Analytics Interviews Worldwide",
+        "scenario": "Chiamaka previously uploaded a bare `.py` file with hardcoded `C:\\Users\\Chiamaka\\Desktop` paths and no README; zero recruiters replied.",
+        "walkthrough": "She reorganized her Greach Capstone into `src/sales_pipeline.py` using `pathlib.Path`, added `requirements.txt` and `.gitignore`, embedded her crisp 300-DPI Matplotlib Regional Chart right at the top of `README.md`, and led with 3 concrete Naira insights.",
+        "result": "Two UK/US remote hiring managers explicitly cited her clean `README.md` and reproducible pipeline structure during interview calls!"
+      },
+      "glossary": [
+        {
+          "term": "requirements.txt",
+          "meaning": "A plain text file listing the Python packages needed to run your project (`pip install -r requirements.txt`)."
+        },
+        {
+          "term": "pathlib.Path",
+          "meaning": "Python's modern cross-platform path tool that replaces brittle `'C:\\Users\\...'` strings so scripts run identically on Windows, Mac, and Linux."
+        },
+        {
+          "term": "if __name__ == '__main__':",
+          "meaning": "Standard Python entry-point guard so helper functions can be imported and tested cleanly without auto-running the whole pipeline."
+        }
+      ],
+      "steps": [
+        {
+          "title": "Replace hardcoded Desktop paths with pathlib",
+          "detail": "Write `BASE = Path(__file__).resolve().parent.parent` and `CSV_PATH = BASE / 'data' / 'sales.csv'`.",
+          "result": "Your script runs seamlessly on ANY colleague's or interviewer's machine!"
+        },
+        {
+          "title": "Add requirements.txt and .gitignore",
+          "detail": "Create `requirements.txt` (`pandas`, `numpy`, `matplotlib`, `seaborn`, `openpyxl`) and `.gitignore` (`.env`, `__pycache__/`, `.venv/`).",
+          "result": "Zero leaked secrets and 1-command reproducibility."
+        },
+        {
+          "title": "Write a crisp Executive README.md with visuals",
+          "detail": "Lead with the Business Problem, 3 Quantified Findings, your embedded `.png` chart (`![Chart](outputs/regional_sales.png)`), and 2 lines showing how to run `python src/pipeline.py`.",
+          "result": "A global-standard data analytics portfolio centerpiece!"
+        }
+      ],
+      "formula": "from pathlib import Path\nimport pandas as pd\n\nBASE_DIR = Path(__file__).resolve().parent.parent\nDATA_PATH = BASE_DIR / 'data' / 'Python_Greach_Sales_Dataset.csv'\n\ndef main():\n    df = pd.read_csv(DATA_PATH)\n    print(f'Loaded {len(df):,} clean records!')\n\nif __name__ == '__main__':\n    main()",
+      "syntax": "from pathlib import Path\nimport pandas as pd\n\nBASE_DIR = Path(__file__).resolve().parent.parent\nDATA_PATH = BASE_DIR / 'data' / 'Python_Greach_Sales_Dataset.csv'\n\ndef main():\n    df = pd.read_csv(DATA_PATH)\n    print(f'Loaded {len(df):,} clean records!')\n\nif __name__ == '__main__':\n    main()",
+      "code": "from pathlib import Path\nimport pandas as pd\n\nBASE_DIR = Path(__file__).resolve().parent.parent\nDATA_PATH = BASE_DIR / 'data' / 'Python_Greach_Sales_Dataset.csv'\n\ndef main():\n    df = pd.read_csv(DATA_PATH)\n    print(f'Loaded {len(df):,} clean records!')\n\nif __name__ == '__main__':\n    main()",
+      "breakdown": [
+        "`Path(__file__).resolve().parent` finds your project root automatically regardless of operating system.",
+        "`if __name__ == '__main__':` keeps your script cleanly modular and importable for unit tests.",
+        "Leading `README.md` with business insights + an embedded chart wins recruiter attention in seconds."
+      ],
+      "proTip": "Never upload real private customer names, phone numbers, or bank details to a public GitHub repo — always anonymize or use synthetic/public datasets!",
+      "commonMistake": "Hardcoding `'C:\\Users\\John\\Downloads\\sales.csv'` inside your GitHub script — the instant an interviewer tries to run it on their Mac or Linux laptop, it crashes with `FileNotFoundError`!",
+      "practiceTask": "Package your Module 6 Capstone script using the `pathlib` template above, draft a 10-line `README.md` with your top 3 business takeaways, and push it to your GitHub portfolio!",
+      "quizzes": [
+        {
+          "q": "Why should you NEVER hardcode `'C:\\Users\\YourName\\Desktop\\sales.csv'` in a Python script shared with teammates or uploaded to GitHub?",
+          "options": [
+            "It immediately crashes with `FileNotFoundError` on anyone else's computer — use relative paths with `pathlib.Path` instead!",
+            "Python cannot read folders on Desktop",
+            "Windows forbids backslashes",
+            "Pandas only reads from Google Drive"
+          ],
+          "correctIndex": 0,
+          "explanation": "Relative `pathlib.Path` references make projects portable across Windows, macOS, and Linux."
+        },
+        {
+          "q": "What is the purpose of including a `requirements.txt` file inside your Python analytics repository?",
+          "options": [
+            "So teammates or reviewers can install all exact required libraries (`pandas`, `openpyxl`, `seaborn`) in one command: `pip install -r requirements.txt`",
+            "To list your personal hobbies",
+            "To store database passwords",
+            "To replace `.py` files"
+          ],
+          "correctIndex": 0,
+          "explanation": "`requirements.txt` guarantees clean, reproducible environments anywhere in the world."
+        },
+        {
+          "q": "What should sit at the VERY TOP of a standout Data Analytics GitHub `README.md`?",
+          "options": [
+            "The real business problem, 3 quantified findings, and a clean visual chart preview — followed by clear instructions to run the pipeline",
+            "Only the words 'My Homework'",
+            "2,000 raw CSV rows pasted as text",
+            "Your API secret keys"
+          ],
+          "correctIndex": 0,
+          "explanation": "Recruiters scan top-down: leading with business impact and visuals makes your repo memorable in 30 seconds."
+        },
+        {
+          "q": "Why should `.env` ALWAYS be listed inside `.gitignore`?",
+          "options": [
+            "To guarantee private API keys and database passwords inside `.env` are NEVER accidentally pushed to GitHub",
+            "To make Python run faster",
+            "To hide `.py` files from Git",
+            "To delete `requirements.txt`"
+          ],
+          "correctIndex": 0,
+          "explanation": "`.gitignore` acts as your safety net against leaking credentials or messy cache files into version control."
+        }
+      ],
+      "quiz": {
+        "q": "Why should you NEVER hardcode `'C:\\Users\\YourName\\Desktop\\sales.csv'` in a Python script shared with teammates or uploaded to GitHub?",
+        "options": [
+          "It immediately crashes with `FileNotFoundError` on anyone else's computer — use relative paths with `pathlib.Path` instead!",
+          "Python cannot read folders on Desktop",
+          "Windows forbids backslashes",
+          "Pandas only reads from Google Drive"
+        ],
+        "correctIndex": 0,
+        "explanation": "Relative `pathlib.Path` references make projects portable across Windows, macOS, and Linux."
+      }
+    }
+  ]
+};
+  const MOD_RESOURCES = {
+  "mod1": [
+    {
+      "type": "Interactive Course",
+      "title": "Kaggle Learn: Free Python Micro-Course (Lessons 1–3)",
+      "description": "Zero-install browser coding drills reinforcing variables, data types, f-strings, and math.",
+      "url": "https://www.kaggle.com/learn/python",
+      "actionLabel": "Start Kaggle Python"
+    },
+    {
+      "type": "Official Docs",
+      "title": "Official Python 3 Tutorial (Sections 1–3)",
+      "description": "The authoritative Python.org beginner walkthrough on numbers, strings, and expressions.",
+      "url": "https://docs.python.org/3/tutorial/",
+      "actionLabel": "Python.org Docs"
+    },
+    {
+      "type": "Practice Script",
+      "title": "Module 1 Variables & Formatting Script (.py)",
+      "description": "Downloadable commented `.py` file to run locally in VS Code or Google Colab.",
+      "downloadPath": "downloads/Python_M1_Variables_Types_Formatting.py",
+      "downloadName": "Python_M1_Variables_Types_Formatting.py",
+      "actionLabel": "Module 1 (.py)"
+    },
+    {
+      "type": "Free Guides",
+      "title": "Real Python: Python Basics & f-String Formatting Guide",
+      "description": "Clear, human-written tutorials covering every f-string number and currency format code.",
+      "url": "https://realpython.com/",
+      "actionLabel": "Browse Real Python"
+    }
+  ],
+  "mod2": [
+    {
+      "type": "Interactive Course",
+      "title": "Kaggle Learn: Booleans, Conditionals & Loops",
+      "description": "Hands-on auto-graded exercises drilling `if/elif/else`, `for` loops, and list comprehensions.",
+      "url": "https://www.kaggle.com/learn/python",
+      "actionLabel": "Practice Loops"
+    },
+    {
+      "type": "Official Docs",
+      "title": "Official Python 3 Control Flow Tutorial (Section 4)",
+      "description": "Complete official reference on `if`, `for`, `range()`, `break`, and `continue`.",
+      "url": "https://docs.python.org/3/tutorial/controlflow.html",
+      "actionLabel": "Control Flow Docs"
+    },
+    {
+      "type": "Practice Script",
+      "title": "Module 2 Conditionals & Loops Script (.py)",
+      "description": "Run tiered sales commissions, goal-seek `while` loops, and list comprehensions locally.",
+      "downloadPath": "downloads/Python_M2_ControlFlow_Conditionals_Loops.py",
+      "downloadName": "Python_M2_ControlFlow_Conditionals_Loops.py",
+      "actionLabel": "Module 2 (.py)"
+    },
+    {
+      "type": "Dataset",
+      "title": "Greach Sales Dataset (.csv)",
+      "description": "The live sales dataset mounted in our Pyodide studio for local VS Code / Colab practice.",
+      "downloadPath": "downloads/Python_Greach_Sales_Dataset.csv",
+      "downloadName": "Python_Greach_Sales_Dataset.csv",
+      "actionLabel": "Sales (.csv)"
+    }
+  ],
+  "mod3": [
+    {
+      "type": "Official Docs",
+      "title": "Official Python 3 Data Structures Guide (Section 5)",
+      "description": "Deep reference on Lists, Slicing, Dictionaries, Tuples, Sets, and Comprehensions.",
+      "url": "https://docs.python.org/3/tutorial/datastructures.html",
+      "actionLabel": "Data Structures Docs"
+    },
+    {
+      "type": "Interactive Course",
+      "title": "Kaggle Learn: Lists, Strings & Dictionaries",
+      "description": "Interactive coding challenges mastering zero-indexing, `.get()`, and set operations.",
+      "url": "https://www.kaggle.com/learn/python",
+      "actionLabel": "Drill Structures"
+    },
+    {
+      "type": "Practice Script",
+      "title": "Module 3 Lists, Dicts & Sets Script (.py)",
+      "description": "Real-world customer deduplication, dictionary grouping, and `list[dict]` sorting.",
+      "downloadPath": "downloads/Python_M3_Lists_Dicts_Sets_Structures.py",
+      "downloadName": "Python_M3_Lists_Dicts_Sets_Structures.py",
+      "actionLabel": "Module 3 (.py)"
+    },
+    {
+      "type": "Free Textbook",
+      "title": "Python for Data Analysis (Wes McKinney — Ch. 3)",
+      "description": "Free online edition by the creator of Pandas covering Python built-in data structures.",
+      "url": "https://wesmckinney.com/book/",
+      "actionLabel": "Read Free Book"
+    }
+  ],
+  "mod4": [
+    {
+      "type": "Official Docs",
+      "title": "Official Python Standard Library (`csv`, `json`, `statistics`, `datetime`)",
+      "description": "Direct reference to Python's built-in modules for files, APIs, error handling, and dates.",
+      "url": "https://docs.python.org/3/library/index.html",
+      "actionLabel": "StdLib Reference"
+    },
+    {
+      "type": "Free Guides",
+      "title": "Real Python: Working With REST APIs, CSV & try/except",
+      "description": "Practical tutorials on `requests`, safe file reading, and defensive error handling.",
+      "url": "https://realpython.com/",
+      "actionLabel": "Read Guides"
+    },
+    {
+      "type": "Practice Script",
+      "title": "Module 4 Functions, CSV & Error Handling (.py)",
+      "description": "Reusable functions, safe `with open()` CSV readers, and `try/except` validation.",
+      "downloadPath": "downloads/Python_M4_Functions_Modules_CSV_Files.py",
+      "downloadName": "Python_M4_Functions_Modules_CSV_Files.py",
+      "actionLabel": "Module 4 (.py)"
+    },
+    {
+      "type": "Free Textbook",
+      "title": "Python for Data Analysis — Ch. 6 (Data Loading, CSV & JSON APIs)",
+      "description": "Authoritative walkthrough of loading messy real-world files and web APIs into Python.",
+      "url": "https://wesmckinney.com/book/",
+      "actionLabel": "Read Chapter 6"
+    }
+  ],
+  "mod5": [
+    {
+      "type": "Interactive Course",
+      "title": "Kaggle Learn: Free Pandas Micro-Course (Complete)",
+      "description": "World's best free interactive Pandas drills: indexing, filtering, `groupby`, cleaning, and sorting.",
+      "url": "https://www.kaggle.com/learn/pandas",
+      "actionLabel": "Launch Kaggle Pandas"
+    },
+    {
+      "type": "Official Docs",
+      "title": "Official Pandas Documentation & Getting Started",
+      "description": "Complete up-to-date reference for `DataFrame`, `groupby`, `pivot_table`, `read_sql_query`, and `resample`.",
+      "url": "https://pandas.pydata.org/docs/",
+      "actionLabel": "Pandas Docs"
+    },
+    {
+      "type": "Practice Script",
+      "title": "Module 5 NumPy & Pandas Analytics Script (.py)",
+      "description": "Vectorized NumPy, Pandas cleaning, `groupby().agg()`, and `pivot_table` pipeline.",
+      "downloadPath": "downloads/Python_M5_NumPy_Pandas_Analytics.py",
+      "downloadName": "Python_M5_NumPy_Pandas_Analytics.py",
+      "actionLabel": "Module 5 (.py)"
+    },
+    {
+      "type": "Official Docs",
+      "title": "Official NumPy Quickstart & Array Math Guide",
+      "description": "Fast official reference for vectorized array math, boolean masks, and `np.std(ddof=1)`.",
+      "url": "https://numpy.org/doc/stable/user/quickstart.html",
+      "actionLabel": "NumPy Docs"
+    }
+  ],
+  "mod6": [
+    {
+      "type": "Official Docs",
+      "title": "Matplotlib & Seaborn Official Visual Tutorials",
+      "description": "Complete gallery of executive bar charts, boxplots, histograms, and correlation heatmaps.",
+      "url": "https://seaborn.pydata.org/tutorial.html",
+      "actionLabel": "Seaborn Tutorials"
+    },
+    {
+      "type": "Free Textbook",
+      "title": "Python for Data Analysis (Full Free Online 3rd Edition)",
+      "description": "Wes McKinney's definitive reference for Pandas, Time Series, Plotting, and real pipelines.",
+      "url": "https://wesmckinney.com/book/",
+      "actionLabel": "Read Full Book"
+    },
+    {
+      "type": "Practice Script",
+      "title": "Module 6 Capstone Automated Sales Pipeline (.py)",
+      "description": "End-to-end ETL -> Clean -> Aggregate -> Export Excel Capstone ready for your GitHub.",
+      "downloadPath": "downloads/Python_M6_Capstone_Automated_Sales_Pipeline.py",
+      "downloadName": "Python_M6_Capstone_Automated_Sales_Pipeline.py",
+      "actionLabel": "Capstone (.py)"
+    },
+    {
+      "type": "Official Docs",
+      "title": "Matplotlib Official Tutorials & Plot Gallery",
+      "description": "Browse ready-to-adapt Python visualization recipes for executive reporting.",
+      "url": "https://matplotlib.org/stable/tutorials/index.html",
+      "actionLabel": "Matplotlib Gallery"
+    }
+  ]
+};
+  CURRICULUM.forEach(function (mod) {
+    const add = EXTRA_LESSONS[mod.modKey];
+    if (add && add.length) {
+      add.forEach(function (nl) {
+        if (!mod.lessons.some(function (x) { return x.id === nl.id; })) {
+          mod.lessons.push(nl);
+        }
+      });
+    }
+    const res = MOD_RESOURCES[mod.modKey] || [];
+    mod.resources = res;
+    if (MODULE_META[mod.modKey]) MODULE_META[mod.modKey].resources = res;
+    const examQs = [];
+    mod.lessons.forEach(function (l) {
+      if (examQs.length >= 5) return;
+      const ql = Array.isArray(l.quizzes) && l.quizzes.length ? l.quizzes : (l.quiz ? [l.quiz] : []);
+      if (ql.length) examQs.push(ql[ql.length - 1]);
+    });
+    if (examQs.length < 5 && mod.lessons.length) {
+      const ql0 = mod.lessons[0].quizzes || [];
+      if (ql0.length >= 2) examQs.push(ql0[1]);
+    }
+    mod.moduleExam = examQs;
+    if (MODULE_META[mod.modKey]) MODULE_META[mod.modKey].moduleExam = examQs;
+  });
+
+
+  // === ATTACH DOWNLOADABLE COURSE PDF CHEAT SHEET ===
+  const COURSE_PDF_CARD = {"type": "PDF Cheat Sheet", "title": "Greach Python & Pandas Analytics Cheat Sheet (.pdf)", "description": "Downloadable printable PDF covering core syntax, Pandas cleaning/groupby/resample, REST APIs, SQLite + Pandas, and Excel automation.", "downloadPath": "downloads/Greach_Python_CheatSheet.pdf", "downloadName": "Greach_Python_CheatSheet.pdf", "actionLabel": "PDF Cheat Sheet"};
+  CURRICULUM.forEach(function (mod) {
+    mod.resources = Array.isArray(mod.resources) ? mod.resources : [];
+    if (!mod.resources.some(function (r) { return r.downloadName === COURSE_PDF_CARD.downloadName; })) {
+      mod.resources.push(COURSE_PDF_CARD);
+    }
+  });
+
   window.GreachPythonCurriculum = {
     MODULE_META: MODULE_META,
     MODULE_TOURS: MODULE_TOURS,

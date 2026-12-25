@@ -1,0 +1,76 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [ 5 0 R ] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>
+endobj
+5 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 6 0 R >>
+endobj
+6 0 obj
+<< /Length 4486 >>
+stream
+0.04 0.04 0.37 rg 0 806 595 36 re f
+1 1 1 rg BT /F2 11 Tf 42 820 Td (GREACH IMPACT ACADEMY  |  OFFICIAL SELF-STUDY CHEAT SHEET & EXAM GUIDE) Tj ET
+0.04 0.04 0.37 rg BT /F2 16 Tf 42 782.0 Td (Statistics for Data Analysts Complete Formula & Decision Cheat Sheet) Tj ET
+0.05 0.60 0.65 rg BT /F2 10 Tf 42 760.0 Td (28 Lessons | EDA, Outliers, Probability, Bayes, Confidence Intervals, A/B Testing & Regression) Tj ET
+0.80 0.84 0.90 RG 1 w 42 748.0 m 553 748.0 l S
+0.04 0.04 0.37 rg BT /F2 11.5 Tf 42 734.0 Td (1. Measurement Scales \(NOIR\) & Central Tendency) Tj ET
+0.12 0.16 0.24 rg BT /F1 9.5 Tf 46 718.0 Td (- Nominal \(Mode only\) | Ordinal \(Median + Mode\) | Interval \(No true zero\) | Ratio \(True) Tj ET
+0.12 0.16 0.24 rg BT /F1 9.5 Tf 46 705.0 Td (zero: Naira, Age\).) Tj ET
+0.12 0.16 0.24 rg BT /F1 9.5 Tf 46 692.0 Td (- Use Median & IQR when skewed or outliers exist; use Mean & Sample SD \(STDEV.S, n-1\)) Tj ET
+0.12 0.16 0.24 rg BT /F1 9.5 Tf 46 679.0 Td (when symmetric.) Tj ET
+0.12 0.16 0.24 rg BT /F1 9.5 Tf 46 666.0 Td (- 1.5xIQR Outlier Fences: Lower = Q1 - 1.5*IQR | Upper = Q3 + 1.5*IQR. Always) Tj ET
+0.12 0.16 0.24 rg BT /F1 9.5 Tf 46 653.0 Td (investigate before deleting!) Tj ET
+0.04 0.04 0.37 rg BT /F2 11.5 Tf 42 634.0 Td (2. Probability, Normal Curve, Z-Scores & Bayes) Tj ET
+0.12 0.16 0.24 rg BT /F1 9.5 Tf 46 618.0 Td (- 68-95-99.7 Empirical Rule: +/-1 SD \(68%\), +/-2 SD \(95%\), +/-3 SD \(99.7%\).) Tj ET
+0.12 0.16 0.24 rg BT /F1 9.5 Tf 46 605.0 Td (- Z-Score = \(Value - Mean\) / SD \(=STANDARDIZE in Excel\). Flags anomalies when |Z| > 3.) Tj ET
+0.12 0.16 0.24 rg BT /F1 9.5 Tf 46 592.0 Td (- Binomial \(fixed n Yes/No trials\) vs Poisson \(arrivals per hour/window given rate) Tj ET
+0.12 0.16 0.24 rg BT /F1 9.5 Tf 46 579.0 Td (  lambda\).) Tj ET
+0.12 0.16 0.24 rg BT /F1 9.5 Tf 46 566.0 Td (- Bayes Theorem: P\(A|B\) = [P\(B|A\)*P\(A\)] / P\(B\). Solve fast with a 10,000-case 2x2) Tj ET
+0.12 0.16 0.24 rg BT /F1 9.5 Tf 46 553.0 Td (natural frequency table!) Tj ET
+0.04 0.04 0.37 rg BT /F2 11.5 Tf 42 534.0 Td (3. Sampling, 95% Confidence Intervals & Test Selector) Tj ET
+0.12 0.16 0.24 rg BT /F1 9.5 Tf 46 518.0 Td (- Standard Error SE = s / sqrt\(n\) -> Quadrupling sample size cuts estimation error) Tj ET
+0.12 0.16 0.24 rg BT /F1 9.5 Tf 46 505.0 Td (cleanly in HALF.) Tj ET
+0.12 0.16 0.24 rg BT /F1 9.5 Tf 46 492.0 Td (- 95% CI = Mean +/- 1.96 * SE \(or CONFIDENCE.T for small n\). Sample Size: n = \(1.96^2 *) Tj ET
+0.12 0.16 0.24 rg BT /F1 9.5 Tf 46 479.0 Td (p * \(1-p\)\) / E^2.) Tj ET
+0.12 0.16 0.24 rg BT /F1 9.5 Tf 46 466.0 Td (- Test Selector: 2 numeric groups -> t-Test \(or Mann-Whitney U if skewed\); 3+ numeric ->) Tj ET
+0.12 0.16 0.24 rg BT /F1 9.5 Tf 46 453.0 Td (ANOVA \(or Kruskal-Wallis\); Categorical -> Chi-Square.) Tj ET
+0.12 0.16 0.24 rg BT /F1 9.5 Tf 46 440.0 Td (- p < 0.05 -> Reject H0 \(still check 95% CI lower bound for Practical Business ROI!\).) Tj ET
+0.12 0.16 0.24 rg BT /F1 9.5 Tf 46 427.0 Td (Avoid peeking & SRM!) Tj ET
+0.04 0.04 0.37 rg BT /F2 11.5 Tf 42 408.0 Td (4. Regression, Time Series & Logistic Classification) Tj ET
+0.12 0.16 0.24 rg BT /F1 9.5 Tf 46 392.0 Td (- Linear Regression: Y_hat = Intercept + Slope * X \(Excel: INTERCEPT, SLOPE, RSQ\).) Tj ET
+0.12 0.16 0.24 rg BT /F1 9.5 Tf 46 379.0 Td (Evaluate Adjusted R^2 & Residuals.) Tj ET
+0.12 0.16 0.24 rg BT /F1 9.5 Tf 46 366.0 Td (- Time Series: Trend + Seasonality + Noise. Smooth daily data with 7-day Moving Average;) Tj ET
+0.12 0.16 0.24 rg BT /F1 9.5 Tf 46 353.0 Td (validate on future holdouts \(MAPE\).) Tj ET
+0.12 0.16 0.24 rg BT /F1 9.5 Tf 46 340.0 Td (- Logistic Regression: Sigmoid p = 1/\(1+e^-z\) bounds Yes/No risk 0%-100%. Audit) Tj ET
+0.12 0.16 0.24 rg BT /F1 9.5 Tf 46 327.0 Td (Precision & Recall, not Accuracy alone!) Tj ET
+0.04 0.04 0.37 rg BT /F2 11.5 Tf 42 308.0 Td (5. Curated Online Statistics Resources) Tj ET
+0.12 0.16 0.24 rg BT /F1 9.5 Tf 46 292.0 Td (- OpenIntro Statistics \(Free Full PDF Textbook\): https://www.openintro.org/book/os/) Tj ET
+0.12 0.16 0.24 rg BT /F1 9.5 Tf 46 279.0 Td (- StatQuest YouTube: https://www.youtube.com/@statquest) Tj ET
+0.12 0.16 0.24 rg BT /F1 9.5 Tf 46 266.0 Td (- Khan Academy Stats: https://www.khanacademy.org/math/statistics-probability) Tj ET
+0.12 0.16 0.24 rg BT /F1 9.5 Tf 46 253.0 Td (- Seeing Theory Visual Lab: https://seeing-theory.brown.edu/) Tj ET
+0.45 0.50 0.58 rg BT /F1 8.5 Tf 42 26 Td (Greach Impact Academy - Self-Paced Data Analytics Mastery Series   |   Page 1) Tj ET
+endstream
+endobj
+xref
+0 7
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000117 00000 n 
+0000000187 00000 n 
+0000000262 00000 n 
+0000000398 00000 n 
+trailer
+<< /Size 7 /Root 1 0 R >>
+startxref
+4936
+%%EOF

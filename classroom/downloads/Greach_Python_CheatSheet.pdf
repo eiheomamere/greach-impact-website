@@ -1,0 +1,75 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [ 5 0 R ] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>
+endobj
+5 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 6 0 R >>
+endobj
+6 0 obj
+<< /Length 4352 >>
+stream
+0.04 0.04 0.37 rg 0 806 595 36 re f
+1 1 1 rg BT /F2 11 Tf 42 820 Td (GREACH IMPACT ACADEMY  |  OFFICIAL SELF-STUDY CHEAT SHEET & EXAM GUIDE) Tj ET
+0.04 0.04 0.37 rg BT /F2 16 Tf 42 782.0 Td (Python for Beginners & Pandas Data Analytics Cheat Sheet) Tj ET
+0.05 0.60 0.65 rg BT /F2 10 Tf 42 760.0 Td (28 Lessons | Core Syntax, Data Structures, REST APIs, SQLite + Pandas, Time Series & Excel Automation) Tj ET
+0.80 0.84 0.90 RG 1 w 42 748.0 m 553 748.0 l S
+0.04 0.04 0.37 rg BT /F2 11.5 Tf 42 734.0 Td (1. Core Python, Strings & Control Flow) Tj ET
+0.12 0.16 0.24 rg BT /F1 9.5 Tf 46 718.0 Td (- Types: int, float, str, bool. Format money cleanly: f'Revenue: NGN {rev:,.0f} |) Tj ET
+0.12 0.16 0.24 rg BT /F1 9.5 Tf 46 705.0 Td (Margin: {m:.1%}') Tj ET
+0.12 0.16 0.24 rg BT /F1 9.5 Tf 46 692.0 Td (- Clean text: raw.strip\(\).title\(\) | Safe dict lookup: d.get\('key', 0\) | Deduplicate:) Tj ET
+0.12 0.16 0.24 rg BT /F1 9.5 Tf 46 679.0 Td (  set\(my_list\)) Tj ET
+0.12 0.16 0.24 rg BT /F1 9.5 Tf 46 666.0 Td (- List Comprehension: [r for r in sales if r >= 100000] | Sort dicts: sorted\(rows,) Tj ET
+0.12 0.16 0.24 rg BT /F1 9.5 Tf 46 653.0 Td (key=lambda r: r['rev'], reverse=True\)) Tj ET
+0.12 0.16 0.24 rg BT /F1 9.5 Tf 46 640.0 Td (- Always return computed values from functions \(def calc_margin\(rev, cost\): return ...\),) Tj ET
+0.12 0.16 0.24 rg BT /F1 9.5 Tf 46 627.0 Td (and guard bad rows with try/except ValueError.) Tj ET
+0.04 0.04 0.37 rg BT /F2 11.5 Tf 42 608.0 Td (2. NumPy & Pandas DataFrame Daily Ritual) Tj ET
+0.12 0.16 0.24 rg BT /F1 9.5 Tf 46 592.0 Td (- Load & Audit: df = pd.read_csv\('file.csv'\) -> df.head\(\), df.shape, df.info\(\),) Tj ET
+0.12 0.16 0.24 rg BT /F1 9.5 Tf 46 579.0 Td (  df.describe\(\)) Tj ET
+0.12 0.16 0.24 rg BT /F1 9.5 Tf 46 566.0 Td (- Clean: df.isna\(\).sum\(\), df.drop_duplicates\(subset=['Order_ID']\),) Tj ET
+0.12 0.16 0.24 rg BT /F1 9.5 Tf 46 553.0 Td (  df['Region'].str.strip\(\).str.title\(\)) Tj ET
+0.12 0.16 0.24 rg BT /F1 9.5 Tf 46 540.0 Td (- Filter \(Use &, |, ~ with parentheses!\): df[\(df['Region']=='Lagos'\) &) Tj ET
+0.12 0.16 0.24 rg BT /F1 9.5 Tf 46 527.0 Td (  \(df['Revenue_NGN']>=150000\)]) Tj ET
+0.12 0.16 0.24 rg BT /F1 9.5 Tf 46 514.0 Td (- GroupBy: df.groupby\('Region', as_index=False\).agg\(orders=\('Order_ID','count'\),) Tj ET
+0.12 0.16 0.24 rg BT /F1 9.5 Tf 46 501.0 Td (  total_rev=\('Revenue_NGN','sum'\)\)) Tj ET
+0.12 0.16 0.24 rg BT /F1 9.5 Tf 46 488.0 Td (- Pivot Table: df.pivot_table\(index='Region', columns='Channel', values='Revenue_NGN',) Tj ET
+0.12 0.16 0.24 rg BT /F1 9.5 Tf 46 475.0 Td (aggfunc='sum', fill_value=0\)) Tj ET
+0.04 0.04 0.37 rg BT /F2 11.5 Tf 42 456.0 Td (3. APIs, SQL Databases, Time Series & Excel Export) Tj ET
+0.12 0.16 0.24 rg BT /F1 9.5 Tf 46 440.0 Td (- REST API: resp = requests.get\(url, headers=h, timeout=15\); resp.raise_for_status\(\); df) Tj ET
+0.12 0.16 0.24 rg BT /F1 9.5 Tf 46 427.0 Td (= pd.json_normalize\(resp.json\(\)['data']\)) Tj ET
+0.12 0.16 0.24 rg BT /F1 9.5 Tf 46 414.0 Td (- SQLite + Pandas: df = pd.read_sql_query\('SELECT * FROM sales WHERE Region = ?', conn,) Tj ET
+0.12 0.16 0.24 rg BT /F1 9.5 Tf 46 401.0 Td (  params=\('Lagos',\)\)) Tj ET
+0.12 0.16 0.24 rg BT /F1 9.5 Tf 46 388.0 Td (- Time Series: df['Date'] = pd.to_datetime\(df['Date'], errors='coerce'\); monthly =) Tj ET
+0.12 0.16 0.24 rg BT /F1 9.5 Tf 46 375.0 Td (  df.set_index\('Date'\)['Rev'].resample\('ME'\).sum\(\)) Tj ET
+0.12 0.16 0.24 rg BT /F1 9.5 Tf 46 362.0 Td (- Multi-Tab Excel Export: with pd.ExcelWriter\('Report.xlsx', engine='openpyxl'\) as w:) Tj ET
+0.12 0.16 0.24 rg BT /F1 9.5 Tf 46 349.0 Td (summary.to_excel\(w, sheet_name='Summary', index=False\)) Tj ET
+0.04 0.04 0.37 rg BT /F2 11.5 Tf 42 330.0 Td (4. Curated Online Python Resources) Tj ET
+0.12 0.16 0.24 rg BT /F1 9.5 Tf 46 314.0 Td (- Kaggle Learn Python & Pandas: https://www.kaggle.com/learn/pandas) Tj ET
+0.12 0.16 0.24 rg BT /F1 9.5 Tf 46 301.0 Td (- Official Pandas Docs: https://pandas.pydata.org/docs/ | Python.org:) Tj ET
+0.12 0.16 0.24 rg BT /F1 9.5 Tf 46 288.0 Td (  https://docs.python.org/3/tutorial/) Tj ET
+0.12 0.16 0.24 rg BT /F1 9.5 Tf 46 275.0 Td (- Python for Data Analysis \(Free Online Book\): https://wesmckinney.com/book/) Tj ET
+0.45 0.50 0.58 rg BT /F1 8.5 Tf 42 26 Td (Greach Impact Academy - Self-Paced Data Analytics Mastery Series   |   Page 1) Tj ET
+endstream
+endobj
+xref
+0 7
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000117 00000 n 
+0000000187 00000 n 
+0000000262 00000 n 
+0000000398 00000 n 
+trailer
+<< /Size 7 /Root 1 0 R >>
+startxref
+4802
+%%EOF

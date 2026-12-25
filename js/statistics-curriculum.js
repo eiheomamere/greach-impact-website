@@ -887,6 +887,1786 @@
     });
   });
 
+
+  // === HUMANIZED GRANULAR DEPTH & 4-QUESTION QUIZ ENRICHMENT ===
+  const STATS_ENRICHMENT = {
+  "STA_1": {
+    "zeroAssumption": "Did math class in secondary school make you nervous? Set that fear aside completely. Statistics for data analysts is NOT memorizing scary Greek proofs — it is simply learning how to separate real patterns from random luck before a company spends real money.",
+    "extraConcept": "Every day, people make gut-feeling guesses: 'Sales dropped 4% this Tuesday, maybe our new banner failed!' Without statistics, teams panic over normal daily noise and cancel ideas that were actually working — or celebrate a lucky weekend spike and waste millions scaling it.\n\nStatistics splits into two everyday superpowers: **Descriptive Statistics** (summarizing what already happened cleanly with averages, medians, and charts) and **Inferential Statistics** (using a small sample — like 500 surveyed shoppers — to make confident, math-backed statements about 50,000 shoppers).",
+    "workedExample": {
+      "title": "Nneka Saves Her Startup From Canceling a Winning Checkout Redesign",
+      "scenario": "Nneka worked at an online grocery app in Yaba. Two days after launching a cleaner checkout page, Monday orders dipped by 6%. The founder panicked and ordered engineers to roll back the new page immediately.",
+      "walkthrough": "Nneka pulled the previous 12 Mondays of order history and computed the normal week-to-week swing (standard deviation = ±11%). A 6% dip was completely ordinary Monday noise! She asked for 14 full days of data before judging.",
+      "result": "By day 14, completed checkouts were up +18% over the prior month with strong statistical confidence. Using statistics stopped an emotional rollback that would have cost ₦9M per quarter."
+    },
+    "extraQuizzes": [
+      {
+        "q": "What is the key difference between Descriptive Statistics and Inferential Statistics?",
+        "options": [
+          "Descriptive summarizes the data you ALREADY have; Inferential uses a sample to draw conclusions and test hypotheses about a larger population",
+          "Descriptive uses Python while Inferential only uses calculators",
+          "Descriptive is only for finance and Inferential is only for medicine",
+          "They are two different words for the exact same thing"
+        ],
+        "correctIndex": 0,
+        "explanation": "Descriptive statistics tells you what is inside your table today; inferential statistics helps you generalize safely beyond your sample."
+      },
+      {
+        "q": "A boutique manager notices Tuesday revenue dropped 5% compared to Monday and immediately fires the cashier. What statistical mistake did they make?",
+        "options": [
+          "Reacting to random day-to-day variation (noise) without checking normal baseline fluctuation or collecting enough observations",
+          "Using too large of a sample size",
+          "Calculating the median instead of the mean",
+          "Running a 95% confidence interval"
+        ],
+        "correctIndex": 0,
+        "explanation": "Business numbers wiggle every single day; statistics teaches us to distinguish meaningful signals from ordinary random noise."
+      },
+      {
+        "q": "Why do global employers test data analysts on statistical thinking even when the job primarily uses Excel, SQL, or Power BI?",
+        "options": [
+          "Because charts and SQL queries can still tell dangerously misleading stories if the analyst confuses averages, ignores outliers, or mistakes correlation for causation",
+          "Because SQL cannot add numbers without a p-value",
+          "Only to make interviews longer",
+          "Because Power BI does not have bar charts"
+        ],
+        "correctIndex": 0,
+        "explanation": "Tools pull numbers; statistical judgment ensures the business decisions made from those numbers are actually true."
+      }
+    ]
+  },
+  "STA_2": {
+    "zeroAssumption": "Before calculating ANY average or chart, you must know what *kind* of data sits in a column. You cannot take the 'average' of phone numbers or postal codes just because they are written with digits! The 4 NOIR scales give you an instant cheat code.",
+    "extraConcept": "Think of the 4 NOIR scales as a ladder of math power:\n1. **Nominal** (Names/Labels only — City, Payment Method, Product Category): you can only count frequencies and find the Mode.\n2. **Ordinal** (Ordered ranks — Poor / Fair / Good / Excellent, 1st / 2nd / 3rd): order matters, so Median works, but the gap between 'Fair' and 'Good' isn't mathematically identical.\n3. **Interval** (Equal spacing, NO true zero — Celsius temperature, calendar years): 20°C is NOT 'twice as hot' as 10°C because 0°C doesn't mean zero heat.\n4. **Ratio** (Equal spacing WITH a true zero — Naira Revenue, Age, Weight, Clicks): ₦0 truly means no money, so ratios ('twice as much revenue') are 100% valid!",
+    "workedExample": {
+      "title": "Uche Catches a Broken 'Average Customer ID' KPI on a Retail Report",
+      "scenario": "A junior intern exported a sales sheet where `Branch_Code` was numbered `101` (Lagos), `102` (Abuja), `103` (Kano) and `Satisfaction` was coded `1` to `5`. Excel happily computed `Average Branch_Code = 101.8` on a PivotTable.",
+      "walkthrough": "Uche audited each column with the NOIR checklist: `Branch_Code` is Nominal (switch PivotTable to Count, never Average), `Satisfaction` is Ordinal (report Median and % Top-2-Box '4 or 5'), and `Order_Value_NGN` is Ratio (Mean, Sum, and % growth are all valid).",
+      "result": "The cleaned report stopped confusing managers with meaningless numbers and clearly highlighted that 78% of Abuja buyers rated delivery 4 or 5 stars."
+    },
+    "extraQuizzes": [
+      {
+        "q": "A hospital dataset stores patient blood types (`A`, `B`, `AB`, `O`). Which NOIR measurement scale is Blood Type?",
+        "options": [
+          "Nominal (pure category labels with no natural order)",
+          "Ratio (has a true mathematical zero)",
+          "Interval (equal numerical spacing)",
+          "Ordinal (ranked from best to worst)"
+        ],
+        "correctIndex": 0,
+        "explanation": "Blood types are pure named categories with no inherent ranking, making them Nominal data."
+      },
+      {
+        "q": "Why is '2026 Revenue in Naira' classified as Ratio data rather than Interval data?",
+        "options": [
+          "Because ₦0 represents a true absence of revenue, making statements like '₦400k is twice ₦200k' mathematically true",
+          "Because Naira uses commas",
+          "Because revenue can only be counted on Fridays",
+          "Because Ratio means 'categories without order'"
+        ],
+        "correctIndex": 0,
+        "explanation": "Ratio scales have both equal intervals and an absolute true zero, unlocking multiplication and ratio comparisons."
+      },
+      {
+        "q": "Survey respondents rate delivery speed as `Very Slow`, `Slow`, `Fast`, `Very Fast`. Which scale is this, and what central tendency measure fits best?",
+        "options": [
+          "Ordinal scale — Median (or % choosing Fast/Very Fast) fits best because responses have order but uneven psychological spacing",
+          "Nominal scale — multiply every label by 2",
+          "Ratio scale — divide 'Very Fast' by 'Slow'",
+          "Interval scale — compute standard deviation of the words"
+        ],
+        "correctIndex": 0,
+        "explanation": "Ordinal categories have a clear rank order, so Median and proportions summarize them honestly."
+      }
+    ]
+  },
+  "STA_3": {
+    "zeroAssumption": "Imagine cooking a giant pot of jollof rice for 200 guests. You do NOT eat the whole pot to check if it needs salt — you stir it well and taste ONE spoonful! The whole pot is the **Population**; your well-stirred spoonful is a **Representative Sample**.",
+    "extraConcept": "Here is where bad analytics happens in real life: what if you forget to stir the pot and only scoop rice from the top corner where all the seasoning settled? Your sample is **biased** — it lies about the whole pot!\n\nIn business data, **Selection Bias** and **Survivorship Bias** silently wreck surveys every week. If you only email a satisfaction survey to customers who just bought a VIP subscription, you completely miss the angry customers who abandoned their cart and left. A small, unbiased random sample of 400 customers beats a biased sample of 40,000 every single time.",
+    "workedExample": {
+      "title": "Halima Uncovers Hidden Selection Bias in an App Rating Survey",
+      "scenario": "Halima's fintech team proudly reported a 4.8/5.0 customer satisfaction score after surveying 2,000 users. Yet support calls and account closures were climbing every week.",
+      "walkthrough": "Halima inspected HOW the 2,000 responses were collected and discovered the survey popup ONLY appeared *after* a user completed a successful instant transfer! Users whose transfers failed or timed out never saw the popup.",
+      "result": "Halima designed a stratified random sample across both active users and users who experienced failed transactions in the last 30 days. The true CSAT was 3.4/5.0, prompting an urgent payment-gateway fix that cut churn by 24%."
+    },
+    "extraQuizzes": [
+      {
+        "q": "A gym wants to know why local residents don't exercise, so they survey 300 people walking out of the gym at 7:00 AM. What fatal statistical flaw ruins this study?",
+        "options": [
+          "Selection / Sampling Bias — people walking out of a gym at 7 AM already exercise and do not represent non-exercising residents",
+          "The sample size of 300 is too big",
+          "They forgot to sort names alphabetically",
+          "They used a Ratio variable instead of Nominal"
+        ],
+        "correctIndex": 0,
+        "explanation": "If your sampling method systematically excludes the very people you need to understand, even thousands of responses will mislead you."
+      },
+      {
+        "q": "Why does **Stratified Random Sampling** often outperform simple random sampling when a company has 5 regions of very different sizes?",
+        "options": [
+          "It guarantees every region (including smaller branches like Enugu or Jos) is fairly represented proportionally instead of being accidentally missed by chance",
+          "It lets the analyst hand-pick only their favorite customers",
+          "It eliminates the need to clean missing values",
+          "It forces every region to have identical revenue"
+        ],
+        "correctIndex": 0,
+        "explanation": "Stratification splits the population into key subgroups first, then randomly samples within each subgroup so no segment is overlooked."
+      },
+      {
+        "q": "In statistics, what is the difference between a **Parameter** and a **Statistic**?",
+        "options": [
+          "A Parameter describes the entire Population (often unknown, like true mean μ); a Statistic is computed from your Sample (like sample mean x̄) to estimate it",
+          "Parameters are only for SQL; Statistics are only for Excel",
+          "A Statistic is always larger than a Parameter",
+          "They are unrelated to sampling"
+        ],
+        "correctIndex": 0,
+        "explanation": "Memory hook: **P**arameter = **P**opulation, **S**tatistic = **S**ample."
+      }
+    ]
+  },
+  "STA_4": {
+    "zeroAssumption": "Ever opened a brand-new dataset and stared at 5,000 rows thinking 'Where do I even begin?' Exploratory Data Analysis (EDA) is your calm, repeatable 4-step inspection checklist before building a single chart or model.",
+    "extraConcept": "Professional data analysts NEVER jump straight to a dashboard or machine learning model on an uninspected file. Just like a doctor checks pulse, blood pressure, and temperature before prescribing medicine, your 4-step EDA ritual checks:\n1. **Shape & Grain**: How many rows and columns exist, and what does ONE row represent (one invoice, one item line, or one customer)?\n2. **Data Quality & Missingness**: Which columns have blanks, duplicates, negative ages, or text inside numeric columns?\n3. **Univariate Distributions**: Mean, Median, Min, Max, and Skew of every numeric column + frequency counts of every category.\n4. **Relationships & Anomalies**: Do variables move together, and are there extreme spikes that are typos vs real VIP orders?",
+    "workedExample": {
+      "title": "Dapo Spots 190 Duplicate Rows and a Negative Price Before a Board Report",
+      "scenario": "Dapo received a fresh export of 3,400 retail sales rows 2 hours before an investor call. A colleague suggested plugging it straight into a revenue bar chart.",
+      "walkthrough": "Dapo ran his 5-minute 4-step EDA checklist first: `COUNT` vs `COUNTA` revealed 42 blank revenue cells, Duplicate check caught 190 double-imported orders inflating revenue by ₦6.8M, and `MIN(Unit_Price)` revealed `-₦45,000` (refunds mixed into sales).",
+      "result": "Fixing those 3 hidden landmines before presenting prevented a humiliating ₦6.8M overstatement in front of investors."
+    },
+    "extraQuizzes": [
+      {
+        "q": "During Step 1 of EDA ('Understanding Grain'), why is knowing what ONE single row represents so critical?",
+        "options": [
+          "If one order has 3 product line-items (3 rows), counting rows gives item count — NOT unique customer or unique order count!",
+          "Because Excel only allows 100 rows per grain",
+          "It changes the color of the worksheet",
+          "Grain only matters in agriculture datasets"
+        ],
+        "correctIndex": 0,
+        "explanation": "Misreading table grain is one of the top causes of double-counted revenue and inflated customer counts."
+      },
+      {
+        "q": "In Step 2 of EDA, you notice `MIN(Customer_Age) = -4` and `MAX(Customer_Age) = 999`. What should you do FIRST?",
+        "options": [
+          "Investigate the source system to see if `-4` is a typo and `999` is a placeholder code for 'Unknown', then clean/flag them before computing averages",
+          "Leave them in so `AVERAGE(Age)` includes 999",
+          "Delete the entire dataset and give up",
+          "Multiply every age by 2"
+        ],
+        "correctIndex": 0,
+        "explanation": "Sentinel codes like `999` or `-1` silently corrupt averages and standard deviations unless caught during EDA."
+      },
+      {
+        "q": "Why should you always inspect BOTH `Mean` and `Median` plus `Min` and `Max` during Step 3 of EDA?",
+        "options": [
+          "A large gap between Mean and Median (or an extreme Max) immediately warns you of heavy skew or outliers before you chart or model",
+          "Because Mean and Median are always equal",
+          "Only to fill extra columns in Excel",
+          "Because Min and Max replace the need for charts"
+        ],
+        "correctIndex": 0,
+        "explanation": "Comparing Mean vs Median alongside Min/Max gives an instant X-ray of data shape and extreme values."
+      }
+    ]
+  },
+  "STA_5": {
+    "zeroAssumption": "Everyone learns how to calculate an average in primary school — add everything up and divide by how many numbers you have. What school rarely teaches is how ONE billionaire walking into a coffee shop makes the 'average' lie completely!",
+    "extraConcept": "Picture 9 everyday workers sitting in a cafe in Surulere, each earning ₦250,000/month. The Mean salary in the room is ₦250,000, and the Median (middle person) is ₦250,000. Now a tech billionaire earning ₦100,000,000/month walks through the door. Suddenly the **Mean** skyrockets to **₦10.2 MILLION** — making it sound like everyone in that cafe is rich! Meanwhile, the **Median** stays calmly at **₦250,000**, telling the honest truth about the typical person.\n\nUse **Mean** when data is fairly symmetrical (test scores, factory bottle weights). Use **Median** whenever money, house prices, delivery times, or outliers pull one side heavily. Use **Mode** for categories or most popular sizes (like best-selling shoe size `42`).",
+    "workedExample": {
+      "title": "Chisom Proves Why Median Delivery Time Beat Mean Delivery Time for Logistics SLA",
+      "scenario": "A dispatch company boasted an 'average delivery time of 52 minutes', yet customers kept complaining on social media — or conversely, on another route 95% of deliveries took 25 minutes while 2 flooded trucks took 9 hours, making the Mean jump to 68 minutes.",
+      "walkthrough": "Chisom reported BOTH the Median (26 minutes — what a typical customer actually waits) and the 90th Percentile (48 minutes — worst-case for 9 out of 10 customers) while flagging the 2 flooded-truck outliers separately.",
+      "result": "Operations stopped blaming healthy riders for 2 weather anomalies and focused resources specifically on flood-prone routes."
+    },
+    "extraQuizzes": [
+      {
+        "q": "Five Lagos apartments rent for ₦1.2M, ₦1.4M, ₦1.5M, ₦1.6M, and ₦25.0M (a penthouse). Which single metric best represents what a *typical* renter pays?",
+        "options": [
+          "The Median (₦1.5M), because the ₦25M penthouse wildly inflates the Mean to ₦6.14M",
+          "The Mean (₦6.14M)",
+          "The Maximum (₦25.0M)",
+          "The Range (₦23.8M)"
+        ],
+        "correctIndex": 0,
+        "explanation": "The Median resists extreme outliers and faithfully reflects the center of skewed financial distributions."
+      },
+      {
+        "q": "When is the **Mode** the ONLY valid measure of central tendency?",
+        "options": [
+          "When analyzing Nominal categorical data like 'Most Popular Payment Method' (Bank Transfer vs Card vs Cash)",
+          "When calculating total annual revenue",
+          "When computing profit margin percentage",
+          "When forecasting next year's sales"
+        ],
+        "correctIndex": 0,
+        "explanation": "You cannot add or sort pure categories like payment methods, so the most frequent category (Mode) is the right summary."
+      },
+      {
+        "q": "If a salary dataset's Mean is ₦820,000 while its Median is ₦340,000, what does that immediately tell you about the shape of the data?",
+        "options": [
+          "The data is strongly Right-Skewed (pulled upward by a small number of very high earners)",
+          "The data is perfectly symmetrical",
+          "Everyone earns close to ₦820,000",
+          "The data is Left-Skewed"
+        ],
+        "correctIndex": 0,
+        "explanation": "Whenever Mean > Median significantly, a long tail of high values on the right is pulling the Mean upward."
+      }
+    ]
+  },
+  "STA_6": {
+    "zeroAssumption": "Two delivery riders both average 35 minutes per trip. Rider A always arrives between 32 and 38 minutes; Rider B arrives in 10 minutes one day and 75 minutes the next! Average alone hides risk — **Standard Deviation** is simply a ruler that measures how wildly numbers bounce around their average.",
+    "extraConcept": "Here is how Standard Deviation works step by step so the formula never feels like magic: (1) Find the Mean. (2) Subtract the Mean from every single data point to see how far off it is. (3) Square each gap so negative and positive misses don't cancel out to zero — average those squared gaps (dividing by `n - 1` for a sample) to get **Variance**. (4) Take the square root so you're back in original units (Naira or minutes, not 'squared Naira') — that final number is **Standard Deviation (`s`)**!\n\nWhy divide by `n - 1` (`STDEV.S` in Excel) instead of `n` (`STDEV.P`)? Because a sample slightly underestimates the true spread of a whole population; subtracting 1 (Bessel's correction) fixes that bias cleanly.",
+    "workedExample": {
+      "title": "Bamidele Chooses the Safer Supplier Using Standard Deviation of Lead Times",
+      "scenario": "Bamidele had to pick between two packaging suppliers who BOTH quoted an average delivery lead time of 5.0 days: Supplier Alpha (`s = 0.6 days`) and Supplier Beta (`s = 3.4 days`).",
+      "walkthrough": "Even though both averaged 5 days, Supplier Beta's huge standard deviation meant frequent 10-day late deliveries that stalled factory production lines. Bamidele also computed Coefficient of Variation (`CV = s / Mean`) — 12% for Alpha vs 68% for Beta.",
+      "result": "Choosing low-volatility Supplier Alpha eliminated factory stockouts and saved ₦4.2M in emergency rush-shipping fees."
+    },
+    "extraQuizzes": [
+      {
+        "q": "Why do we take the square root of Variance to get Standard Deviation?",
+        "options": [
+          "Variance is in squared units (like 'Naira squared' or 'minutes squared'); taking the square root brings it back into the exact original units of your data",
+          "Because Variance is always negative",
+          "Because Excel cannot display Variance",
+          "To make the number larger"
+        ],
+        "correctIndex": 0,
+        "explanation": "Standard Deviation is directly interpretable in the same units as the Mean (e.g., ±₦15,000 or ±4.2 minutes)."
+      },
+      {
+        "q": "In Microsoft Excel, when analyzing a sample of 400 customer orders out of 50,000 annual orders, which function should you use?",
+        "options": [
+          "`=STDEV.S(range)` (Sample Standard Deviation dividing by `n - 1`)",
+          "`=STDEV.P(range)` (Population Standard Deviation dividing by `n`)",
+          "`=AVERAGE(range)`",
+          "`=COUNT(range)`"
+        ],
+        "correctIndex": 0,
+        "explanation": "In 99% of real analytics work you analyze a sample, so `STDEV.S` (with `n - 1` Bessel's correction) is the right standard."
+      },
+      {
+        "q": "If every single student in a class scored the exact same 75% on a quiz, what is the Standard Deviation of the class scores?",
+        "options": [
+          "`0` (zero spread — nobody deviated from the mean at all)",
+          "`75`",
+          "`1`",
+          "`-75`"
+        ],
+        "correctIndex": 0,
+        "explanation": "Standard Deviation measures distance from the mean; when all values are identical, every distance is zero."
+      }
+    ]
+  },
+  "STA_7": {
+    "zeroAssumption": "How do you decide objectively whether a weird number like ₦850,000 is a genuine outlier instead of just eyeballing it and guessing? **Quartiles and the 1.5×IQR Rule** give you a universal mathematical fence accepted in every boardroom and data science team worldwide.",
+    "extraConcept": "Line all your data up from smallest to largest and slice it into 4 equal quarters:\n- **Q1 (25th percentile)**: 25% of your data sits below this point.\n- **Q2 (50th percentile)**: The exact Median.\n- **Q3 (75th percentile)**: 75% of your data sits below this point.\n\nThe middle 50% of all your typical observations lives inside the **Interquartile Range (`IQR = Q3 - Q1`)**. Now multiply that IQR by `1.5` to build two safety fences: **Lower Fence = `Q1 - 1.5 × IQR`** and **Upper Fence = `Q3 + 1.5 × IQR`**. Any point landing outside those fences is officially flagged as a statistical outlier for human investigation!",
+    "workedExample": {
+      "title": "Zainab Catches a Duplicate Zero Invoice Typo Using the 1.5×IQR Fence",
+      "scenario": "Zainab audited 30 weekly pharmacy sales totals where Q1 = ₦48k and Q3 = ₦74k (so `IQR = ₦26k`), and one Tuesday showed ₦850k — making monthly revenue look unexpectedly booming.",
+      "walkthrough": "Zainab calculated the Upper Fence: `Q3 + 1.5 × IQR = 74 + 1.5(26) = ₦113k`. Since `₦850k > ₦113k`, her Excel IF flag immediately turned Red (`OUTLIER`). Pulling the original paper receipt showed the cashier accidentally typed `850,000` instead of `85,000`!",
+      "result": "Never blindly delete outliers — ALWAYS investigate them first! Sometimes an outlier is a typo (fix it); other times it is a genuine whale corporate client (segment and analyze it separately!)."
+    },
+    "extraQuizzes": [
+      {
+        "q": "For a dataset with `Q1 = 40` and `Q3 = 60`, what is the IQR and what is the Upper Outlier Fence (`Q3 + 1.5 × IQR`)?",
+        "options": [
+          "`IQR = 20` and `Upper Fence = 90` (`60 + 1.5 × 20`)",
+          "`IQR = 100` and `Upper Fence = 150`",
+          "`IQR = 20` and `Upper Fence = 80`",
+          "`IQR = 50` and `Upper Fence = 110`"
+        ],
+        "correctIndex": 0,
+        "explanation": "`IQR = 60 - 40 = 20`; `1.5 × 20 = 30`; `Upper Fence = 60 + 30 = 90`. Any number above 90 is flagged."
+      },
+      {
+        "q": "Once your 1.5×IQR formula flags a transaction as an `OUTLIER`, what should a careful analyst NEVER do automatically?",
+        "options": [
+          "Blindly delete the row without first checking whether it is a data-entry typo OR a real high-value VIP/fraud event",
+          "Check the source invoice or receipt",
+          "Report both Mean and Median",
+          "Build a Boxplot to visualize it"
+        ],
+        "correctIndex": 0,
+        "explanation": "Real outliers often hold the most important business insights (fraud, VIP whales, system outages). Always investigate before deciding whether to fix, cap, or segment."
+      },
+      {
+        "q": "What percentage of all observations in a dataset falls between Q1 and Q3 (the box of a Boxplot)?",
+        "options": [
+          "The middle 50% of all observations",
+          "100% of all observations",
+          "Only the top 10%",
+          "25% of all observations"
+        ],
+        "correctIndex": 0,
+        "explanation": "Q1 sits at the 25th percentile and Q3 sits at the 75th percentile, capturing the central 50% (IQR)."
+      }
+    ]
+  },
+  "STA_8": {
+    "zeroAssumption": "If you ever plotted a histogram of salaries or order values and saw a lopsided mountain with a long tail stretching off to one side, you were looking at **Skewness**. Reading distribution shape tells you in 2 seconds which statistical formulas are safe to use!",
+    "extraConcept": "Think of a ski slope:\n- **Right-Skewed (Positive Skew, `SKEW > +0.5`)**: Most values pile up on the left, with a long tail stretching right toward big numbers (incomes, customer spend, website wait times). Here `Mean > Median`.\n- **Left-Skewed (Negative Skew, `SKEW < -0.5`)**: Most values pile up on the right, with a tail stretching left (easy exam scores where almost everyone gets 85–95% while a few get 30%). Here `Mean < Median`.\n- **Kurtosis** measures tail 'heaviness' — high kurtosis means rare, shocking extreme spikes happen far more often than a gentle bell curve predicts (critical in finance and fraud risk!).",
+    "workedExample": {
+      "title": "Chuka Explains Why 82% of App Users Spend Less Than the 'Average Spend'",
+      "scenario": "Chuka's marketing VP saw `Mean Customer Spend = ₦42,000` and launched a promo offering free delivery on orders above ₦40,000 — expecting half of all shoppers to qualify. Almost nobody redeemed it!",
+      "walkthrough": "Chuka plotted a histogram and computed `SKEW() = +2.85` (heavily Right-Skewed). While a handful of wholesale buyers spent ₦400,000+, the Median everyday shopper only spent ₦14,500!",
+      "result": "Lowering the free-delivery threshold to ₦18,000 (just above the Median) lifted everyday checkout conversion by 31% in two weeks."
+    },
+    "extraQuizzes": [
+      {
+        "q": "You calculate `=SKEW(B2:B500)` in Excel and get `+2.4`. What does this tell you?",
+        "options": [
+          "The distribution is strongly Right-Skewed (a long tail of unusually large values pulls the Mean higher than the Median)",
+          "The distribution is perfectly symmetrical",
+          "All values in the column are negative",
+          "There are no outliers anywhere in the data"
+        ],
+        "correctIndex": 0,
+        "explanation": "Skewness above `+1.0` indicates strong right skew — report Median and IQR alongside Mean."
+      },
+      {
+        "q": "In a Left-Skewed (negatively skewed) exam score distribution where most students score 90% and a few score 20%, how do Mean and Median compare?",
+        "options": [
+          "The Mean is pulled LOWER than the Median (`Mean < Median`)",
+          "The Mean is pulled HIGHER than the Median (`Mean > Median`)",
+          "Mean and Median are identical",
+          "Median becomes negative"
+        ],
+        "correctIndex": 0,
+        "explanation": "The Mean always chases the long tail — so in a left-skewed curve, the tail pulls the Mean downward."
+      },
+      {
+        "q": "In financial risk analytics, why do risk officers watch out for high **Kurtosis** ('fat tails')?",
+        "options": [
+          "High kurtosis signals that extreme outlier shocks (crashes or fraud spikes) occur much more frequently than a standard bell curve predicts",
+          "High kurtosis means every day has identical returns",
+          "Kurtosis measures the font size of a histogram",
+          "High kurtosis proves the data has zero missing values"
+        ],
+        "correctIndex": 0,
+        "explanation": "Fat-tailed (leptokurtic) distributions warn teams not to underestimate rare but catastrophic tail events."
+      }
+    ]
+  },
+  "STA_9": {
+    "zeroAssumption": "Every time you check the weather app and see '70% chance of rain' — or notice 'customers who buy a phone are 60% likely to buy a screen guard' — you are already using Probability and Conditional Probability `P(A|B)`!",
+    "extraConcept": "Probability simply measures how likely an event is on a scale from `0` (impossible) to `1` (100% certain). The real business goldmine is **Conditional Probability `P(A|B)`** — read aloud as *'the probability of A, GIVEN that B already happened.'*\n\nWatch how `P(Buy | Clicked Ad)` is completely different from `P(Clicked Ad | Bought)`! Confusing the direction of conditioning is one of the most expensive mistakes in marketing, credit scoring, and medical testing (the Base Rate Fallacy). Always write out a simple 2×2 contingency table of actual counts first so the denominator stays crystal clear.",
+    "workedExample": {
+      "title": "Folake Uses Conditional Probability to Double Email Conversion Without Spamming",
+      "scenario": "An online academy noticed that overall email-to-enrollment conversion was only `P(Enroll) = 3%`. Leadership wondered if email marketing was dead.",
+      "walkthrough": "Folake calculated conditional probabilities by user behavior: `P(Enroll | Watched Free Demo Video) = 24%`, whereas `P(Enroll | Never Opened Portal) = 0.8%` — a 30× difference!",
+      "result": "Instead of blasting discounts to cold leads, the team triggered personalized follow-ups strictly to demo watchers, doubling monthly enrollments while cutting email unsubscribes by half."
+    },
+    "extraQuizzes": [
+      {
+        "q": "Out of 200 shoppers who added an item to their cart, 50 completed payment. What is the conditional probability `P(Paid | Added to Cart)`?",
+        "options": [
+          "`50 / 200 = 0.25` (25%)",
+          "`200 / 50 = 4.0` (400%)",
+          "`50 / 250 = 0.20` (20%)",
+          "`150 / 200 = 0.75` (75%)"
+        ],
+        "correctIndex": 0,
+        "explanation": "The 'Given' group (`Added to Cart = 200`) becomes your denominator, and the overlap (`Paid = 50`) is your numerator."
+      },
+      {
+        "q": "If Events A and B are truly **Independent** (like flipping a fair coin twice), what is `P(A and B)`?",
+        "options": [
+          "`P(A) × P(B)` (multiply their probabilities)",
+          "`P(A) + P(B)`",
+          "`P(A) - P(B)`",
+          "Always `0`"
+        ],
+        "correctIndex": 0,
+        "explanation": "Independent events multiply cleanly: two Heads in a row is `0.5 × 0.5 = 0.25` (25%)."
+      },
+      {
+        "q": "Why must an analyst be careful NOT to assume `P(Fraud | Flagged)` equals `P(Flagged | Fraud)`?",
+        "options": [
+          "Because when fraud is rare (low base rate), even a 95%-accurate alert system can produce many false alarms among millions of honest transactions",
+          "Because probabilities can be larger than 100%",
+          "Because Excel does not support division",
+          "They are always mathematically identical"
+        ],
+        "correctIndex": 0,
+        "explanation": "Reversing conditional probability ignores the base rate (Bayes' Theorem) and leads to over-blocking legitimate customers."
+      }
+    ]
+  },
+  "STA_10": {
+    "zeroAssumption": "You've seen the famous 'Bell Curve' before — tall in the middle, gently sloping down equally on both sides. The **68-95-99.7 Empirical Rule** turns that bell curve into an instant mental calculator for spotting normal vs unusual performance!",
+    "extraConcept": "Whenever a measurement follows a Normal Distribution (heights, manufacturing weights, call handle times, standardized test scores), three magic bands hold true automatically:\n- **±1 Standard Deviation** from the Mean holds **68%** of all values (everyday ordinary range).\n- **±2 Standard Deviations** holds **95%** of all values (only 5% lie outside — 2.5% high, 2.5% low).\n- **±3 Standard Deviations** holds **99.7%** of all values (anything beyond ±3 SD happens less than 3 times in 1,000!).\n\nIn Excel, `=NORM.DIST(x, mean, stdev, TRUE)` computes the exact cumulative probability up to any value `x` in one click.",
+    "workedExample": {
+      "title": "Obinna Sets Smart Call-Center Coaching Thresholds Using the 68-95-99.7 Rule",
+      "scenario": "At a customer support hub in Ibadan, call handle times followed a Bell Curve with `Mean = 6.0 minutes` and `SD = 1.5 minutes`. A strict supervisor wanted to reprimand every agent averaging above 7 minutes.",
+      "walkthrough": "Obinna showed that `6.0 ± 1.5` (4.5 to 7.5 min) covers 68% of totally normal calls! Truly unusual delays begin past `+2 SD` (`6.0 + 3.0 = 9.0 minutes`, top 2.5% of calls).",
+      "result": "Coaching shifted strictly to calls exceeding 9.0 minutes, immediately improving morale while discovering that 9+ minute calls were actually caused by a slow CRM lookup bug, not lazy agents!"
+    },
+    "extraQuizzes": [
+      {
+        "q": "Daily coffee sales follow a Normal Distribution with `Mean = 100 cups` and `SD = 15 cups`. According to the 68-95-99.7 rule, on 95% of days sales fall between:",
+        "options": [
+          "70 cups and 130 cups (`100 ± 2 × 15`)",
+          "85 cups and 115 cups (`100 ± 1 × 15`)",
+          "55 cups and 145 cups (`100 ± 3 × 15`)",
+          "0 cups and 100 cups"
+        ],
+        "correctIndex": 0,
+        "explanation": "95% of a Normal distribution lies within ±2 standard deviations: `100 - 30 = 70` to `100 + 30 = 130`."
+      },
+      {
+        "q": "What does setting the 4th argument of Excel's `=NORM.DIST(x, mean, sd, TRUE)` to `TRUE` return?",
+        "options": [
+          "The Cumulative Probability — the exact percentage of observations less than or equal to `x`",
+          "The exact height of the curve at point `x` only",
+          "The sample size `n`",
+          "The Z-score squared"
+        ],
+        "correctIndex": 0,
+        "explanation": "`cumulative = TRUE` gives the total area (probability) to the left of `x` under the bell curve."
+      },
+      {
+        "q": "In a perfectly Normal Distribution, how do the Mean, Median, and Mode relate to one another?",
+        "options": [
+          "All three sit at the exact same center peak (`Mean = Median = Mode`)",
+          "Mean is twice the Median",
+          "Mode is always zero",
+          "Median sits at +2 SD"
+        ],
+        "correctIndex": 0,
+        "explanation": "Perfect symmetry around a single peak means the Mean, Median, and Mode coincide identically."
+      }
+    ]
+  },
+  "STA_11": {
+    "zeroAssumption": "How do you fairly compare a student who scored 78% on a brutally hard Statistics exam (class average 60%) against a student who scored 85% on an easy exam (class average 82%)? **Z-Scores** convert both onto one universal fairness ruler!",
+    "extraConcept": "A Z-Score simply answers ONE clear question: *'How many standard deviations above or below average is this value?'* The formula is effortless: `Z = (Value - Mean) / Standard Deviation` (or `=STANDARDIZE(x, mean, sd)` in Excel).\n\n- `Z = 0` means right on the average.\n- `Z = +1.8` means 1.8 standard deviations ABOVE average (strong top performer!).\n- `Z = -2.3` means 2.3 standard deviations BELOW average (unusually low — worth checking!).\nBecause Z-scores strip away original units (Naira, exam points, minutes), you can compare apples, oranges, and entire branches on the exact same standardized scale!",
+    "workedExample": {
+      "title": "Adaeze Fairly Ranks Sales Reps Across Big Lagos vs Small Enugu Territories",
+      "scenario": "A company ranked reps purely by raw Naira sales, so Lagos reps won 'Rep of the Quarter' every single time simply because Lagos had 5× more foot traffic than Enugu.",
+      "walkthrough": "Adaeze standardized each rep's sales against their OWN territory's Mean and SD using Z-Scores. A Lagos rep selling ₦12M (territory mean ₦11M, SD ₦2M) got `Z = +0.50`, while an Enugu rep selling ₦4.8M (territory mean ₦3.0M, SD ₦0.75M) earned `Z = +2.40`!",
+      "result": "Z-Score normalization revealed the Enugu rep was performing in the top 1% of their market, transforming company bonus fairness and retention."
+    },
+    "extraQuizzes": [
+      {
+        "q": "A branch sells ₦850k when the company Mean is ₦700k and Standard Deviation is ₦50k. What is the branch's Z-Score?",
+        "options": [
+          "`Z = +3.0` (`(850 - 700) / 50 = 150 / 50 = +3.0`)",
+          "`Z = +1.5`",
+          "`Z = -3.0`",
+          "`Z = +150`"
+        ],
+        "correctIndex": 0,
+        "explanation": "Subtract the Mean (`850 - 700 = +150`) and divide by SD (`150 / 50 = +3.0`) — an extraordinary top-0.2% performance!"
+      },
+      {
+        "q": "What does a negative Z-Score like `Z = -1.5` mean?",
+        "options": [
+          "The value sits 1.5 standard deviations BELOW the average (it does NOT mean the original number itself is negative!)",
+          "The original number must be less than zero",
+          "A calculation error occurred",
+          "The value is 1.5 times larger than the Mean"
+        ],
+        "correctIndex": 0,
+        "explanation": "Negative Z-scores simply indicate 'below average'; e.g., scoring 65% on an exam with an 80% mean gives a negative Z-score even though 65 is positive."
+      },
+      {
+        "q": "In fraud detection or quality control, why is `|Z| > 3` (Z above +3 or below -3) frequently used as an automated alert trigger?",
+        "options": [
+          "In a roughly normal process, fewer than 0.3% of normal events fall beyond ±3 standard deviations, flagging genuine anomalies immediately",
+          "Because Z-scores cannot exceed 3",
+          "Because 3 is the Median of every dataset",
+          "Because Z = 3 equals 50%"
+        ],
+        "correctIndex": 0,
+        "explanation": "Values beyond ±3 SD are statistically rare (less than 3 in 1,000), making them prime candidates for instant audit."
+      }
+    ]
+  },
+  "STA_12": {
+    "zeroAssumption": "Not every business question fits a smooth bell curve! Sometimes you are counting **Yes/No outcomes** (how many of 20 cold calls convert?) or **rare arrivals per hour** (how many support tickets arrive between 2 PM and 3 PM?). Binomial and Poisson handle those exact two worlds!",
+    "extraConcept": "Keep the choice between these two distributions super simple:\n- **Binomial Distribution (`=BINOM.DIST(k, n, p, FALSE/TRUE)`)**: Use when you have a FIXED number of independent Yes/No trials `n` (e.g., 50 emails sent, each has a 10% chance of clicking) and want the probability of getting `k` successes.\n- **Poisson Distribution (`=POISSON.DIST(k, lambda, FALSE/TRUE)`)**: Use when counting how many independent events arrive in a fixed window of time or space with NO fixed upper cap `n` (e.g., an average of `λ = 6` bank customers walking into a branch per 15 minutes — what is the chance 12 walk in and overwhelm 2 tellers?).",
+    "workedExample": {
+      "title": "Suleiman Prevents Call-Center Queue Meltdowns Using Poisson Arrival Math",
+      "scenario": "Suleiman managed a fintech helpdesk averaging `λ = 8` urgent calls per hour. Management staffed only enough agents to handle 9 calls per hour, assuming 'average is 8, so 9 is plenty!'",
+      "walkthrough": "Suleiman ran `=1 - POISSON.DIST(9, 8, TRUE)` in Excel and discovered there was a **28.3% chance EVERY SINGLE HOUR** that 10 or more calls would hit simultaneously — guaranteeing long queues nearly 3 hours out of every 8-hour shift!",
+      "result": "Staffing for capacity of 12 calls/hour dropped overload probability to just 6%, slashing dropped calls by 61%."
+    },
+    "extraQuizzes": [
+      {
+        "q": "You send 100 marketing SMS messages where each has an independent 8% chance of generating a click. Which distribution models the exact probability of getting at least 12 clicks?",
+        "options": [
+          "Binomial Distribution (fixed `n = 100` independent Yes/No trials with constant success probability `p = 0.08`)",
+          "Poisson Distribution",
+          "Linear Regression",
+          "IQR Outlier Fence"
+        ],
+        "correctIndex": 0,
+        "explanation": "Fixed trial count `n` + binary outcome (Click / No Click) + constant probability `p` = classic Binomial."
+      },
+      {
+        "q": "An e-commerce server receives an average of `λ = 4` payment errors per hour. Which distribution predicts the probability of experiencing 8 or more errors in the next hour?",
+        "options": [
+          "Poisson Distribution (counting independent events arriving over a fixed time interval given an average rate `λ`)",
+          "Binomial Distribution with `n = 4`",
+          "Nominal Mode",
+          "Scatterplot Correlation"
+        ],
+        "correctIndex": 0,
+        "explanation": "Poisson models counts of events arriving per unit of time (hour, day) or space when you know the average arrival rate `λ`."
+      },
+      {
+        "q": "What is the expected (average) number of successes in a Binomial experiment with `n = 200` leads and conversion rate `p = 0.15`?",
+        "options": [
+          "`n × p = 200 × 0.15 = 30` expected conversions",
+          "`200 + 0.15 = 200.15`",
+          "`200 / 0.15 = 1,333`",
+          "`15`"
+        ],
+        "correctIndex": 0,
+        "explanation": "The expected value of a Binomial distribution is simply `n × p`."
+      }
+    ]
+  },
+  "STA_13": {
+    "zeroAssumption": "Ever wondered how statisticians build bell-curve Confidence Intervals and A/B tests on messy, lopsided real-world sales data? The **Central Limit Theorem (CLT)** is the single coolest discovery in statistics — and it explains why sample averages behave like a clean Bell Curve even when raw data doesn't!",
+    "extraConcept": "Here is the intuition without scary math: individual customer orders might be wildly skewed (lots of ₦5,000 orders and a few ₦250,000 orders). Now imagine taking a random sample of `n = 40` orders and computing their average (`x̄₁`), then taking another random sample of 40 orders (`x̄₂`), and repeating 1,000 times.\n\nWhen you plot those 1,000 *sample averages*, they magically form a smooth Normal Bell Curve centered right on the true population mean — and its spread shrinks down to **Standard Error `SE = s / √n`**! That square-root rule (`√n`) is huge: to cut your estimation error in HALF, you must collect **4× more data**, not 2×!",
+    "workedExample": {
+      "title": "Ifeoma Explains Why Sampling 400 Customers Cut Error in Half Compared to 100",
+      "scenario": "Ifeoma's market research agency ran a pilot survey of `n = 100` shoppers and found average monthly grocery spend was ₦64,000 with `SD = ₦20,000` (`SE = 20,000 / √100 = ₦2,000`). The client asked for half the margin of error and suggested interviewing 200 people.",
+      "walkthrough": "Ifeoma showed the `SE = s / √n` law: doubling `n` to 200 only reduced SE to `₦1,414`. To truly cut SE in half (to `₦1,000`), they needed `4 × 100 = 400` shoppers (`20,000 / √400 = ₦1,000`).",
+      "result": "The client approved the properly sized 400-person survey budget upfront instead of paying twice for an underpowered study."
+    },
+    "extraQuizzes": [
+      {
+        "q": "What does the Central Limit Theorem (CLT) guarantee as your random sample size `n` grows sufficiently large (commonly `n ≥ 30`)?",
+        "options": [
+          "The distribution of SAMPLE MEANS (`x̄`) becomes approximately Normal (bell-shaped) even if the raw underlying data was skewed",
+          "Every individual raw data point turns into a bell curve",
+          "All outliers disappear from the raw table",
+          "The sample size becomes equal to the population"
+        ],
+        "correctIndex": 0,
+        "explanation": "CLT applies specifically to the sampling distribution of the *sample mean* (or proportion), unlocking Z/t confidence intervals and hypothesis tests."
+      },
+      {
+        "q": "What is the formula for Standard Error of the Mean (`SE`), and what happens to `SE` when you quadruple your sample size (`n` goes from 25 to 100)?",
+        "options": [
+          "`SE = s / √n` — quadrupling `n` cuts Standard Error cleanly in HALF (because `√4 = 2`)",
+          "`SE = s × n` — quadrupling `n` makes error 4× larger",
+          "`SE = s / n` — quadrupling `n` cuts error by 4×",
+          "`SE` never changes when `n` changes"
+        ],
+        "correctIndex": 0,
+        "explanation": "Because `n` sits inside a square root, precision improves proportionally to `√n` — 4× more data halves your uncertainty."
+      },
+      {
+        "q": "Does Standard Deviation (`s`) measure the same thing as Standard Error (`SE`)?",
+        "options": [
+          "No — `s` measures how spread out individual people/orders are; `SE` measures how uncertain our *estimated average* is",
+          "Yes, they are always identical numbers",
+          "`SE` is always larger than `s`",
+          "`s` is only used in Python"
+        ],
+        "correctIndex": 0,
+        "explanation": "Individual customer spend stays spread out (`s`) even with 10,000 customers, while our uncertainty about the true average (`SE`) shrinks toward zero!"
+      }
+    ]
+  },
+  "STA_14": {
+    "zeroAssumption": "When you tell a boss 'Our average order value is ₦65,430', that single number sounds falsely exact — like you surveyed every human on Earth. A **95% Confidence Interval** adds honest error bars: 'Between ₦56,700 and ₦74,200' — which immediately makes you sound like a senior analyst!",
+    "extraConcept": "Building a 95% Confidence Interval takes just 3 tiny steps:\n1. Compute your **Point Estimate** (Sample Mean `x̄`).\n2. Compute your **Standard Error** (`SE = s / √n`).\n3. Multiply `SE` by the critical multiplier (`~1.96` for large samples, or `T.INV.2T(0.05, n-1)` for smaller samples) to get your **Margin of Error (`MoE`)**. Your 95% CI is simply `[x̄ - MoE , x̄ + MoE]`!\n\nWatch the classic interview trap on interpretation: '95% confident' means that if we repeated our random sampling procedure 100 times, ~95 of those constructed intervals would capture the true fixed population mean. Wider intervals mean higher uncertainty (smaller `n` or noisier data); narrower intervals mean sharper precision!",
+    "workedExample": {
+      "title": "Oluwafemi Stops a Premature Price Hike Using 95% Confidence Intervals",
+      "scenario": "A SaaS startup tested a new pricing page on 60 visitors and saw average revenue per user jump from ₦12,000 to ₦13,400. Sales wanted to roll out the hike immediately.",
+      "walkthrough": "Oluwafemi calculated the 95% CI on the 60-user test: `₦13,400 ± ₦2,800` -> `[₦10,600 to ₦16,200]`. Because the old baseline `₦12,000` sat comfortably right inside the interval, the apparent +₦1,400 lift was totally indistinguishable from luck!",
+      "result": "Running the test to 400 users narrowed the margin of error to ±₦950 and revealed the true effect was actually slightly negative — saving the company from a painful churn wave."
+    },
+    "extraQuizzes": [
+      {
+        "q": "A sample of `n = 100` orders has `Mean = ₦50,000` and `SD = ₦10,000`. What is the approximate 95% Confidence Interval (`x̄ ± 1.96 × s/√n`)?",
+        "options": [
+          "`₦50,000 ± ₦1,960` -> `[₦48,040 to ₦51,960]`",
+          "`₦50,000 ± ₦10,000` -> `[₦40,000 to ₦60,000]`",
+          "`₦50,000 ± ₦19,600`",
+          "`₦50,000 ± ₦100`"
+        ],
+        "correctIndex": 0,
+        "explanation": "`SE = 10,000 / √100 = 1,000`; `MoE = 1.96 × 1,000 = 1,960`; interval is `[₦48,040, ₦51,960]`."
+      },
+      {
+        "q": "If you increase your confidence level from **95%** to **99%** on the exact same dataset, what happens to the width of your Confidence Interval?",
+        "options": [
+          "It gets WIDER (because to be 99% sure you catch the true mean, you must cast a wider net using `Z = 2.58` instead of `1.96`)",
+          "It gets narrower",
+          "It stays the exact same width",
+          "The sample mean changes"
+        ],
+        "correctIndex": 0,
+        "explanation": "Higher confidence always trades precision for wider safety margins — unless you also increase sample size `n`."
+      },
+      {
+        "q": "When your sample size is small (like `n = 14`), why do statisticians use Excel's `CONFIDENCE.T` (Student's t-distribution) instead of `CONFIDENCE.NORM`?",
+        "options": [
+          "The t-distribution has slightly heavier tails to account for extra uncertainty when estimating `s` from a small sample",
+          "Because `CONFIDENCE.NORM` only works on negative numbers",
+          "Because `t` makes the interval artificially narrow",
+          "Excel deleted `CONFIDENCE.NORM`"
+        ],
+        "correctIndex": 0,
+        "explanation": "Using Student's `t` prevents overconfident, overly narrow intervals when `n` is small (and naturally converges to Normal as `n` grows)."
+      }
+    ]
+  },
+  "STA_15": {
+    "zeroAssumption": "The #1 mistake beginners make in surveys and A/B tests is asking 'Did we collect enough data?' *after* the campaign ends! **Sample Size Planning** takes 30 seconds *before* you launch and tells you the exact minimum number of responses you need.",
+    "extraConcept": "Look at the classic proportion sample-size formula: `n = (Z² × p × (1 - p)) / E²`:\n- `Z`: `1.96` for 95% confidence.\n- `p`: Estimated baseline rate (if you have no clue, use `p = 0.50` — the safest, most conservative worst-case!).\n- `E`: Desired Margin of Error (for example `0.05` for ±5%, or `0.03` for ±3%).\n\nPlug in `Z = 1.96, p = 0.5, E = 0.05`: you get **`n = 385` people** — whether Nigeria has 200 million citizens or a university has 20,000 students! That's why national polls only need ~1,000 random respondents (`±3%`) as long as the sample is truly unbiased.",
+    "workedExample": {
+      "title": "Amina Saves ₦1.8M in Field Survey Costs With One Sample-Size Formula",
+      "scenario": "An NGO in Kaduna planned to pay enumerators to interview 5,000 farmers across a state of 80,000 households to measure fertilizer adoption within `±4%` accuracy.",
+      "walkthrough": "Amina ran `n = (1.96² × 0.5 × 0.5) / 0.04² = 601` households (and added a 15% buffer for non-responses -> 700 stratified random households across all LGAs).",
+      "result": "Interviewing 700 carefully randomized households hit the exact ±4% precision target at a fraction of the cost and finished 3 weeks ahead of schedule."
+    },
+    "extraQuizzes": [
+      {
+        "q": "You want to estimate customer approval rate with 95% confidence (`Z = 1.96`) and `±5%` Margin of Error (`E = 0.05`), and you have NO prior estimate of `p`. What value of `p` should you plug in, and roughly how many responses do you need?",
+        "options": [
+          "Use conservative `p = 0.50` -> `n ≈ 385` responses",
+          "Use `p = 0.01` -> `n ≈ 15` responses",
+          "Use `p = 1.00` -> `n = 0` responses",
+          "You must survey at least 50% of the entire country"
+        ],
+        "correctIndex": 0,
+        "explanation": "`p = 0.50` maximizes `p(1-p) = 0.25`, giving a safe upper-bound sample size of 385 for ±5% margin of error."
+      },
+      {
+        "q": "If a stakeholder asks you to tighten your Margin of Error from `±4%` down to `±2%` (twice as precise), how does the required sample size change?",
+        "options": [
+          "It increases by **4×** (because `E` is squared in the denominator!)",
+          "It doubles (2×)",
+          "It stays unchanged",
+          "It gets cut in half"
+        ],
+        "correctIndex": 0,
+        "explanation": "Halving `E` makes `E²` four times smaller, which multiplies required `n` by 4 — a critical budget trade-off to communicate early."
+      },
+      {
+        "q": "In A/B testing, what does **MDE (Minimum Detectable Effect)** mean?",
+        "options": [
+          "The smallest real business improvement (e.g. +1.5% conversion lift) that is financially worth detecting — smaller MDEs require larger sample sizes",
+          "The Maximum Data Error in Excel",
+          "The Median Daily Earnings",
+          "The number of days in a month"
+        ],
+        "correctIndex": 0,
+        "explanation": "Defining MDE upfront prevents wasting months chasing microscopic 0.1% lifts that don't move company revenue."
+      }
+    ]
+  },
+  "STA_16": {
+    "zeroAssumption": "You can run the cleanest statistical calculation in the world — and still lose the room if you say 'The two-tailed asymptotic heteroscedastic interval excludes zero at alpha 0.05.' Great analysts translate rigorous math into crisp, human executive English!",
+    "extraConcept": "Use this 3-part Executive Interval Script in every presentation:\n1. **Headline Decision First**: 'The new checkout flow increased paid conversions by an estimated +2.0 percentage points.'\n2. **Honest Range (Uncertainty)**: 'With 95% confidence, the true lift sits between +0.4% and +3.6% — meaning even in our conservative case, it still adds ~₦1.8M/month.'\n3. **Clear Next Action**: 'Recommend rolling out to 100% of Lagos and Abuja traffic starting Monday.'\n\nNotice how you kept 100% of the statistical rigor while speaking directly to revenue, risk, and action!",
+    "workedExample": {
+      "title": "Tunde Wins Board Approval by Translating a 95% CI Into Worst-Case Naira ROI",
+      "scenario": "Tunde's first draft slide showed `p = 0.024, CI = [0.004, 0.036]`. The CFO frowned and asked, 'So is this actually going to cover our ₦800k/month tool cost or not?'",
+      "walkthrough": "Tunde translated the Confidence Interval bounds directly into monthly Naira: Best Estimate = `+₦3.6M/mo`, Conservative Lower Bound (worst-case 95% CI) = `+₦1.4M/mo` — still ₦600k ABOVE the ₦800k tool cost!",
+      "result": "The CFO approved the rollout on the spot because even the conservative statistical lower bound cleared the financial hurdle."
+    },
+    "extraQuizzes": [
+      {
+        "q": "Which sentence communicates a 95% Confidence Interval of `[+0.8%, +4.2%]` conversion lift most effectively to a non-technical CEO?",
+        "options": [
+          "'We estimate a +2.5% conversion lift (likely between +0.8% and +4.2%), which puts even our conservative monthly revenue gain well above project cost.'",
+          "'The null hypothesis fails retention with a Wald standard error of 0.00867.'",
+          "'Conversion will definitely be exactly +2.500% forever.'",
+          "'Ignore the range, just trust me it worked.'"
+        ],
+        "correctIndex": 0,
+        "explanation": "Leading with the business estimate plus the conservative lower bound builds deep executive trust."
+      },
+      {
+        "q": "Why should you check whether the **Lower Bound** of a positive 95% CI is still large enough to matter financially ('Practical Significance')?",
+        "options": [
+          "A tiny +0.1% lift can be statistically significant with huge traffic yet still fail to pay back the engineering cost to maintain it",
+          "Because Lower Bounds are always negative",
+          "Because CFOs only like small numbers",
+          "Statistical significance automatically guarantees profit"
+        ],
+        "correctIndex": 0,
+        "explanation": "Always separate *statistical significance* (is the effect real?) from *practical/business significance* (is the effect big enough to pay off?)."
+      },
+      {
+        "q": "On an executive chart comparing 4 marketing channels' conversion rates, how can you visually show statistical uncertainty cleanly?",
+        "options": [
+          "Add clean 95% Confidence Interval error bars (or a 'Conservative – Optimistic' range annotation) alongside each bar",
+          "Make the bars blurry",
+          "Hide the axis numbers",
+          "Turn the bar chart into a 3D pie chart"
+        ],
+        "correctIndex": 0,
+        "explanation": "Error bars instantly reveal when two bars are actually a statistical tie rather than a clear winner."
+      }
+    ]
+  },
+  "STA_17": {
+    "zeroAssumption": "Think of a **Hypothesis Test** just like a courtroom trial! The defendant (your new feature or campaign) starts out presumed innocent of having any effect (**Null Hypothesis `H₀`**). You only declare it a true winner (**Alternative Hypothesis `H₁`**) if the evidence is so strong that random luck is almost impossible!",
+    "extraConcept": "Now let's demystify the most misunderstood number in all of analytics — the **p-Value**:\n\nA p-value is simply the probability of seeing a difference at least this big **IF `H₀` were actually true (meaning your new feature did nothing and it was pure random luck)**. Think of flipping a coin 10 times and getting 10 Heads in a row: *if* the coin were fair (`H₀`), the chance of that happening by luck is `p = 0.001` (0.1%) — so small that you reject 'fair coin'!\n\n- **Low p-value (`p < 0.05`)**: Rare under pure luck -> **Reject `H₀`** (statistically significant evidence of a real effect!).\n- **High p-value (`p ≥ 0.05`)**: Could easily happen by chance -> **Fail to reject `H₀`** (not enough proof yet — never say 'we proved `H₀` true'!).",
+    "workedExample": {
+      "title": "Blessing Explains p = 0.0245 Clearly to Her Product Manager",
+      "scenario": "In a checkout A/B test, Control converted `48/1,200 (4.0%)` and the new green Variant converted `72/1,200 (6.0%)`. The calculator returned `p = 0.0245`.",
+      "walkthrough": "Blessing explained it in one human sentence: 'If the green button actually had ZERO real effect, there would only be a 2.45% chance of seeing a jump this large by sheer random luck. Because 2.45% is below our 5% decision cutoff (`α = 0.05`), we have strong evidence the new button genuinely lifts conversion.'",
+      "result": "Her PM understood immediately, stopped guessing from gut instinct, and adopted `α = 0.05` across every future product release."
+    },
+    "extraQuizzes": [
+      {
+        "q": "In a website A/B test comparing a new checkout button against the current button, what is the **Null Hypothesis (`H₀`)**?",
+        "options": [
+          "There is NO real difference in conversion rate between the new button and the old button (`p₂ - p₁ = 0`)",
+          "The new button will double revenue",
+          "The old button is broken",
+          "The sample size equals 50"
+        ],
+        "correctIndex": 0,
+        "explanation": "`H₀` always represents the skeptical baseline of 'no effect / no real difference'."
+      },
+      {
+        "q": "Your test returns `p = 0.34` (at significance threshold `α = 0.05`). What is the ONLY statistically accurate conclusion?",
+        "options": [
+          "Fail to reject `H₀` — a 34% chance of seeing this result by pure luck is way too high to declare a proven winner",
+          "Reject `H₀` and celebrate a proven winner",
+          "We have proven with 100% certainty that the new feature hurts sales",
+          "Change `α` to `0.50` until it passes"
+        ],
+        "correctIndex": 0,
+        "explanation": "When `p ≥ 0.05`, the data is consistent with ordinary random variation; you do not have enough evidence to declare a win."
+      },
+      {
+        "q": "Which common statement about `p = 0.03` is actually a **MYTH** (incorrect)?",
+        "options": [
+          "'There is a 97% probability that our new feature is 3× better'",
+          "'If there were truly zero real effect, we would see a gap this extreme only 3% of the time by chance'",
+          "'Because 0.03 < 0.05, the result is statistically significant at the 5% level'",
+          "'We should still check the Confidence Interval and business ROI before rolling out'"
+        ],
+        "correctIndex": 0,
+        "explanation": "A p-value tells you how surprising the data is *assuming `H₀` is true* — never how large the effect is or the direct probability of `H₁`."
+      }
+    ]
+  },
+  "STA_18": {
+    "zeroAssumption": "Like any smoke alarm, a statistical test can make two opposite mistakes: ringing loudly when there's NO fire (**Type I Error — False Positive**) or staying dead silent when the kitchen IS on fire (**Type II Error — False Negative**). Understanding this trade-off protects real businesses!",
+    "extraConcept": "Anchor these two errors permanently in your head:\n- **Type I Error (`α`, usually 5%) — False Positive**: Declaring a useless feature a 'winner' when it was actually just luck! Cost: wasting engineering time or rolling out a dud.\n- **Type II Error (`β`, usually 20%) — False Negative**: Missing a genuinely great winning feature because your test had too few users! Cost: leaving real money on the table.\n- **Statistical Power (`1 - β`, usually 80%)**: Your test's probability of successfully catching a real winner when one actually exists. More traffic/sample size boosts Power without inflating False Positives!",
+    "workedExample": {
+      "title": "Kola Tunes Alpha Strictly for a High-Risk Medical Pricing Change",
+      "scenario": "Kola ran two experiments in the same week: (1) Changing an email button color (low risk), and (2) Overhauling a bank's fraud-blocking rule (high risk — a false win could block thousands of honest customers).",
+      "walkthrough": "For the low-risk email button, Kola kept standard `α = 0.05` and `Power = 80%`. For the high-risk fraud rule, he tightened `α = 0.01` (only 1% False Positive risk!) and increased sample size so Power stayed at 90%.",
+      "result": "Matching `α` and Power to real-world business risk showed true senior judgment instead of blindly copying `0.05` everywhere."
+    },
+    "extraQuizzes": [
+      {
+        "q": "A marketing team runs an A/B test, declares a new ad 'statistically significant', spends ₦20M scaling it — and later discovers the lift was pure random luck. Which error happened?",
+        "options": [
+          "Type I Error (False Positive — rejecting a true Null Hypothesis `H₀`)",
+          "Type II Error (False Negative)",
+          "High Statistical Power",
+          "Zero Variance Error"
+        ],
+        "correctIndex": 0,
+        "explanation": "Calling a fake effect 'real' is a Type I Error (False Alarm), controlled by your significance threshold `α`."
+      },
+      {
+        "q": "Your product team actually invented a great feature that truly raises revenue by +8%, but they only tested it on 50 users so `p = 0.22` and they threw the feature away! Which error happened?",
+        "options": [
+          "Type II Error (False Negative — an underpowered test missed a genuinely real winner!)",
+          "Type I Error (False Positive)",
+          "Selection Bias",
+          "Multicollinearity"
+        ],
+        "correctIndex": 0,
+        "explanation": "Underpowered tests (`low n`) routinely kill great ideas because they lack the sensitivity to detect real lifts."
+      },
+      {
+        "q": "What is the most reliable way to increase **Statistical Power (`1 - β`)** WITHOUT raising your False Positive rate (`α`)?",
+        "options": [
+          "Collect a larger sample size (`n`)",
+          "Raise `α` from `0.05` to `0.40`",
+          "Peek at results every hour and stop the first time `p < 0.05`",
+          "Delete half the control group"
+        ],
+        "correctIndex": 0,
+        "explanation": "Larger sample size shrinks Standard Error, letting your test detect real effects cleanly while keeping `α` strict."
+      }
+    ]
+  },
+  "STA_19": {
+    "zeroAssumption": "Students often freeze when they hear 't-Test, ANOVA, Chi-Square — which one do I pick?!' Relax! You only need ONE two-question decision tree: (1) Is your outcome a **Number** or a **Category**? (2) Are you comparing **2 groups** or **3+ groups**?",
+    "extraConcept": "Memorize this 4-line cheat sheet and you'll ace every analytics interview:\n- **Numeric outcome (Revenue, Spend, Time) across 2 groups** (e.g., Lagos vs Abuja) -> **Two-Sample t-Test** (`=T.TEST()` in Excel).\n- **Numeric outcome across 3+ groups** (e.g., Lagos vs Abuja vs Kano vs Enugu) -> **One-Way ANOVA** (running 6 separate t-tests inflates your False Positive rate!).\n- **Same people measured Twice** (Before training vs After training) -> **Paired t-Test**.\n- **Categorical outcome (Converted Yes/No, Churned Yes/No) across 2+ groups** -> **Chi-Square Test (`=CHISQ.TEST()`)** or Two-Proportion Z-Test!",
+    "workedExample": {
+      "title": "Nkem Picks ANOVA Over Six Separate t-Tests Across 4 Regional Stores",
+      "scenario": "A retail chain wanted to test whether average basket size differed across 4 stores (Ikeja, Lekki, Wuse, GRA). A colleague started running 6 pairwise t-tests (Ikeja vs Lekki, Ikeja vs Wuse, etc.).",
+      "walkthrough": "Nkem warned that running 6 separate `α = 0.05` tests inflates the chance of at least one false alarm to `1 - 0.95^6 = 26.5%`! Instead, she ran ONE **One-Way ANOVA** first (`p = 0.008`, confirming a real difference exists), followed by a clean post-hoc comparison.",
+      "result": "Her disciplined approach caught genuine performance differences in Lekki without chasing false alarms."
+    },
+    "extraQuizzes": [
+      {
+        "q": "You want to test whether `Subscription Plan` (`Basic`, `Pro`, `Enterprise`) is linked to `Churned` (`Yes` / `No`) — two categorical variables. Which test should you run?",
+        "options": [
+          "Chi-Square Test of Independence (`CHISQ.TEST`)",
+          "Paired t-Test",
+          "Simple Linear Regression",
+          "Standard Deviation"
+        ],
+        "correctIndex": 0,
+        "explanation": "Chi-Square tests whether observed counts across categories differ significantly from what pure independence predicts."
+      },
+      {
+        "q": "You measure the exact same 35 employees' typing speed BEFORE an Excel course and AFTER the Excel course. Which test fits best?",
+        "options": [
+          "Paired (Dependent) t-Test — because each person's Before and After scores are naturally matched",
+          "Independent Chi-Square Test",
+          "One-Way ANOVA across 5 cities",
+          "Poisson Distribution"
+        ],
+        "correctIndex": 0,
+        "explanation": "Paired t-tests subtract each individual's baseline from their own follow-up, removing person-to-person noise cleanly."
+      },
+      {
+        "q": "Why should you use **One-Way ANOVA** instead of running 10 separate t-tests when comparing average spend across 5 marketing channels?",
+        "options": [
+          "Running 10 separate tests at `α = 0.05` inflates your overall chance of a False Positive to ~40%; ANOVA tests all 5 groups at once at a controlled 5% risk",
+          "t-Tests cannot handle numbers above 100",
+          "ANOVA requires zero data",
+          "ANOVA only works on categorical Yes/No outcomes"
+        ],
+        "correctIndex": 0,
+        "explanation": "Multiple testing inflation is one of the fastest ways analysts accidentally publish fake findings; ANOVA controls family-wise error."
+      }
+    ]
+  },
+  "STA_20": {
+    "zeroAssumption": "Every major tech company — Udemy, Netflix, Jumia, Paystack — makes product decisions by running live **A/B Tests**. Here you learn the exact discipline that prevents 'peeking', traffic mismatches, and fake wins!",
+    "extraConcept": "Running an honest real-world A/B test takes 5 strict guardrails:\n1. **Random 50/50 Split** (same time period! Never compare 'Old Page in January' vs 'New Page in February' — seasons and paydays ruin it!).\n2. **Pre-calculate Sample Size** before launch and wait until you reach it.\n3. **No Peeking**: Checking p-value every morning and stopping the instant it dips to `0.048` inflates your False Positive rate from 5% to over 25%!\n4. **Sample Ratio Mismatch (SRM) Check**: If you configured a 50/50 split and got 1,400 users in A vs 980 in B, stop — your tracking code has a bug!\n5. **Run for Full Weekly Cycles** (at least 7 or 14 full days so Monday vs Saturday shopper behavior is balanced).",
+    "workedExample": {
+      "title": "Segun Catches a Peeking Mirage and a Tracking Bug in a Live App Experiment",
+      "scenario": "On Day 2 of an A/B test, Variant B led by +35% (`p = 0.03`). The growth marketer wanted to stop early and declare victory.",
+      "walkthrough": "Segun insisted on waiting the planned 14 full days (`n = 1,200` per group) and checked for Sample Ratio Mismatch. Sure enough, Day 2's spike was just weekend mobile buyers; by Day 14, true lift settled cleanly at `+50% relative` (`4.0% -> 6.0%`, `Z = 2.25`, `p = 0.0245`) with an even 1,200 vs 1,200 split!",
+      "result": "Waiting for full sample maturity gave leadership a rock-solid estimate they could safely forecast revenue against."
+    },
+    "extraQuizzes": [
+      {
+        "q": "Why is comparing 'Old Website in March' vs 'New Website in April' (Before/After) much weaker than a true simultaneous 50/50 A/B Test?",
+        "options": [
+          "External changes between March and April (holidays, salaries, competitor promos, weather) contaminate the comparison — simultaneous randomization holds outside factors equal",
+          "Excel cannot store April dates",
+          "March has 31 days while April has 30 days",
+          "Before/After tests always have p = 0"
+        ],
+        "correctIndex": 0,
+        "explanation": "Simultaneous randomized splitting isolates your single design change from calendar and market shocks."
+      },
+      {
+        "q": "What is the **'Peeking Problem'** in A/B testing?",
+        "options": [
+          "Repeatedly checking the p-value daily and stopping the test the first moment `p < 0.05`, which dramatically inflates your False Positive rate",
+          "Looking at the website on a mobile phone",
+          "Calculating the sample mean",
+          "Using two colors on a button"
+        ],
+        "correctIndex": 0,
+        "explanation": "Random walks temporarily cross `p < 0.05` by sheer luck all the time; pre-commit to your sample size and evaluate at completion."
+      },
+      {
+        "q": "You configured a 50/50 A/B split, but after one week Group A has 5,100 visitors and Group B has only 3,900 visitors. What does this **Sample Ratio Mismatch (SRM)** signal?",
+        "options": [
+          "A technical randomization or tracking bug (e.g., Variant B is crashing on certain phones) — do NOT trust the conversion numbers until fixed!",
+          "Variant B is automatically the winner",
+          "Normal 50/50 behavior",
+          "You should switch from `α = 0.05` to `0.10`"
+        ],
+        "correctIndex": 0,
+        "explanation": "A severe 5,100 vs 3,900 imbalance almost never happens by chance (`p < 0.0001`); always diagnose the engineering bug first."
+      }
+    ]
+  },
+  "STA_21": {
+    "zeroAssumption": "You've probably heard the phrase 'Correlation does not equal Causation' — here is why it matters in real money! Ice cream sales and drowning accidents rise together every hot month (`r = +0.88`), yet banning ice cream wouldn't save a single swimmer because **Heat** is the hidden third factor driving both!",
+    "extraConcept": "**Pearson Correlation (`r`)** measures the strength and direction of a *straight-line* relationship between two numbers on a clean `-1.0` to `+1.0` scale:\n- `r = +0.85`: Strong positive line (as X goes up, Y reliably goes up).\n- `r = 0.00`: No straight-line relationship (watch out — always plot a Scatterplot! A U-shaped curve can have `r = 0` even when X and Y are tightly linked!).\n- `r = -0.82`: Strong negative line (as Discount % goes up, Gross Margin % reliably goes down).\n\nAlways look for **Confounding Variables** (the hidden third driver) before claiming X *causes* Y. Only controlled experiments (like A/B tests) prove true causation.",
+    "workedExample": {
+      "title": "Lola Exposes a Hidden Confounder Before Management Slashes Customer Support",
+      "scenario": "A SaaS company noticed a strong positive correlation (`r = +0.76`) between 'Number of Support Tickets Filed' and 'Customer Cancellation'. One director joked, 'Talking to our support team is making people quit!'",
+      "walkthrough": "Lola dug deeper and identified the hidden Confounder: **Product Bugs**. Customers hitting broken features both filed support tickets AND canceled! Among bug-affected users, those who *did* talk to support actually stayed at 2× the rate of those who didn't.",
+      "result": "Instead of cutting support staff, leadership fixed the top 3 onboarding bugs and expanded proactive support — dropping churn by 19%."
+    },
+    "extraQuizzes": [
+      {
+        "q": "Two variables have a Pearson correlation of `r = -0.91`. Which description is accurate?",
+        "options": [
+          "A very strong NEGATIVE linear relationship — as one variable increases, the other reliably decreases",
+          "A weak relationship because the number is negative",
+          "Zero relationship",
+          "Proof that the first variable causes the second"
+        ],
+        "correctIndex": 0,
+        "explanation": "Strength is judged by closeness to `±1.0` (`|-0.91| = 0.91` is very strong!); the minus sign only indicates opposite direction."
+      },
+      {
+        "q": "Why should you ALWAYS plot a Scatterplot alongside Excel's `=CORREL(X, Y)` formula?",
+        "options": [
+          "Because a single outlier can create a fake high `r`, and a clean curved U-shape can produce `r ≈ 0` even when a strong pattern exists!",
+          "Because `=CORREL()` only works if a chart is on the sheet",
+          "Scatterplots automatically prove causation",
+          "To turn negative numbers positive"
+        ],
+        "correctIndex": 0,
+        "explanation": "Anscombe's Quartet famously proved that wildly different visual patterns can share the exact same correlation `r` — always visualize your data!"
+      },
+      {
+        "q": "What is a **Confounding Variable**?",
+        "options": [
+          "A hidden third factor (like hot weather or product bugs) that drives BOTH X and Y simultaneously, making them look causally linked when they aren't",
+          "Any column formatted as currency",
+          "The Y-intercept of a regression line",
+          "A missing cell in Excel"
+        ],
+        "correctIndex": 0,
+        "explanation": "Hunting for confounders separates sharp analytical thinkers from people fooled by spurious correlations."
+      }
+    ]
+  },
+  "STA_22": {
+    "zeroAssumption": "Forget complicated algebra! **Simple Linear Regression (`Ŷ = β₀ + β₁ × X`)** is simply drawing the single best straight trendline through your scatterplot dots so you can answer practical 'What-If' money questions like: *'If we spend ₦500k on ads next month, how much revenue should we expect?'*",
+    "extraConcept": "Break the famous equation `Ŷ = β₀ + β₁ × X` into plain everyday business language:\n- **Intercept (`β₀`, `=INTERCEPT(Y, X)`)**: Your baseline revenue even if you spent `₦0` on ads (word-of-mouth + repeat buyers).\n- **Slope (`β₁`, `=SLOPE(Y, X)`)**: The exact payoff per extra unit of X — e.g., `β₁ = 4.53` means every extra `₦1,000` in ad spend predicts `+₦4,530` in extra revenue!\n- **R-Squared (`R²`, `=RSQ(Y, X)`)**: What percentage of revenue movement is explained by ad spend (e.g., `R² = 0.88` -> 88% explained; the other 12% comes from other factors like seasonality).\n\nWarning: Never extrapolate wildly far outside your observed data range — if you only ever spent ₦100k–₦600k on ads, don't assume the exact same straight slope holds at ₦50 MILLION!",
+    "workedExample": {
+      "title": "Damilare Forecasts Q1 Revenue for ₦500k Ad Budget Using Linear Regression",
+      "scenario": "Damilare's marketing team had 12 months of Ad Spend (`₦120k` to `₦480k`) and Monthly Revenue (`₦600k` to `₦2,250k`) and needed a defensible forecast for a proposed `₦500k` budget.",
+      "walkthrough": "Using Excel `=SLOPE()` (`4.53`), `=INTERCEPT()` (`57.8`), and `=RSQ()` (`99.7%`), Damilare built `Ŷ = 57.8 + 4.53 × 500 = ₦2,324k` — and explicitly noted the model was trained up to ₦480k so diminishing returns should be monitored beyond ₦600k.",
+      "result": "Finance approved the ₦500k budget immediately, and actual revenue landed within 3.2% of Damilare's forecast!"
+    },
+    "extraQuizzes": [
+      {
+        "q": "In the regression equation `Predicted Revenue (₦k) = 58 + 4.5 × Ad_Spend (₦k)`, what does the slope `4.5` mean in business terms?",
+        "options": [
+          "For every additional ₦1k spent on ads (within our observed range), predicted revenue increases by ₦4.5k on average",
+          "Revenue is always ₦4.5k total",
+          "If Ad Spend is ₦0, Revenue is ₦4.5k",
+          "4.5% of ads fail"
+        ],
+        "correctIndex": 0,
+        "explanation": "The slope `β₁` is the marginal rate of change: expected change in Y per 1-unit increase in X."
+      },
+      {
+        "q": "A regression model produces `R² = 0.78`. How should you interpret that number?",
+        "options": [
+          "78% of the variation in our target metric (Y) is explained by our predictor (X), while 22% is driven by other unmodeled factors",
+          "The forecast is guaranteed to be right 78 days a year",
+          "The slope equals 0.78",
+          "78 rows were deleted"
+        ],
+        "correctIndex": 0,
+        "explanation": "`R²` (Coefficient of Determination) measures proportion of variance in Y explained by the model."
+      },
+      {
+        "q": "Why is **Extrapolation** (predicting revenue at ₦20M ad spend using a model trained only on ₦100k–₦500k ad spend) dangerous?",
+        "options": [
+          "Real markets saturate and hit diminishing returns — a straight line that fits small budgets rarely stays straight at 40× the scale",
+          "Excel formulas stop working above ₦1M",
+          "The intercept turns negative automatically",
+          "R-Squared always drops to zero"
+        ],
+        "correctIndex": 0,
+        "explanation": "Regression lines are reliable inside the historical data range where you observed behavior; far outside, real-world constraints bend the curve."
+      }
+    ]
+  },
+  "STA_23": {
+    "zeroAssumption": "Real business outcomes rarely depend on just ONE variable! House prices depend on bedrooms AND location AND square footage. **Multiple Regression** lets you weigh several drivers at once while holding the others constant — and check whether your model is actually trustworthy.",
+    "extraConcept": "Adding more predictors sounds great until you hit two subtle traps that senior analysts ALWAYS check:\n1. **Overfitting & Adjusted R²**: Plain `R²` ALWAYS creeps up even if you add random junk columns (like 'CEO shoe size')! **Adjusted R²** penalizes useless predictors and only goes up when a new variable genuinely improves predictive accuracy.\n2. **Multicollinearity**: If two predictors measure almost the exact same thing (like `Square_Feet` and `Square_Meters`, or `Clicks` and `Impressions`), the model gets confused about which one deserves credit, making individual slopes swing wildly! Check correlations between predictors (and VIF < 5) and inspect your **Residual Plot** — residuals should look like random star-scatter around zero, NOT a clear curve or megaphone!",
+    "workedExample": {
+      "title": "Favour Cleans Up a Confused Real-Estate Pricing Model Using Adjusted R² & Residuals",
+      "scenario": "Favour built a Lekki apartment rent model with 6 predictors (`Bedrooms`, `Bathrooms`, `Sqm`, `Sqft`, `Distance_to_Express`, `Building_Age`). Oddly, the model gave `Sqft` a NEGATIVE price slope even though bigger apartments clearly cost more!",
+      "walkthrough": "Favour checked predictor correlations and spotted `Sqm` and `Sqft` had `r = 1.00` (perfect multicollinearity!), plus `Bathrooms` overlapped tightly with `Bedrooms`. Dropping redundant `Sqft` fixed the flipped sign immediately and raised Adjusted `R²` from `0.81` to `0.86`.",
+      "result": "Her cleaned 4-driver model predicted fair rent within ±7% and gave agents crystal-clear pricing guidance per extra bedroom and kilometer."
+    },
+    "extraQuizzes": [
+      {
+        "q": "Why do experienced analysts evaluate Multiple Regression models using **Adjusted R²** instead of plain **R²**?",
+        "options": [
+          "Plain `R²` increases artificially every time you add ANY column (even random noise); Adjusted `R²` penalizes extra variables unless they genuinely improve fit",
+          "Plain `R²` only works with one row of data",
+          "Adjusted `R²` is always larger than 100%",
+          "Adjusted `R²` removes all outliers automatically"
+        ],
+        "correctIndex": 0,
+        "explanation": "Adjusted `R²` protects you from bloated, overfit models packed with useless predictors."
+      },
+      {
+        "q": "What problem occurs when two predictor variables in a Multiple Regression are strongly correlated with each other (e.g., `r = 0.96`), causing unstable or flipped coefficient signs?",
+        "options": [
+          "Multicollinearity",
+          "Homoscedasticity",
+          "Stratified Sampling",
+          "Zero-Indexing"
+        ],
+        "correctIndex": 0,
+        "explanation": "Multicollinearity makes it impossible for the regression to cleanly separate the individual effect of overlapping predictors."
+      },
+      {
+        "q": "When inspecting a **Residual Plot** (Actual minus Predicted vs Predicted values), what pattern tells you your linear regression model is healthy?",
+        "options": [
+          "Random, evenly scattered dots hovering around zero with NO clear U-shape curve and NO widening funnel",
+          "A crisp upward-curving parabola",
+          "A widening megaphone fan shape",
+          "All residuals equal to +500"
+        ],
+        "correctIndex": 0,
+        "explanation": "Curved residuals signal a missing nonlinear relationship; widening funnels signal heteroscedasticity (unequal error variance)."
+      }
+    ]
+  },
+  "STA_24": {
+    "zeroAssumption": "This is where everything you learned across Modules 1–6 clicks together into ONE complete, boardroom-ready **Statistical Business Audit** — the exact kind of case study companies give senior data analyst candidates worldwide!",
+    "extraConcept": "A world-class Statistical Audit follows a crisp 5-stage arc that answers every question an executive or hiring panel can ask:\n1. **Data Integrity & EDA**: Audit sample size, NOIR scales, missing rows, and skewed distributions (Mean vs Median).\n2. **Outlier & Risk Audit**: Apply `1.5 × IQR` fences and Z-scores to separate typos from VIP whale events.\n3. **Precision & Confidence**: Put honest 95% Confidence Intervals on every key KPI so leaders see true range, not false point precision.\n4. **Decision Proof (Hypothesis / A/B Test)**: Report p-value, statistical power, AND financial lower-bound ROI.\n5. **Forward Forecast & Recommendation**: Use validated Regression (`R²`, residuals checked) to recommend one clear budget action.",
+    "workedExample": {
+      "title": "Chidera Aces a Global Remote Data Analyst Case Study With Her 5-Stage Audit",
+      "scenario": "Chidera interviewed for a remote UK analytics role and was given a messy 2,500-row retail dataset plus an A/B pricing test log with 48 hours to present recommendations.",
+      "walkthrough": "Instead of just building pretty charts, she opened with a 1-page Executive Summary, flagged 14 outlier refund typos using `1.5 × IQR`, proved the A/B variant won (`p = 0.018`, 95% CI lift `£12k–£31k/mo`), and backed her Q4 ad forecast with a residual-checked regression model.",
+      "result": "The Lead Data Scientist remarked that her statistical rigor beat applicants with 4 years of experience — landing her the offer."
+    },
+    "extraQuizzes": [
+      {
+        "q": "In a complete End-to-End Statistical Business Audit, why should EDA and Outlier Auditing ALWAYS happen BEFORE running Hypothesis Tests or Regression?",
+        "options": [
+          "Unspotted typos, duplicates, sentinel codes (`999`), or extreme skew can silently corrupt p-values, confidence intervals, and regression slopes",
+          "Because EDA takes the longest time",
+          "Excel refuses to run `SLOPE()` unless you delete 10 rows first",
+          "Only to make the report have more pages"
+        ],
+        "correctIndex": 0,
+        "explanation": "Garbage in, garbage out — clean verified inputs are the foundation of trustworthy inference and forecasting."
+      },
+      {
+        "q": "A stakeholder asks 'Your A/B test passed with `p = 0.01`, so should we definitely launch?' What additional check proves senior statistical maturity?",
+        "options": [
+          "Check Practical Significance & ROI: confirm the 95% Confidence Interval lower bound still exceeds rollout costs and verify no Sample Ratio Mismatch or guardrail metric harm occurred",
+          "Say 'Yes, `p < 0.05` is the only thing that ever matters!'",
+          "Rerun the test with `n = 5`",
+          "Ignore all costs and churn metrics"
+        ],
+        "correctIndex": 0,
+        "explanation": "Statistical significance tells you an effect is likely real; business ROI and guardrail checks tell you whether launching is actually smart."
+      },
+      {
+        "q": "What makes a Statistical Capstone Audit stand out immediately to hiring managers?",
+        "options": [
+          "Leading with clear business decisions and honest uncertainty ranges, backed transparently by reproducible Excel/Python math and visual diagnostics",
+          "Filling 12 slides with raw formulas and zero recommendations",
+          "Hiding every limitation and pretending the forecast has zero error",
+          "Using only rainbow 3D pie charts"
+        ],
+        "correctIndex": 0,
+        "explanation": "Executives hire analysts who combine rock-solid statistical rigor with crisp, transparent decision storytelling."
+      }
+    ]
+  }
+};
+  CURRICULUM.forEach(function (mod) {
+    (mod.lessons || []).forEach(function (l) {
+      const e = STATS_ENRICHMENT[l.id];
+      if (!e) return;
+      l.zeroAssumption = e.zeroAssumption;
+      if (e.extraConcept && String(l.concept || '').indexOf(e.extraConcept.slice(0, 40)) === -1) {
+        l.concept = String(l.concept || '') + '\n\n' + e.extraConcept;
+      }
+      if (e.workedExample) l.workedExample = e.workedExample;
+      const baseQuiz = l.quiz ? [l.quiz] : [];
+      l.quizzes = baseQuiz.concat(e.extraQuizzes || []);
+    });
+  });
+
+
+  // === MODULE EXPANSION, ONLINE RESOURCES & END-OF-MODULE EXAMS ===
+  const EXTRA_LESSONS = {
+  "mod3": [
+    {
+      "id": "STA_25",
+      "title": "25. Bayesian Thinking & Updating Beliefs With Real Data (Bayes' Theorem)",
+      "duration": "19 min self-paced",
+      "zeroAssumption": "Don't let the famous name 'Bayes' Theorem' scare you! You already think like a Bayesian every day: if the sky turns dark gray AND you hear thunder, you update your starting belief about rain from 20% up to 90%! Bayes' Theorem simply puts clean exact math on updating probabilities when new evidence arrives.",
+      "concept": "In fraud detection, credit scoring, spam filters, and medical testing, naive analysts constantly fall into the **Base Rate Fallacy**. Imagine a bank fraud detector that is **95% accurate** — sounds amazing, right? Yet if true fraud happens in only **1 out of every 1,000 transactions** (Prior Base Rate = `0.1%`), then out of 10,000 transactions: ~10 are truly fraudulent (9.5 caught), while out of 9,990 honest transactions, a 5% false-alarm rate flags **500 honest customers**! So when the alarm rings, the true chance it's actually fraud — `P(Fraud | Flagged)` — is only `9.5 / (9.5 + 500) = 1.9%`, NOT 95%!\n\nBayes' Theorem (`P(A|B) = [P(B|A) × P(A)] / P(B)`) protects analysts from overreacting to noisy alerts by anchoring every new clue (`Likelihood`) to how common the event was to begin with (`Prior Probability`). Always build a quick 10,000-case **Natural Frequency 2×2 Table** — it turns Bayes' Theorem into simple primary-school division!",
+      "workedExample": {
+        "title": "Halima Cuts False Card Blocks by 78% Using a 2×2 Bayesian Frequency Table",
+        "scenario": "Halima's fintech team deployed a 92%-accurate fraud rule that auto-blocked cards, sparking hundreds of angry calls from honest Lagos shoppers whose legitimate purchases failed.",
+        "walkthrough": "Halima built a 10,000-transaction Bayesian table using the true 0.2% fraud base rate and proved 97% of blocked cards were actually innocent false alarms! Adding a 2nd independent check (device mismatch + unusual hour) raised the posterior fraud probability from 3% to 68%.",
+        "result": "Honest customer complaints plummeted by 78% while actual fraud capture stayed above 91%."
+      },
+      "glossary": [
+        {
+          "term": "Prior Probability P(A)",
+          "meaning": "Your starting baseline rate BEFORE seeing the new clue (e.g., 0.1% of all transactions are fraudulent)."
+        },
+        {
+          "term": "Likelihood P(B|A)",
+          "meaning": "How likely the alarm/clue is GIVEN that the event truly happened (e.g., 95% sensitivity)."
+        },
+        {
+          "term": "Posterior Probability P(A|B)",
+          "meaning": "Your updated, smarter probability AFTER factoring in both the base rate AND the new evidence!"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Start with 10,000 concrete imaginary cases",
+          "detail": "Instead of memorizing symbols, multiply `10,000 × Prior` (e.g., `10,000 × 0.01 = 100` true positives vs `9,900` negatives).",
+          "result": "Exact whole counts that are impossible to misread."
+        },
+        {
+          "title": "Apply the test accuracy to BOTH groups",
+          "detail": "True alarms = `100 × 95% = 95`. False alarms among negatives = `9,900 × 5% = 495`.",
+          "result": "Total alarms = `95 + 495 = 590`."
+        },
+        {
+          "title": "Divide True Alarms by Total Alarms",
+          "detail": "Compute `95 / 590 = 16.1%` — your exact Bayesian Posterior Probability!",
+          "result": "You just solved Bayes' Theorem cleanly with zero formula confusion."
+        }
+      ],
+      "formula": "P(A | B) = [ P(B | A) * P(A) ] / P(B)\n// Natural Frequency Shortcut (10,000 cases):\nPosterior = True_Alarms / (True_Alarms + False_Alarms)",
+      "syntax": "P(A | B) = [ P(B | A) * P(A) ] / P(B)\n// Natural Frequency Shortcut (10,000 cases):\nPosterior = True_Alarms / (True_Alarms + False_Alarms)",
+      "code": "P(A | B) = [ P(B | A) * P(A) ] / P(B)\n// Natural Frequency Shortcut (10,000 cases):\nPosterior = True_Alarms / (True_Alarms + False_Alarms)",
+      "breakdown": [
+        "Ignoring the Prior `P(A)` creates the Base Rate Fallacy.",
+        "When an event is very rare (fraud, rare disease), even a 95%-accurate test produces mostly false alarms unless paired with a second signal.",
+        "Bayesian updating is how modern email spam filters, credit risk engines, and Bayesian A/B testing work."
+      ],
+      "proTip": "In interviews, whenever asked a Bayes' Theorem question, draw a quick 1,000-person or 10,000-transaction Natural Frequency 2×2 table — you'll get the exact right answer in 20 seconds every time!",
+      "commonMistake": "Confusing `P(Flagged | Fraud) = 95%` with `P(Fraud | Flagged)` — flipping conditional direction ignores how rare fraud actually is.",
+      "practiceTask": "Calculate `P(Fraud | Flagged)` for a 10,000-order fintech dataset where true fraud rate is `1%`, detection rate is `90%`, and false alarm rate is `4%`.",
+      "quizzes": [
+        {
+          "q": "What is the **Base Rate Fallacy** that Bayes' Theorem prevents?",
+          "options": [
+            "Ignoring how rare or common an event is to begin with (`Prior P(A)`) and wrongly assuming a test's 95% accuracy equals a 95% chance an alarm is true",
+            "Using too many decimal places",
+            "Sorting a histogram backwards",
+            "Calculating the median instead of mean"
+          ],
+          "correctIndex": 0,
+          "explanation": "When base rates are very low, false positives outnumber true positives unless you incorporate the prior!"
+        },
+        {
+          "q": "In Bayes' Theorem, what is the **Posterior Probability `P(A|B)`**?",
+          "options": [
+            "Your updated probability of hypothesis `A` AFTER observing new evidence `B`",
+            "Your starting guess before seeing any data",
+            "The sample size `n`",
+            "The standard deviation"
+          ],
+          "correctIndex": 0,
+          "explanation": "Prior + Evidence -> Posterior: the core loop of Bayesian reasoning."
+        },
+        {
+          "q": "A spam filter catches 99% of spam and falsely flags 1% of good emails. If 50% of incoming emails are spam, what is the approximate Posterior `P(Spam | Flagged)`?",
+          "options": [
+            "`~99%` (`495 / (495 + 5)`) — because the base rate is high (`50%`), false alarms are tiny compared to true spam!",
+            "`1%`",
+            "`50%`",
+            "`10%`"
+          ],
+          "correctIndex": 0,
+          "explanation": "Higher base rates dramatically increase posterior precision — proving why base rates always matter."
+        },
+        {
+          "q": "What is the fastest, error-proof way to compute a Bayesian Posterior during an interview or business meeting?",
+          "options": [
+            "Plug `10,000` concrete cases into a 2×2 table (`True Alarms / Total Alarms`)",
+            "Guess 50% every time",
+            "Ignore false alarms",
+            "Multiply both percentages together"
+          ],
+          "correctIndex": 0,
+          "explanation": "Natural frequency tables turn abstract conditional probabilities into unmistakable arithmetic."
+        }
+      ],
+      "quiz": {
+        "q": "What is the **Base Rate Fallacy** that Bayes' Theorem prevents?",
+        "options": [
+          "Ignoring how rare or common an event is to begin with (`Prior P(A)`) and wrongly assuming a test's 95% accuracy equals a 95% chance an alarm is true",
+          "Using too many decimal places",
+          "Sorting a histogram backwards",
+          "Calculating the median instead of mean"
+        ],
+        "correctIndex": 0,
+        "explanation": "When base rates are very low, false positives outnumber true positives unless you incorporate the prior!"
+      }
+    }
+  ],
+  "mod5": [
+    {
+      "id": "STA_26",
+      "title": "26. Non-Parametric Tests (Mann-Whitney U & Kruskal-Wallis When Data Breaks Normality)",
+      "duration": "17 min self-paced",
+      "zeroAssumption": "What if your data is super lopsided (like customer spend with 3 huge whale orders) OR ranked survey stars (`1` to `5`) AND your sample is tiny (`n = 18`)? Standard t-Tests struggle there — **Non-Parametric Tests** step in cleanly with ZERO bell-curve assumptions!",
+      "concept": "Classic parametric tests (t-Test, ANOVA) assume your group averages behave roughly Normally and can get wildly distorted when small skewed datasets contain extreme outliers. **Non-Parametric Tests** solve this with a brilliantly simple trick: instead of crunching raw Naira values directly, they **rank every observation from 1 to N** and compare the ranks!\n\nKnow the exact 1-to-1 Non-Parametric twin for every parametric test:\n- Two-Sample t-Test (2 independent groups) -> **Mann-Whitney U Test** (also called Wilcoxon Rank-Sum).\n- Paired t-Test (Before vs After on same people) -> **Wilcoxon Signed-Rank Test**.\n- One-Way ANOVA (3+ groups) -> **Kruskal-Wallis H Test**.\n- Pearson Correlation (`r`, straight lines) -> **Spearman Rank Correlation (`ρ`)** (catches monotonic curved relationships AND resists outliers!).\n\nTrade-off to know: when data truly IS Normal, parametric tests have slightly higher Statistical Power; when data is ordinal or heavily skewed with small `n`, non-parametric tests are dramatically safer and more honest!",
+      "workedExample": {
+        "title": "Obinna Picks Mann-Whitney U Over a Skewed Small-Sample t-Test",
+        "scenario": "Obinna compared B2B deal values across 16 Pilot clients vs 16 Control clients. One massive ₦85M enterprise contract in Control blew up the t-Test standard deviation, hiding a real median lift.",
+        "walkthrough": "Because `n = 16` was small and `SKEW = +3.2`, Obinna ran a **Mann-Whitney U Test** comparing order ranks (`p = 0.019`) alongside Median spend (`₦4.2M` vs `₦2.6M`).",
+        "result": "Leadership got a statistically honest proof that Pilot clients consistently closed larger typical deals without letting one whale contract hijack the analysis."
+      },
+      "glossary": [
+        {
+          "term": "Non-Parametric Test",
+          "meaning": "Distribution-free statistical tests that work on **ranks** rather than assuming data follows a Normal Bell Curve."
+        },
+        {
+          "term": "Mann-Whitney U Test",
+          "meaning": "The rank-based alternative to the Two-Sample t-Test for comparing 2 independent skewed or ordinal groups."
+        },
+        {
+          "term": "Spearman Rank Correlation (ρ)",
+          "meaning": "Measures monotonic (consistently rising or falling) relationships using ranks — immune to extreme outliers!"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Check normality & skew before picking your test",
+          "detail": "Plot a histogram and check `SKEW()` and `n`. If `n < 30` with severe skew/outliers or Ordinal ratings (`1–5`), choose Non-Parametric!",
+          "result": "You avoid running fragile t-tests on violated assumptions."
+        },
+        {
+          "title": "Match your design to the exact rank-based twin",
+          "detail": "2 independent groups -> Mann-Whitney U; 2 paired measurements -> Wilcoxon Signed-Rank; 3+ groups -> Kruskal-Wallis.",
+          "result": "Exact methodological rigor accepted by every data science team."
+        },
+        {
+          "title": "Report Median + IQR alongside the p-value",
+          "detail": "Never pair a Mann-Whitney U test with just a skewed Mean — pair it with Group Medians and IQRs!",
+          "result": "Consistent, transparent statistical storytelling."
+        }
+      ],
+      "formula": "// Python (SciPy) Non-Parametric Toolkit:\nfrom scipy.stats import mannwhitneyu, kruskal, spearmanr\nstat, p_val = mannwhitneyu(group_a, group_b, alternative='two-sided')\nrho, p_corr = spearmanr(x, y)",
+      "syntax": "// Python (SciPy) Non-Parametric Toolkit:\nfrom scipy.stats import mannwhitneyu, kruskal, spearmanr\nstat, p_val = mannwhitneyu(group_a, group_b, alternative='two-sided')\nrho, p_corr = spearmanr(x, y)",
+      "code": "// Python (SciPy) Non-Parametric Toolkit:\nfrom scipy.stats import mannwhitneyu, kruskal, spearmanr\nstat, p_val = mannwhitneyu(group_a, group_b, alternative='two-sided')\nrho, p_corr = spearmanr(x, y)",
+      "breakdown": [
+        "`mannwhitneyu()` compares two independent groups cleanly by rank.",
+        "`kruskal()` compares 3 or more skewed/ordinal groups at once (non-parametric ANOVA).",
+        "`spearmanr()` computes Spearman's rank correlation — catching curved monotonic trends Pearson misses!"
+      ],
+      "proTip": "In Excel, you can even compute **Spearman Correlation** in 5 seconds: rank X with `=RANK.AVG()`, rank Y with `=RANK.AVG()`, and run `=CORREL(rankX, rankY)`!",
+      "commonMistake": "Running a standard t-Test on tiny heavily skewed datasets (`n = 12` with one 50× outlier) without checking distribution shape or running a Mann-Whitney sensitivity check.",
+      "practiceTask": "In our Python or Statistics Lab, test comparing `[10,12,14,15,18]` vs `[22,25,28,30,450]` and notice how Median & Ranks stay rock-steady compared to the pulled Mean!",
+      "quizzes": [
+        {
+          "q": "Which non-parametric test is the direct rank-based alternative to a **Two-Sample Independent t-Test** when `n` is small and data is heavily skewed?",
+          "options": [
+            "Mann-Whitney U Test",
+            "Chi-Square Test",
+            "Simple Linear Regression",
+            "Poisson Test"
+          ],
+          "correctIndex": 0,
+          "explanation": "Mann-Whitney U compares ranks across two independent groups without requiring Normality."
+        },
+        {
+          "q": "You want to compare ordinal `1-to-5` satisfaction ratings across **4 different retail branches**. Which non-parametric test fits best?",
+          "options": [
+            "Kruskal-Wallis H Test (rank-based twin of One-Way ANOVA)",
+            "Paired t-Test",
+            "Pearson Correlation",
+            "Binomial Test"
+          ],
+          "correctIndex": 0,
+          "explanation": "Kruskal-Wallis extends Mann-Whitney U cleanly to 3 or more independent groups."
+        },
+        {
+          "q": "Why does **Spearman Rank Correlation (`ρ`)** sometimes beat **Pearson Correlation (`r`)**?",
+          "options": [
+            "Spearman operates on ranks, so it captures nonlinear monotonic (steadily increasing/decreasing) curves and resists extreme outliers",
+            "Spearman ignores all numbers",
+            "Pearson only works on categories",
+            "Spearman proves causation"
+          ],
+          "correctIndex": 0,
+          "explanation": "Whenever two variables rise together in a curve (not a straight line) or contain outliers, Spearman tells the truer story."
+        },
+        {
+          "q": "When your data IS genuinely Normal and clean, why do analysts still prefer parametric tests (t-Test / ANOVA) over non-parametric tests?",
+          "options": [
+            "Parametric tests have slightly higher Statistical Power (making them better at detecting true effects at smaller sample sizes) when their assumptions hold",
+            "Non-parametric tests cannot calculate p-values",
+            "Parametric tests never make Type I errors",
+            "Non-parametric tests only work in Excel"
+          ],
+          "correctIndex": 0,
+          "explanation": "Converting exact values to ranks throws away a tiny bit of spacing information when data truly is Normal."
+        }
+      ],
+      "quiz": {
+        "q": "Which non-parametric test is the direct rank-based alternative to a **Two-Sample Independent t-Test** when `n` is small and data is heavily skewed?",
+        "options": [
+          "Mann-Whitney U Test",
+          "Chi-Square Test",
+          "Simple Linear Regression",
+          "Poisson Test"
+        ],
+        "correctIndex": 0,
+        "explanation": "Mann-Whitney U compares ranks across two independent groups without requiring Normality."
+      }
+    }
+  ],
+  "mod6": [
+    {
+      "id": "STA_27",
+      "title": "27. Time-Series Foundations: Trend, Seasonality, Noise & Moving Averages",
+      "duration": "18 min self-paced",
+      "zeroAssumption": "Monthly revenue rarely moves in a flat straight line — it climbs over years (**Trend**), surges every December (**Seasonality**), and wiggles randomly every week (**Noise**). Separating those 3 ingredients lets you forecast real business calendars without getting fooled by holidays!",
+      "concept": "Every retail, hospitality, telecom, and e-commerce analyst works with **Time-Series Data** (measurements indexed in strict chronological order: daily, weekly, monthly). Look at any 24-month revenue chart through a 3-layer X-ray:\n1. **Trend (`T`)**: The long-term upward or downward direction over 1–3 years.\n2. **Seasonality (`S`)**: Predictable repeating calendar cycles (December festive surges, Back-to-School September spikes, Friday payday jumps).\n3. **Residual / Noise (`E`)**: Random one-off shocks (rainstorms, server outages, viral posts).\n\nYour simplest, most powerful smoothing tool is a **3-Month or 7-Day Moving Average** (`=AVERAGE(B2:B4)` dragged down) — it cancels out noisy daily/weekly spikes so executives clearly see the true underlying trend! And NEVER randomly shuffle Time-Series rows when evaluating a forecast model — always train on the **past** (e.g., Jan–Sep) and test accuracy (`MAPE` = Mean Absolute Percentage Error) strictly on the **future** (Oct–Dec)!\n\nAlways document whether your seasonal peaks are **additive** (roughly +₦2M every December) or **multiplicative** (+25% above baseline every December) — multiplicative seasonality grows proportionally as the company scales, making percentage-based seasonal indices far more accurate for fast-growing businesses.",
+      "workedExample": {
+        "title": "Damilare Separates December Seasonality From True Growth Using a 3-Month Moving Average",
+        "scenario": "A fashion brand's noisy weekly sales bounced ±35% every week, making leadership argue whether growth had stalled or accelerated.",
+        "walkthrough": "Damilare added a 4-week Moving Average trendline alongside Year-over-Year seasonal indices and measured forecast accuracy using `MAPE` (`AVERAGE(ABS(Actual - Forecast) / Actual)` = 4.8%).",
+        "result": "Smoothing weekly noise revealed a steady +2.4%/month upward trend hidden beneath payday swings — giving inventory planners exact reorder targets."
+      },
+      "glossary": [
+        {
+          "term": "Time-Series Decomposition",
+          "meaning": "Splitting chronological data into **Trend** (long-term direction) + **Seasonality** (repeating calendar waves) + **Noise** (random shocks)."
+        },
+        {
+          "term": "Moving Average (Rolling Mean)",
+          "meaning": "Averaging the last `k` periods (e.g., 7-day or 3-month window) to smooth out jagged short-term noise."
+        },
+        {
+          "term": "MAPE (Mean Absolute Percentage Error)",
+          "meaning": "Standard executive forecast accuracy metric: average `%` gap between Actual and Forecast (e.g., `MAPE = 5%` means ~95% accurate!)."
+        }
+      ],
+      "steps": [
+        {
+          "title": "Compute a 3-Month Moving Average in Excel",
+          "detail": "Starting at Month 3 (`C4`), type `=AVERAGE(B2:B4)` and drag down through Month 12.",
+          "result": "Jagged monthly spikes smooth into a calm directional trend curve."
+        },
+        {
+          "title": "Compare same-season YoY periods",
+          "detail": "Always compare Dec 2026 against Dec 2025 (never Dec vs Jan) to isolate genuine growth from holiday seasonality.",
+          "result": "Clean apples-to-apples growth reading."
+        },
+        {
+          "title": "Measure forecast error honestly with MAPE",
+          "detail": "Compute `=ABS(Actual - Forecast) / Actual` for each held-out future month and take the average.",
+          "result": "An executive-friendly `% error` scorecard (e.g. `4.8% MAPE`)."
+        }
+      ],
+      "formula": "// Excel 3-Period Moving Average (Starting Row 4):\n=AVERAGE(B2:B4)\n// Forecast Accuracy — MAPE:\n=AVERAGE(ABS(Actual_Range - Forecast_Range) / Actual_Range)",
+      "syntax": "// Excel 3-Period Moving Average (Starting Row 4):\n=AVERAGE(B2:B4)\n// Forecast Accuracy — MAPE:\n=AVERAGE(ABS(Actual_Range - Forecast_Range) / Actual_Range)",
+      "code": "// Excel 3-Period Moving Average (Starting Row 4):\n=AVERAGE(B2:B4)\n// Forecast Accuracy — MAPE:\n=AVERAGE(ABS(Actual_Range - Forecast_Range) / Actual_Range)",
+      "breakdown": [
+        "Use 7-day Moving Averages for daily data (cancels Monday-vs-Saturday day-of-week cycles cleanly!).",
+        "Use 3-month or 12-month Moving Averages for monthly financials.",
+        "Always test time-series forecasts on chronological future holdout periods, never random shuffles."
+      ],
+      "proTip": "When smoothing daily retail or web traffic data, ALWAYS pick a **7-day** (or 14-day) Moving Average — picking a 5-day window accidentally mixes weekdays and weekends unevenly!",
+      "commonMistake": "Evaluating a forecasting model by randomly splitting rows into train/test — random splitting lets December data 'peek into the future' to predict November (Data Leakage!).",
+      "practiceTask": "Take 12 months of revenue in Excel, plot both raw Monthly Revenue (thin pale line) and a 3-Month Moving Average (thick bold Navy line) on one chart to see noise vanish!",
+      "quizzes": [
+        {
+          "q": "What are the three classic components of a **Time-Series** business metric?",
+          "options": [
+            "Trend (long-term direction), Seasonality (repeating calendar cycles), and Noise/Irregular variation",
+            "Mean, Mode, and Primary Key",
+            "Nominal, Ordinal, and Ratio",
+            "Inner, Left, and Right"
+          ],
+          "correctIndex": 0,
+          "explanation": "Decomposing Trend, Seasonality, and Noise turns chaotic time charts into clear forecasting signals."
+        },
+        {
+          "q": "Why should you use a **7-day** (instead of 5-day) Moving Average to smooth daily retail sales?",
+          "options": [
+            "Every 7-day window contains exactly one Monday through Sunday, cleanly canceling predictable weekend/weekday swings!",
+            "Excel forbids 5-cell averages",
+            "7 is always the median",
+            "5-day averages return negative numbers"
+          ],
+          "correctIndex": 0,
+          "explanation": "Matching your moving-average window to the natural cycle length (7 days, 4 quarters, 12 months) removes seasonal distortion cleanly."
+        },
+        {
+          "q": "What does a forecast **MAPE of 6.0%** mean to a Supply Chain Director?",
+          "options": [
+            "On average, our forecast was within `±6%` of actual demand (~94% forecast accuracy)",
+            "6% of products were defective",
+            "Sales grew by 6%",
+            "6 months were missing"
+          ],
+          "correctIndex": 0,
+          "explanation": "MAPE translates technical forecasting errors into an instant percentage accuracy executives understand."
+        },
+        {
+          "q": "Why must you NEVER randomly shuffle rows when testing a Time-Series forecast model?",
+          "options": [
+            "Random splitting leaks future dates into the training set — always train strictly on past periods and validate on held-out future periods!",
+            "Shuffling deletes dates",
+            "Time series can only have 10 rows",
+            "Random splitting changes Naira to USD"
+          ],
+          "correctIndex": 0,
+          "explanation": "Respecting chronological order ('time-based split') prevents fake, overly optimistic accuracy scores."
+        }
+      ],
+      "quiz": {
+        "q": "What are the three classic components of a **Time-Series** business metric?",
+        "options": [
+          "Trend (long-term direction), Seasonality (repeating calendar cycles), and Noise/Irregular variation",
+          "Mean, Mode, and Primary Key",
+          "Nominal, Ordinal, and Ratio",
+          "Inner, Left, and Right"
+        ],
+        "correctIndex": 0,
+        "explanation": "Decomposing Trend, Seasonality, and Noise turns chaotic time charts into clear forecasting signals."
+      }
+    },
+    {
+      "id": "STA_28",
+      "title": "28. Logistic Regression Intuition: Predicting Yes/No Churn & Loan Default Probabilities",
+      "duration": "18 min self-paced",
+      "zeroAssumption": "Linear Regression predicts continuous numbers like *'How much Naira will they spend?'* — but what if your boss asks a **Yes/No probability question** like *'What is the % chance this customer will CHURN next month or default on a loan?'* **Logistic Regression** solves that cleanly!",
+      "concept": "Try fitting a plain straight Linear Regression line to a `0` (Stayed) vs `1` (Churned) target and watch what breaks: the straight line shoots past `1.35` (135% chance?!) on the right and below `-0.20` (-20% chance?!) on the left! **Logistic Regression** solves this by bending that straight score through a smooth S-shaped **Sigmoid Curve** (`p = 1 / (1 + e^-z)`), guaranteeing every predicted probability stays strictly between **0% and 100%**!\n\nOnce the model outputs a probability (e.g., `74% chance of churn`), you pick a decision cutoff (often `50%`, or tuned to `30%` if losing a VIP costs way more than sending a free retention coupon!) and evaluate real performance with a **Confusion Matrix**:\n- **Precision**: Of everyone we flagged as 'Will Churn', how many ACTUALLY churned?\n- **Recall (Sensitivity)**: Of everyone who ACTUALLY churned, how many did we catch in time?\n\nBeware the **Accuracy Trap**: if only 2% of transactions are fraud, a lazy dumb model that predicts 'NOT FRAUD' on 100% of orders gets **98% Accuracy** while catching **0% of actual fraud (0% Recall)**!",
+      "workedExample": {
+        "title": "Nneka Exposes a '98% Accurate' Fraud Model That Caught Zero Real Fraud",
+        "scenario": "A vendor pitched a loan-default classifier boasting '97% overall accuracy' on a portfolio where 97% of borrowers already repaid on time.",
+        "walkthrough": "Nneka inspected the Confusion Matrix and checked **Precision**, **Recall**, and **F1-Score** — discovering the model achieved 97% accuracy simply by predicting 'Will Repay' on nearly everyone, missing 88% of true defaulters (`Recall = 12%`)!",
+        "result": "Re-tuning the logistic probability threshold from `0.50` down to `0.22` lifted defaulter Recall to 79%, protecting ₦42M in bad loans."
+      },
+      "glossary": [
+        {
+          "term": "Sigmoid Curve",
+          "meaning": "The smooth S-shaped mathematical function `1 / (1 + e^-z)` that squashes any score strictly into a valid probability between `0` and `1`."
+        },
+        {
+          "term": "Confusion Matrix",
+          "meaning": "A 2×2 scorecard tallying True Positives, False Positives, True Negatives, and False Negatives for any Yes/No classifier."
+        },
+        {
+          "term": "Precision vs Recall",
+          "meaning": "**Precision** = purity of your positive alerts (`TP/(TP+FP)`); **Recall** = share of ALL real positives you successfully caught (`TP/(TP+FN)`)."
+        }
+      ],
+      "steps": [
+        {
+          "title": "Distinguish Regression vs Classification targets",
+          "detail": "Continuous number target (Revenue ₦) -> Linear Regression. Binary `0/1` target (Churned Yes/No, Default Yes/No) -> Logistic Regression!",
+          "result": "Right model family chosen on Day 1."
+        },
+        {
+          "title": "Understand the Sigmoid probability output",
+          "detail": "Instead of outputting `0` or `1` directly, Logistic Regression predicts exact risk probabilities (like `0.78` = 78% churn risk) so teams can rank highest-risk customers first!",
+          "result": "Actionable risk-ranked outreach lists."
+        },
+        {
+          "title": "Audit with Precision & Recall (not Accuracy alone!)",
+          "detail": "Whenever classes are imbalanced (fraud, churn, rare disease), always inspect Precision, Recall, and F1-Score inside a Confusion Matrix.",
+          "result": "You never get fooled by the 98% Accuracy Trap."
+        }
+      ],
+      "formula": "// Logistic Sigmoid Probability:\np = 1 / (1 + EXP(-z))   // Always between 0.00 and 1.00!\n\n// Classification Metrics:\nPrecision = TP / (TP + FP)\nRecall    = TP / (TP + FN)",
+      "syntax": "// Logistic Sigmoid Probability:\np = 1 / (1 + EXP(-z))   // Always between 0.00 and 1.00!\n\n// Classification Metrics:\nPrecision = TP / (TP + FP)\nRecall    = TP / (TP + FN)",
+      "code": "// Logistic Sigmoid Probability:\np = 1 / (1 + EXP(-z))   // Always between 0.00 and 1.00!\n\n// Classification Metrics:\nPrecision = TP / (TP + FP)\nRecall    = TP / (TP + FN)",
+      "breakdown": [
+        "Logistic Regression outputs calibrated `0%–100%` probabilities, not unconstrained straight-line numbers.",
+        "Lowering the decision threshold (e.g., `0.50 -> 0.25`) catches MORE real positives (higher Recall) at the trade-off of more False Alarms.",
+        "Precision and Recall reveal real model usefulness on imbalanced business datasets where plain Accuracy lies."
+      ],
+      "proTip": "When presenting a Churn or Credit Risk Logistic model to executives, don't just give them Yes/No labels — sort customers into **High Risk (>70%)**, **Watchlist (40–70%)**, and **Safe (<40%)** deciles so retention teams call the highest-risk accounts first!",
+      "commonMistake": "Evaluating a rare-fraud or rare-churn model solely on raw `% Accuracy` — on a 1% fraud dataset, predicting 'Not Fraud' always scores 99% accuracy while being 100% useless!",
+      "practiceTask": "Compute Precision and Recall for a churn model with `TP = 40`, `FP = 10`, `FN = 20`, `TN = 930` (Answer: Precision = `40/50 = 80%`, Recall = `40/60 = 66.7%`).",
+      "quizzes": [
+        {
+          "q": "Why does **Logistic Regression** use a Sigmoid curve instead of a straight Linear Regression line for predicting Yes/No outcomes (like Churn or Default)?",
+          "options": [
+            "A straight line can predict impossible probabilities like `-20%` or `+140%`, whereas the Sigmoid curve bounds every prediction cleanly between `0%` and `100%`",
+            "Linear Regression cannot use numbers",
+            "Logistic Regression ignores all predictors",
+            "Sigmoid curves always equal 50%"
+          ],
+          "correctIndex": 0,
+          "explanation": "The S-shaped Sigmoid function maps any real score cleanly onto a valid `[0, 1]` probability scale."
+        },
+        {
+          "q": "A fraud dataset has 99% honest orders and 1% fraud. A broken model predicts 'Honest' for EVERY order and reports `99% Accuracy`! Which metric immediately exposes that it is completely useless?",
+          "options": [
+            "**Recall = 0%** (it caught 0 out of all real fraud cases!)",
+            "Sample Size",
+            "Mean",
+            "Standard Deviation"
+          ],
+          "correctIndex": 0,
+          "explanation": "Always inspect Precision, Recall, and F1-Score on imbalanced classification problems."
+        },
+        {
+          "q": "In a Churn Confusion Matrix with `TP = 40`, `FP = 10`, `FN = 20`, what are **Precision** and **Recall**?",
+          "options": [
+            "Precision = `40 / 50 = 80%` and Recall = `40 / 60 = 66.7%`",
+            "Precision = `66.7%` and Recall = `80%`",
+            "Both equal `100%`",
+            "Both equal `10%`"
+          ],
+          "correctIndex": 0,
+          "explanation": "Precision divides `TP` by all predicted positives (`TP + FP = 50`); Recall divides `TP` by all actual positives (`TP + FN = 60`)."
+        },
+        {
+          "q": "If missing a true cancer diagnosis or major loan default is far more expensive than double-checking a false alarm, which metric should you prioritize?",
+          "options": [
+            "High **Recall** (lower the decision threshold so you catch almost every real positive case)",
+            "Ignore Recall completely",
+            "Predict `0` on everything",
+            "Maximize missing values"
+          ],
+          "correctIndex": 0,
+          "explanation": "Tuning probability thresholds aligns statistical models directly with real-world asymmetric business costs."
+        }
+      ],
+      "quiz": {
+        "q": "Why does **Logistic Regression** use a Sigmoid curve instead of a straight Linear Regression line for predicting Yes/No outcomes (like Churn or Default)?",
+        "options": [
+          "A straight line can predict impossible probabilities like `-20%` or `+140%`, whereas the Sigmoid curve bounds every prediction cleanly between `0%` and `100%`",
+          "Linear Regression cannot use numbers",
+          "Logistic Regression ignores all predictors",
+          "Sigmoid curves always equal 50%"
+        ],
+        "correctIndex": 0,
+        "explanation": "The S-shaped Sigmoid function maps any real score cleanly onto a valid `[0, 1]` probability scale."
+      }
+    }
+  ]
+};
+  const MOD_RESOURCES = {
+  "mod1": [
+    {
+      "type": "Free PDF Textbook",
+      "title": "OpenIntro Statistics (Free Full PDF — Chapter 1)",
+      "description": "World-class free university textbook covering data types, sampling bias, and EDA with real datasets.",
+      "url": "https://www.openintro.org/book/os/",
+      "actionLabel": "Download Free PDF"
+    },
+    {
+      "type": "Interactive Practice",
+      "title": "Khan Academy: Analyzing Categorical & Quantitative Data",
+      "description": "Free interactive drills and instant mastery checks on data types and exploratory plots.",
+      "url": "https://www.khanacademy.org/math/statistics-probability",
+      "actionLabel": "Start Practice"
+    },
+    {
+      "type": "Practice Workbook",
+      "title": "Module 1 Data Foundations & EDA Workbook (.xlsx)",
+      "description": "Live Excel workbook practicing NOIR scales, AVERAGE/MEDIAN, and EDA charts.",
+      "downloadPath": "downloads/Stats_M1_Data_Foundations_Workbook.xlsx",
+      "downloadName": "Stats_M1_Data_Foundations_Workbook.xlsx",
+      "actionLabel": "Module 1 (.xlsx)"
+    },
+    {
+      "type": "Free Video Course",
+      "title": "StatQuest with Josh Starmer: Statistics Fundamentals",
+      "description": "Crystal-clear visual videos removing math anxiety from core statistical concepts.",
+      "url": "https://www.youtube.com/@statquest",
+      "actionLabel": "Watch StatQuest"
+    }
+  ],
+  "mod2": [
+    {
+      "type": "Free PDF Textbook",
+      "title": "OpenIntro Statistics PDF — Chapter 2 (Summarizing Data)",
+      "description": "Deep real-world coverage of Mean vs Median, Standard Deviation, Quartiles, Boxplots, and Skew.",
+      "url": "https://www.openintro.org/book/os/",
+      "actionLabel": "Open Textbook"
+    },
+    {
+      "type": "Interactive Visual",
+      "title": "Seeing Theory (Brown University): Basic Statistics Visuals",
+      "description": "Gorgeous interactive browser visualizations letting you drag outliers and watch Mean vs Median move live!",
+      "url": "https://seeing-theory.brown.edu/",
+      "actionLabel": "Launch Visual Lab"
+    },
+    {
+      "type": "Practice Workbook",
+      "title": "Module 2 Spread, Quartiles & 1.5xIQR Outliers (.xlsx)",
+      "description": "Live `QUARTILE.INC`, `STDEV.S`, and automated Red Outlier Flagger workbook.",
+      "downloadPath": "downloads/Stats_M2_Spread_Outliers_IQR_Workbook.xlsx",
+      "downloadName": "Stats_M2_Spread_Outliers_IQR_Workbook.xlsx",
+      "actionLabel": "Module 2 (.xlsx)"
+    },
+    {
+      "type": "Interactive Practice",
+      "title": "Khan Academy: Summarizing Quantitative Data Drills",
+      "description": "Interactive IQR, standard deviation, and boxplot exercises with step-by-step hints.",
+      "url": "https://www.khanacademy.org/math/statistics-probability",
+      "actionLabel": "Practice Quizzes"
+    }
+  ],
+  "mod3": [
+    {
+      "type": "Interactive Visual",
+      "title": "Seeing Theory: Probability, Distributions & Bayes' Theorem",
+      "description": "Interactive probability simulations covering Conditional Probability, Normal, Binomial, Poisson, and Bayes.",
+      "url": "https://seeing-theory.brown.edu/",
+      "actionLabel": "Explore Visuals"
+    },
+    {
+      "type": "Free Video Course",
+      "title": "StatQuest: Normal Distribution, Z-Scores & Bayes' Theorem",
+      "description": "Friendly, memorable visual explanations of distributions and conditional probability.",
+      "url": "https://www.youtube.com/@statquest",
+      "actionLabel": "Watch Videos"
+    },
+    {
+      "type": "Practice Workbook",
+      "title": "Module 3 Normal Distribution & Z-Scores Workbook (.xlsx)",
+      "description": "Interactive `NORM.DIST` Bell Curve and Z-Score anomaly calculator.",
+      "downloadPath": "downloads/Stats_M3_Probability_Distributions_Workbook.xlsx",
+      "downloadName": "Stats_M3_Probability_Distributions_Workbook.xlsx",
+      "actionLabel": "Module 3 (.xlsx)"
+    },
+    {
+      "type": "Free PDF Textbook",
+      "title": "OpenIntro Statistics PDF — Chapters 3 & 4",
+      "description": "Full free textbook chapters on Probability rules, Bayes, Normal, Binomial, and Poisson models.",
+      "url": "https://www.openintro.org/book/os/",
+      "actionLabel": "Read Chapters 3–4"
+    }
+  ],
+  "mod4": [
+    {
+      "type": "Free Video Course",
+      "title": "StatQuest: Central Limit Theorem & Confidence Intervals",
+      "description": "Visual intuition on Standard Error, CLT, and honest interpretation of 95% intervals.",
+      "url": "https://www.youtube.com/@statquest",
+      "actionLabel": "Watch StatQuest"
+    },
+    {
+      "type": "Interactive Practice",
+      "title": "Khan Academy: Sampling Distributions & Confidence Intervals",
+      "description": "Hands-on practice calculating Standard Error, Margin of Error, and sample sizes.",
+      "url": "https://www.khanacademy.org/math/statistics-probability",
+      "actionLabel": "Practice Drills"
+    },
+    {
+      "type": "Practice Workbook",
+      "title": "Module 4 Sampling & 95% Confidence Intervals (.xlsx)",
+      "description": "Live Standard Error, Margin of Error, and Sample Size calculator in Excel.",
+      "downloadPath": "downloads/Stats_M4_Sampling_Confidence_Intervals_Workbook.xlsx",
+      "downloadName": "Stats_M4_Sampling_Confidence_Intervals_Workbook.xlsx",
+      "actionLabel": "Module 4 (.xlsx)"
+    },
+    {
+      "type": "Free PDF Textbook",
+      "title": "OpenIntro Statistics PDF — Chapter 5 (Foundations for Inference)",
+      "description": "Comprehensive guide to CLT, Confidence Intervals, and sampling precision.",
+      "url": "https://www.openintro.org/book/os/",
+      "actionLabel": "Read Chapter 5"
+    }
+  ],
+  "mod5": [
+    {
+      "type": "Free Video Course",
+      "title": "StatQuest: p-Values, Statistical Power, t-Tests & Mann-Whitney U",
+      "description": "The single clearest free video series on Earth for demystifying p-values, Type I/II errors, and rank tests.",
+      "url": "https://www.youtube.com/@statquest",
+      "actionLabel": "Watch Series"
+    },
+    {
+      "type": "Free PDF Textbook",
+      "title": "OpenIntro Statistics PDF — Chapters 6 & 7 (Hypothesis Testing)",
+      "description": "In-depth inference for proportions, means, Chi-Square, ANOVA, and real A/B case studies.",
+      "url": "https://www.openintro.org/book/os/",
+      "actionLabel": "Read Chapters 6–7"
+    },
+    {
+      "type": "Practice Workbook",
+      "title": "Module 5 Hypothesis Testing & A/B p-Value Workbook (.xlsx)",
+      "description": "Complete pooled Z-statistic, two-tailed p-value, and automated A/B verdict workbook.",
+      "downloadPath": "downloads/Stats_M5_Hypothesis_Testing_AB_Workbook.xlsx",
+      "downloadName": "Stats_M5_Hypothesis_Testing_AB_Workbook.xlsx",
+      "actionLabel": "Module 5 (.xlsx)"
+    },
+    {
+      "type": "Official Reference",
+      "title": "NIST Engineering Statistics Handbook",
+      "description": "Authoritative US government reference for parametric and non-parametric test tables.",
+      "url": "https://www.itl.nist.gov/div898/handbook/",
+      "actionLabel": "Open NIST Handbook"
+    }
+  ],
+  "mod6": [
+    {
+      "type": "Free Video Course",
+      "title": "StatQuest: Linear, Multiple & Logistic Regression + Confusion Matrix",
+      "description": "Step-by-step intuitive walkthroughs of R², Adjusted R², residuals, Sigmoid curves, and Precision/Recall.",
+      "url": "https://www.youtube.com/@statquest",
+      "actionLabel": "Watch Videos"
+    },
+    {
+      "type": "Free PDF Textbook",
+      "title": "OpenIntro Statistics PDF — Chapters 8 & 9 (Regression & Logistic)",
+      "description": "Real-world regression diagnostics, residual analysis, and binary classification modeling.",
+      "url": "https://www.openintro.org/book/os/",
+      "actionLabel": "Read Chapters 8–9"
+    },
+    {
+      "type": "Practice Workbook",
+      "title": "Module 6 Correlation & Regression Capstone (.xlsx)",
+      "description": "Complete 12-month regression forecasting model (`SLOPE`, `INTERCEPT`, `RSQ`, Forecast).",
+      "downloadPath": "downloads/Stats_M6_Correlation_Regression_Capstone.xlsx",
+      "downloadName": "Stats_M6_Correlation_Regression_Capstone.xlsx",
+      "actionLabel": "Capstone (.xlsx)"
+    },
+    {
+      "type": "Interactive Practice",
+      "title": "Khan Academy: Regression & Scatterplots Unit Test",
+      "description": "Test your regression interpretation and residual skills with instant feedback.",
+      "url": "https://www.khanacademy.org/math/statistics-probability",
+      "actionLabel": "Take Unit Test"
+    }
+  ]
+};
+  CURRICULUM.forEach(function (mod) {
+    const add = EXTRA_LESSONS[mod.modKey];
+    if (add && add.length) {
+      add.forEach(function (nl) {
+        if (!mod.lessons.some(function (x) { return x.id === nl.id; })) {
+          mod.lessons.push(nl);
+        }
+      });
+    }
+    const res = MOD_RESOURCES[mod.modKey] || [];
+    mod.resources = res;
+    if (MODULE_META[mod.modKey]) MODULE_META[mod.modKey].resources = res;
+    const examQs = [];
+    mod.lessons.forEach(function (l) {
+      if (examQs.length >= 5) return;
+      const ql = Array.isArray(l.quizzes) && l.quizzes.length ? l.quizzes : (l.quiz ? [l.quiz] : []);
+      if (ql.length) examQs.push(ql[ql.length - 1]);
+    });
+    if (examQs.length < 5 && mod.lessons.length) {
+      const ql0 = mod.lessons[0].quizzes || [];
+      if (ql0.length >= 2) examQs.push(ql0[1]);
+    }
+    mod.moduleExam = examQs;
+    if (MODULE_META[mod.modKey]) MODULE_META[mod.modKey].moduleExam = examQs;
+  });
+
+
+  // === ATTACH DOWNLOADABLE COURSE PDF CHEAT SHEET ===
+  const COURSE_PDF_CARD = {"type": "PDF Cheat Sheet", "title": "Greach Statistics for Data Analysts Cheat Sheet (.pdf)", "description": "Downloadable printable PDF covering NOIR scales, IQR Outliers, Bayes' Theorem, 95% CI, Test Selector, Regression & Logistic Classification.", "downloadPath": "downloads/Greach_Statistics_CheatSheet.pdf", "downloadName": "Greach_Statistics_CheatSheet.pdf", "actionLabel": "PDF Cheat Sheet"};
+  CURRICULUM.forEach(function (mod) {
+    mod.resources = Array.isArray(mod.resources) ? mod.resources : [];
+    if (!mod.resources.some(function (r) { return r.downloadName === COURSE_PDF_CARD.downloadName; })) {
+      mod.resources.push(COURSE_PDF_CARD);
+    }
+  });
+
   window.GreachStatsCurriculum = {
     MODULE_META: MODULE_META,
     MODULE_TOURS: MODULE_TOURS,

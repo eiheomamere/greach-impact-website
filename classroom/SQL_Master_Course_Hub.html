@@ -12,12 +12,12 @@
   
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <script src="../js/greach-db.js?v=20261225"></script>
-  <script src="../js/greach-sync.js?v=20261225"></script>
+  <script src="../js/greach-db.js?v=20261227"></script>
+  <script src="../js/greach-sync.js?v=20261227"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/sql.js@1.10.3/dist/sql-wasm.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/alasql@4.4.0/dist/alasql.min.js"></script>
-  <script src="../js/self-paced-studio-ui.js?v=20261225"></script>
-  <script src="../js/sql-curriculum.js?v=20261225"></script>
+  <script src="../js/self-paced-studio-ui.js?v=20261227"></script>
+  <script src="../js/sql-curriculum.js?v=20261227"></script>
 
   <style>
     :root {
@@ -1770,11 +1770,17 @@ LIMIT 10;</textarea>
         modMeta: meta,
         accent: '#ea580c',
         qData: qData,
-        codeTitle: '3. Exact SQL Query Pattern',
-        stepsTitle: '2. Step-by-Step Guide: How To Write & Run This SQL Yourself',
+        codeTitle: 'Exact SQL Query Pattern',
+        stepsTitle: 'Follow Along Step by Step in SQL',
         labBtnLabel: 'View How It Looks (' + (meta.shortLabLabel || 'SQL Lab') + ')',
         quizHandlerName: 'checkQuizAnswer',
-        tryInLabOnclick: "switchStudioMode('lab')"
+        tryInLabOnclick: "switchStudioMode('lab')",
+        moduleTitle: mod.module,
+        moduleLessons: mod.lessons,
+        moduleResources: mod.resources || meta.resources || [],
+        moduleExam: mod.moduleExam || meta.moduleExam || [],
+        examId: 'sql_' + mod.modKey,
+        isLastInModule: lIdx === mod.lessons.length - 1
       });
 
       // Preload sample SQL into studio
@@ -2287,6 +2293,6 @@ CREATE TABLE orders (
       return String(text).replace(/\\/g, '\\\\').replace(/`/g, '\\`').replace(/\$/g, '\\$');
     }
   </script>
-  <script src="../js/studio-core.js?v=20261225"></script>
+  <script src="../js/studio-core.js?v=20261227"></script>
 </body>
 </html>

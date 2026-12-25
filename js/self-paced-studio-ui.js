@@ -17,15 +17,20 @@
       .replace(/'/g, '&#39;');
   }
 
-  // Render inline `code` and **bold** spans cleanly inside prose without raw markdown backticks
+  // Render fenced code blocks, inline `code`, and **bold** spans cleanly inside prose without raw markdown backticks
   function fmtText(str) {
-    return esc(str)
+    const escaped = esc(str);
+    return escaped
+      .replace(/```[a-zA-Z0-9_-]*\n([\s\S]*?)```/g, function (_, codeBody) {
+        return '<pre style="background:#0f172a;color:#93c5fd;padding:0.75rem 0.95rem;border-radius:8px;font-family:JetBrains Mono,monospace;font-size:0.82rem;line-height:1.55;overflow-x:auto;margin:0.55rem 0;"><code>' + codeBody.trim() + '</code></pre>';
+      })
       .replace(/`([^`]+)`/g, '<code class="gi-sp-inline-code">$1</code>')
       .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
       .replace(/\n/g, '<br>');
   }
 
   const FALLBACK_TOOLS_BY_SLUG = {
+    excel_master_course_hub: 'Microsoft Excel Desktop (365 / 2021 / 2019) • Excel for the Web (Free) • LibreOffice Calc (Free Offline)',
     statistics_master_course_hub: 'Microsoft Excel + Analysis ToolPak • Jamovi / JASP (Free Desktop) • Google Sheets / Google Colab',
     sql_master_course_hub: 'DB Browser for SQLite (Free & Zero-Server) • PostgreSQL + pgAdmin 4 • DBeaver Community',
     python_master_course_hub: 'Google Colab (Free Zero-Install) • Python 3.12 + VS Code • Anaconda (Jupyter Notebook)',
@@ -47,6 +52,32 @@
     if (!key) return '';
     const wrapStart = '<div class="gi-sp-diagram-box">';
     const wrapEnd = '</div>';
+    if (key === 'excel_grid_basics') {
+      return wrapStart +
+        '<div class="gi-sp-diagram-cap">Visual Guide: How an Excel Worksheet Identifies Every Cell (Column Letter + Row Number)</div>' +
+        '<svg viewBox="0 0 640 155" style="width:100%; max-width:640px; height:auto; display:block; margin:0 auto;" role="img" aria-label="Excel Grid Coordinates Diagram">' +
+          '<rect x="10" y="10" width="620" height="28" rx="6" fill="#0A0A5E"/>' +
+          '<text x="26" y="29" font-size="11.5" font-weight="800" fill="#64c7d4">Formula Bar (fx):</text>' +
+          '<text x="148" y="29" font-size="12" font-family="monospace" font-weight="700" fill="#ffffff">=B2 * C2   (Multiplies Units in B2 by Price in C2 -> puts answer in D2)</text>' +
+          '<g font-family="system-ui,sans-serif" font-size="11" text-anchor="middle">' +
+            '<rect x="10" y="46" width="52" height="26" fill="#e2e8f0" stroke="#94a3b8"/><text x="36" y="63" font-weight="800" fill="#334155">Row\\Col</text>' +
+            '<rect x="62" y="46" width="142" height="26" fill="#e2e8f0" stroke="#94a3b8"/><text x="133" y="63" font-weight="800" fill="#0A0A5E">Column A</text>' +
+            '<rect x="204" y="46" width="142" height="26" fill="#e2e8f0" stroke="#94a3b8"/><text x="275" y="63" font-weight="800" fill="#0A0A5E">Column B</text>' +
+            '<rect x="346" y="46" width="142" height="26" fill="#e2e8f0" stroke="#94a3b8"/><text x="417" y="63" font-weight="800" fill="#0A0A5E">Column C</text>' +
+            '<rect x="488" y="46" width="142" height="26" fill="#d1fae5" stroke="#10b981"/><text x="559" y="63" font-weight="800" fill="#065f46">Column D (Formula)</text>' +
+            '<rect x="10" y="72" width="52" height="30" fill="#f1f5f9" stroke="#cbd5e1"/><text x="36" y="91" font-weight="800" fill="#334155">1</text>' +
+            '<rect x="62" y="72" width="142" height="30" fill="#f8fafc" stroke="#cbd5e1"/><text x="133" y="91" font-weight="700" fill="#0f172a">Item</text>' +
+            '<rect x="204" y="72" width="142" height="30" fill="#f8fafc" stroke="#cbd5e1"/><text x="275" y="91" font-weight="700" fill="#0f172a">Units Sold</text>' +
+            '<rect x="346" y="72" width="142" height="30" fill="#f8fafc" stroke="#cbd5e1"/><text x="417" y="91" font-weight="700" fill="#0f172a">Price (NGN)</text>' +
+            '<rect x="488" y="72" width="142" height="30" fill="#f8fafc" stroke="#cbd5e1"/><text x="559" y="91" font-weight="700" fill="#0f172a">Total Revenue</text>' +
+            '<rect x="10" y="102" width="52" height="36" fill="#f1f5f9" stroke="#cbd5e1"/><text x="36" y="124" font-weight="800" fill="#334155">2</text>' +
+            '<rect x="62" y="102" width="142" height="36" fill="#ffffff" stroke="#cbd5e1"/><text x="133" y="124" fill="#334155">A2: Laptop Bag</text>' +
+            '<rect x="204" y="102" width="142" height="36" fill="#eef2ff" stroke="#6366f1" stroke-width="1.5"/><text x="275" y="124" font-weight="800" fill="#312e81">B2: 14</text>' +
+            '<rect x="346" y="102" width="142" height="36" fill="#eef2ff" stroke="#6366f1" stroke-width="1.5"/><text x="417" y="124" font-weight="800" fill="#312e81">C2: 12,500</text>' +
+            '<rect x="488" y="102" width="142" height="36" fill="#ecfdf5" stroke="#10b981" stroke-width="2"/><text x="559" y="124" font-weight="800" fill="#065f46">D2: 175,000 (=B2*C2)</text>' +
+          '</g>' +
+        '</svg>' + wrapEnd;
+    }
     if (key === 'sql_joins') {
       return wrapStart +
         '<div class="gi-sp-diagram-cap">Visual Concept: INNER JOIN vs. LEFT JOIN Row Matching</div>' +
@@ -532,6 +563,182 @@
         border-color: #4338ca !important;
         color: #e2e8f0 !important;
       }
+      .gi-sp-zero-box {
+        background: #fffbeb;
+        border: 1.5px solid #fcd34d;
+        border-left: 5px solid #d97706;
+        border-radius: 10px;
+        padding: 0.9rem 1.05rem;
+        margin: 0.65rem 0 1.05rem;
+        font-size: 0.87rem;
+        line-height: 1.68;
+        color: #451a03;
+      }
+      .gi-sp-zero-box strong { display: block; color: #92400e; font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.03em; margin-bottom: 4px; }
+      html[data-theme="dark"] .gi-sp-zero-box { background: rgba(217,119,6,0.14) !important; border-color: rgba(251,191,36,0.4) !important; color: #fef3c7 !important; }
+      html[data-theme="dark"] .gi-sp-zero-box strong { color: #fde68a !important; }
+      .gi-sp-quiz-item {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+        padding: 1rem 1.05rem;
+        margin-bottom: 0.85rem;
+      }
+      .gi-sp-quiz-qnum {
+        display: inline-block;
+        font-size: 0.72rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--sp-accent, #4f46e5);
+        background: rgba(99,102,241,0.1);
+        padding: 2px 8px;
+        border-radius: 999px;
+        margin-bottom: 6px;
+      }
+      .gi-sp-quiz-scorebar {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+        padding: 0.7rem 0.95rem;
+        border-radius: 9px;
+        background: #f1f5f9;
+        border: 1px solid #cbd5e1;
+        font-size: 0.82rem;
+        font-weight: 700;
+        margin-bottom: 0.9rem;
+        color: #0f172a;
+      }
+      .gi-sp-quiz-scorebar.passed { background: #ecfdf5; border-color: #34d399; color: #065f46; }
+      html[data-theme="dark"] .gi-sp-quiz-item,
+      html[data-theme="dark"] .gi-sp-quiz-scorebar {
+        background: #0f172a !important;
+        border-color: #334155 !important;
+        color: #f1f5f9 !important;
+      }
+      html[data-theme="dark"] .gi-sp-quiz-scorebar.passed {
+        background: rgba(16,185,129,0.18) !important;
+        border-color: #34d399 !important;
+        color: #a7f3d0 !important;
+      }
+
+      /* End-of-Module Resource Library & Practice Exam Hub */
+      .gi-mod-hub {
+        margin-top: 1.6rem;
+        border: 2px solid var(--sp-accent, #4f46e5);
+        border-radius: 14px;
+        background: linear-gradient(180deg, #f8fafc 0%, #ffffff 100%);
+        padding: 1.35rem 1.4rem;
+        box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+      }
+      .gi-mod-hub-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 0.85rem;
+        flex-wrap: wrap;
+        padding-bottom: 0.9rem;
+        border-bottom: 1px solid #e2e8f0;
+        margin-bottom: 1rem;
+      }
+      .gi-mod-hub-badge {
+        display: inline-block;
+        background: var(--sp-accent, #4f46e5);
+        color: #ffffff;
+        font-size: 0.7rem;
+        font-weight: 800;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        padding: 3px 10px;
+        border-radius: 999px;
+        margin-bottom: 5px;
+      }
+      .gi-mod-res-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(235px, 1fr));
+        gap: 0.75rem;
+        margin: 0.8rem 0 1.25rem;
+      }
+      .gi-mod-res-card {
+        background: #ffffff;
+        border: 1px solid #cbd5e1;
+        border-radius: 10px;
+        padding: 0.85rem 0.95rem;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 0.45rem;
+        transition: border-color 0.16s, transform 0.16s;
+      }
+      .gi-mod-res-card:hover {
+        border-color: var(--sp-accent, #4f46e5);
+        transform: translateY(-1px);
+      }
+      .gi-res-type-pill {
+        display: inline-block;
+        font-size: 0.67rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        padding: 2px 8px;
+        border-radius: 6px;
+        background: #eef2ff;
+        color: #3730a3;
+        width: fit-content;
+      }
+      .gi-res-type-pill.video { background: #fef2f2; color: #b91c1c; }
+      .gi-res-type-pill.pdf { background: #ecfdf5; color: #065f46; }
+      .gi-res-type-pill.script { background: #fffbeb; color: #92400e; }
+      .gi-res-type-pill.practice { background: #f0f9ff; color: #075985; }
+      .gi-mod-res-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        margin-top: 4px;
+        font-size: 0.79rem;
+        font-weight: 800;
+        color: var(--sp-accent, #4f46e5);
+        text-decoration: none;
+        cursor: pointer;
+        background: none;
+        border: none;
+        padding: 0;
+        text-align: left;
+      }
+      .gi-mod-res-link:hover { text-decoration: underline; }
+      .gi-mod-exam-box {
+        background: #f1f5f9;
+        border: 1.5px solid #cbd5e1;
+        border-radius: 12px;
+        padding: 1.05rem 1.15rem;
+        margin-top: 1rem;
+      }
+      .gi-mod-peek-strip {
+        margin-top: 1.35rem;
+        padding: 0.85rem 1rem;
+        border-radius: 10px;
+        border: 1.5px dashed var(--sp-accent, #4f46e5);
+        background: #f8fafc;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 0.7rem;
+        font-size: 0.82rem;
+      }
+      html[data-theme="dark"] .gi-mod-hub,
+      html[data-theme="dark"] .gi-mod-res-card,
+      html[data-theme="dark"] .gi-mod-exam-box,
+      html[data-theme="dark"] .gi-mod-peek-strip {
+        background: #1e293b !important;
+        border-color: #334155 !important;
+        color: #f1f5f9 !important;
+      }
+      html[data-theme="dark"] .gi-mod-res-card div,
+      html[data-theme="dark"] .gi-mod-res-card p { color: #cbd5e1 !important; }
+      html[data-theme="dark"] .gi-mod-res-link { color: #93c5fd !important; }
     `;
     document.head.appendChild(style);
   }
@@ -546,17 +753,300 @@
     if (window.GreachToast) window.GreachToast('Downloading ' + (label || downloadName), 'success');
   }
 
+  const __lessonQuizScores = {};
+
+  function handleMultiQuizOption(lessonId, qIdx, totalQ, selectedIdx, correctIdx, el) {
+    const item = el.closest('.gi-sp-quiz-item');
+    if (!item) return;
+    item.querySelectorAll('.quiz-option').forEach(function (o) { o.classList.remove('correct', 'wrong'); });
+    const fb = item.querySelector('.gi-sp-q-fb');
+    const explain = el.getAttribute('data-quiz-explain') || '';
+    if (!__lessonQuizScores[lessonId]) __lessonQuizScores[lessonId] = {};
+    const isCorrect = Number(selectedIdx) === Number(correctIdx);
+    __lessonQuizScores[lessonId][qIdx] = isCorrect;
+
+    if (isCorrect) {
+      el.classList.add('correct');
+      if (fb) {
+        fb.style.display = 'block';
+        fb.style.color = '#065f46';
+        fb.innerHTML = '<strong>Correct:</strong> ' + fmtText(explain);
+      }
+    } else {
+      el.classList.add('wrong');
+      if (fb) {
+        fb.style.display = 'block';
+        fb.style.color = '#991b1b';
+        fb.innerHTML = '<strong>Not quite — here is why:</strong> ' + fmtText(explain);
+      }
+    }
+
+    const scoreMap = __lessonQuizScores[lessonId];
+    const correctCount = Object.values(scoreMap).filter(Boolean).length;
+    const answeredCount = Object.keys(scoreMap).length;
+    const required = Math.max(1, Math.ceil(totalQ * 0.75));
+    const bar = document.getElementById('giQuizScoreBar_' + lessonId);
+    if (bar) {
+      const passed = correctCount >= required;
+      bar.classList.toggle('passed', passed);
+      bar.innerHTML = passed
+        ? '<span>Knowledge Check Score: <strong>' + correctCount + ' / ' + totalQ + '</strong> — Passed! Mastery recorded for this lesson.</span><span>Target Met (' + required + '+)</span>'
+        : '<span>Knowledge Check Progress: <strong>' + correctCount + ' / ' + totalQ + '</strong> correct (' + answeredCount + ' answered)</span><span>Get at least ' + required + ' of ' + totalQ + ' right to pass</span>';
+      if (passed && window.GreachStudioCore && window.GreachStudioCore.recordQuizPass) {
+        window.GreachStudioCore.recordQuizPass(lessonId);
+      }
+    }
+  }
+
+  function renderMultiQuizHtml(lesson, accent) {
+    const rawList = (Array.isArray(lesson.quizzes) && lesson.quizzes.length)
+      ? lesson.quizzes
+      : (lesson.quiz ? [lesson.quiz] : []);
+    if (!rawList.length) return '';
+    const totalQ = rawList.length;
+    const required = Math.max(1, Math.ceil(totalQ * 0.75));
+    const lid = esc(lesson.id);
+
+    const itemsHtml = rawList.map(function (qObj, qIdx) {
+      const shuffled = (window.GreachStudioCore && window.GreachStudioCore.shuffleQuizOptions)
+        ? window.GreachStudioCore.shuffleQuizOptions(lesson.id + '_q' + qIdx, qObj)
+        : { options: qObj.options, correctIndex: qObj.correctIndex };
+      return `
+        <div class="gi-sp-quiz-item" style="--sp-accent:${accent};">
+          <span class="gi-sp-quiz-qnum">Question ${qIdx + 1} of ${totalQ}</span>
+          <p style="font-weight:700; margin-bottom:0.7rem; font-size:0.91rem;">${fmtText(qObj.q)}</p>
+          <div>
+            ${shuffled.options.map(function (opt, i) {
+              return `<div class="quiz-option" data-quiz-explain="${esc(qObj.explanation || '')}" onclick="window.GreachSelfPacedUI.answerQuiz('${lid}', ${qIdx}, ${totalQ}, ${i}, ${shuffled.correctIndex}, this)"><span style="font-weight:800; color:#64748b;">${String.fromCharCode(65 + i)}.</span><span>${fmtText(opt)}</span></div>`;
+            }).join('')}
+          </div>
+          <div class="gi-sp-q-fb" style="margin-top:0.55rem; font-size:0.84rem; font-weight:600; display:none; line-height:1.55;"></div>
+        </div>
+      `;
+    }).join('');
+
+    return `
+      <div class="quiz-box" style="--sp-accent:${accent};">
+        <div style="font-weight:800; color:${accent}; margin-bottom:0.55rem; font-size:1.02rem;">Quick Knowledge Check (${totalQ} Questions)</div>
+        <div class="gi-sp-quiz-scorebar" id="giQuizScoreBar_${lid}">
+          <span>Test your understanding before moving on: <strong>0 / ${totalQ}</strong> correct</span>
+          <span>Pass threshold: ${required} of ${totalQ}</span>
+        </div>
+        ${itemsHtml}
+      </div>
+    `;
+  }
+
+  const __modExamScores = {};
+  const __modPdfStore = {};
+
+  function handleModuleExamOption(examId, qIdx, totalQ, selectedIdx, correctIdx, el) {
+    const item = el.closest('.gi-sp-quiz-item');
+    if (!item) return;
+    item.querySelectorAll('.quiz-option').forEach(function (o) { o.classList.remove('correct', 'wrong'); });
+    const fb = item.querySelector('.gi-sp-q-fb');
+    const explain = el.getAttribute('data-quiz-explain') || '';
+    if (!__modExamScores[examId]) __modExamScores[examId] = {};
+    const isCorrect = Number(selectedIdx) === Number(correctIdx);
+    __modExamScores[examId][qIdx] = isCorrect;
+
+    if (isCorrect) {
+      el.classList.add('correct');
+      if (fb) {
+        fb.style.display = 'block';
+        fb.style.color = '#065f46';
+        fb.innerHTML = '<strong>Correct:</strong> ' + fmtText(explain);
+      }
+    } else {
+      el.classList.add('wrong');
+      if (fb) {
+        fb.style.display = 'block';
+        fb.style.color = '#991b1b';
+        fb.innerHTML = '<strong>Review explanation:</strong> ' + fmtText(explain);
+      }
+    }
+
+    const scoreMap = __modExamScores[examId];
+    const correctCount = Object.values(scoreMap).filter(Boolean).length;
+    const answeredCount = Object.keys(scoreMap).length;
+    const required = Math.max(1, Math.ceil(totalQ * 0.8));
+    const bar = document.getElementById('giModExamBar_' + examId);
+    if (bar) {
+      const passed = correctCount >= required;
+      bar.classList.toggle('passed', passed);
+      bar.innerHTML = passed
+        ? '<span>Module Mastery Exam Score: <strong>' + correctCount + ' / ' + totalQ + ' (' + Math.round((correctCount / totalQ) * 100) + '%)</strong> — MODULE EXAM PASSED!</span><span>Mastery Verified</span>'
+        : '<span>Module Exam Progress: <strong>' + correctCount + ' / ' + totalQ + '</strong> correct (' + answeredCount + ' of ' + totalQ + ' answered)</span><span>Score ' + required + '/' + totalQ + ' (80%) to pass</span>';
+      if (passed) {
+        try {
+          const prev = JSON.parse(localStorage.getItem('greach_passed_module_exams_v1') || '[]');
+          if (Array.isArray(prev) && prev.indexOf(examId) === -1) {
+            prev.push(examId);
+            localStorage.setItem('greach_passed_module_exams_v1', JSON.stringify(prev));
+          }
+        } catch (_) {}
+      }
+    }
+  }
+
+  function printModuleCheatSheetPdf(storeKey) {
+    const info = __modPdfStore[storeKey];
+    if (!info) return;
+    const w = window.open('', '_blank', 'width=900,height=760');
+    if (!w) {
+      if (window.GreachToast) window.GreachToast('Please allow pop-ups to open your printable PDF Cheat Sheet.', 'warning');
+      return;
+    }
+    const lessonsHtml = (info.lessons || []).map(function (l, idx) {
+      const code = l.formula || l.syntax || l.code || '';
+      return '<div style="border:1px solid #cbd5e1;border-radius:8px;padding:12px 14px;margin-bottom:12px;page-break-inside:avoid;">' +
+        '<h3 style="margin:0 0 6px;color:#0A0A5E;font-size:15px;">' + (idx + 1) + '. ' + esc(l.title) + '</h3>' +
+        (l.zeroAssumption ? '<p style="margin:0 0 6px;font-size:12.5px;color:#0f766e;"><strong>Core Takeaway:</strong> ' + esc(l.zeroAssumption) + '</p>' : '') +
+        (code ? '<pre style="background:#0f172a;color:#e2e8f0;padding:8px 10px;border-radius:6px;font-size:11.5px;overflow-x:auto;margin:6px 0;">' + esc(code) + '</pre>' : '') +
+        (l.proTip ? '<p style="margin:4px 0 0;font-size:12px;color:#334155;"><strong>Analyst Tip:</strong> ' + esc(l.proTip) + '</p>' : '') +
+      '</div>';
+    }).join('');
+
+    const resHtml = (info.resources || []).map(function (r) {
+      return '<li style="margin-bottom:5px;font-size:12.5px;"><strong>[' + esc(r.type) + '] ' + esc(r.title) + '</strong> — ' + esc(r.description) + (r.url ? ' (' + esc(r.url) + ')' : '') + '</li>';
+    }).join('');
+
+    w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>' + esc(info.moduleTitle) + ' — Study Sheet PDF</title>' +
+      '<style>body{font-family:Segoe UI,Arial,sans-serif;max-width:820px;margin:24px auto;padding:0 18px;color:#0f172a;line-height:1.5;} @media print{.no-print{display:none!important;}}</style></head><body>' +
+      '<div class="no-print" style="background:#eef2ff;border:1px solid #a5b4fc;padding:10px 14px;border-radius:8px;margin-bottom:16px;display:flex;justify-content:space-between;align-items:center;">' +
+        '<span style="font-size:13px;font-weight:700;color:#312e81;">Ready to save as PDF: click Print and choose "Save as PDF".</span>' +
+        '<button onclick="window.print()" style="background:#0A0A5E;color:#fff;border:none;padding:7px 14px;border-radius:6px;font-weight:700;cursor:pointer;">Print / Save PDF</button>' +
+      '</div>' +
+      '<div style="border-bottom:3px solid #0A0A5E;padding-bottom:10px;margin-bottom:16px;">' +
+        '<div style="font-size:11px;font-weight:800;text-transform:uppercase;color:#0e9aa7;">Greach Impact Academy &bull; Module Study Guide &amp; Formula Cheat Sheet</div>' +
+        '<h1 style="margin:4px 0 2px;font-size:22px;color:#0A0A5E;">' + esc(info.moduleTitle) + '</h1>' +
+      '</div>' +
+      lessonsHtml +
+      (resHtml ? '<h2 style="font-size:16px;color:#0A0A5E;margin-top:18px;">Curated Further Study Resources</h2><ul>' + resHtml + '</ul>' : '') +
+      '<p style="margin-top:24px;font-size:11px;color:#64748b;text-align:center;">Greach Impact Academy &bull; Self-Paced Mastery Series</p>' +
+      '</body></html>');
+    w.document.close();
+  }
+
+  function renderModuleResourcesHub(opts) {
+    injectStyles();
+    const modMeta = opts.modMeta || {};
+    const accent = opts.accent || '#4f46e5';
+    const moduleTitle = opts.moduleTitle || modMeta.badge || 'Module Mastery Resources';
+    const resources = Array.isArray(opts.resources) ? opts.resources : (Array.isArray(modMeta.resources) ? modMeta.resources : []);
+    const exam = Array.isArray(opts.moduleExam) ? opts.moduleExam : (Array.isArray(modMeta.moduleExam) ? modMeta.moduleExam : []);
+    const lessonsInMod = Array.isArray(opts.moduleLessons) ? opts.moduleLessons : [];
+    const examId = esc(opts.examId || ('mod_exam_' + (modMeta.moduleNum || 1) + '_' + moduleTitle.replace(/[^a-z0-9]/gi, '').slice(0, 12)));
+    const isLastInModule = opts.isLastInModule !== false;
+    const jumpToLastOnclick = opts.jumpToLastOnclick || '';
+
+    if (!resources.length && !exam.length) return '';
+
+    const storeKey = examId + '_pdf';
+    __modPdfStore[storeKey] = { moduleTitle: moduleTitle, lessons: lessonsInMod, resources: resources };
+
+    // On earlier lessons in a module, show a clean peek banner so the page stays focused (with an option to expand right away)
+    const expandedId = 'giModHubFull_' + examId;
+    const peekHtml = (!isLastInModule) ? `
+      <div class="gi-mod-peek-strip" style="--sp-accent:${accent};">
+        <div>
+          <strong style="color:#0a0a5e;">End-of-Module Resource Library, Cheat Sheet PDF &amp; Practice Exam (${exam.length} Questions)</strong>
+          <div style="font-size:0.78rem; color:#475569; margin-top:2px;">Complete all lessons in this module or open the curated videos, official guides, downloadable study sheets, and timed exam right now.</div>
+        </div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button type="button" class="gi-sp-btn primary" style="--sp-accent:${accent};" onclick="var el=document.getElementById('${expandedId}'); if(el){el.style.display=el.style.display==='none'?'block':'none';}">Open Module Resources &amp; Exam</button>
+          <button type="button" class="gi-sp-btn green" onclick="window.GreachSelfPacedUI.printModulePdf('${storeKey}')">Save Cheat Sheet (PDF)</button>
+        </div>
+      </div>
+    ` : '';
+
+    let passedAlready = false;
+    try {
+      const arr = JSON.parse(localStorage.getItem('greach_passed_module_exams_v1') || '[]');
+      passedAlready = Array.isArray(arr) && arr.indexOf(examId) !== -1;
+    } catch (_) {}
+
+    const cardsHtml = resources.map(function (r) {
+      const t = String(r.type || 'Guide').toLowerCase();
+      const cls = t.indexOf('video') > -1 ? 'video' : (t.indexOf('pdf') > -1 || t.indexOf('book') > -1 || t.indexOf('cheat') > -1 ? 'pdf' : (t.indexOf('script') > -1 || t.indexOf('workbook') > -1 || t.indexOf('file') > -1 ? 'script' : 'practice'));
+      const actionHtml = r.downloadPath
+        ? `<button type="button" class="gi-mod-res-link" onclick="window.GreachSelfPacedUI.downloadFile('${esc(r.downloadPath)}','${esc(r.downloadName || r.downloadPath.split('/').pop())}','${esc(r.title)}')">Download ${esc(r.actionLabel || 'Resource')} &rarr;</button>`
+        : (r.url
+          ? `<a class="gi-mod-res-link" href="${esc(r.url)}" target="_blank" rel="noopener noreferrer">Open ${esc(r.actionLabel || 'Official Resource')} &nearr;</a>`
+          : '');
+      return `
+        <div class="gi-mod-res-card" style="--sp-accent:${accent};">
+          <div>
+            <span class="gi-res-type-pill ${cls}">${esc(r.type || 'Resource')}</span>
+            <div style="font-weight:800; font-size:0.86rem; color:#0f172a; margin-top:5px;">${fmtText(r.title)}</div>
+            <div style="font-size:0.79rem; color:#475569; line-height:1.5; margin-top:3px;">${fmtText(r.description || '')}</div>
+          </div>
+          ${actionHtml}
+        </div>
+      `;
+    }).join('');
+
+    const totalQ = exam.length;
+    const reqPass = Math.max(1, Math.ceil(totalQ * 0.8));
+    const examItemsHtml = exam.map(function (qObj, qIdx) {
+      const shuffled = (window.GreachStudioCore && window.GreachStudioCore.shuffleQuizOptions)
+        ? window.GreachStudioCore.shuffleQuizOptions(examId + '_eq' + qIdx, qObj)
+        : { options: qObj.options, correctIndex: qObj.correctIndex };
+      return `
+        <div class="gi-sp-quiz-item" style="--sp-accent:${accent};">
+          <span class="gi-sp-quiz-qnum">Exam Question ${qIdx + 1} of ${totalQ}</span>
+          <p style="font-weight:700; margin-bottom:0.65rem; font-size:0.89rem;">${fmtText(qObj.q)}</p>
+          <div>
+            ${shuffled.options.map(function (opt, i) {
+              return `<div class="quiz-option" data-quiz-explain="${esc(qObj.explanation || '')}" onclick="window.GreachSelfPacedUI.answerModuleExam('${examId}', ${qIdx}, ${totalQ}, ${i}, ${shuffled.correctIndex}, this)"><span style="font-weight:800; color:#64748b;">${String.fromCharCode(65 + i)}.</span><span>${fmtText(opt)}</span></div>`;
+            }).join('')}
+          </div>
+          <div class="gi-sp-q-fb" style="margin-top:0.5rem; font-size:0.83rem; font-weight:600; display:none; line-height:1.55;"></div>
+        </div>
+      `;
+    }).join('');
+
+    const fullHubHtml = `
+      <section class="gi-mod-hub" id="${expandedId}" style="--sp-accent:${accent}; display:${isLastInModule ? 'block' : 'none'};">
+        <div class="gi-mod-hub-head">
+          <div>
+            <span class="gi-mod-hub-badge">End-of-Module Mastery Hub</span>
+            <h3 style="margin:0; font-size:1.12rem; color:#0a0a5e;">Further Study Resources &amp; Practice Exam</h3>
+            <p style="font-size:0.82rem; color:#475569; margin-top:3px;">Go beyond this module with verified global videos, official reference guides, downloadable scripts/PDFs, and a graded Module Mastery Exam.</p>
+          </div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button type="button" class="gi-sp-btn green" onclick="window.GreachSelfPacedUI.printModulePdf('${storeKey}')">Print / Save Module Cheat Sheet (PDF)</button>
+            ${modMeta.filePath ? `<button type="button" class="gi-sp-btn primary" style="--sp-accent:${accent};" onclick="window.GreachSelfPacedUI.downloadFile('${esc(modMeta.filePath)}','${esc(modMeta.fileName)}','${esc(modMeta.fileName)}')">Download Practice File</button>` : ''}
+          </div>
+        </div>
+
+        ${cardsHtml ? `<div style="font-size:0.82rem; font-weight:800; color:#334155; text-transform:uppercase; letter-spacing:0.04em;">Curated Videos, Official Docs, PDFs &amp; Practice Scripts</div><div class="gi-mod-res-grid">${cardsHtml}</div>` : ''}
+
+        ${totalQ ? `
+          <div class="gi-mod-exam-box">
+            <div style="font-weight:800; color:#0a0a5e; font-size:0.98rem; margin-bottom:0.5rem;">End-of-Module Mastery Exam (${totalQ} Scenario Questions)</div>
+            <div class="gi-sp-quiz-scorebar ${passedAlready ? 'passed' : ''}" id="giModExamBar_${examId}">
+              <span>${passedAlready ? 'Module Exam Previously Passed! Retake anytime to stay sharp.' : 'Complete all ' + totalQ + ' exam questions to test true real-world mastery of this module.'}</span>
+              <span>Pass Target: ${reqPass}/${totalQ} (80%)</span>
+            </div>
+            ${examItemsHtml}
+          </div>
+        ` : ''}
+      </section>
+    `;
+
+    return peekHtml + fullHubHtml;
+  }
+
   function renderLessonHtml(opts) {
     injectStyles();
     const lesson = opts.lesson;
     const modMeta = opts.modMeta || {};
     const accent = opts.accent || '#4f46e5';
-    const qData = opts.qData || { options: lesson.quiz.options, correctIndex: lesson.quiz.correctIndex };
     const codeText = lesson.formula || lesson.syntax || lesson.code || '';
-    const codeTitle = opts.codeTitle || '3. Exact Formula / Code Reference';
-    const stepsTitle = opts.stepsTitle || '2. Step-by-Step Guide: How To Do This Yourself';
+    const codeTitle = opts.codeTitle || 'Exact Formula / Code & How Every Part Works';
+    const stepsTitle = opts.stepsTitle || 'Follow Along Step by Step';
     const labBtnLabel = opts.labBtnLabel || ('View How It Looks (Module ' + (modMeta.moduleNum || 1) + ' Lab)');
-    const quizHandlerName = opts.quizHandlerName || 'checkQuiz';
     const tryInLabBtn = opts.tryInLabOnclick
       ? `<button type="button" class="gi-sp-btn primary" onclick="${opts.tryInLabOnclick}" style="position:absolute; top:0.6rem; right:5.1rem;">Try in Lab</button>`
       : '';
@@ -564,25 +1054,29 @@
     const paragraphs = String(lesson.concept || '')
       .split(/\n\n+/)
       .map(function (p) {
-        return '<p style="margin-bottom:0.85rem; line-height:1.76; font-size:0.94rem;">' + fmtText(p) + '</p>';
+        return '<p style="margin-bottom:0.9rem; line-height:1.78; font-size:0.95rem;">' + fmtText(p) + '</p>';
       }).join('');
+
+    const zeroBoxHtml = lesson.zeroAssumption
+      ? '<div class="gi-sp-zero-box"><strong>Starting From Zero (No Prior Experience Needed)</strong>' + fmtText(lesson.zeroAssumption) + '</div>'
+      : '';
 
     const diagramHtml = renderConceptDiagram(lesson.diagramKey || modMeta.diagramKey || '');
 
     const ex = lesson.workedExample || null;
     const workedExampleHtml = ex ? (
       '<div class="gi-sp-example-card" style="--sp-accent:' + accent + ';">' +
-        '<div class="gi-sp-example-title">Worked Real-World Example: ' + esc(ex.title || '') + '</div>' +
-        '<div style="font-size:0.86rem; line-height:1.65;">' + fmtText(ex.scenario || '') + '</div>' +
+        '<div class="gi-sp-example-title">Real-World Story You Can Picture: ' + fmtText(ex.title || '') + '</div>' +
+        '<div style="font-size:0.89rem; line-height:1.7;">' + fmtText(ex.scenario || '') + '</div>' +
         '<div class="gi-sp-example-grid">' +
-          '<div class="gi-sp-example-box"><strong>Step-by-Step Calculation / Logic</strong>' + fmtText(ex.walkthrough || '') + '</div>' +
-          '<div class="gi-sp-example-box"><strong>Exact Result &amp; Business Meaning</strong>' + fmtText(ex.result || '') + '</div>' +
+          '<div class="gi-sp-example-box"><strong>Walking Through It Step by Step</strong>' + fmtText(ex.walkthrough || '') + '</div>' +
+          '<div class="gi-sp-example-box"><strong>What Changed in Real Life</strong>' + fmtText(ex.result || '') + '</div>' +
         '</div>' +
       '</div>'
     ) : '';
 
     const glossaryHtml = (lesson.glossary && lesson.glossary.length) ? (
-      '<h3 style="margin-top:1.3rem;">Key Terms &amp; What They Mean</h3>' +
+      '<h3 style="margin-top:1.35rem;">Key Terms Explained Clearly</h3>' +
       '<div class="gi-sp-glossary-grid" style="--sp-accent:' + accent + ';">' +
         lesson.glossary.map(function (g) {
           return '<div class="gi-sp-glossary-card"><strong>' + fmtText(g.term) + '</strong><div>' + fmtText(g.meaning) + '</div></div>';
@@ -602,8 +1096,8 @@
     }).join('');
 
     const breakdownHtml = (lesson.breakdown && lesson.breakdown.length) ? (
-      '<div style="margin:-0.35rem 0 1.15rem;"><strong style="font-size:0.83rem; color:' + accent + ';">How Every Piece Works:</strong>' +
-      '<ul style="margin:0.45rem 0 0 1.25rem; font-size:0.85rem; line-height:1.65;">' +
+      '<div style="margin:-0.35rem 0 1.15rem;"><strong style="font-size:0.84rem; color:' + accent + ';">Line-by-Line Breakdown (So Nothing Feels Like Magic):</strong>' +
+      '<ul style="margin:0.45rem 0 0 1.25rem; font-size:0.86rem; line-height:1.68;">' +
         lesson.breakdown.map(function (b) { return '<li style="margin-bottom:5px;">' + fmtText(b) + '</li>'; }).join('') +
       '</ul></div>'
     ) : '';
@@ -622,10 +1116,10 @@
       : (FALLBACK_TOOLS_BY_SLUG[slug] || 'Microsoft Excel • Google Colab • DB Browser for SQLite');
 
     return `
-      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:1.05rem; padding-bottom:0.8rem; border-bottom:1px solid #e2e8f0; --sp-accent:${accent};">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:1.1rem; padding-bottom:0.8rem; border-bottom:1px solid #e2e8f0; --sp-accent:${accent};">
         <div style="display:flex; align-items:center; gap:0.5rem; flex-wrap:wrap;">
           <span style="background:rgba(99,102,241,0.1); color:${accent}; padding:0.26rem 0.72rem; border-radius:999px; font-size:0.74rem; font-weight:800;">${esc(lesson.duration || '15 min self-paced')}</span>
-          <span style="background:#ecfdf5; color:#047857; padding:0.26rem 0.72rem; border-radius:999px; font-size:0.74rem; font-weight:800;">Self-Paced Study Guide</span>
+          <span style="background:#ecfdf5; color:#047857; padding:0.26rem 0.72rem; border-radius:999px; font-size:0.74rem; font-weight:800;">Self-Paced Guided Lesson</span>
         </div>
         <div style="display:flex; gap:0.45rem; flex-wrap:wrap;">
           <button type="button" class="gi-sp-btn primary" onclick="switchStudioMode('lab')">${esc(labBtnLabel)}</button>
@@ -633,9 +1127,10 @@
         </div>
       </div>
 
-      <h3>1. Detailed Concept Explanation</h3>
+      <h3>Understanding This Concept Step by Step</h3>
+      ${zeroBoxHtml}
       ${paragraphs}
-      ${lesson.whyItMatters ? `<div class="gi-sp-why-box"><strong>Why This Matters in Real Workplaces:</strong> ${fmtText(lesson.whyItMatters)}</div>` : ''}
+      ${lesson.whyItMatters ? `<div class="gi-sp-why-box"><strong>Why This Matters on the Job:</strong> ${fmtText(lesson.whyItMatters)}</div>` : ''}
 
       ${diagramHtml}
 
@@ -659,14 +1154,14 @@
 
       <div class="gi-sp-tools-strip">
         <div style="flex:1; min-width:220px;">
-          <strong style="display:block; font-size:0.82rem; margin-bottom:2px;">Practicing on Your Own Computer (Outside the Browser Lab)?</strong>
-          <span style="font-size:0.78rem;">Tools you can use: ${esc(toolNamesText)}</span>
+          <strong style="display:block; font-size:0.82rem; margin-bottom:2px;">Want to Practice Directly on Your Own Computer?</strong>
+          <span style="font-size:0.78rem;">Software you can use: ${esc(toolNamesText)}</span>
         </div>
         <button type="button" class="gi-sp-btn primary" style="--sp-accent:${accent};" onclick="window.GreachSelfPacedUI.openLocalTools()">View Install &amp; Setup Guide</button>
       </div>
 
       <h3 style="margin-top:1.35rem;">${esc(stepsTitle)}</h3>
-      <p style="font-size:0.82rem; color:#64748b; margin-top:0.2rem;">Follow each numbered step below — click any box to mark it done as you complete it.</p>
+      <p style="font-size:0.83rem; color:#64748b; margin-top:0.2rem;">Take your time and click each step box to tick it off green as you finish it.</p>
       <ol class="gi-sp-step-list">${stepsHtml}</ol>
 
       <h3 style="margin-top:1.35rem;">${esc(codeTitle)}</h3>
@@ -678,35 +1173,37 @@
       ${breakdownHtml}
 
       <div class="gi-sp-callout-grid">
-        <div class="gi-sp-callout tip"><strong>Instructor Pro Tip</strong><div style="margin-top:4px;">${fmtText(lesson.proTip || '')}</div></div>
-        <div class="gi-sp-callout mistake"><strong>Common Beginner Mistake</strong><div style="margin-top:4px;">${fmtText(lesson.commonMistake || '')}</div></div>
+        <div class="gi-sp-callout tip"><strong>What Experienced Analysts Know</strong><div style="margin-top:4px;">${fmtText(lesson.proTip || '')}</div></div>
+        <div class="gi-sp-callout mistake"><strong>Common Slip-Ups to Watch Out For</strong><div style="margin-top:4px;">${fmtText(lesson.commonMistake || '')}</div></div>
       </div>
 
       <div class="gi-sp-callout task" style="margin-bottom:1.15rem;">
-        <strong>4. Try It Yourself (Hands-On Practice Task)</strong>
+        <strong>Quick Practice Before Moving On</strong>
         <div style="margin-top:4px;">${fmtText(lesson.practiceTask || '')}</div>
       </div>
 
       <div class="gi-sp-switch-banner" style="--sp-accent:${accent};">
         <div>
-          <strong style="font-size:0.89rem; color:#0a0a5e;">Ready to test this live in Module ${modMeta.moduleNum || 1}'s Interactive Lab?</strong>
-          <div style="font-size:0.79rem; color:#475569; margin-top:2px;">Switch to <strong>View How It Looks</strong> to run live calculations, explore the Guided Walkthrough, and download Module ${modMeta.moduleNum || 1}'s practice file.</div>
+          <strong style="font-size:0.89rem; color:#0a0a5e;">Ready to try this hands-on in Module ${modMeta.moduleNum || 1}'s Live Lab?</strong>
+          <div style="font-size:0.79rem; color:#475569; margin-top:2px;">Switch to <strong>View How It Looks</strong> to experiment live, run the graded practice challenge, and inspect the Guided Walkthrough.</div>
         </div>
         <button type="button" class="gi-sp-btn primary" style="padding:0.58rem 1rem; font-size:0.81rem;" onclick="switchStudioMode('lab'); window.scrollTo({top:0, behavior:'smooth'});">
           ${esc(labBtnLabel)} &rarr;
         </button>
       </div>
 
-      <div class="quiz-box">
-        <div style="font-weight:800; color:${accent}; margin-bottom:0.6rem;">5. Quick Knowledge Check</div>
-        <p style="font-weight:700; margin-bottom:0.75rem;">${fmtText(lesson.quiz.q)}</p>
-        <div>
-          ${qData.options.map(function (opt, i) {
-            return `<div class="quiz-option" data-lesson-id="${esc(lesson.id)}" data-quiz-explain="${esc(lesson.quiz.explanation)}" onclick="${quizHandlerName}(${i}, ${qData.correctIndex}, this.getAttribute('data-quiz-explain'), this)"><span style="font-weight:800; color:#64748b;">${String.fromCharCode(65 + i)}.</span><span>${esc(opt)}</span></div>`;
-          }).join('')}
-        </div>
-        <div id="quizFeedbackBox" class="quiz-feedback" style="margin-top:0.65rem; font-size:0.86rem; font-weight:600; display:none;"></div>
-      </div>
+      ${renderMultiQuizHtml(lesson, accent)}
+
+      ${renderModuleResourcesHub({
+        modMeta: modMeta,
+        accent: accent,
+        moduleTitle: opts.moduleTitle || modMeta.badge || '',
+        resources: opts.moduleResources || modMeta.resources || [],
+        moduleExam: opts.moduleExam || modMeta.moduleExam || [],
+        moduleLessons: opts.moduleLessons || [],
+        examId: opts.examId || '',
+        isLastInModule: opts.isLastInModule !== undefined ? opts.isLastInModule : true
+      })}
     `;
   }
 
@@ -731,14 +1228,37 @@
     `;
   }
 
+  const __tourCache = {};
+  function renderTourInto(containerId, steps, accent, activeId) {
+    const el = document.getElementById(containerId);
+    if (!el || !steps || !steps.length) return;
+    __tourCache[containerId] = { steps: steps, accent: accent || '#107c41' };
+    const chosen = activeId || steps[0].id;
+    el.innerHTML = renderTourHtml(steps, chosen, accent || '#107c41', "window.GreachSelfPacedUI._selectTour('" + esc(containerId) + "',");
+    // Patch onclick closing paren cleanly
+    el.innerHTML = el.innerHTML.replace(/_selectTour\('([^']+)',\('([^']+)'\)\)/g, "_selectTour('$1','$2')");
+  }
+  function selectTourInto(containerId, stepId) {
+    const c = __tourCache[containerId];
+    if (!c) return;
+    renderTourInto(containerId, c.steps, c.accent, stepId);
+  }
+
   window.GreachSelfPacedUI = {
     injectStyles: injectStyles,
     escapeHtml: esc,
     fmtText: fmtText,
     openLocalTools: openLocalToolsSafe,
     renderConceptDiagram: renderConceptDiagram,
+    renderMultiQuizHtml: renderMultiQuizHtml,
+    answerQuiz: handleMultiQuizOption,
+    renderModuleResourcesHub: renderModuleResourcesHub,
+    answerModuleExam: handleModuleExamOption,
+    printModulePdf: printModuleCheatSheetPdf,
     downloadFile: downloadFileUrl,
     renderLessonHtml: renderLessonHtml,
-    renderTourHtml: renderTourHtml
+    renderTourHtml: renderTourHtml,
+    renderTour: renderTourInto,
+    _selectTour: selectTourInto
   };
 })();

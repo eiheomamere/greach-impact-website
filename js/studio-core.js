@@ -19,12 +19,12 @@
       : 'excel_beginners',
     courseTitle: 'Microsoft Excel Masterclass',
     completedKey: 'greach_excel_completed_v5',
-    sidebarContainerId: 'curriculumAccordion',
-    sidebarElSelector: '#curriculumSidebar',
-    hasNativeMobileToggle: true,
-    titleSelector: '#tabLessonTitle, #playerLessonIndicator',
-    progressSelector: '#progressText',
-    workspaceSelector: '.platform-main-col, main'
+    sidebarContainerId: 'curriculumModuleList',
+    sidebarElSelector: '.sidebar, aside',
+    hasNativeMobileToggle: false,
+    titleSelector: '#lessonTitle',
+    progressSelector: '#progressPercent',
+    workspaceSelector: '.workspace, main'
   };
 
   // Keys intentionally omit .html so both Vercel cleanUrls (/classroom/Excel_Dashboard_Hub)

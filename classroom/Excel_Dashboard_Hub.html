@@ -12,9 +12,10 @@
   
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <script src="../js/greach-db.js?v=20261225"></script>
-  <script src="../js/greach-sync.js?v=20261225"></script>
-  <script src="../js/excel-dashboard-curriculum.js?v=20261225"></script>
+  <script src="../js/greach-db.js?v=20261227"></script>
+  <script src="../js/greach-sync.js?v=20261227"></script>
+  <script src="../js/self-paced-studio-ui.js?v=20261227"></script>
+  <script src="../js/excel-dashboard-curriculum.js?v=20261227"></script>
 
   <style>
     :root {
@@ -2356,7 +2357,7 @@
       updateProgressStats(totalLessons);
     }
 
-    function updateProgressStats(total = 16) {
+    function updateProgressStats(total = 20) {
       const count = completedLessons.length;
       const pct = Math.round((count / total) * 100);
       const txt = document.getElementById('progressPercent');
@@ -2425,22 +2426,29 @@
         </div>
       ` : '';
 
-      // Render Worked Real-World Example if present (dark-mode-safe CSS classes)
+      // Render Real-World Human Story if present (dark-mode-safe CSS classes)
       const ex = lesson.workedExample || null;
       const workedExampleHtml = ex ? `
         <div class="dash-worked-example" style="margin:1.15rem 0; border-radius:12px; border:1.5px solid #cbd5e1; border-left:5px solid #4f46e5; background:#f8fafc; padding:1.05rem 1.2rem;">
-          <div style="font-size:0.92rem; font-weight:800; color:#0a0a5e; margin-bottom:0.5rem;">Worked Real-World Example: ${escapeHtml(ex.title || '')}</div>
-          <div style="font-size:0.86rem; line-height:1.65; color:#334155; margin-bottom:0.7rem;">${fmtDashText(ex.scenario || '')}</div>
+          <div style="font-size:0.92rem; font-weight:800; color:#0a0a5e; margin-bottom:0.5rem;">Real-World Story You Can Picture: ${escapeHtml(ex.title || '')}</div>
+          <div style="font-size:0.86rem; line-height:1.68; color:#334155; margin-bottom:0.7rem;">${fmtDashText(ex.scenario || '')}</div>
           <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:0.75rem;">
-            <div class="dash-worked-box" style="background:#ffffff; border:1px solid #e2e8f0; border-radius:8px; padding:0.75rem 0.9rem; font-size:0.84rem; line-height:1.58; color:#334155;">
-              <strong style="display:block; font-size:0.72rem; text-transform:uppercase; letter-spacing:0.04em; color:#4f46e5; margin-bottom:4px;">Step-by-Step Walkthrough</strong>
+            <div class="dash-worked-box" style="background:#ffffff; border:1px solid #e2e8f0; border-radius:8px; padding:0.75rem 0.9rem; font-size:0.84rem; line-height:1.6; color:#334155;">
+              <strong style="display:block; font-size:0.72rem; text-transform:uppercase; letter-spacing:0.04em; color:#4f46e5; margin-bottom:4px;">How They Solved It Step by Step</strong>
               ${fmtDashText(ex.walkthrough || '')}
             </div>
-            <div class="dash-worked-box" style="background:#ffffff; border:1px solid #e2e8f0; border-radius:8px; padding:0.75rem 0.9rem; font-size:0.84rem; line-height:1.58; color:#334155;">
-              <strong style="display:block; font-size:0.72rem; text-transform:uppercase; letter-spacing:0.04em; color:#047857; margin-bottom:4px;">Exact Result &amp; Business Meaning</strong>
+            <div class="dash-worked-box" style="background:#ffffff; border:1px solid #e2e8f0; border-radius:8px; padding:0.75rem 0.9rem; font-size:0.84rem; line-height:1.6; color:#334155;">
+              <strong style="display:block; font-size:0.72rem; text-transform:uppercase; letter-spacing:0.04em; color:#047857; margin-bottom:4px;">What Changed in Real Life</strong>
               ${fmtDashText(ex.result || '')}
             </div>
           </div>
+        </div>
+      ` : '';
+
+      const zeroBoxHtml = lesson.zeroAssumption ? `
+        <div class="gi-sp-zero-box" style="--sp-accent:#4f46e5;">
+          <strong style="display:block; font-size:0.82rem; text-transform:uppercase; letter-spacing:0.04em; color:#0f766e; margin-bottom:4px;">Starting From Zero (No Prior Experience Needed)</strong>
+          <div>${fmtDashText(lesson.zeroAssumption)}</div>
         </div>
       ` : '';
 
@@ -2496,7 +2504,9 @@
           </div>
         </div>
 
-        <h3>1. Detailed Concept Explanation</h3>
+        ${zeroBoxHtml}
+
+        <h3>Understanding This Concept Step by Step</h3>
         ${conceptParagraphs}
         ${lesson.whyItMatters ? `<div class="dash-why-box" style="background:#f8fafc; border-left:4px solid #10b981; padding:0.85rem 1rem; border-radius:8px; margin-top:0.5rem; font-size:0.88rem; line-height:1.68;"><strong>Why This Matters in Real Workplaces:</strong> ${fmtDashText(lesson.whyItMatters)}</div>` : ''}
 
@@ -2563,21 +2573,21 @@
           </button>
         </div>
 
-        <div class="quiz-box">
-          <div class="quiz-title">5. Quick Knowledge Check</div>
-          <p style="font-size:0.9rem; font-weight:700; color:#334155; margin-bottom:0.8rem;">
-            ${escapeHtml(lesson.quiz.q)}
-          </p>
-          <div>
-            ${qData.options.map((opt, i) => `
-              <div class="quiz-option" data-quiz-explain="${escapeHtml(lesson.quiz.explanation)}" data-lesson-id="${escapeHtml(lesson.id)}" onclick="checkQuizAnswer(${i}, ${qData.correctIndex}, this.getAttribute('data-quiz-explain'), this)">
-                <span style="font-weight:800; color:#64748b;">${String.fromCharCode(65 + i)}.</span>
-                <span>${escapeHtml(opt)}</span>
-              </div>
-            `).join('')}
-          </div>
-          <div class="quiz-feedback" id="quizFeedbackBox"></div>
-        </div>
+        ${(window.GreachSelfPacedUI && window.GreachSelfPacedUI.renderMultiQuizHtml)
+          ? window.GreachSelfPacedUI.renderMultiQuizHtml(lesson, '#4f46e5')
+          : ''}
+        ${(window.GreachSelfPacedUI && window.GreachSelfPacedUI.renderModuleResourcesHub)
+          ? window.GreachSelfPacedUI.renderModuleResourcesHub({
+              modMeta: Object.assign({}, ds, { filePath: ds.xlsxFile ? ('downloads/' + ds.xlsxFile) : '', fileName: ds.xlsxFile || '' }),
+              accent: '#4f46e5',
+              moduleTitle: mod.module,
+              moduleLessons: mod.lessons,
+              resources: mod.resources || ds.resources || [],
+              moduleExam: mod.moduleExam || ds.moduleExam || [],
+              examId: 'dash_' + (mod.datasetKey || ('m' + (mIdx + 1))),
+              isLastInModule: lIdx === mod.lessons.length - 1
+            })
+          : ''}
       `;
     }
 
@@ -2722,6 +2732,6 @@
       return String(text).replace(/\\/g, '\\\\').replace(/`/g, '\\`').replace(/\$/g, '\\$');
     }
   </script>
-  <script src="../js/studio-core.js?v=20261225"></script>
+  <script src="../js/studio-core.js?v=20261227"></script>
 </body>
 </html>
