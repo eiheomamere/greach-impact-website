@@ -1564,10 +1564,12 @@ export default async function handler(req, res) {
         } catch (e) {}
       }
 
-      // Clear cookies with Max-Age=0
+      // Clear cookies with Max-Age=0 & Expires in the past (matching Secure attribute)
+      const isHttpsLogout = req.headers['x-forwarded-proto'] === 'https' || process.env.NODE_ENV === 'production';
+      const secFlag = isHttpsLogout ? '; Secure' : '';
       res.setHeader('Set-Cookie', [
-        'gi_session=; HttpOnly; Path=/; Max-Age=0; SameSite=Lax',
-        'gi_csrf=; Path=/; Max-Age=0; SameSite=Lax'
+        `gi_session=; HttpOnly; Path=/; Max-Age=0; Expires=Thu, 01 Jan 1970 00:00:00 GMT; SameSite=Lax${secFlag}`,
+        `gi_csrf=; Path=/; Max-Age=0; Expires=Thu, 01 Jan 1970 00:00:00 GMT; SameSite=Lax${secFlag}`
       ]);
 
       return res.status(200).json({

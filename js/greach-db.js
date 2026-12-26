@@ -491,6 +491,7 @@
             },
             isSuperAdmin: !!data.isSuperAdmin,
             token: data.token,
+            csrfToken: data.csrfToken || '',
             expiresAt: data.expiresAt
           };
         }
@@ -2518,6 +2519,70 @@
         return { success: true, broadcast: all[norm], synced: data.synced };
       } catch (err) {
         return { success: false, error: 'Network error publishing broadcast: ' + err.message };
+      }
+    },
+
+    // ==============================================================
+    // UNIFIED COMPLETE SITE-WIDE LOGOUT (REVOKES SERVER COOKIES + ALL STORAGE)
+    // ==============================================================
+    logoutEverywhere: async function(options) {
+      const opts = options || {};
+      try {
+        const activeStu = JSON.parse(localStorage.getItem('greach_active_user_session_v2') || localStorage.getItem('greach_student_session') || 'null');
+        if (activeStu && activeStu.id && typeof this.recordStudentLogout === 'function') {
+          await Promise.resolve(this.recordStudentLogout(activeStu.id, opts.reason || 'User clicked logout')).catch(() => {});
+        }
+      } catch (_) {}
+
+      let adminToken = '';
+      let csrfToken = '';
+      try {
+        const storedAdm = JSON.parse(sessionStorage.getItem('greach_admin_auth_v2') || localStorage.getItem('greach_admin_auth_v2') || 'null');
+        if (storedAdm) {
+          adminToken = storedAdm.token || '';
+          csrfToken = storedAdm.csrfToken || '';
+        }
+      } catch (_) {}
+      try {
+        const m = (document.cookie || '').match(/(?:^|;\s*)gi_csrf=([^;]+)/);
+        if (m && m[1]) csrfToken = decodeURIComponent(m[1]);
+      } catch (_) {}
+
+      try {
+        const headers = { 'Content-Type': 'application/json' };
+        if (adminToken) headers['Authorization'] = 'Bearer ' + adminToken;
+        if (csrfToken) headers['X-CSRF-Token'] = csrfToken;
+        await fetch('/api/auth', {
+          method: 'POST',
+          credentials: 'include',
+          headers,
+          body: JSON.stringify({ action: 'logout' })
+        });
+      } catch (_) {}
+
+      const storageKeys = [
+        'greach_admin_auth_v2',
+        'greach_student_token',
+        'greach_student_session',
+        'greach_active_user_session_v2',
+        'greach_instructor_login',
+        'greach_instructor_auth_v2',
+        'excel_instructor_session_active_v1',
+        'greach_server_session_id',
+        'greach_active_session_id'
+      ];
+      storageKeys.forEach(function(k) {
+        try { localStorage.removeItem(k); } catch (_) {}
+        try { sessionStorage.removeItem(k); } catch (_) {}
+      });
+
+      try {
+        document.cookie = 'gi_csrf=; Path=/; Max-Age=0; Expires=Thu, 01 Jan 1970 00:00:00 GMT; SameSite=Lax; Secure';
+        document.cookie = 'gi_csrf=; Path=/; Max-Age=0; Expires=Thu, 01 Jan 1970 00:00:00 GMT; SameSite=Lax';
+      } catch (_) {}
+
+      if (opts.redirectTo) {
+        window.location.replace(opts.redirectTo);
       }
     },
 

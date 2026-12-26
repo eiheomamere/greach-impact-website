@@ -117,6 +117,22 @@
     return true;
   }
 
+  window.toggleLecturerPassword = function (inputId, btn) {
+    const inp = document.getElementById(inputId);
+    if (!inp) return;
+    const show = inp.type === 'password';
+    inp.type = show ? 'text' : 'password';
+    if (btn) {
+      const icon = btn.querySelector('i');
+      if (icon) {
+        icon.classList.toggle('fa-eye', !show);
+        icon.classList.toggle('fa-eye-slash', show);
+      }
+      btn.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+      btn.title = show ? 'Hide Password' : 'Show Password';
+    }
+  };
+
   window.handleLecturerGateLogin = async function (e) {
     if (e) e.preventDefault();
     const email = (document.getElementById('lwEmail')?.value || '').trim();
@@ -136,6 +152,7 @@
           role: res.admin.role,
           isSuper: !!res.isSuperAdmin,
           token: res.token,
+          csrfToken: res.csrfToken || '',
           expiresAt: res.expiresAt
         }));
         await checkLecturerAuth();
@@ -152,12 +169,15 @@
   };
 
   window.handleLecturerLogout = async function () {
-    if (!confirm('Sign out of the Lecturer Teaching Workbench?')) return;
+    if (!confirm('Sign out completely from Greach Impact?')) return;
+    lecturerSession = null;
+    if (window.GreachDB && typeof window.GreachDB.logoutEverywhere === 'function') {
+      await window.GreachDB.logoutEverywhere({ redirectTo: '../index.html' });
+      return;
+    }
     sessionStorage.removeItem('greach_admin_auth_v2');
     localStorage.removeItem('greach_admin_auth_v2');
-    await fetch('/api/auth', { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'logout' }) }).catch(() => {});
-    lecturerSession = null;
-    document.getElementById('lecturerAuthGate').classList.remove('unlocked');
+    window.location.replace('../index.html');
   };
 
   window.refreshAllLecturerData = async function () {

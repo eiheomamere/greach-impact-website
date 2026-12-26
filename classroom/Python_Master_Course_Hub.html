@@ -1046,7 +1046,19 @@ finally:
     }
     function toggleSwitcher(e) { e.stopPropagation(); document.getElementById('switcherMenu').classList.toggle('active'); }
     window.addEventListener('click', () => { const m = document.getElementById('switcherMenu'); if (m) m.classList.remove('active'); });
-    function logoutClassroom() { if (confirm('Log out of Python Studio?')) { localStorage.removeItem('greach_student_session'); window.location.href = 'index.html'; } }
+    async function logoutClassroom() {
+      if (!confirm('Log out completely from Greach Impact?')) return;
+      if (window.GreachDB && typeof window.GreachDB.logoutEverywhere === 'function') {
+        await window.GreachDB.logoutEverywhere({ redirectTo: '../index.html' });
+        return;
+      }
+      localStorage.removeItem('greach_student_session');
+      localStorage.removeItem('greach_active_user_session_v2');
+      localStorage.removeItem('greach_admin_auth_v2');
+      sessionStorage.removeItem('greach_admin_auth_v2');
+      sessionStorage.removeItem('greach_student_token');
+      window.location.replace('../index.html');
+    }
   </script>
   <script src="../js/studio-core.js?v=20261227"></script>
 </body>

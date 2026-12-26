@@ -2712,15 +2712,18 @@
       if (m) m.classList.remove('active');
     });
 
-    function logoutClassroom() {
-      if (confirm('Log out of Executive Dashboard Studio?')) {
-        localStorage.removeItem('greach_student_session');
-        localStorage.removeItem('greach_active_user_session_v2');
-        sessionStorage.removeItem('greach_student_token');
-        sessionStorage.removeItem('greach_server_session_id');
-        sessionStorage.removeItem('greach_active_session_id');
-        window.location.href = 'index.html';
+    async function logoutClassroom() {
+      if (!confirm('Log out completely from Greach Impact?')) return;
+      if (window.GreachDB && typeof window.GreachDB.logoutEverywhere === 'function') {
+        await window.GreachDB.logoutEverywhere({ redirectTo: '../index.html' });
+        return;
       }
+      localStorage.removeItem('greach_student_session');
+      localStorage.removeItem('greach_active_user_session_v2');
+      localStorage.removeItem('greach_admin_auth_v2');
+      sessionStorage.removeItem('greach_admin_auth_v2');
+      sessionStorage.removeItem('greach_student_token');
+      window.location.replace('../index.html');
     }
 
     function escapeHtml(text) {

@@ -1096,25 +1096,15 @@
     }
 
     async function handleAdminLogout() {
-      if (confirm('Log out of Admin Console?')) {
-        const session = currentAdminSession;
-        if (session && session.token) {
-          try {
-            await fetch('/api/auth', {
-              method: 'POST',
-              headers: {
-                'Content-Type': 'application/json',
-                'Authorization': 'Bearer ' + session.token,
-                'X-CSRF-Token': session.csrfToken || ''
-              },
-              body: JSON.stringify({ action: 'logout' })
-            });
-          } catch (e) {}
+      if (confirm('Log out completely from Greach Impact?')) {
+        currentAdminSession = null;
+        if (window.GreachDB && typeof window.GreachDB.logoutEverywhere === 'function') {
+          await window.GreachDB.logoutEverywhere({ redirectTo: 'index.html' });
+          return;
         }
         sessionStorage.removeItem(ADMIN_SESSION_KEY);
         localStorage.removeItem(ADMIN_SESSION_KEY);
-        currentAdminSession = null;
-        window.location.reload();
+        window.location.replace('index.html');
       }
     }
 

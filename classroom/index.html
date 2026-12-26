@@ -1319,6 +1319,22 @@
       window.switchLoginMode('code');
     };
 
+    window.toggleClassroomPassword = function(inputId, btn) {
+      const inp = document.getElementById(inputId);
+      if (!inp) return;
+      const show = inp.type === 'password';
+      inp.type = show ? 'text' : 'password';
+      if (btn) {
+        const icon = btn.querySelector('i');
+        if (icon) {
+          icon.classList.toggle('fa-eye', !show);
+          icon.classList.toggle('fa-eye-slash', show);
+        }
+        btn.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+        btn.title = show ? 'Hide Password' : 'Show Password';
+      }
+    };
+
     window.handleInstructorLogin = async function(e) {
       if (e) e.preventDefault();
       const errBox = document.getElementById('gateInstErrorBox');
@@ -1349,6 +1365,7 @@
             role: loginRes.admin.role,
             isSuper: !!loginRes.isSuperAdmin,
             token: loginRes.token,
+            csrfToken: loginRes.csrfToken || '',
             expiresAt: loginRes.expiresAt
           }));
           verifiedAdmin = await window.GreachDB.getVerifiedAdminClassroomSession();
@@ -1373,23 +1390,19 @@
     };
     window.handleStartInstructorLogin = window.handleInstructorLogin;
 
-    window.logoutStudent = function() {
-      if (confirm('Log out of this session?')) {
-        const session = JSON.parse(localStorage.getItem(ACTIVE_SESSION_KEY) || '{}');
-        if (session && session.id && window.GreachDB && window.GreachDB.recordStudentLogout) {
-          window.GreachDB.recordStudentLogout(session.id, 'User clicked logout');
-        }
-        localStorage.removeItem(ACTIVE_SESSION_KEY);
-        localStorage.removeItem(INSTRUCTOR_LOGIN_KEY);
-        localStorage.removeItem('greach_student_session');
-        localStorage.removeItem('greach_admin_auth_v2');
-        sessionStorage.removeItem('greach_admin_auth_v2');
-        sessionStorage.removeItem('greach_student_token');
-        sessionStorage.removeItem('greach_server_session_id');
-        sessionStorage.removeItem('greach_active_session_id');
-        fetch('/api/auth', { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'logout' }) }).catch(() => {});
-        checkAccessSecurity();
+    window.logoutStudent = async function() {
+      if (!confirm('Log out completely from Greach Impact?')) return;
+      if (window.GreachDB && typeof window.GreachDB.logoutEverywhere === 'function') {
+        await window.GreachDB.logoutEverywhere({ redirectTo: '../index.html' });
+        return;
       }
+      localStorage.removeItem(ACTIVE_SESSION_KEY);
+      localStorage.removeItem(INSTRUCTOR_LOGIN_KEY);
+      localStorage.removeItem('greach_student_session');
+      localStorage.removeItem('greach_admin_auth_v2');
+      sessionStorage.removeItem('greach_admin_auth_v2');
+      sessionStorage.removeItem('greach_student_token');
+      window.location.replace('../index.html');
     };
 
     window.addEventListener('click', () => { const m = document.getElementById('idxSwitcherMenu'); if(m) m.classList.remove('active'); });
