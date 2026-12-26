@@ -1095,9 +1095,13 @@
 
   // =========================================================================
   // 11. UNIFIED CLOUD-SYNCED LIVE CLASS ROOM ENGINE (ALL 6 STUDIOS)
-  // Supports YouTube Live / Vimeo / Loom embeds AND Zoom / Google Meet / Teams smart launch cards
+  // Supports YouTube Live / Google Drive / Vimeo / Loom embeds AND Google Meet / Zoom / Teams / Jitsi 2-way rooms
+  // + Multi-Session Course Replay Library
   // =========================================================================
   let currentLiveBroadcast = null;
+  let currentCourseReplays = [];
+  let activeLiveModalTab = 'live'; // 'live' | 'replays'
+  let selectedReplayId = '';
 
   function parseLiveEmbedInfo(rawUrl) {
     const url = String(rawUrl || '').trim();
@@ -1114,18 +1118,28 @@
     else if (mLive) ytId = mLive[1];
     else if (mEmbed) ytId = mEmbed[1];
     if (ytId) {
-      return { mode: 'embed', platform: 'YouTube Live', embedUrl: 'https://www.youtube.com/embed/' + encodeURIComponent(ytId) + '?rel=0', url: url };
+      return { mode: 'embed', platform: 'YouTube', embedUrl: 'https://www.youtube.com/embed/' + encodeURIComponent(ytId) + '?rel=0', url: url };
+    }
+    // Google Drive video preview embed (Google Meet Cloud Recordings!)
+    if (lower.includes('drive.google.com/')) {
+      const mDriveFile = url.match(/\/file\/d\/([a-zA-Z0-9_-]{10,})/);
+      const mDriveOpen = url.match(/[?&]id=([a-zA-Z0-9_-]{10,})/);
+      const gdId = (mDriveFile && mDriveFile[1]) || (mDriveOpen && mDriveOpen[1]) || '';
+      if (gdId) {
+        return { mode: 'embed', platform: 'Google Drive Video', embedUrl: 'https://drive.google.com/file/d/' + encodeURIComponent(gdId) + '/preview', url: url };
+      }
     }
     if (lower.includes('vimeo.com/')) {
       const vm = url.match(/vimeo\.com\/(?:video\/)?(\d+)/);
-      if (vm) return { mode: 'embed', platform: 'Vimeo Live', embedUrl: 'https://player.vimeo.com/video/' + vm[1], url: url };
+      if (vm) return { mode: 'embed', platform: 'Vimeo', embedUrl: 'https://player.vimeo.com/video/' + vm[1], url: url };
     }
     if (lower.includes('loom.com/share/')) {
-      return { mode: 'embed', platform: 'Loom Replay', embedUrl: url.replace('/share/', '/embed/'), url: url };
+      return { mode: 'embed', platform: 'Loom', embedUrl: url.replace('/share/', '/embed/'), url: url };
     }
-    if (lower.includes('zoom.us')) return { mode: 'external', platform: 'Zoom Live Class', url: url };
-    if (lower.includes('meet.google.com')) return { mode: 'external', platform: 'Google Meet Live Class', url: url };
-    if (lower.includes('teams.microsoft.com') || lower.includes('teams.live.com')) return { mode: 'external', platform: 'Microsoft Teams Live Class', url: url };
+    if (lower.includes('meet.google.com')) return { mode: 'external', platform: 'Google Meet (2-Way)', url: url };
+    if (lower.includes('zoom.us')) return { mode: 'external', platform: 'Zoom (2-Way)', url: url };
+    if (lower.includes('teams.microsoft.com') || lower.includes('teams.live.com')) return { mode: 'external', platform: 'Microsoft Teams (2-Way)', url: url };
+    if (lower.includes('meet.jit.si')) return { mode: 'external', platform: 'Jitsi Live Room (2-Way)', url: url };
     return { mode: 'external', platform: 'Live Class Room', url: url };
   }
 
@@ -1135,44 +1149,143 @@
     if (!body) return;
 
     const b = currentLiveBroadcast || {};
-    const isLive = Boolean(b.isLive && b.url);
-    const activeUrl = isLive ? b.url : (b.replayUrl || '');
-    const parsed = parseLiveEmbedInfo(activeUrl);
+    const rawMeet = b.meetingUrl || (b.url && parseLiveEmbedInfo(b.url).mode === 'external' ? b.url : '');
+    const rawStream = b.streamUrl || (b.url && parseLiveEmbedInfo(b.url).mode === 'embed' ? b.url : '');
+    const isLive = Boolean(b.isLive && (rawMeet || rawStream || b.url));
+    const parsedMeet = parseLiveEmbedInfo(isLive ? rawMeet : '');
+    const parsedStream = parseLiveEmbedInfo(isLive ? rawStream : (b.replayUrl || ''));
     const lessonName = getActiveLessonLabel();
     const waQuestion = encodeURIComponent('Hello Instructor! I have a question during ' + STUDIO.courseTitle + ' (' + lessonName + '): ');
     const isLecturerHost = Boolean(_verifiedLecturerSession && !_isStudentPreviewMode);
+    const replayCount = Array.isArray(currentCourseReplays) ? currentCourseReplays.length : 0;
 
     if (statusPill) {
-      statusPill.textContent = isLive ? '● BROADCASTING LIVE' : (activeUrl ? 'REPLAY AVAILABLE' : (isLecturerHost ? 'READY TO HOST' : 'OFFLINE'));
-      statusPill.style.background = isLive ? '#dc2626' : (activeUrl ? '#0E9AA7' : (isLecturerHost ? '#1d4ed8' : '#475569'));
+      statusPill.textContent = isLive
+        ? '● BROADCASTING LIVE'
+        : (replayCount > 0 || parsedStream.mode === 'embed'
+            ? (replayCount > 0 ? replayCount + ' REPLAY' + (replayCount === 1 ? '' : 'S') + ' READY' : 'REPLAY AVAILABLE')
+            : (isLecturerHost ? 'READY TO HOST' : 'OFFLINE'));
+      statusPill.style.background = isLive ? '#dc2626' : ((replayCount > 0 || parsedStream.mode === 'embed') ? '#0E9AA7' : (isLecturerHost ? '#1d4ed8' : '#475569'));
     }
 
     const escL = function (s) {
       return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     };
 
-    if (isLecturerHost) {
+    // Modal Top Tab Switcher (Live Class Room vs Past Class Replays)
+    const tabsHtml =
+      '<div style="display:flex; gap:8px; margin-bottom:14px; border-bottom:1.5px solid rgba(148,163,184,0.28); padding-bottom:10px; flex-wrap:wrap;">' +
+        '<button type="button" id="giLiveTabLive" style="border:none; padding:7px 14px; border-radius:999px; font-weight:800; font-size:0.8rem; cursor:pointer; display:inline-flex; align-items:center; gap:6px; ' +
+          (activeLiveModalTab === 'live' ? 'background:#0A0A5E; color:#ffffff;' : 'background:rgba(148,163,184,0.16); color:inherit;') + '">' +
+          '<i class="fas fa-satellite-dish" style="color:' + (isLive ? '#f87171' : '#64C7D4') + ';"></i> ' + (isLecturerHost ? 'Live Host Panel' : 'Live Class Room') +
+        '</button>' +
+        '<button type="button" id="giLiveTabReplays" style="border:none; padding:7px 14px; border-radius:999px; font-weight:800; font-size:0.8rem; cursor:pointer; display:inline-flex; align-items:center; gap:6px; ' +
+          (activeLiveModalTab === 'replays' ? 'background:#0E9AA7; color:#ffffff;' : 'background:rgba(148,163,184,0.16); color:inherit;') + '">' +
+          '<i class="fas fa-film"></i> Past Class Replays (' + replayCount + ')' +
+        '</button>' +
+      '</div>';
+
+    // =========================================================================
+    // TAB 2: MULTI-SESSION COURSE REPLAY LIBRARY (STUDENTS & LECTURERS)
+    // =========================================================================
+    if (activeLiveModalTab === 'replays') {
+      let replayBodyHtml = '';
+      if (!replayCount) {
+        replayBodyHtml =
+          '<div style="background:rgba(14,154,167,0.08); border:1.5px dashed rgba(14,154,167,0.4); border-radius:14px; padding:24px; text-align:center; margin-bottom:14px;">' +
+            '<i class="fas fa-film" style="font-size:2rem; color:#0E9AA7; margin-bottom:8px;"></i>' +
+            '<h3 style="margin:0 0 6px; font-size:1.1rem;">No Recorded Class Replays Yet</h3>' +
+            '<p style="margin:0 auto; max-width:500px; font-size:0.84rem; opacity:0.82; line-height:1.55;">Past recorded live sessions (YouTube &amp; Google Drive recordings) for <strong>' + escL(STUDIO.courseTitle) + '</strong> will appear here after each live class so you can rewatch anytime.</p>' +
+            (isLecturerHost ? '<div style="margin-top:12px;"><a href="lecturer.html" style="display:inline-flex; align-items:center; gap:6px; background:#0E9AA7; color:#fff; padding:8px 16px; border-radius:999px; font-weight:800; font-size:0.8rem; text-decoration:none;"><i class="fas fa-plus-circle"></i> Add First Class Replay in Workbench &rarr;</a></div>' : '') +
+          '</div>';
+      } else {
+        const activeRep = currentCourseReplays.find(function (r) { return r.id === selectedReplayId; }) || currentCourseReplays[0];
+        selectedReplayId = activeRep ? activeRep.id : '';
+        const parsedRep = parseLiveEmbedInfo(activeRep ? activeRep.videoUrl : '');
+
+        const playerHtml = parsedRep.mode === 'embed'
+          ? '<div class="gi-live-iframe-box" style="margin-bottom:12px;"><iframe src="' + escL(parsedRep.embedUrl) + '" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen title="Recorded Class Replay"></iframe></div>'
+          : '<div class="gi-live-meeting-card" style="margin-bottom:12px; padding:18px;">' +
+              '<h4 style="margin:0 0 8px;">' + escL(activeRep.title) + '</h4>' +
+              '<a href="' + escL(activeRep.videoUrl) + '" target="_blank" rel="noopener noreferrer" style="display:inline-flex; align-items:center; gap:7px; background:#0E9AA7; color:#fff; padding:9px 18px; border-radius:999px; font-weight:800; font-size:0.85rem; text-decoration:none;"><i class="fas fa-play-circle"></i> Watch Recording &nearr;</a>' +
+            '</div>';
+
+        const listHtml = currentCourseReplays.map(function (r, idx) {
+          const isActive = activeRep && r.id === activeRep.id;
+          const pInfo = parseLiveEmbedInfo(r.videoUrl);
+          return '<button type="button" data-gi-replay-id="' + escL(r.id) + '" style="width:100%; text-align:left; padding:10px 12px; border-radius:10px; cursor:pointer; display:flex; justify-content:space-between; align-items:center; gap:10px; border:1.5px solid ' + (isActive ? '#0E9AA7' : 'rgba(148,163,184,0.3)') + '; background:' + (isActive ? 'rgba(14,154,167,0.12)' : 'transparent') + '; color:inherit;">' +
+            '<div style="min-width:0;">' +
+              '<div style="font-size:0.7rem; font-weight:800; color:#0E9AA7; margin-bottom:2px;">' + escL(r.weekLabel || ('Session ' + (replayCount - idx))) + ' &bull; ' + escL(pInfo.platform) + '</div>' +
+              '<div style="font-weight:800; font-size:0.86rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">' + escL(r.title) + '</div>' +
+              (r.notes ? '<div style="font-size:0.74rem; opacity:0.76; margin-top:2px;">' + escL(r.notes) + '</div>' : '') +
+            '</div>' +
+            '<span style="font-size:0.72rem; font-weight:800; white-space:nowrap; padding:4px 10px; border-radius:999px; background:' + (isActive ? '#0E9AA7' : 'rgba(148,163,184,0.2)') + '; color:' + (isActive ? '#fff' : 'inherit') + ';">' + (isActive ? 'Playing' : 'Watch ▶') + '</span>' +
+          '</button>';
+        }).join('');
+
+        replayBodyHtml =
+          '<div style="margin-bottom:8px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">' +
+            '<div><span style="font-size:0.7rem; font-weight:800; text-transform:uppercase; color:#0E9AA7;">' + escL(activeRep.weekLabel || 'Recorded Class') + '</span><div style="font-weight:800; font-size:1rem;">' + escL(activeRep.title) + '</div></div>' +
+            '<a href="' + escL(activeRep.videoUrl) + '" target="_blank" rel="noopener noreferrer" style="font-size:0.76rem; font-weight:700; color:#0E9AA7; text-decoration:none;">Open Video &nearr;</a>' +
+          '</div>' +
+          playerHtml +
+          '<div style="font-size:0.74rem; font-weight:800; text-transform:uppercase; opacity:0.75; margin-bottom:6px;">All Saved Sessions (' + replayCount + ')</div>' +
+          '<div style="display:flex; flex-direction:column; gap:7px; max-height:220px; overflow-y:auto; margin-bottom:12px;">' + listHtml + '</div>';
+      }
+
+      body.innerHTML =
+        tabsHtml +
+        replayBodyHtml +
+        '<div class="gi-live-tools-row">' +
+          '<div style="display:flex; flex-wrap:wrap; gap:8px;">' +
+            (isLecturerHost
+              ? '<a href="lecturer.html" style="background:#F59E0B; color:#050821; padding:8px 14px; border-radius:999px; font-size:0.8rem; font-weight:800; text-decoration:none; display:inline-flex; align-items:center; gap:6px;"><i class="fas fa-plus-circle"></i> Manage Replays in Workbench</a>'
+              : '<a href="https://wa.me/2349072250869?text=' + waQuestion + '" target="_blank" rel="noopener noreferrer" style="background:#16a34a; color:#fff; padding:8px 14px; border-radius:999px; font-size:0.8rem; font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:6px;"><i class="fab fa-whatsapp"></i> Ask Instructor Question</a>') +
+            '<button type="button" id="giOpenLocalRecorder" style="background:#0A0A5E; color:#fff; border:none; padding:8px 14px; border-radius:999px; font-size:0.8rem; font-weight:700; cursor:pointer; display:inline-flex; align-items:center; gap:6px;"><i class="fas fa-record-vinyl" style="color:#f87171;"></i> Screen Recorder</button>' +
+          '</div>' +
+          '<button type="button" id="giRefreshLiveNow" style="background:transparent; border:1.5px solid #cbd5e1; color:inherit; padding:7px 12px; border-radius:999px; font-size:0.76rem; font-weight:700; cursor:pointer;"><i class="fas fa-sync-alt"></i> Refresh</button>' +
+        '</div>';
+
+      body.querySelectorAll('button[data-gi-replay-id]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          selectedReplayId = btn.getAttribute('data-gi-replay-id') || '';
+          renderLiveRoomModalContent();
+        });
+      });
+    } else if (isLecturerHost) {
+      // =========================================================================
+      // TAB 1 (LECTURER): DUAL-LINK HOST CONTROL PANEL
+      // =========================================================================
       const hostPreviewHtml = isLive
         ? '<div style="background:rgba(220,38,38,0.12); border:1.5px solid #f87171; border-radius:12px; padding:12px 14px; margin-bottom:14px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">' +
-            '<div><strong style="color:#ef4444;">● Currently Broadcasting Live to Students</strong><div style="font-size:0.78rem; opacity:0.85;">' + escL(b.title || STUDIO.courseTitle) + ' &bull; ' + escL(parsed.platform) + '</div></div>' +
-            '<a href="' + escL(b.url) + '" target="_blank" rel="noopener noreferrer" style="background:#16a34a; color:#fff; padding:7px 14px; border-radius:999px; font-size:0.78rem; font-weight:800; text-decoration:none;">Open Host Link &nearr;</a>' +
+            '<div><strong style="color:#ef4444;">● Currently Broadcasting Live to Students</strong><div style="font-size:0.78rem; opacity:0.85;">' + escL(b.title || STUDIO.courseTitle) + (rawMeet ? ' &bull; 2-Way Room Active' : '') + (rawStream ? ' &bull; Embedded Stream Active' : '') + '</div></div>' +
+            '<div style="display:flex; gap:6px; flex-wrap:wrap;">' +
+              (rawMeet ? '<a href="' + escL(rawMeet) + '" target="_blank" rel="noopener noreferrer" style="background:#16a34a; color:#fff; padding:6px 12px; border-radius:999px; font-size:0.76rem; font-weight:800; text-decoration:none;">Open Meet/Call &nearr;</a>' : '') +
+              (rawStream ? '<a href="' + escL(rawStream) + '" target="_blank" rel="noopener noreferrer" style="background:#dc2626; color:#fff; padding:6px 12px; border-radius:999px; font-size:0.76rem; font-weight:800; text-decoration:none;">Open Stream &nearr;</a>' : '') +
+            '</div>' +
           '</div>'
         : '';
 
       body.innerHTML =
+        tabsHtml +
         hostPreviewHtml +
-        '<div style="background:rgba(14,154,167,0.08); border:1.5px solid rgba(14,154,167,0.35); border-radius:14px; padding:16px 18px; margin-bottom:14px;">' +
-          '<div style="font-size:0.73rem; font-weight:800; text-transform:uppercase; color:#0E9AA7; margin-bottom:4px;">Lecturer Host Control Panel</div>' +
-          '<h3 style="margin:0 0 6px; font-size:1.1rem;">Start or Manage Live Class Broadcast</h3>' +
-          '<p style="margin:0 0 12px; font-size:0.82rem; opacity:0.82;">Paste your Zoom, Google Meet, or YouTube Live URL below and click <strong>Go Live &amp; Broadcast</strong>. Enrolled students in <strong>' + escL(STUDIO.courseTitle) + '</strong> will see a pulsing LIVE join button immediately.</p>' +
-          '<input id="giHostBcastUrl" type="url" value="' + escL(b.url || '') + '" placeholder="https://zoom.us/j/... or https://meet.google.com/... or YouTube Live URL" style="width:100%; padding:9px 11px; border:1.5px solid #cbd5e1; border-radius:9px; font-size:0.85rem; margin-bottom:8px; color:#0f172a; background:#ffffff;" />' +
+        '<div style="background:rgba(14,154,167,0.08); border:1.5px solid rgba(14,154,167,0.35); border-radius:14px; padding:15px 17px; margin-bottom:14px;">' +
+          '<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:6px;">' +
+            '<span style="font-size:0.73rem; font-weight:800; text-transform:uppercase; color:#0E9AA7;">Lecturer Dual-Link Host Control Panel</span>' +
+            '<a href="https://meet.google.com/new" target="_blank" rel="noopener noreferrer" style="background:#15803d; color:#fff; padding:4px 11px; border-radius:999px; font-size:0.72rem; font-weight:800; text-decoration:none;"><i class="fas fa-video"></i> + Open New Google Meet &nearr;</a>' +
+          '</div>' +
+          '<p style="margin:0 0 10px; font-size:0.8rem; opacity:0.84;">Publish a <strong>2-Way Room</strong> (Google Meet / Zoom / Teams / Jitsi) and/or an <strong>Embedded Stream</strong> (YouTube Live Unlisted / Google Drive). Clicking <strong>End &amp; Save to Replays</strong> archives your YouTube/Drive link for all students automatically.</p>' +
+          '<label style="display:block; font-size:0.73rem; font-weight:800; margin-bottom:3px;">1. 2-Way Interactive Room Link (Google Meet / Zoom / Teams / Jitsi)</label>' +
+          '<input id="giHostBcastMeet" type="url" value="' + escL(rawMeet) + '" placeholder="https://meet.google.com/xxx-xxxx-xxx or https://zoom.us/j/..." style="width:100%; padding:8px 11px; border:1.5px solid #cbd5e1; border-radius:9px; font-size:0.83rem; margin-bottom:8px; color:#0f172a; background:#ffffff;" />' +
+          '<label style="display:block; font-size:0.73rem; font-weight:800; margin-bottom:3px;">2. Embedded Live Stream / Replay Video (YouTube Live / Google Drive / Vimeo)</label>' +
+          '<input id="giHostBcastStream" type="url" value="' + escL(rawStream) + '" placeholder="https://youtube.com/live/... or https://drive.google.com/file/d/.../view" style="width:100%; padding:8px 11px; border:1.5px solid #cbd5e1; border-radius:9px; font-size:0.83rem; margin-bottom:8px; color:#0f172a; background:#ffffff;" />' +
           '<div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:12px;">' +
-            '<input id="giHostBcastTitle" type="text" value="' + escL(b.title || '') + '" placeholder="Session Topic (e.g. Module 2 Live Clinic)" style="padding:8px 10px; border:1.5px solid #cbd5e1; border-radius:9px; font-size:0.82rem; color:#0f172a; background:#ffffff;" />' +
-            '<input id="giHostBcastPass" type="text" value="' + escL(b.passcode || '') + '" placeholder="Meeting Passcode / ID (optional)" style="padding:8px 10px; border:1.5px solid #cbd5e1; border-radius:9px; font-size:0.82rem; color:#0f172a; background:#ffffff;" />' +
+            '<input id="giHostBcastTitle" type="text" value="' + escL(b.title || '') + '" placeholder="Session Topic (e.g. Week 2 Live Clinic)" style="padding:8px 10px; border:1.5px solid #cbd5e1; border-radius:9px; font-size:0.81rem; color:#0f172a; background:#ffffff;" />' +
+            '<input id="giHostBcastPass" type="text" value="' + escL(b.passcode || '') + '" placeholder="Passcode / Meeting ID (optional)" style="padding:8px 10px; border:1.5px solid #cbd5e1; border-radius:9px; font-size:0.81rem; color:#0f172a; background:#ffffff;" />' +
           '</div>' +
           '<div style="display:flex; gap:8px; flex-wrap:wrap;">' +
-            '<button type="button" id="giHostGoLiveBtn" style="background:#dc2626; color:#fff; border:none; padding:9px 18px; border-radius:999px; font-weight:800; font-size:0.83rem; cursor:pointer; display:inline-flex; align-items:center; gap:6px;"><i class="fas fa-broadcast-tower"></i> Go Live &amp; Broadcast to Students</button>' +
-            '<button type="button" id="giHostEndLiveBtn" style="background:transparent; border:1.5px solid #94a3b8; color:inherit; padding:8px 14px; border-radius:999px; font-weight:700; font-size:0.8rem; cursor:pointer;">End Broadcast</button>' +
+            '<button type="button" id="giHostGoLiveBtn" style="background:#dc2626; color:#fff; border:none; padding:9px 18px; border-radius:999px; font-weight:800; font-size:0.82rem; cursor:pointer; display:inline-flex; align-items:center; gap:6px;"><i class="fas fa-broadcast-tower"></i> Go Live &amp; Broadcast to Students</button>' +
+            '<button type="button" id="giHostEndLiveBtn" style="background:transparent; border:1.5px solid #94a3b8; color:inherit; padding:8px 14px; border-radius:999px; font-weight:700; font-size:0.8rem; cursor:pointer;"><i class="fas fa-archive"></i> End &amp; Save to Replays</button>' +
           '</div>' +
         '</div>' +
         '<div class="gi-live-tools-row">' +
@@ -1186,17 +1299,40 @@
       const goBtn = document.getElementById('giHostGoLiveBtn');
       const endBtn = document.getElementById('giHostEndLiveBtn');
       const saveHost = async function (goLive) {
-        const u = (document.getElementById('giHostBcastUrl')?.value || '').trim();
+        const mUrl = (document.getElementById('giHostBcastMeet')?.value || '').trim();
+        const sUrl = (document.getElementById('giHostBcastStream')?.value || '').trim();
         const t = (document.getElementById('giHostBcastTitle')?.value || '').trim();
         const p = (document.getElementById('giHostBcastPass')?.value || '').trim();
-        if (goLive && !/^https?:\/\//i.test(u)) {
-          toast('Paste a valid https:// Zoom, Google Meet, or YouTube Live URL first.', 'error');
+        const validM = /^https?:\/\//i.test(mUrl);
+        const validS = /^https?:\/\//i.test(sUrl);
+        if (goLive && !validM && !validS) {
+          toast('Paste a Google Meet / Zoom link or a YouTube Live / Google Drive link first.', 'error');
           return;
         }
         if (window.GreachDB && window.GreachDB.saveLiveBroadcast) {
-          const res = await window.GreachDB.saveLiveBroadcast(STUDIO.courseKey, { isLive: goLive, url: u, title: t, passcode: p, replayUrl: !goLive && u ? u : '' });
+          const replayCand = validS ? sUrl : '';
+          const res = await window.GreachDB.saveLiveBroadcast(STUDIO.courseKey, {
+            isLive: goLive,
+            url: sUrl || mUrl,
+            meetingUrl: validM ? mUrl : '',
+            streamUrl: validS ? sUrl : '',
+            title: t,
+            passcode: p,
+            replayUrl: !goLive && replayCand ? replayCand : ''
+          });
           if (res && res.success) {
-            toast(goLive ? 'Live broadcast published to all enrolled students!' : 'Live broadcast ended.', 'success');
+            let archivedNote = '';
+            if (!goLive && replayCand && window.GreachDB.addClassReplay) {
+              const rAdd = await window.GreachDB.addClassReplay({
+                courseKey: STUDIO.courseKey,
+                title: t || (STUDIO.courseTitle + ' — Live Session Replay'),
+                weekLabel: 'Live Replay · ' + new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }),
+                videoUrl: replayCand,
+                notes: 'Automatically archived from live class session.'
+              });
+              if (rAdd && rAdd.success) archivedNote = ' Video archived to Past Class Replays!';
+            }
+            toast(goLive ? 'Live broadcast published to all enrolled students!' : ('Live broadcast ended.' + archivedNote), 'success');
             await pollLiveBroadcast();
             renderLiveRoomModalContent();
           } else {
@@ -1207,36 +1343,55 @@
       if (goBtn) goBtn.addEventListener('click', function () { saveHost(true); });
       if (endBtn) endBtn.addEventListener('click', function () { saveHost(false); });
     } else {
+      // =========================================================================
+      // TAB 1 (STUDENT): DUAL-LINK EMBEDDED STREAM + 2-WAY MEET/ZOOM ROOM
+      // =========================================================================
       let mainHtml = '';
-      if (parsed.mode === 'embed') {
+      if (isLive && parsedStream.mode === 'embed' && parsedMeet.mode === 'external') {
+        mainHtml =
+          '<div style="background:linear-gradient(135deg,#052e16,#065f46); color:#fff; border-radius:12px; padding:12px 15px; margin-bottom:12px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">' +
+            '<div><div style="font-size:0.7rem; font-weight:800; color:#86efac; text-transform:uppercase;">● 2-Way Voice &amp; Screen Share Open</div><div style="font-size:0.86rem; font-weight:700;">Want to speak or share your screen? Join via ' + escL(parsedMeet.platform) + '</div>' +
+            (b.passcode ? '<div style="font-size:0.76rem; margin-top:3px;">Passcode: <code style="color:#fde68a; font-weight:800;">' + escL(b.passcode) + '</code> <button type="button" id="giCopyLivePass" style="background:#0E9AA7; color:#fff; border:none; border-radius:4px; padding:2px 7px; font-size:0.7rem; font-weight:700; cursor:pointer; margin-left:4px;">Copy</button></div>' : '') +
+            '</div>' +
+            '<a href="' + escL(parsedMeet.url) + '" target="_blank" rel="noopener noreferrer" style="background:#22c55e; color:#052e16; padding:9px 18px; border-radius:999px; font-weight:800; font-size:0.84rem; text-decoration:none; display:inline-flex; align-items:center; gap:6px;"><i class="fas fa-video"></i> Join 2-Way Room &nearr;</a>' +
+          '</div>' +
+          '<div style="margin-bottom:8px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">' +
+            '<div><strong style="font-size:1.02rem;">' + escL(b.title || STUDIO.courseTitle + ' — Live Stream') + '</strong>' +
+            '<div style="font-size:0.76rem; opacity:0.76;">' + escL(parsedStream.platform) + ' · Watch live right inside your classroom (low-data friendly)</div></div>' +
+            '<a href="' + escL(parsedStream.url) + '" target="_blank" rel="noopener noreferrer" style="font-size:0.76rem; font-weight:700; color:#0E9AA7; text-decoration:none;">Open Stream &nearr;</a>' +
+          '</div>' +
+          '<div class="gi-live-iframe-box"><iframe src="' + escL(parsedStream.embedUrl) + '" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen title="Greach Impact Live Class Stream"></iframe></div>';
+      } else if (parsedStream.mode === 'embed') {
         mainHtml =
           '<div style="margin-bottom:10px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">' +
             '<div><strong style="font-size:1.05rem;">' + escL(b.title || STUDIO.courseTitle + ' — Live Session') + '</strong>' +
-            '<div style="font-size:0.78rem; opacity:0.75;">' + escL(parsed.platform) + (isLive ? ' · Instructor Broadcasting Live' : ' · Recorded Session Replay') + '</div></div>' +
-            '<a href="' + escL(parsed.url) + '" target="_blank" rel="noopener noreferrer" style="font-size:0.78rem; font-weight:700; color:#0E9AA7; text-decoration:none;">Open in New Tab &nearr;</a>' +
+            '<div style="font-size:0.78rem; opacity:0.75;">' + escL(parsedStream.platform) + (isLive ? ' · Instructor Broadcasting Live' : ' · Latest Recorded Replay') + '</div></div>' +
+            '<a href="' + escL(parsedStream.url) + '" target="_blank" rel="noopener noreferrer" style="font-size:0.78rem; font-weight:700; color:#0E9AA7; text-decoration:none;">Open in New Tab &nearr;</a>' +
           '</div>' +
-          '<div class="gi-live-iframe-box"><iframe src="' + escL(parsed.embedUrl) + '" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen title="Greach Impact Live Class Stream"></iframe></div>';
-      } else if (parsed.mode === 'external') {
+          '<div class="gi-live-iframe-box"><iframe src="' + escL(parsedStream.embedUrl) + '" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen title="Greach Impact Live Class Stream"></iframe></div>';
+      } else if (parsedMeet.mode === 'external') {
         mainHtml =
           '<div class="gi-live-meeting-card">' +
             '<div style="display:inline-block; background:' + (isLive ? '#dc2626' : '#0E9AA7') + '; color:#fff; padding:4px 12px; border-radius:999px; font-size:0.72rem; font-weight:800; margin-bottom:10px;">' +
-              (isLive ? '● INSTRUCTOR IS LIVE NOW' : 'LATEST CLASS LINK') + ' · ' + escL(parsed.platform) +
+              (isLive ? '● INSTRUCTOR IS LIVE NOW' : 'LATEST CLASS LINK') + ' · ' + escL(parsedMeet.platform) +
             '</div>' +
             '<h3 style="margin:0 0 8px; font-size:1.3rem;">' + escL(b.title || STUDIO.courseTitle + ' — Interactive Live Session') + '</h3>' +
-            '<p style="margin:0 0 16px; font-size:0.88rem; color:#cbd5e1; line-height:1.55;">' + escL(parsed.platform) + ' opens directly in its native app or secure browser tab for crystal-clear audio, screen sharing, and Q&amp;A. Keep this studio open beside it (<strong>Win + &larr; / &rarr;</strong>) to follow along in the lab.</p>' +
+            '<p style="margin:0 0 16px; font-size:0.88rem; color:#cbd5e1; line-height:1.55;">' + escL(parsedMeet.platform) + ' opens directly in its native app or secure browser tab for crystal-clear audio, screen sharing, and Q&amp;A. Keep this studio open beside it (<strong>Win + &larr; / &rarr;</strong>) to follow along in the lab.</p>' +
             (b.passcode ? '<div style="background:rgba(255,255,255,0.1); border-radius:10px; padding:10px 14px; margin-bottom:14px; display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; font-size:0.84rem;"><span><strong>Passcode / Meeting ID:</strong> <code style="color:#fde68a; font-weight:800;">' + escL(b.passcode) + '</code></span><button type="button" id="giCopyLivePass" style="background:#0E9AA7; color:#fff; border:none; border-radius:6px; padding:5px 11px; font-size:0.76rem; font-weight:700; cursor:pointer;"><i class="fas fa-copy"></i> Copy</button></div>' : '') +
-            '<a href="' + escL(parsed.url) + '" target="_blank" rel="noopener noreferrer" style="display:inline-flex; align-items:center; gap:8px; background:#22c55e; color:#052e16; padding:12px 24px; border-radius:999px; font-weight:800; font-size:0.96rem; text-decoration:none; box-shadow:0 6px 18px rgba(34,197,94,0.35);"><i class="fas fa-video"></i> Join ' + escL(parsed.platform) + ' &rarr;</a>' +
+            '<a href="' + escL(parsedMeet.url) + '" target="_blank" rel="noopener noreferrer" style="display:inline-flex; align-items:center; gap:8px; background:#22c55e; color:#052e16; padding:12px 24px; border-radius:999px; font-weight:800; font-size:0.96rem; text-decoration:none; box-shadow:0 6px 18px rgba(34,197,94,0.35);"><i class="fas fa-video"></i> Join ' + escL(parsedMeet.platform) + ' &rarr;</a>' +
           '</div>';
       } else {
         mainHtml =
           '<div style="background:rgba(14,154,167,0.08); border:1.5px dashed rgba(14,154,167,0.4); border-radius:14px; padding:24px; text-align:center; margin-bottom:16px;">' +
             '<i class="fas fa-satellite-dish" style="font-size:2rem; color:#0E9AA7; margin-bottom:8px;"></i>' +
             '<h3 style="margin:0 0 6px; font-size:1.15rem;">No Live Broadcast Active Right Now</h3>' +
-            '<p style="margin:0 auto; max-width:520px; font-size:0.86rem; opacity:0.82; line-height:1.6;">When your instructor starts the scheduled live class for <strong>' + escL(STUDIO.courseTitle) + '</strong>, the live video stream or Zoom/Google Meet join card will appear here automatically.</p>' +
+            '<p style="margin:0 auto; max-width:520px; font-size:0.86rem; opacity:0.82; line-height:1.6;">When your instructor starts the scheduled live class for <strong>' + escL(STUDIO.courseTitle) + '</strong>, the embedded YouTube Live player or Google Meet/Zoom join button will appear here automatically.</p>' +
+            (replayCount > 0 ? '<div style="margin-top:12px;"><button type="button" id="giJumpToReplaysBtn" style="background:#0E9AA7; color:#fff; border:none; padding:8px 18px; border-radius:999px; font-weight:800; font-size:0.82rem; cursor:pointer;"><i class="fas fa-film"></i> Watch ' + replayCount + ' Past Recorded Class' + (replayCount === 1 ? '' : 'es') + ' &rarr;</button></div>' : '') +
           '</div>';
       }
 
       body.innerHTML =
+        tabsHtml +
         mainHtml +
         '<div class="gi-live-tools-row">' +
           '<div style="display:flex; flex-wrap:wrap; gap:8px;">' +
@@ -1246,6 +1401,13 @@
           '<button type="button" id="giRefreshLiveNow" style="background:transparent; border:1.5px solid #cbd5e1; color:inherit; padding:7px 12px; border-radius:999px; font-size:0.76rem; font-weight:700; cursor:pointer;"><i class="fas fa-sync-alt"></i> Check Live Status</button>' +
         '</div>';
     }
+
+    const tabLiveBtn = document.getElementById('giLiveTabLive');
+    const tabRepBtn = document.getElementById('giLiveTabReplays');
+    const jumpRepBtn = document.getElementById('giJumpToReplaysBtn');
+    if (tabLiveBtn) tabLiveBtn.addEventListener('click', function () { activeLiveModalTab = 'live'; renderLiveRoomModalContent(); });
+    if (tabRepBtn) tabRepBtn.addEventListener('click', function () { activeLiveModalTab = 'replays'; renderLiveRoomModalContent(); });
+    if (jumpRepBtn) jumpRepBtn.addEventListener('click', function () { activeLiveModalTab = 'replays'; renderLiveRoomModalContent(); });
 
     const copyBtn = document.getElementById('giCopyLivePass');
     if (copyBtn && b.passcode) {
@@ -1267,7 +1429,7 @@
     const refBtn = document.getElementById('giRefreshLiveNow');
     if (refBtn) {
       refBtn.addEventListener('click', function () {
-        pollLiveBroadcast().then(function () { toast('Live class status refreshed.', 'info'); });
+        pollLiveBroadcast().then(function () { toast('Live class status & replays refreshed.', 'info'); });
       });
     }
   }
@@ -1284,7 +1446,7 @@
         '<div class="gi-live-head">' +
           '<div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">' +
             '<i class="fas fa-satellite-dish" style="color:#64C7D4; font-size:1.2rem;"></i>' +
-            '<strong style="font-size:1.05rem;">' + STUDIO.courseTitle + ' · Live Class Room</strong>' +
+            '<strong style="font-size:1.05rem;">' + STUDIO.courseTitle + ' · Live Class &amp; Replays</strong>' +
             '<span id="giLiveModalStatus" style="font-size:0.7rem; font-weight:800; padding:3px 10px; border-radius:999px; background:#475569; color:#fff;">CHECKING...</span>' +
           '</div>' +
           '<button type="button" id="giCloseLiveRoom" aria-label="Close live room" style="background:rgba(255,255,255,0.18); border:none; color:#fff; width:32px; height:32px; border-radius:50%; font-size:1.15rem; cursor:pointer;">&times;</button>' +
@@ -1312,7 +1474,7 @@
     const actions = document.querySelector('.nav-actions, .top-actions, #platformNavbar .u-nav-right');
     if (!actions) return;
     let pill = document.getElementById('giStudioLiveNowPill');
-    const isLive = Boolean(currentLiveBroadcast && currentLiveBroadcast.isLive && currentLiveBroadcast.url);
+    const isLive = Boolean(currentLiveBroadcast && currentLiveBroadcast.isLive && (currentLiveBroadcast.url || currentLiveBroadcast.meetingUrl || currentLiveBroadcast.streamUrl));
     if (isLive) {
       if (!pill) {
         pill = document.createElement('button');
@@ -1320,7 +1482,7 @@
         pill.id = 'giStudioLiveNowPill';
         pill.className = 'gi-live-now-pill';
         pill.innerHTML = '<i class="fas fa-satellite-dish"></i> LIVE NOW · Join Class';
-        pill.addEventListener('click', openLiveRoomModal);
+        pill.addEventListener('click', function () { activeLiveModalTab = 'live'; openLiveRoomModal(); });
         actions.insertBefore(pill, actions.firstChild);
       }
     } else if (pill) {
@@ -1335,10 +1497,31 @@
       const json = await res.json();
       const map = (json && json.data && json.data.liveBroadcasts) ? json.data.liveBroadcasts : {};
       const keyAlt = STUDIO.courseKey === 'sql_beginners' ? 'sql' : STUDIO.courseKey;
-      currentLiveBroadcast = map[STUDIO.courseKey] || map[keyAlt] || map.complete_course || null;
+      const trackParam = (new URLSearchParams(window.location.search).get('track') || '').toLowerCase();
+      if (STUDIO.courseKey === 'excel_beginners' && trackParam === 'all') {
+        const bBeg = map.excel_beginners;
+        const bAdv = map.excel_advanced;
+        currentLiveBroadcast = (bBeg && bBeg.isLive) ? bBeg : ((bAdv && bAdv.isLive) ? bAdv : (bBeg || bAdv || map.complete_course || null));
+      } else {
+        currentLiveBroadcast = map[STUDIO.courseKey] || map[keyAlt] || map.complete_course || null;
+      }
+
+      const allReplays = (json && json.data && Array.isArray(json.data.classReplays)) ? json.data.classReplays : [];
+      currentCourseReplays = allReplays.filter(function (r) {
+        if (!r || !r.videoUrl) return false;
+        const rk = String(r.courseKey || '').toLowerCase();
+        if (STUDIO.courseKey === 'excel_beginners' && trackParam === 'all') {
+          return rk === 'excel_beginners' || rk === 'excel_advanced' || rk === 'complete_package';
+        }
+        return rk === STUDIO.courseKey || rk === keyAlt;
+      });
+
       updateNavbarLivePill();
       const ov = document.getElementById('giLiveRoomOverlay');
-      if (ov && ov.classList.contains('open')) renderLiveRoomModalContent();
+      const activeId = document.activeElement ? document.activeElement.id : '';
+      if (ov && ov.classList.contains('open') && !/^giHostBcast/.test(activeId)) {
+        renderLiveRoomModalContent();
+      }
     } catch (_) {}
   }
 

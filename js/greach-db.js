@@ -2490,10 +2490,15 @@
       }
       const norm = this.normalizeCourseKey ? this.normalizeCourseKey(courseKey) : String(courseKey || '').toLowerCase();
       const all = this.getLiveBroadcasts();
+      const cleanMeet = String((cfg && cfg.meetingUrl) || '').trim().slice(0, 400);
+      const cleanStream = String((cfg && cfg.streamUrl) || '').trim().slice(0, 400);
+      const cleanUrl = String((cfg && cfg.url) || '').trim().slice(0, 400) || cleanStream || cleanMeet;
       all[norm] = {
         isLive: Boolean(cfg && cfg.isLive),
         title: String((cfg && cfg.title) || '').trim().slice(0, 140),
-        url: String((cfg && cfg.url) || '').trim().slice(0, 400),
+        url: cleanUrl,
+        meetingUrl: cleanMeet,
+        streamUrl: cleanStream,
         replayUrl: String((cfg && cfg.replayUrl) || '').trim().slice(0, 400),
         platform: String((cfg && cfg.platform) || 'auto').toLowerCase(),
         meetingId: String((cfg && cfg.meetingId) || '').trim().slice(0, 60),
@@ -2519,6 +2524,70 @@
         return { success: true, broadcast: all[norm], synced: data.synced };
       } catch (err) {
         return { success: false, error: 'Network error publishing broadcast: ' + err.message };
+      }
+    },
+
+    // ==============================================================
+    // MULTI-SESSION CLASS REPLAY LIBRARY (YouTube / Google Drive / Vimeo / Loom)
+    // ==============================================================
+    fetchClassReplays: async function(courseKey) {
+      try {
+        const qs = courseKey ? ('&courseKey=' + encodeURIComponent(this.normalizeCourseKey ? this.normalizeCourseKey(courseKey) : courseKey)) : '';
+        const res = await fetch('/api/site-data?action=class_replays' + qs, { cache: 'no-store' });
+        if (!res.ok) return [];
+        const data = await res.json();
+        return Array.isArray(data.replays) ? data.replays : [];
+      } catch (_) {
+        return [];
+      }
+    },
+
+    addClassReplay: async function(payload) {
+      const verifiedAdmin = await this.getVerifiedAdminClassroomSession();
+      if (!verifiedAdmin) {
+        return { success: false, error: 'Verified Lecturer or Super Admin session required.' };
+      }
+      const normKey = this.normalizeCourseKey ? this.normalizeCourseKey(payload && payload.courseKey) : String((payload && payload.courseKey) || 'excel_beginners').toLowerCase();
+      try {
+        const headers = { 'Content-Type': 'application/json' };
+        if (verifiedAdmin.token) headers['Authorization'] = `Bearer ${verifiedAdmin.token}`;
+        const res = await fetch('/api/site-data', {
+          method: 'POST',
+          credentials: 'include',
+          headers,
+          body: JSON.stringify({
+            action: 'add_class_replay',
+            courseKey: normKey,
+            title: String((payload && payload.title) || '').trim(),
+            weekLabel: String((payload && payload.weekLabel) || '').trim(),
+            videoUrl: String((payload && payload.videoUrl) || '').trim(),
+            notes: String((payload && payload.notes) || '').trim(),
+            recordedAt: (payload && payload.recordedAt) || new Date().toISOString()
+          })
+        });
+        return await res.json().catch(() => ({ success: false, error: 'Invalid server response.' }));
+      } catch (err) {
+        return { success: false, error: 'Network error saving replay: ' + err.message };
+      }
+    },
+
+    deleteClassReplay: async function(replayId) {
+      const verifiedAdmin = await this.getVerifiedAdminClassroomSession();
+      if (!verifiedAdmin) {
+        return { success: false, error: 'Verified Lecturer or Super Admin session required.' };
+      }
+      try {
+        const headers = { 'Content-Type': 'application/json' };
+        if (verifiedAdmin.token) headers['Authorization'] = `Bearer ${verifiedAdmin.token}`;
+        const res = await fetch('/api/site-data', {
+          method: 'POST',
+          credentials: 'include',
+          headers,
+          body: JSON.stringify({ action: 'delete_class_replay', id: replayId })
+        });
+        return await res.json().catch(() => ({ success: false, error: 'Invalid server response.' }));
+      } catch (err) {
+        return { success: false, error: 'Network error deleting replay: ' + err.message };
       }
     },
 

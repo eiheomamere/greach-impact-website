@@ -298,6 +298,11 @@
         <div class="lw-kpi-val" id="kpiOpenQa">0</div>
         <div class="lw-kpi-sub" id="kpiQaTotalSub">0 total lesson questions</div>
       </div>
+      <div class="lw-kpi" onclick="switchLecturerTab('replays')">
+        <div class="lw-kpi-head"><span>Saved Class Replays</span><i class="fas fa-film" style="color:#dc2626;"></i></div>
+        <div class="lw-kpi-val" id="kpiReplaysCount">0</div>
+        <div class="lw-kpi-sub">YouTube / Google Drive video library</div>
+      </div>
       <div class="lw-kpi" onclick="switchLecturerTab('announcements')">
         <div class="lw-kpi-head"><span>Active Announcements</span><i class="fas fa-bullhorn" style="color:#0284c7;"></i></div>
         <div class="lw-kpi-val" id="kpiAnnouncementsCount">0</div>
@@ -308,6 +313,7 @@
     <!-- NAVIGATION TABS -->
     <nav class="lw-tabs" role="tablist">
       <button type="button" class="lw-tab active" data-tab="live" onclick="switchLecturerTab('live')"><i class="fas fa-broadcast-tower"></i> Live Classrooms &amp; Broadcast</button>
+      <button type="button" class="lw-tab" data-tab="replays" onclick="switchLecturerTab('replays')"><i class="fas fa-film"></i> Class Replays Library</button>
       <button type="button" class="lw-tab" data-tab="gradebook" onclick="switchLecturerTab('gradebook')"><i class="fas fa-table"></i> Student Progress Gradebook</button>
       <button type="button" class="lw-tab" data-tab="grader" onclick="switchLecturerTab('grader')"><i class="fas fa-award"></i> Capstone SpeedGrader</button>
       <button type="button" class="lw-tab" data-tab="announcements" onclick="switchLecturerTab('announcements')"><i class="fas fa-bullhorn"></i> Class Announcements</button>
@@ -331,7 +337,7 @@
           <strong>1. Classroom Door Access (<code>DOOR OPEN</code> / <code>LOCKED</code>):</strong> Controls whether enrolled students can enter the self-paced lessons (<strong>Schedule</strong> = auto class hours, <strong>Keep Open</strong> = 24/7 access, <strong>Lock Room</strong> = closed).
         </div>
         <div style="background:var(--bg); border:1px solid var(--border); border-left:4px solid #dc2626; border-radius:10px; padding:0.65rem 0.85rem;">
-          <strong>2. Live Video Broadcast (<code>● BROADCASTING</code> / <code>NO STREAM</code>):</strong> Paste a Zoom, Google Meet, or YouTube Live link and click <strong>Go Live</strong> to push a real-time video/meeting room into every student's studio.
+          <strong>2. Dual-Link Live Broadcast (<code>● BROADCASTING</code> / <code>NO STREAM</code>):</strong> Publish a <strong>2-Way Room</strong> (Google Meet / Zoom / Jitsi) and/or an <strong>Embedded Stream</strong> (YouTube Live / Google Drive). Clicking <strong>End</strong> auto-saves YouTube/Drive links into the Class Replays Library!
         </div>
       </div>
       <div class="lw-grid-cards" id="lwClassroomsGrid">
@@ -466,6 +472,74 @@
           <h3 style="font-size:1rem; margin-bottom:0.85rem;"><i class="fas fa-stream"></i> Published Announcements</h3>
           <div id="lwAnnouncementsList" style="display:flex; flex-direction:column; gap:10px;">
             <p style="color:var(--muted); font-size:0.86rem;">Loading announcements...</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 6: MULTI-SESSION CLASS REPLAYS LIBRARY -->
+    <section class="lw-panel" id="panel-replays">
+      <div class="lw-panel-head">
+        <div>
+          <h2><i class="fas fa-film" style="color:#dc2626;"></i> Multi-Session Class Replays Library</h2>
+          <p>Archive YouTube (Unlisted), Google Drive Meet Recordings, Vimeo, or Loom videos per course. Only lightweight links save to Supabase — videos stream smoothly directly inside each enrolled student's studio.</p>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <select id="replayFilterCourse" class="lw-input" style="width:190px; padding:0.46rem 0.75rem;" onchange="renderReplaysList()">
+            <option value="all">All 7 Course Tracks</option>
+            <option value="excel_beginners">Excel for Beginners</option>
+            <option value="excel_advanced">Excel Advanced &amp; Analytics</option>
+            <option value="excel_dashboard">Executive Dashboards</option>
+            <option value="sql_beginners">SQL Analytics</option>
+            <option value="power_bi">Power BI</option>
+            <option value="statistics">Statistics</option>
+            <option value="python">Python</option>
+          </select>
+          <button type="button" class="lw-btn primary" onclick="loadClassReplays()"><i class="fas fa-sync-alt"></i> Refresh</button>
+        </div>
+      </div>
+
+      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(300px, 1fr)); gap:1.2rem;">
+        <form onsubmit="submitNewReplay(event)" style="background:var(--bg); border:1px solid var(--border); border-radius:14px; padding:1.1rem;">
+          <h3 style="font-size:1rem; margin-bottom:0.85rem;"><i class="fas fa-plus-circle" style="color:#0E9AA7;"></i> Add Recorded Class Replay</h3>
+          <div class="lw-field">
+            <label for="repCourse">Course Classroom</label>
+            <select id="repCourse" class="lw-input">
+              <option value="excel_beginners">Excel for Beginners</option>
+              <option value="excel_advanced">Excel Advanced &amp; Analytics</option>
+              <option value="excel_dashboard">Executive Dashboard Studio</option>
+              <option value="sql_beginners">SQL Analytics Studio</option>
+              <option value="power_bi">Power BI Studio</option>
+              <option value="statistics">Statistics for Data Analysts</option>
+              <option value="python">Python for Beginners</option>
+            </select>
+          </div>
+          <div class="lw-field">
+            <label for="repWeek">Week / Module Tag</label>
+            <input id="repWeek" type="text" class="lw-input" placeholder="e.g. Week 1 · Module 2 Live Clinic" required />
+          </div>
+          <div class="lw-field">
+            <label for="repTitle">Session Title</label>
+            <input id="repTitle" type="text" class="lw-input" placeholder="e.g. SUMIFS, XLOOKUP &amp; Real Sales Dashboard Build" required />
+          </div>
+          <div class="lw-field">
+            <label for="repUrl">YouTube (Unlisted) or Google Drive Video Link</label>
+            <input id="repUrl" type="url" class="lw-input" placeholder="https://youtu.be/... or https://drive.google.com/file/d/.../view" required />
+            <div style="font-size:0.72rem; color:var(--muted); margin-top:4px;">Tip: For Google Drive Meet Recordings, set sharing to <em>Anyone with the link → Viewer</em> so students can watch embedded inside the studio.</div>
+          </div>
+          <div class="lw-field">
+            <label for="repNotes">Key Topics / Timestamps (Optional)</label>
+            <textarea id="repNotes" class="lw-input" rows="2" placeholder="e.g. 00:10 Formula Audit · 28:40 PivotTables Q&amp;A"></textarea>
+          </div>
+          <button type="submit" class="lw-btn primary" style="width:100%; justify-content:center; padding:0.75rem;">
+            <i class="fas fa-cloud-upload-alt"></i> Save Replay Link to Student Library
+          </button>
+        </form>
+
+        <div>
+          <h3 style="font-size:1rem; margin-bottom:0.85rem;"><i class="fas fa-photo-video" style="color:#dc2626;"></i> Archived Class Videos</h3>
+          <div id="lwReplaysList" style="display:flex; flex-direction:column; gap:10px;">
+            <p style="color:var(--muted); font-size:0.86rem;">Loading saved class replays...</p>
           </div>
         </div>
       </div>

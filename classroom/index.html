@@ -1138,6 +1138,64 @@
           }
         }
       });
+
+      // Smart Live Broadcast Routing & Badges (automatically detects active live classes for enrolled tracks)
+      const LIVE_TRACK_CATALOG = [
+        { key: 'excel_beginners', label: 'Excel Beginners', url: 'Excel_Master_Course_Hub.html?track=beginners' },
+        { key: 'excel_advanced',  label: 'Excel Advanced',  url: 'Excel_Master_Course_Hub.html?track=advanced' },
+        { key: 'excel_dashboard', label: 'Excel Dashboards', url: 'Excel_Dashboard_Hub.html' },
+        { key: 'sql_beginners',   label: 'SQL Analytics',   url: 'SQL_Master_Course_Hub.html' },
+        { key: 'power_bi',        label: 'Power BI',        url: 'PowerBI_Master_Course_Hub.html' },
+        { key: 'statistics',      label: 'Statistics',      url: 'Statistics_Master_Course_Hub.html' },
+        { key: 'python',          label: 'Python',          url: 'Python_Master_Course_Hub.html' }
+      ];
+
+      function applySmartLiveRouting(bMap) {
+        if (!bMap || typeof bMap !== 'object') return;
+        const hasLive = (k) => {
+          const b = bMap[k] || (k === 'sql_beginners' ? bMap.sql : null);
+          return Boolean(b && b.isLive && (b.url || b.meetingUrl || b.streamUrl));
+        };
+        if (!isLead && studioBtn) {
+          const myKey = session ? window.GreachDB.normalizeCourseKey(session.courseKey || session.course) : 'excel_beginners';
+          const isSuite = myKey === 'complete_package' || myKey === 'complete_course';
+          let activeTrack = null;
+          if (isSuite) {
+            activeTrack = LIVE_TRACK_CATALOG.find(t => hasLive(t.key)) || null;
+          } else {
+            const mine = LIVE_TRACK_CATALOG.find(t => t.key === myKey);
+            if (mine && hasLive(mine.key)) activeTrack = mine;
+          }
+          if (activeTrack) {
+            const liveHref = activeTrack.url + (activeTrack.url.includes('?') ? '&' : '?') + 'mode=live';
+            studioBtn.setAttribute('href', liveHref);
+            studioBtn.innerHTML = `<i class="fas fa-satellite-dish"></i> ● LIVE NOW · Join ${activeTrack.label}`;
+            studioBtn.style.boxShadow = '0 0 0 3px rgba(239,68,68,0.35)';
+          } else {
+            const fallbackUrl = window.GreachDB.getCourseClassroomUrl ? window.GreachDB.getCourseClassroomUrl(myKey) : 'Excel_Master_Course_Hub.html';
+            studioBtn.setAttribute('href', fallbackUrl.includes('?') ? `${fallbackUrl}&mode=live` : `${fallbackUrl}?mode=live`);
+            studioBtn.innerHTML = '<i class="fas fa-satellite-dish"></i> Live Studio &amp; Replays';
+            studioBtn.style.boxShadow = '';
+          }
+        }
+        badgeMap.forEach(item => {
+          const badgeEl = document.getElementById(item.badgeId);
+          const canAccess = isLead || (session ? window.GreachDB.canAccessCourse(session, item.key).allowed : true);
+          if (badgeEl && canAccess && hasLive(item.key)) {
+            badgeEl.textContent = '🔴 LIVE BROADCAST NOW';
+            badgeEl.style.background = '#dc2626';
+            badgeEl.style.color = '#ffffff';
+            badgeEl.style.border = '1px solid #f87171';
+          }
+        });
+      }
+
+      if (window.GreachDB && window.GreachDB.getLiveBroadcasts) {
+        applySmartLiveRouting(window.GreachDB.getLiveBroadcasts());
+      }
+      if (window.GreachDB && window.GreachDB.fetchCloudLiveBroadcasts) {
+        window.GreachDB.fetchCloudLiveBroadcasts().then(applySmartLiveRouting).catch(() => {});
+      }
     }
 
     // Student Access Code Sign-In Handler (Fast Local + Parallel Cloud Synchronized)

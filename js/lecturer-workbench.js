@@ -183,6 +183,7 @@
   window.refreshAllLecturerData = async function () {
     await Promise.all([
       window.loadLiveClassrooms(),
+      window.loadClassReplays(),
       window.loadGradebook(),
       window.loadCapstoneQueue(),
       window.loadAnnouncements(),
@@ -218,7 +219,9 @@
     if (grid) {
       grid.innerHTML = classrooms.map(cls => {
         const b = (window.GreachDB.getLiveBroadcast && window.GreachDB.getLiveBroadcast(cls.key)) || {};
-        const bLive = Boolean(b.isLive && b.url);
+        const meetUrl = b.meetingUrl || (b.url && !/youtube\.com|youtu\.be|vimeo\.com|loom\.com|drive\.google\.com/i.test(b.url) ? b.url : '');
+        const streamUrl = b.streamUrl || (b.url && /youtube\.com|youtu\.be|vimeo\.com|loom\.com|drive\.google\.com/i.test(b.url) ? b.url : '');
+        const bLive = Boolean(b.isLive && (meetUrl || streamUrl || b.url));
         const teachUrl = cls.hubUrl + (cls.hubUrl.includes('?') ? '&' : '?') + 'teach=1';
         return `
           <div class="lw-cls-card" style="border-top:4px solid ${cls.color || '#0E9AA7'};">
@@ -231,18 +234,22 @@
                 ${esc(cls.scheduleText || 'Scheduled Sessions')} &bull; <strong>${cls.participantsCount || 0} in room</strong>
               </div>
               <div style="background:var(--card); border:1px solid var(--border); border-radius:10px; padding:0.65rem; margin-bottom:8px;">
-                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:5px; font-size:0.74rem; font-weight:800;">
-                  <span><i class="fas fa-satellite-dish" style="color:${bLive ? '#dc2626' : '#0E9AA7'};"></i> Live Video Broadcast (Zoom / Meet / YouTube)</span>
-                  <span class="lw-pill ${bLive ? 'red' : 'blue'}">${bLive ? '● BROADCASTING' : 'NO STREAM'}</span>
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:4px; flex-wrap:wrap; margin-bottom:6px; font-size:0.73rem; font-weight:800;">
+                  <span><i class="fas fa-satellite-dish" style="color:${bLive ? '#dc2626' : '#0E9AA7'};"></i> Dual-Link Broadcast</span>
+                  <div style="display:flex; align-items:center; gap:5px;">
+                    <a href="https://meet.google.com/new" target="_blank" rel="noopener noreferrer" style="font-size:0.69rem; font-weight:800; color:#15803d; text-decoration:none; background:rgba(22,163,74,0.12); padding:2px 7px; border-radius:999px;">+ New Meet &nearr;</a>
+                    <span class="lw-pill ${bLive ? 'red' : 'blue'}">${bLive ? '● BROADCASTING' : 'NO STREAM'}</span>
+                  </div>
                 </div>
-                <input type="url" id="lwBcastUrl_${cls.key}" class="lw-input" value="${esc(b.url || '')}" placeholder="https://zoom.us/j/... or YouTube Live URL" style="padding:5px 8px; font-size:0.78rem; margin-bottom:5px;" />
+                <input type="url" id="lwBcastMeet_${cls.key}" class="lw-input" value="${esc(meetUrl)}" placeholder="2-Way Room: Google Meet / Zoom / Teams / Jitsi" style="padding:5px 8px; font-size:0.76rem; margin-bottom:5px;" />
+                <input type="url" id="lwBcastStream_${cls.key}" class="lw-input" value="${esc(streamUrl)}" placeholder="Embedded Stream: YouTube Live / Google Drive / Vimeo" style="padding:5px 8px; font-size:0.76rem; margin-bottom:5px;" />
                 <div style="display:grid; grid-template-columns:1fr 1fr; gap:5px; margin-bottom:6px;">
-                  <input type="text" id="lwBcastTitle_${cls.key}" class="lw-input" value="${esc(b.title || '')}" placeholder="Topic (optional)" style="padding:5px 8px; font-size:0.76rem;" />
-                  <input type="text" id="lwBcastPass_${cls.key}" class="lw-input" value="${esc(b.passcode || '')}" placeholder="Passcode (optional)" style="padding:5px 8px; font-size:0.76rem;" />
+                  <input type="text" id="lwBcastTitle_${cls.key}" class="lw-input" value="${esc(b.title || '')}" placeholder="Session Topic (optional)" style="padding:5px 8px; font-size:0.75rem;" />
+                  <input type="text" id="lwBcastPass_${cls.key}" class="lw-input" value="${esc(b.passcode || '')}" placeholder="Passcode (optional)" style="padding:5px 8px; font-size:0.75rem;" />
                 </div>
                 <div style="display:flex; gap:6px;">
                   <button type="button" class="lw-btn danger" style="flex:1; justify-content:center; padding:5px 8px; font-size:0.74rem;" onclick="lecturerPublishBroadcast('${cls.key}', true, this)"><i class="fas fa-broadcast-tower"></i> Go Live</button>
-                  <button type="button" class="lw-btn soft" style="padding:5px 9px; font-size:0.74rem;" onclick="lecturerPublishBroadcast('${cls.key}', false, this)">End</button>
+                  <button type="button" class="lw-btn soft" style="padding:5px 9px; font-size:0.74rem;" onclick="lecturerPublishBroadcast('${cls.key}', false, this)" title="End live class &amp; auto-archive YouTube/Drive link to Replays">End &amp; Archive</button>
                 </div>
               </div>
             </div>
@@ -287,21 +294,133 @@
   };
 
   window.lecturerPublishBroadcast = async function (courseKey, goLive, btn) {
-    const url = (document.getElementById('lwBcastUrl_' + courseKey)?.value || '').trim();
+    const meetingUrl = (document.getElementById('lwBcastMeet_' + courseKey)?.value || '').trim();
+    const streamUrl = (document.getElementById('lwBcastStream_' + courseKey)?.value || '').trim();
     const title = (document.getElementById('lwBcastTitle_' + courseKey)?.value || '').trim();
     const passcode = (document.getElementById('lwBcastPass_' + courseKey)?.value || '').trim();
-    if (goLive && !/^https?:\/\//i.test(url)) {
-      showToast('Enter a valid https:// Zoom, Google Meet, or YouTube Live link first.', true);
+    const validMeet = /^https?:\/\//i.test(meetingUrl);
+    const validStream = /^https?:\/\//i.test(streamUrl);
+    if (goLive && !validMeet && !validStream) {
+      showToast('Paste a Google Meet / Zoom / Jitsi URL or a YouTube Live / Google Drive URL first.', true);
       return;
     }
     if (btn) btn.disabled = true;
-    const res = await window.GreachDB.saveLiveBroadcast(courseKey, { isLive: !!goLive, url, title, passcode, replayUrl: !goLive && url ? url : '' });
+    const primaryUrl = streamUrl || meetingUrl;
+    const replayCandidate = validStream ? streamUrl : (validMeet && /youtube\.com|youtu\.be|drive\.google\.com|vimeo\.com|loom\.com/i.test(meetingUrl) ? meetingUrl : '');
+    const res = await window.GreachDB.saveLiveBroadcast(courseKey, {
+      isLive: !!goLive,
+      url: primaryUrl,
+      meetingUrl: validMeet ? meetingUrl : '',
+      streamUrl: validStream ? streamUrl : '',
+      title,
+      passcode,
+      replayUrl: !goLive && replayCandidate ? replayCandidate : ''
+    });
+
+    let archivedMsg = '';
+    if (!goLive && res && res.success && replayCandidate && window.GreachDB.addClassReplay) {
+      const repRes = await window.GreachDB.addClassReplay({
+        courseKey,
+        title: title || ((TRACK_META[courseKey]?.label || courseKey) + ' — Live Session Replay'),
+        weekLabel: 'Live Replay · ' + new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }),
+        videoUrl: replayCandidate,
+        notes: 'Automatically archived from live class broadcast.'
+      });
+      if (repRes && repRes.success) {
+        archivedMsg = ' & archived to Class Replays Library!';
+        window.loadClassReplays();
+      }
+    }
+
     if (btn) btn.disabled = false;
     if (res && res.success) {
-      showToast(goLive ? 'Live broadcast link published to all students!' : 'Live broadcast ended.');
+      showToast(goLive ? 'Live broadcast published to all enrolled students!' : ('Live broadcast ended' + (archivedMsg || '.')));
       window.loadLiveClassrooms();
     } else {
       showToast((res && res.error) ? res.error : 'Could not save broadcast link.', true);
+    }
+  };
+
+  // =========================================================================
+  // 2B. MULTI-SESSION CLASS REPLAYS LIBRARY
+  // =========================================================================
+  let replaysCache = [];
+
+  window.loadClassReplays = async function () {
+    if (!window.GreachDB || !window.GreachDB.fetchClassReplays) return;
+    replaysCache = await window.GreachDB.fetchClassReplays();
+    const kpi = document.getElementById('kpiReplaysCount');
+    if (kpi) kpi.textContent = String(replaysCache.length);
+    window.renderReplaysList();
+  };
+
+  window.renderReplaysList = function () {
+    const box = document.getElementById('lwReplaysList');
+    if (!box) return;
+    const filter = document.getElementById('replayFilterCourse')?.value || 'all';
+    const items = filter === 'all' ? replaysCache : replaysCache.filter(r => r.courseKey === filter);
+    if (!items.length) {
+      box.innerHTML = '<div style="padding:1.4rem; text-align:center; color:var(--muted); border:1px dashed var(--border); border-radius:12px;">No recorded class replays archived yet. Paste a YouTube Unlisted or Google Drive video link on the left, or click "End &amp; Archive" after a live stream!</div>';
+      return;
+    }
+    box.innerHTML = items.map(r => {
+      const trackLbl = TRACK_META[r.courseKey]?.label || r.courseKey;
+      const isDrive = /drive\.google\.com/i.test(r.videoUrl || '');
+      const isYt = /youtube\.com|youtu\.be/i.test(r.videoUrl || '');
+      const plat = isYt ? 'YouTube' : (isDrive ? 'Google Drive' : (/vimeo/i.test(r.videoUrl || '') ? 'Vimeo' : (/loom/i.test(r.videoUrl || '') ? 'Loom' : 'Video Link')));
+      return `
+        <div style="background:var(--bg); border:1px solid var(--border); border-left:4px solid ${isYt ? '#dc2626' : '#0E9AA7'}; border-radius:12px; padding:0.9rem 1rem;">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px; flex-wrap:wrap; margin-bottom:4px;">
+            <div>
+              <span class="lw-pill blue">${esc(trackLbl)}</span>
+              <span class="lw-pill amber" style="margin-left:4px;">${esc(r.weekLabel || 'Recorded Session')}</span>
+              <span class="lw-pill green" style="margin-left:4px;">${esc(plat)}</span>
+            </div>
+            <div style="display:flex; gap:6px; align-items:center;">
+              <a href="${esc(r.videoUrl)}" target="_blank" rel="noopener noreferrer" class="lw-btn soft" style="padding:3px 9px; font-size:0.72rem;">Open &nearr;</a>
+              <button type="button" class="lw-btn danger" style="padding:3px 9px; font-size:0.72rem;" onclick="deleteSavedReplay('${esc(r.id)}')">Delete</button>
+            </div>
+          </div>
+          <strong style="display:block; font-size:0.93rem; margin:4px 0;">${esc(r.title)}</strong>
+          ${r.notes ? `<p style="font-size:0.8rem; color:var(--muted); margin:0 0 4px;">${esc(r.notes)}</p>` : ''}
+          <div style="font-size:0.72rem; color:var(--muted);">Saved by ${esc(r.instructorName || 'Lecturer')} &bull; ${r.recordedAt ? new Date(r.recordedAt).toLocaleDateString() : ''}</div>
+        </div>
+      `;
+    }).join('');
+  };
+
+  window.submitNewReplay = async function (e) {
+    if (e) e.preventDefault();
+    const courseKey = document.getElementById('repCourse')?.value || 'excel_beginners';
+    const weekLabel = (document.getElementById('repWeek')?.value || '').trim();
+    const title = (document.getElementById('repTitle')?.value || '').trim();
+    const videoUrl = (document.getElementById('repUrl')?.value || '').trim();
+    const notes = (document.getElementById('repNotes')?.value || '').trim();
+    if (!/^https?:\/\//i.test(videoUrl)) {
+      showToast('Paste a valid https:// YouTube, Google Drive, Vimeo, or Loom link.', true);
+      return;
+    }
+    const res = await window.GreachDB.addClassReplay({ courseKey, weekLabel, title, videoUrl, notes });
+    if (res && res.success) {
+      document.getElementById('repWeek').value = '';
+      document.getElementById('repTitle').value = '';
+      document.getElementById('repUrl').value = '';
+      document.getElementById('repNotes').value = '';
+      showToast('Class replay saved to Student Library!');
+      window.loadClassReplays();
+    } else {
+      showToast((res && res.error) ? res.error : 'Could not save replay link.', true);
+    }
+  };
+
+  window.deleteSavedReplay = async function (id) {
+    if (!confirm('Remove this recorded session from the Student Replay Library?')) return;
+    const res = await window.GreachDB.deleteClassReplay(id);
+    if (res && res.success) {
+      showToast('Replay removed.');
+      window.loadClassReplays();
+    } else {
+      showToast((res && res.error) ? res.error : 'Could not delete replay.', true);
     }
   };
 

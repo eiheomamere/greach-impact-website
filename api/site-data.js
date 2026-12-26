@@ -490,6 +490,17 @@ export default async function handler(req, res) {
       return res.status(200).json({ success: true, questions: filtered.slice(0, 120) });
     }
 
+    // B1e. Multi-Session Class Replay Library (YouTube / Google Drive / Vimeo / Loom links)
+    if (action === 'class_replays') {
+      const configMap = await readSiteConfigMap();
+      const list = Array.isArray(configMap.class_replays) ? configMap.class_replays : [];
+      const courseKey = sanitizeText(req.query?.courseKey || '', 60).toLowerCase();
+      const filtered = courseKey
+        ? list.filter(r => r && String(r.courseKey || '').toLowerCase() === courseKey)
+        : list;
+      return res.status(200).json({ success: true, replays: filtered.slice(0, 150) });
+    }
+
     // B2. Public Published Blog Posts Feed (server-side Supabase query, zero browser key needed)
     if (action === 'blog_posts') {
       const bRes = await sbFetch('blog_posts?status=eq.Published&order=created_at.desc&select=id,title,category,excerpt,summary,content,author,publish_date,read_time,created_at&limit=100');
@@ -565,6 +576,10 @@ export default async function handler(req, res) {
     }
     if (configMap.live_broadcasts) {
       responseData.liveBroadcasts = configMap.live_broadcasts;
+      source = 'supabase_postgres';
+    }
+    if (configMap.class_replays) {
+      responseData.classReplays = configMap.class_replays;
       source = 'supabase_postgres';
     }
 
@@ -799,6 +814,60 @@ export default async function handler(req, res) {
       return res.status(200).json({ success: true, persisted: saved, questions: list });
     }
 
+    // 2f. Lecturer / Super Admin Multi-Session Class Replay Library (YouTube / Google Drive / Vimeo / Loom)
+    if (action === 'add_class_replay' || action === 'delete_class_replay') {
+      const token = extractBearerToken(req);
+      const candidate = verifyToken(token, AUTH_SECRET);
+      if (!candidate || !(await verifyLiveLecturerOrSuperAdmin(candidate))) {
+        return res.status(403).json({ success: false, error: 'Verified Lecturer or Super Administrator authorization required.' });
+      }
+      const configMap = await readSiteConfigMap();
+      let list = Array.isArray(configMap.class_replays) ? configMap.class_replays : [];
+
+      if (action === 'delete_class_replay') {
+        const delId = sanitizeText(req.body?.id || '', 80);
+        list = list.filter(r => r && r.id !== delId);
+      } else {
+        const courseKey = sanitizeText(req.body?.courseKey || 'excel_beginners', 60).toLowerCase();
+        const title = sanitizeText(req.body?.title || '', 160);
+        const weekLabel = sanitizeText(req.body?.weekLabel || '', 50);
+        const notes = sanitizeText(req.body?.notes || '', 600);
+        const rawUrl = String(req.body?.videoUrl || '').trim().slice(0, 500);
+        let safeUrl = '';
+        try {
+          const parsedUrl = new URL(rawUrl);
+          if (parsedUrl.protocol === 'https:' || parsedUrl.protocol === 'http:') safeUrl = parsedUrl.toString();
+        } catch (_) {}
+        if (!safeUrl) {
+          return res.status(400).json({ success: false, error: 'Valid https:// YouTube, Google Drive, Vimeo, or Loom video URL is required.' });
+        }
+        if (!title || title.length < 3) {
+          return res.status(400).json({ success: false, error: 'Session title is required (at least 3 characters).' });
+        }
+        // Deduplicate by courseKey + exact videoUrl so auto-archiving never creates duplicate rows
+        const existingIdx = list.findIndex(r => r && String(r.courseKey || '').toLowerCase() === courseKey && r.videoUrl === safeUrl);
+        const item = {
+          id: existingIdx >= 0 ? list[existingIdx].id : ('rep_' + Date.now() + '_' + crypto.randomBytes(3).toString('hex')),
+          courseKey,
+          title,
+          weekLabel: weekLabel || 'Recorded Session',
+          videoUrl: safeUrl,
+          notes,
+          instructorName: sanitizeText(candidate.name || candidate.email || 'Lecturer', 80),
+          recordedAt: sanitizeText(req.body?.recordedAt || new Date().toISOString(), 40),
+          createdAt: existingIdx >= 0 ? list[existingIdx].createdAt : new Date().toISOString()
+        };
+        if (existingIdx >= 0) {
+          list.splice(existingIdx, 1);
+        }
+        list.unshift(item);
+        if (list.length > 150) list = list.slice(0, 150);
+      }
+
+      const saved = await upsertSiteConfig('class_replays', list, candidate.email || 'Lecturer');
+      return res.status(200).json({ success: true, persisted: saved, replays: list });
+    }
+
     // 3. Verified Super Admin (or Lecturer for Live Classroom Controls / Broadcasts only)
     const { prices, schedules, blogPosts, impactStats, classroomStates, liveBroadcasts, updatedBy } = req.body || {};
     const isClassroomOnlyWrite = Boolean((classroomStates || liveBroadcasts) && !prices && !schedules && !blogPosts && !impactStats);
@@ -845,10 +914,15 @@ export default async function handler(req, res) {
       for (const [k, v] of Object.entries(liveBroadcasts)) {
         const ck = sanitizeText(k, 50).toLowerCase();
         if (!ck || !v || typeof v !== 'object') continue;
+        const cleanUrl = sanitizeHttpsUrl(v.url);
+        const cleanMeetingUrl = sanitizeHttpsUrl(v.meetingUrl);
+        const cleanStreamUrl = sanitizeHttpsUrl(v.streamUrl);
         cleanLiveBroadcasts[ck] = {
           isLive: Boolean(v.isLive),
           title: sanitizeText(v.title || '', 140),
-          url: sanitizeHttpsUrl(v.url),
+          url: cleanUrl || cleanStreamUrl || cleanMeetingUrl,
+          meetingUrl: cleanMeetingUrl,
+          streamUrl: cleanStreamUrl,
           replayUrl: sanitizeHttpsUrl(v.replayUrl),
           platform: sanitizeText(v.platform || 'auto', 30).toLowerCase(),
           meetingId: sanitizeText(v.meetingId || '', 60),
