@@ -729,7 +729,7 @@ footer .socials a:hover {
             <option value="2027 Live Cohort: Feb 12 – Mar 12, 2027 (Fridays &amp; Saturdays · 07:00 PM – 08:00 PM WAT)">2027 Live Cohort: Feb 12 – Mar 12, 2027 (Fridays &amp; Saturdays · 07:00 PM WAT)</option>
             <option value="Accelerated Self-Paced Track (Instant 24/7 Studio Access)">Accelerated Self-Paced Track (Instant 24/7 Studio Access)</option>
           </select>
-          <div class="hint" id="cohortScheduleHint">Live schedule automatically updates for your selected course. Access stays active 1 month after class ends.</div>
+          <div class="hint" id="cohortScheduleHint">Live schedule automatically updates for your selected course. Includes <strong>Lifetime Access</strong> to your studio, batch replay videos, and verified certificates.</div>
         </div>
       </div>
 
@@ -774,14 +774,14 @@ footer .socials a:hover {
         </label>
 
         <!-- Complete Package -->
-        <label class="course-card-option" onclick="selectCourseCard('complete_package', 25000, 120000, 'Complete Analytics Suite (3 Months · All 7 Tracks)')">
+        <label class="course-card-option" onclick="selectCourseCard('complete_package', 25000, 250000, 'Complete Analytics Suite (3 Months · All 7 Tracks)')">
           <input type="radio" name="course_pick" value="complete_package">
-          <span class="course-card-tag tag-popular">BEST VALUE · 3 MONTHS (79% OFF)</span>
+          <span class="course-card-tag tag-popular">BEST VALUE · 3 MONTHS (90% OFF)</span>
           <div class="course-card-name">Complete Analytics Suite (3 Months · All 7 Tracks)</div>
-          <div style="font-size:0.74rem; color:var(--text-muted); margin-bottom:4px;">All 7 Tracks (₦110k) + Capstone &amp; Career Clinic (₦10k)</div>
+          <div style="font-size:0.74rem; color:var(--text-muted); margin-bottom:4px;">All 7 Tracks (₦220k) + Capstone &amp; Career Clinic (₦30k)</div>
           <div class="course-card-pricing">
             <span class="price-actual">₦25,000</span>
-            <span class="price-slashed">₦120,000</span>
+            <span class="price-slashed">₦250,000</span>
           </div>
         </label>
 
@@ -845,7 +845,7 @@ footer .socials a:hover {
         <ul class="agreement-list">
           <li><strong>No Refunds After Payment:</strong> Once a local (NGN) or international (GBP/USD/EUR) transfer is made, fees cannot be refunded under any circumstances.</li>
           <li><strong>Class Replays &amp; Cohort Deferral:</strong> Every live class is recorded for catch-up. If an emergency prevents you from joining your cohort, you may request a one-time transfer to the next scheduled batch before classes start via <strong>greachimpact+help@gmail.com</strong> (no cash refunds).</li>
-          <li><strong>Verification &amp; Classroom Access:</strong> Bank transfers are verified by admissions before your unique classroom access code is activated. Access stays active throughout your program plus 1 month after class ends; verified certificates remain accessible for life.</li>
+          <li><strong>Verification &amp; Lifetime Classroom Access:</strong> Bank transfers are verified by admissions before your unique classroom access code is activated. Enrolled students receive <strong>Lifetime Access</strong> to their registered studio, their batch's recorded class replay videos, downloadable workbooks, and verified certificates anytime.</li>
           <li><strong>Personal Use Only:</strong> Course access codes, workbooks, and live studio links are licensed strictly for the enrolled student and may not be shared or redistributed.</li>
         </ul>
         <label class="agreement-checkbox-row" id="agreementLabel" for="agreementCheckbox">
@@ -1155,7 +1155,7 @@ footer .socials a:hover {
 
     selEl.selectedIndex = wasSelfPaced ? 1 : 0;
     if (hintEl) {
-      hintEl.textContent = `Next live batch runs ${dateRange} (${days}, ${time}). Access stays active 1 month after class ends.`;
+      hintEl.textContent = `Next live batch runs ${dateRange} (${days}, ${time}). Includes Lifetime Access to your studio, batch replays & verified certificates.`;
     }
     updateSummaryScheduleText();
   }
@@ -1381,7 +1381,7 @@ footer .socials a:hover {
       } else if (lower.includes('power') || lower.includes('bi')) {
         pickLiveCourse('power_bi', 'power_bi', 5000, 10000, 'Power BI for Business Intelligence');
       } else if (lower.includes('complete') || lower.includes('suite')) {
-        pickLiveCourse('complete_package', 'complete_course', 25000, 120000, 'Complete Analytics Suite (3 Months · All 7 Tracks)');
+        pickLiveCourse('complete_package', 'complete_course', 25000, 250000, 'Complete Analytics Suite (3 Months · All 7 Tracks)');
       } else if (lower.includes('dashboard')) {
         pickLiveCourse('excel_dashboard', 'excel_dashboard', 4000, 10000, 'Executive Interactive Dashboard Design');
       } else {

@@ -823,7 +823,7 @@ export default async function handler(req, res) {
       const safeCourse = escapeHtml(student.course || 'Microsoft Excel Masterclass');
       const safeId = escapeHtml(student.id || 'STU-2026');
       const safeCode = escapeHtml(student.accessCode || student.password || 'ACCESS-CODE');
-      const safeExp = escapeHtml(student.expiresAt || '2 Months Access');
+      const safeExp = escapeHtml(student.expiresAt || 'Lifetime Access');
 
       finalTo = [{ email: student.email.trim().toLowerCase(), name: safeName }];
       finalSubject = `Payment Confirmed – Course Access Activated for ${safeCourse}`;

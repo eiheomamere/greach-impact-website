@@ -163,7 +163,7 @@
         <div class="progress-bar-bg"><div id="progressBarFill" class="progress-bar-fill"></div></div>
       </div>
 
-      <div class="track-tabs" role="tablist" aria-label="Excel Track Filter">
+      <div class="track-tabs" id="excelTrackTabsBar" role="tablist" aria-label="Excel Track Filter">
         <button type="button" id="trackBtnBeginners" class="track-tab-btn" onclick="setTrackFilter('beginners')">Beginners (27)</button>
         <button type="button" id="trackBtnAdvanced" class="track-tab-btn" onclick="setTrackFilter('advanced')">Advanced (27)</button>
         <button type="button" id="trackBtnAll" class="track-tab-btn" onclick="setTrackFilter('all')">All (54)</button>
@@ -305,11 +305,11 @@
       <h3 style="color:#0A0A5E; margin-bottom:0.6rem;">Microsoft Excel Practice Workbooks (.xlsx)</h3>
       <p style="font-size:0.82rem; color:#64748b; margin-bottom:0.9rem;">Download these real Microsoft Excel workbooks with live formulas, tables, and charts to practice directly on your PC:</p>
       <div style="display:flex; flex-direction:column; gap:8px;">
-        <div style="border:1px solid #bbf7d0; background:#f0fdf4; border-radius:8px; padding:0.7rem 0.9rem; display:flex; justify-content:space-between; align-items:center; gap:8px;">
+        <div id="dlRowExcelBeg" style="border:1px solid #bbf7d0; background:#f0fdf4; border-radius:8px; padding:0.7rem 0.9rem; display:flex; justify-content:space-between; align-items:center; gap:8px;">
           <div><strong style="font-size:0.84rem; color:#14532d;">Excel Beginners Practice Workbook (.xlsx)</strong><div style="font-size:0.73rem; color:#166534;">Modules 1–6: Live revenue formulas, IF target rules &amp; embedded bar chart</div></div>
           <button type="button" onclick="window.GreachSelfPacedUI.downloadFile('downloads/Excel_Beginners_Practice_Workbook.xlsx','Excel_Beginners_Practice_Workbook.xlsx')" style="background:#107c41; color:white; border:none; padding:0.4rem 0.75rem; border-radius:6px; font-weight:700; font-size:0.74rem; cursor:pointer;">Download</button>
         </div>
-        <div style="border:1px solid #bae6fd; background:#f0f9ff; border-radius:8px; padding:0.7rem 0.9rem; display:flex; justify-content:space-between; align-items:center; gap:8px;">
+        <div id="dlRowExcelAdv" style="border:1px solid #bae6fd; background:#f0f9ff; border-radius:8px; padding:0.7rem 0.9rem; display:flex; justify-content:space-between; align-items:center; gap:8px;">
           <div><strong style="font-size:0.84rem; color:#0c4a6e;">Excel Advanced Analytics Workbook (.xlsx)</strong><div style="font-size:0.73rem; color:#0369a1;">Modules 7–12: Multi-branch SUMIFS, lookups, margin models &amp; Pivot datasets</div></div>
           <button type="button" onclick="window.GreachSelfPacedUI.downloadFile('downloads/Excel_Advanced_Analytics_Workbook.xlsx','Excel_Advanced_Analytics_Workbook.xlsx')" style="background:#0284c7; color:white; border:none; padding:0.4rem 0.75rem; border-radius:6px; font-weight:700; font-size:0.74rem; cursor:pointer;">Download</button>
         </div>
@@ -625,7 +625,31 @@
       window.GreachSelfPacedUI.downloadFile(meta.filePath, meta.fileName);
     }
 
+    let lockedExcelTrack = null; // null = unrestricted (Admin / Complete Suite); 'beginners' | 'advanced' = strictly locked
+
+    function applyExcelTrackIsolationUI() {
+      const bar = document.getElementById('excelTrackTabsBar');
+      const dlBeg = document.getElementById('dlRowExcelBeg');
+      const dlAdv = document.getElementById('dlRowExcelAdv');
+      if (lockedExcelTrack === 'beginners') {
+        if (bar) bar.style.display = 'none';
+        if (dlBeg) dlBeg.style.display = 'flex';
+        if (dlAdv) dlAdv.style.display = 'none';
+      } else if (lockedExcelTrack === 'advanced') {
+        if (bar) bar.style.display = 'none';
+        if (dlBeg) dlBeg.style.display = 'none';
+        if (dlAdv) dlAdv.style.display = 'flex';
+      } else {
+        if (bar) bar.style.display = '';
+        if (dlBeg) dlBeg.style.display = 'flex';
+        if (dlAdv) dlAdv.style.display = 'flex';
+      }
+    }
+
     function setTrackFilter(track) {
+      if (lockedExcelTrack && track !== lockedExcelTrack) {
+        track = lockedExcelTrack;
+      }
       activeTrackFilter = track;
       document.getElementById('trackBtnBeginners').classList.toggle('active', track === 'beginners');
       document.getElementById('trackBtnAdvanced').classList.toggle('active', track === 'advanced');
@@ -799,6 +823,8 @@
         : null;
       if (verifiedAdmin) {
         isAuthenticatedUser = true;
+        lockedExcelTrack = null;
+        applyExcelTrackIsolationUI();
         const dbEl = document.getElementById('excelDemoBanner');
         if (dbEl) dbEl.classList.remove('active');
         document.getElementById('securityGateModal').classList.remove('active');
@@ -811,6 +837,9 @@
         : null;
       if (!verifiedStudent || !verifiedStudent.student) {
         if (IS_DEMO_PREVIEW) {
+          lockedExcelTrack = 'beginners';
+          applyExcelTrackIsolationUI();
+          setTrackFilter('beginners');
           document.getElementById('securityGateModal').classList.remove('active');
           const dbEl = document.getElementById('excelDemoBanner');
           if (dbEl) dbEl.classList.add('active');
@@ -826,13 +855,16 @@
       const dbEl2 = document.getElementById('excelDemoBanner');
       if (dbEl2) dbEl2.classList.remove('active');
       const student = verifiedStudent.student;
+      const normStuKey = window.GreachDB && window.GreachDB.normalizeCourseKey
+        ? window.GreachDB.normalizeCourseKey(student.courseKey || student.course)
+        : (student.courseKey || 'excel_beginners');
       const session = {
         role: 'student',
         id: student.id,
         name: student.name,
         email: student.email,
         course: student.course,
-        courseKey: student.courseKey,
+        courseKey: normStuKey,
         cohort: student.cohort,
         accessType: student.accessType,
         expiresAt: verifiedStudent.expiresAt,
@@ -840,18 +872,36 @@
       };
       localStorage.setItem('greach_student_session', JSON.stringify(session));
       localStorage.setItem('greach_active_user_session_v2', JSON.stringify(session));
-      const reqKey = requiredExcelCourseKey();
+
+      const urlTrack = (new URLSearchParams(window.location.search).get('track') || '').toLowerCase();
+      if (normStuKey === 'complete_package') {
+        lockedExcelTrack = null;
+      } else if (normStuKey === 'excel_beginners') {
+        if (urlTrack === 'advanced') {
+          showGateModal(`Your pass is registered strictly for <strong>"Microsoft Excel for Beginners"</strong>.<br><br>Excel Advanced &amp; Analytics is a separate track. <a href="Excel_Master_Course_Hub.html?track=beginners" style="color:#0E9AA7; font-weight:800;">Open Excel for Beginners &rarr;</a> or upgrade to the Complete Analytics Suite.`);
+          return;
+        }
+        lockedExcelTrack = 'beginners';
+      } else if (normStuKey === 'excel_advanced') {
+        if (urlTrack === 'beginners') {
+          showGateModal(`Your pass is registered strictly for <strong>"Microsoft Excel Advanced &amp; Analytics"</strong>.<br><br>Excel for Beginners is a separate track. <a href="Excel_Master_Course_Hub.html?track=advanced" style="color:#0E9AA7; font-weight:800;">Open Excel Advanced &rarr;</a> or upgrade to the Complete Analytics Suite.`);
+          return;
+        }
+        lockedExcelTrack = 'advanced';
+      } else {
+        showGateModal(`Your pass is registered for <strong>"${escapeHtml(session.course)}"</strong>.<br><br>This studio requires <strong>Excel for Beginners</strong>, <strong>Excel Advanced &amp; Analytics</strong>, or the Complete Analytics Suite.`);
+        return;
+      }
+
+      applyExcelTrackIsolationUI();
+      if (lockedExcelTrack && activeTrackFilter !== lockedExcelTrack) {
+        setTrackFilter(lockedExcelTrack);
+      }
+      const reqKey = lockedExcelTrack === 'advanced' ? 'excel_advanced' : (lockedExcelTrack === 'beginners' ? 'excel_beginners' : requiredExcelCourseKey());
       if (window.GreachDB && window.GreachDB.isClassroomOpen && !window.GreachDB.isClassroomOpen(reqKey)) {
         const sched = window.GreachDB.isClassroomInScheduledHours ? window.GreachDB.isClassroomInScheduledHours(reqKey) : null;
         showGateModal('This classroom is currently offline.' + (sched ? ' Scheduled hours: ' + escapeHtml(sched.scheduleText) : ''));
         return;
-      }
-      if (window.GreachDB && window.GreachDB.canAccessCourse) {
-        const access = window.GreachDB.canAccessCourse(session, reqKey);
-        if (!access.allowed) {
-          showGateModal(`Your pass is registered for <strong>"${escapeHtml(session.course)}"</strong>.<br><br>This studio requires <strong>${reqKey === 'excel_advanced' ? 'Excel Advanced & Analytics' : 'Excel for Beginners'}</strong> or the Complete Analytics Suite.`);
-          return;
-        }
       }
       document.getElementById('securityGateModal').classList.remove('active');
       if (pill) pill.innerHTML = `<strong>${escapeHtml(session.name || 'Verified Student')}</strong>`;

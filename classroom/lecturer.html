@@ -515,6 +515,21 @@
             </select>
           </div>
           <div class="lw-field">
+            <label for="repBatch">Batch / Cohort <span style="color:#d97706;">(Strictly Private to This Batch)</span></label>
+            <input id="repBatch" type="text" list="lwBatchSuggestions" class="lw-input" value="Batch 2: 2026 Masterclass" placeholder="e.g. Batch 2: 2026 Masterclass or Cohort 1" required />
+            <datalist id="lwBatchSuggestions">
+              <option value="Batch 2: 2026 Masterclass"></option>
+              <option value="Batch 1: 2026 Masterclass"></option>
+              <option value="2027 Live Cohort"></option>
+              <option value="Cohort 1"></option>
+              <option value="Cohort 2"></option>
+            </datalist>
+            <label style="display:flex; align-items:center; gap:7px; margin-top:6px; font-size:0.74rem; font-weight:600; color:var(--muted); cursor:pointer;">
+              <input id="repShareAll" type="checkbox" style="width:auto;" />
+              <span>Share with all batches (leave unchecked to lock strictly to this batch only)</span>
+            </label>
+          </div>
+          <div class="lw-field">
             <label for="repWeek">Week / Module Tag</label>
             <input id="repWeek" type="text" class="lw-input" placeholder="e.g. Week 1 · Module 2 Live Clinic" required />
           </div>

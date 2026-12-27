@@ -240,7 +240,7 @@
     power_bi: { current: 5000, regular: 10000, discount: '50% OFF', label: 'Power BI for Beginners' },
     statistics: { current: 5000, regular: 25000, discount: '80% OFF', label: 'Statistics for Data Analysts' },
     python: { current: 5000, regular: 25000, discount: '80% OFF', label: 'Python for Beginners' },
-    complete_course: { current: 25000, regular: 120000, discount: '79% OFF', label: 'Complete Analytics Suite (3 Months · All 7 Tracks)' }
+    complete_course: { current: 25000, regular: 250000, discount: '90% OFF', label: 'Complete Analytics Suite (3 Months · All 7 Tracks)' }
   };
 
   // 3. Pre-seeded Student Roster (Open Enrollment) (Upgraded with Expiry & Certificate Tracking)
@@ -599,10 +599,11 @@
       const pass = data.password || this.generateSystemPassword();
       const email = (data.email || `${data.name.toLowerCase().replace(/\s+/g, '.')}@greach.academy`).trim().toLowerCase();
       
-      // Calculate Expiry Date: exactly 1 month after class end date
-      let classEnd = data.classEndDate ? new Date(data.classEndDate) : new Date(Date.now() + 30 * 24 * 60 * 60 * 1000);
-      let expiry = new Date(classEnd);
-      expiry.setMonth(expiry.getMonth() + 1); // 1 month after end of class
+      // Lifetime access is now default for enrolled students unless explicitly restricted
+      const isLifetimePass = data.isLifetime !== false && data.accessType !== 'temporary';
+      const classEnd = data.classEndDate ? new Date(data.classEndDate) : new Date(Date.now() + 30 * 24 * 60 * 60 * 1000);
+      const expiry = new Date(classEnd);
+      expiry.setMonth(expiry.getMonth() + 1);
 
       const newStudent = {
         id: nextId,
@@ -616,8 +617,9 @@
         paymentStatus: (data.isFree || data.paymentConfirmed) ? 'Verified & Paid' : 'Pending Verification',
         isCodeActive: !!(data.isFree || data.paymentConfirmed),
         isAdvance: !!data.isAdvance,
+        isLifetime: isLifetimePass,
         classEndDate: classEnd.toISOString().split('T')[0],
-        expiresAt: data.isLifetime ? null : expiry.toISOString().split('T')[0],
+        expiresAt: isLifetimePass ? null : expiry.toISOString().split('T')[0],
         accessType: data.isFree ? (data.isLifetime ? 'free_lifetime' : 'free_grant') : 'paid',
         certificateClaimed: false,
         certificateId: null,
@@ -1641,12 +1643,9 @@
       if (myKey === target) {
         return { allowed: true, reason: 'Enrolled in this course.' };
       }
-      
-      // Advanced excel grants beginner excel & dashboard
-      if (myKey === 'excel_advanced' && (target === 'excel_beginners' || target === 'excel_dashboard')) {
-        return { allowed: true, reason: 'Excel Advanced includes Excel Beginners & Dashboard modules.' };
-      }
 
+      // Strict per-course isolation: Excel Beginners, Excel Advanced, and Executive Dashboards
+      // are completely separate paid tracks unless the student owns the Complete Analytics Suite.
       const myPerm = this.getCoursePermissions(myKey);
       const targetPerm = this.getCoursePermissions(target);
       return {
@@ -2496,6 +2495,7 @@
       all[norm] = {
         isLive: Boolean(cfg && cfg.isLive),
         title: String((cfg && cfg.title) || '').trim().slice(0, 140),
+        batch: String((cfg && cfg.batch) || '').trim().slice(0, 90),
         url: cleanUrl,
         meetingUrl: cleanMeet,
         streamUrl: cleanStream,
@@ -2528,12 +2528,22 @@
     },
 
     // ==============================================================
-    // MULTI-SESSION CLASS REPLAY LIBRARY (YouTube / Google Drive / Vimeo / Loom)
+    // BATCH-ISOLATED MULTI-SESSION CLASS REPLAY LIBRARY
     // ==============================================================
     fetchClassReplays: async function(courseKey) {
       try {
         const qs = courseKey ? ('&courseKey=' + encodeURIComponent(this.normalizeCourseKey ? this.normalizeCourseKey(courseKey) : courseKey)) : '';
-        const res = await fetch('/api/site-data?action=class_replays' + qs, { cache: 'no-store' });
+        const headers = {};
+        let admTok = '';
+        try { admTok = JSON.parse(sessionStorage.getItem('greach_admin_auth_v2') || localStorage.getItem('greach_admin_auth_v2') || '{}').token || ''; } catch (_) {}
+        const stuTok = (typeof sessionStorage !== 'undefined' && sessionStorage.getItem('greach_student_token')) || '';
+        const tok = admTok || stuTok;
+        if (tok) headers['Authorization'] = 'Bearer ' + tok;
+        const res = await fetch('/api/site-data?action=class_replays' + qs, {
+          cache: 'no-store',
+          credentials: 'include',
+          headers
+        });
         if (!res.ok) return [];
         const data = await res.json();
         return Array.isArray(data.replays) ? data.replays : [];
@@ -2558,6 +2568,9 @@
           body: JSON.stringify({
             action: 'add_class_replay',
             courseKey: normKey,
+            batch: String((payload && payload.batch) || 'Batch 2: 2026 Masterclass').trim(),
+            sharedWithAll: Boolean(payload && payload.sharedWithAll),
+            sharedBatches: (payload && payload.sharedBatches) || [],
             title: String((payload && payload.title) || '').trim(),
             weekLabel: String((payload && payload.weekLabel) || '').trim(),
             videoUrl: String((payload && payload.videoUrl) || '').trim(),
@@ -2568,6 +2581,32 @@
         return await res.json().catch(() => ({ success: false, error: 'Invalid server response.' }));
       } catch (err) {
         return { success: false, error: 'Network error saving replay: ' + err.message };
+      }
+    },
+
+    updateClassReplaySharing: async function(replayId, opts) {
+      const verifiedAdmin = await this.getVerifiedAdminClassroomSession();
+      if (!verifiedAdmin) {
+        return { success: false, error: 'Verified Lecturer or Super Admin session required.' };
+      }
+      try {
+        const headers = { 'Content-Type': 'application/json' };
+        if (verifiedAdmin.token) headers['Authorization'] = `Bearer ${verifiedAdmin.token}`;
+        const res = await fetch('/api/site-data', {
+          method: 'POST',
+          credentials: 'include',
+          headers,
+          body: JSON.stringify({
+            action: 'update_class_replay_sharing',
+            id: replayId,
+            batch: (opts && opts.batch) || '',
+            sharedWithAll: Boolean(opts && opts.sharedWithAll),
+            sharedBatches: (opts && opts.sharedBatches) || []
+          })
+        });
+        return await res.json().catch(() => ({ success: false, error: 'Invalid server response.' }));
+      } catch (err) {
+        return { success: false, error: 'Network error updating replay sharing: ' + err.message };
       }
     },
 

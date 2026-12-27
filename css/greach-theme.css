@@ -928,6 +928,24 @@ button:hover .fa-arrow-right {
   color: var(--gi-teal-light) !important;
 }
 
+/* Grants & CSR Card Adaptive Contrast (Light + Dark) */
+[data-theme="dark"] .gi-grants-card {
+  background: #131c2e !important;
+  border-color: rgba(100, 199, 212, 0.35) !important;
+  color: #e2e8f0 !important;
+}
+[data-theme="dark"] .gi-grants-card .gi-grants-lead {
+  color: #e2e8f0 !important;
+}
+[data-theme="dark"] .gi-grants-card .gi-grants-lead strong {
+  color: #64C7D4 !important;
+}
+[data-theme="dark"] .gi-grants-card .gi-grants-pill {
+  background: rgba(100, 199, 212, 0.16) !important;
+  color: #bae6fd !important;
+  border-color: rgba(100, 199, 212, 0.35) !important;
+}
+
 .stat-item .label,
 .impact-item .label {
   color: var(--gi-muted) !important;

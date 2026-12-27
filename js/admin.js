@@ -2127,7 +2127,7 @@ YOUR UNIQUE CREDENTIALS:
 • Registered Email: ${student.email}
 • Secret Access Password: ${student.password}
 • Cohort: ${student.cohort || 'Batch 2: 2026 Masterclass'}
-• Access Expiry Date: ${student.expiresAt || 'Lifetime Access'} (1 month after class ends)
+• Access Term: ${student.expiresAt ? ('Valid until ' + student.expiresAt) : 'Lifetime Access (Studio, Batch Replay Videos & Certificates Anytime)'}
 
 INSTANT 1-CLICK CLASSROOM ACCESS:
 https://greach-impact-website.vercel.app/classroom/index.html?id=${student.id}&key=${encodeURIComponent(student.password)}

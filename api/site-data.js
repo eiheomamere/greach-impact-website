@@ -490,15 +490,71 @@ export default async function handler(req, res) {
       return res.status(200).json({ success: true, questions: filtered.slice(0, 120) });
     }
 
-    // B1e. Multi-Session Class Replay Library (YouTube / Google Drive / Vimeo / Loom links)
+    // B1e. Batch-Isolated Multi-Session Class Replay Library (Auth-Required!)
     if (action === 'class_replays') {
+      const token = extractBearerToken(req);
+      const payload = verifyToken(token, AUTH_SECRET);
+      if (!payload) {
+        return res.status(401).json({ success: false, replays: [], error: 'Sign in required to access batch class replays.' });
+      }
       const configMap = await readSiteConfigMap();
       const list = Array.isArray(configMap.class_replays) ? configMap.class_replays : [];
-      const courseKey = sanitizeText(req.query?.courseKey || '', 60).toLowerCase();
-      const filtered = courseKey
-        ? list.filter(r => r && String(r.courseKey || '').toLowerCase() === courseKey)
-        : list;
-      return res.status(200).json({ success: true, replays: filtered.slice(0, 150) });
+      const reqCourseKey = sanitizeText(req.query?.courseKey || '', 60).toLowerCase();
+
+      const isLecturerOrAdmin = await verifyLiveLecturerOrSuperAdmin(payload);
+      if (isLecturerOrAdmin) {
+        const filtered = reqCourseKey
+          ? list.filter(r => r && String(r.courseKey || '').toLowerCase() === reqCourseKey)
+          : list;
+        return res.status(200).json({ success: true, role: payload.role, replays: filtered.slice(0, 150) });
+      }
+
+      if (payload.role !== 'student') {
+        return res.status(403).json({ success: false, replays: [], error: 'Unauthorized replay access.' });
+      }
+
+      // Tamper-proof server-side Course + Batch isolation derived strictly from signed student JWT
+      const normBatch = (b) => String(b || '').trim().toLowerCase().replace(/\s+/g, ' ');
+      const normCourse = (c) => {
+        const s = String(c || '').toLowerCase();
+        if (s.includes('complete') || s.includes('suite') || s.includes('bundle') || s.includes('all 7')) return 'complete_package';
+        if (s.includes('python')) return 'python';
+        if (s.includes('stat')) return 'statistics';
+        if (s.includes('power') || s.includes('pbi')) return 'power_bi';
+        if (s.includes('sql')) return 'sql_beginners';
+        if (s.includes('dashboard')) return 'excel_dashboard';
+        if (s.includes('advanced')) return 'excel_advanced';
+        return 'excel_beginners';
+      };
+
+      const stuBatch = normBatch(payload.cohort);
+      const stuCourse = normCourse(payload.course);
+
+      const filtered = list.filter(r => {
+        if (!r || !r.videoUrl) return false;
+        const rk = normCourse(r.courseKey);
+        // 1. Strict course check (Excel Beginners & Excel Advanced strictly isolated unless Complete Suite)
+        if (stuCourse !== 'complete_package' && rk !== stuCourse) return false;
+        if (reqCourseKey && reqCourseKey !== 'all' && rk !== normCourse(reqCourseKey)) {
+          if (!(stuCourse === 'complete_package' && reqCourseKey === 'excel_all' && (rk === 'excel_beginners' || rk === 'excel_advanced'))) {
+            return false;
+          }
+        }
+        // 2. Strict batch isolation unless explicitly shared by Admin/Lecturer
+        if (r.sharedWithAll === true) return true;
+        const repBatch = normBatch(r.batch);
+        if (stuBatch && repBatch && repBatch === stuBatch) return true;
+        const extra = Array.isArray(r.sharedBatches) ? r.sharedBatches.map(normBatch) : [];
+        if (stuBatch && extra.includes(stuBatch)) return true;
+        return false;
+      });
+
+      return res.status(200).json({
+        success: true,
+        role: 'student',
+        studentBatch: payload.cohort || '',
+        replays: filtered.slice(0, 100)
+      });
     }
 
     // B2. Public Published Blog Posts Feed (server-side Supabase query, zero browser key needed)
@@ -578,10 +634,8 @@ export default async function handler(req, res) {
       responseData.liveBroadcasts = configMap.live_broadcasts;
       source = 'supabase_postgres';
     }
-    if (configMap.class_replays) {
-      responseData.classReplays = configMap.class_replays;
-      source = 'supabase_postgres';
-    }
+    // Note: class_replays are intentionally excluded from unauthenticated public site-data
+    // so batch-locked replay links are served strictly via authenticated ?action=class_replays.
 
     if (Object.keys(responseData).length > 0) {
       if (inMemorySiteData) {
@@ -814,8 +868,8 @@ export default async function handler(req, res) {
       return res.status(200).json({ success: true, persisted: saved, questions: list });
     }
 
-    // 2f. Lecturer / Super Admin Multi-Session Class Replay Library (YouTube / Google Drive / Vimeo / Loom)
-    if (action === 'add_class_replay' || action === 'delete_class_replay') {
+    // 2f. Lecturer / Super Admin Batch-Isolated Class Replay Library (YouTube / Google Drive / Vimeo / Loom)
+    if (action === 'add_class_replay' || action === 'delete_class_replay' || action === 'update_class_replay_sharing') {
       const token = extractBearerToken(req);
       const candidate = verifyToken(token, AUTH_SECRET);
       if (!candidate || !(await verifyLiveLecturerOrSuperAdmin(candidate))) {
@@ -827,10 +881,36 @@ export default async function handler(req, res) {
       if (action === 'delete_class_replay') {
         const delId = sanitizeText(req.body?.id || '', 80);
         list = list.filter(r => r && r.id !== delId);
+      } else if (action === 'update_class_replay_sharing') {
+        const repId = sanitizeText(req.body?.id || '', 80);
+        const sharedWithAll = Boolean(req.body?.sharedWithAll);
+        const rawExtra = Array.isArray(req.body?.sharedBatches)
+          ? req.body.sharedBatches
+          : String(req.body?.sharedBatches || '').split(',');
+        const cleanExtra = rawExtra.map(s => sanitizeText(s, 90)).filter(Boolean).slice(0, 20);
+        const updatedBatch = sanitizeText(req.body?.batch || '', 90);
+        let found = false;
+        list = list.map(r => {
+          if (!r || r.id !== repId) return r;
+          found = true;
+          return {
+            ...r,
+            batch: updatedBatch || r.batch || 'Batch 2: 2026 Masterclass',
+            sharedWithAll,
+            sharedBatches: cleanExtra
+          };
+        });
+        if (!found) return res.status(404).json({ success: false, error: 'Replay record not found.' });
       } else {
         const courseKey = sanitizeText(req.body?.courseKey || 'excel_beginners', 60).toLowerCase();
         const title = sanitizeText(req.body?.title || '', 160);
         const weekLabel = sanitizeText(req.body?.weekLabel || '', 50);
+        const batch = sanitizeText(req.body?.batch || 'Batch 2: 2026 Masterclass', 90) || 'Batch 2: 2026 Masterclass';
+        const sharedWithAll = Boolean(req.body?.sharedWithAll);
+        const rawExtra = Array.isArray(req.body?.sharedBatches)
+          ? req.body.sharedBatches
+          : String(req.body?.sharedBatches || '').split(',');
+        const sharedBatches = rawExtra.map(s => sanitizeText(s, 90)).filter(Boolean).slice(0, 20);
         const notes = sanitizeText(req.body?.notes || '', 600);
         const rawUrl = String(req.body?.videoUrl || '').trim().slice(0, 500);
         let safeUrl = '';
@@ -844,11 +924,14 @@ export default async function handler(req, res) {
         if (!title || title.length < 3) {
           return res.status(400).json({ success: false, error: 'Session title is required (at least 3 characters).' });
         }
-        // Deduplicate by courseKey + exact videoUrl so auto-archiving never creates duplicate rows
-        const existingIdx = list.findIndex(r => r && String(r.courseKey || '').toLowerCase() === courseKey && r.videoUrl === safeUrl);
+        // Deduplicate by courseKey + batch + exact videoUrl
+        const existingIdx = list.findIndex(r => r && String(r.courseKey || '').toLowerCase() === courseKey && String(r.batch || '').toLowerCase() === batch.toLowerCase() && r.videoUrl === safeUrl);
         const item = {
           id: existingIdx >= 0 ? list[existingIdx].id : ('rep_' + Date.now() + '_' + crypto.randomBytes(3).toString('hex')),
           courseKey,
+          batch,
+          sharedWithAll,
+          sharedBatches,
           title,
           weekLabel: weekLabel || 'Recorded Session',
           videoUrl: safeUrl,
@@ -920,6 +1003,7 @@ export default async function handler(req, res) {
         cleanLiveBroadcasts[ck] = {
           isLive: Boolean(v.isLive),
           title: sanitizeText(v.title || '', 140),
+          batch: sanitizeText(v.batch || '', 90),
           url: cleanUrl || cleanStreamUrl || cleanMeetingUrl,
           meetingUrl: cleanMeetingUrl,
           streamUrl: cleanStreamUrl,

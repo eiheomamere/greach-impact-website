@@ -243,10 +243,11 @@
                 </div>
                 <input type="url" id="lwBcastMeet_${cls.key}" class="lw-input" value="${esc(meetUrl)}" placeholder="2-Way Room: Google Meet / Zoom / Teams / Jitsi" style="padding:5px 8px; font-size:0.76rem; margin-bottom:5px;" />
                 <input type="url" id="lwBcastStream_${cls.key}" class="lw-input" value="${esc(streamUrl)}" placeholder="Embedded Stream: YouTube Live / Google Drive / Vimeo" style="padding:5px 8px; font-size:0.76rem; margin-bottom:5px;" />
-                <div style="display:grid; grid-template-columns:1fr 1fr; gap:5px; margin-bottom:6px;">
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:5px; margin-bottom:5px;">
                   <input type="text" id="lwBcastTitle_${cls.key}" class="lw-input" value="${esc(b.title || '')}" placeholder="Session Topic (optional)" style="padding:5px 8px; font-size:0.75rem;" />
-                  <input type="text" id="lwBcastPass_${cls.key}" class="lw-input" value="${esc(b.passcode || '')}" placeholder="Passcode (optional)" style="padding:5px 8px; font-size:0.75rem;" />
+                  <input type="text" id="lwBcastBatch_${cls.key}" list="lwBatchSuggestions" class="lw-input" value="${esc(b.batch || 'Batch 2: 2026 Masterclass')}" placeholder="Batch (locks replay)" style="padding:5px 8px; font-size:0.75rem;" />
                 </div>
+                <input type="text" id="lwBcastPass_${cls.key}" class="lw-input" value="${esc(b.passcode || '')}" placeholder="Passcode / Meeting ID (optional)" style="padding:5px 8px; font-size:0.75rem; margin-bottom:6px;" />
                 <div style="display:flex; gap:6px;">
                   <button type="button" class="lw-btn danger" style="flex:1; justify-content:center; padding:5px 8px; font-size:0.74rem;" onclick="lecturerPublishBroadcast('${cls.key}', true, this)"><i class="fas fa-broadcast-tower"></i> Go Live</button>
                   <button type="button" class="lw-btn soft" style="padding:5px 9px; font-size:0.74rem;" onclick="lecturerPublishBroadcast('${cls.key}', false, this)" title="End live class &amp; auto-archive YouTube/Drive link to Replays">End &amp; Archive</button>
@@ -297,6 +298,7 @@
     const meetingUrl = (document.getElementById('lwBcastMeet_' + courseKey)?.value || '').trim();
     const streamUrl = (document.getElementById('lwBcastStream_' + courseKey)?.value || '').trim();
     const title = (document.getElementById('lwBcastTitle_' + courseKey)?.value || '').trim();
+    const batch = (document.getElementById('lwBcastBatch_' + courseKey)?.value || '').trim() || 'Batch 2: 2026 Masterclass';
     const passcode = (document.getElementById('lwBcastPass_' + courseKey)?.value || '').trim();
     const validMeet = /^https?:\/\//i.test(meetingUrl);
     const validStream = /^https?:\/\//i.test(streamUrl);
@@ -313,6 +315,7 @@
       meetingUrl: validMeet ? meetingUrl : '',
       streamUrl: validStream ? streamUrl : '',
       title,
+      batch,
       passcode,
       replayUrl: !goLive && replayCandidate ? replayCandidate : ''
     });
@@ -321,13 +324,15 @@
     if (!goLive && res && res.success && replayCandidate && window.GreachDB.addClassReplay) {
       const repRes = await window.GreachDB.addClassReplay({
         courseKey,
+        batch,
+        sharedWithAll: false,
         title: title || ((TRACK_META[courseKey]?.label || courseKey) + ' — Live Session Replay'),
         weekLabel: 'Live Replay · ' + new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }),
         videoUrl: replayCandidate,
-        notes: 'Automatically archived from live class broadcast.'
+        notes: 'Automatically archived from live class broadcast (locked to ' + batch + ').'
       });
       if (repRes && repRes.success) {
-        archivedMsg = ' & archived to Class Replays Library!';
+        archivedMsg = ' & archived privately for ' + batch + '!';
         window.loadClassReplays();
       }
     }
@@ -342,7 +347,7 @@
   };
 
   // =========================================================================
-  // 2B. MULTI-SESSION CLASS REPLAYS LIBRARY
+  // 2B. BATCH-ISOLATED MULTI-SESSION CLASS REPLAYS LIBRARY
   // =========================================================================
   let replaysCache = [];
 
@@ -368,30 +373,66 @@
       const isDrive = /drive\.google\.com/i.test(r.videoUrl || '');
       const isYt = /youtube\.com|youtu\.be/i.test(r.videoUrl || '');
       const plat = isYt ? 'YouTube' : (isDrive ? 'Google Drive' : (/vimeo/i.test(r.videoUrl || '') ? 'Vimeo' : (/loom/i.test(r.videoUrl || '') ? 'Loom' : 'Video Link')));
+      const extraList = Array.isArray(r.sharedBatches) ? r.sharedBatches.filter(Boolean) : [];
+      const batchBadge = r.sharedWithAll
+        ? '<span class="lw-pill green" title="Visible to all batches enrolled in this course"><i class="fas fa-globe"></i> Shared With All Batches</span>'
+        : `<span class="lw-pill amber" title="Strictly locked to this batch only"><i class="fas fa-lock"></i> Batch Only: ${esc(r.batch || 'Batch 2: 2026 Masterclass')}${extraList.length ? ' (+' + extraList.length + ' shared)' : ''}</span>`;
       return `
         <div style="background:var(--bg); border:1px solid var(--border); border-left:4px solid ${isYt ? '#dc2626' : '#0E9AA7'}; border-radius:12px; padding:0.9rem 1rem;">
-          <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px; flex-wrap:wrap; margin-bottom:4px;">
-            <div>
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px; flex-wrap:wrap; margin-bottom:5px;">
+            <div style="display:flex; flex-wrap:wrap; gap:4px;">
               <span class="lw-pill blue">${esc(trackLbl)}</span>
-              <span class="lw-pill amber" style="margin-left:4px;">${esc(r.weekLabel || 'Recorded Session')}</span>
-              <span class="lw-pill green" style="margin-left:4px;">${esc(plat)}</span>
+              ${batchBadge}
+              <span class="lw-pill" style="background:rgba(148,163,184,0.18);">${esc(r.weekLabel || 'Recorded Session')} &bull; ${esc(plat)}</span>
             </div>
-            <div style="display:flex; gap:6px; align-items:center;">
+            <div style="display:flex; gap:5px; align-items:center; flex-wrap:wrap;">
+              <button type="button" class="lw-btn soft" style="padding:3px 9px; font-size:0.72rem;" onclick="manageReplaySharing('${esc(r.id)}')"><i class="fas fa-share-alt"></i> Share / Batch</button>
               <a href="${esc(r.videoUrl)}" target="_blank" rel="noopener noreferrer" class="lw-btn soft" style="padding:3px 9px; font-size:0.72rem;">Open &nearr;</a>
               <button type="button" class="lw-btn danger" style="padding:3px 9px; font-size:0.72rem;" onclick="deleteSavedReplay('${esc(r.id)}')">Delete</button>
             </div>
           </div>
           <strong style="display:block; font-size:0.93rem; margin:4px 0;">${esc(r.title)}</strong>
           ${r.notes ? `<p style="font-size:0.8rem; color:var(--muted); margin:0 0 4px;">${esc(r.notes)}</p>` : ''}
-          <div style="font-size:0.72rem; color:var(--muted);">Saved by ${esc(r.instructorName || 'Lecturer')} &bull; ${r.recordedAt ? new Date(r.recordedAt).toLocaleDateString() : ''}</div>
+          <div style="font-size:0.72rem; color:var(--muted);">Saved by ${esc(r.instructorName || 'Lecturer')} &bull; ${r.recordedAt ? new Date(r.recordedAt).toLocaleDateString() : ''}${extraList.length ? ' &bull; Also shared with: ' + esc(extraList.join(', ')) : ''}</div>
         </div>
       `;
     }).join('');
   };
 
+  window.manageReplaySharing = async function (id) {
+    const rec = replaysCache.find(r => r && r.id === id);
+    if (!rec) return;
+    const currentExtra = Array.isArray(rec.sharedBatches) ? rec.sharedBatches.join(', ') : '';
+    const answer = prompt(
+      `Manage Batch Access for "${rec.title}"\n` +
+      `Primary Owner Batch: ${rec.batch || 'Batch 2: 2026 Masterclass'}\n\n` +
+      `• Type "ALL" to share with ALL batches in this course\n` +
+      `• Type comma-separated batch names to share with specific extra batches (e.g. Cohort 1, Batch 3)\n` +
+      `• Leave BLANK to lock strictly to "${rec.batch || 'Batch 2: 2026 Masterclass'}" only:`,
+      rec.sharedWithAll ? 'ALL' : currentExtra
+    );
+    if (answer === null) return;
+    const trimmed = answer.trim();
+    const isAll = trimmed.toUpperCase() === 'ALL';
+    const extraBatches = isAll || !trimmed ? [] : trimmed.split(',').map(s => s.trim()).filter(Boolean);
+    const res = await window.GreachDB.updateClassReplaySharing(id, {
+      batch: rec.batch || 'Batch 2: 2026 Masterclass',
+      sharedWithAll: isAll,
+      sharedBatches: extraBatches
+    });
+    if (res && res.success) {
+      showToast(isAll ? 'Replay shared with ALL batches in this course.' : (extraBatches.length ? 'Replay shared with selected batch(es).' : 'Replay locked strictly to its primary batch only.'));
+      window.loadClassReplays();
+    } else {
+      showToast((res && res.error) ? res.error : 'Could not update batch sharing.', true);
+    }
+  };
+
   window.submitNewReplay = async function (e) {
     if (e) e.preventDefault();
     const courseKey = document.getElementById('repCourse')?.value || 'excel_beginners';
+    const batch = (document.getElementById('repBatch')?.value || '').trim() || 'Batch 2: 2026 Masterclass';
+    const sharedWithAll = Boolean(document.getElementById('repShareAll')?.checked);
     const weekLabel = (document.getElementById('repWeek')?.value || '').trim();
     const title = (document.getElementById('repTitle')?.value || '').trim();
     const videoUrl = (document.getElementById('repUrl')?.value || '').trim();
@@ -400,13 +441,15 @@
       showToast('Paste a valid https:// YouTube, Google Drive, Vimeo, or Loom link.', true);
       return;
     }
-    const res = await window.GreachDB.addClassReplay({ courseKey, weekLabel, title, videoUrl, notes });
+    const res = await window.GreachDB.addClassReplay({ courseKey, batch, sharedWithAll, weekLabel, title, videoUrl, notes });
     if (res && res.success) {
       document.getElementById('repWeek').value = '';
       document.getElementById('repTitle').value = '';
       document.getElementById('repUrl').value = '';
       document.getElementById('repNotes').value = '';
-      showToast('Class replay saved to Student Library!');
+      const chk = document.getElementById('repShareAll');
+      if (chk) chk.checked = false;
+      showToast(sharedWithAll ? 'Replay saved & shared with all batches!' : `Replay saved privately for ${batch}!`);
       window.loadClassReplays();
     } else {
       showToast((res && res.error) ? res.error : 'Could not save replay link.', true);
