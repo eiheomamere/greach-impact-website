@@ -167,7 +167,7 @@
         '- [ ] Zero `#DIV/0!`, `#N/A`, or `#REF!` errors (wrapped cleanly with `IFERROR`).',
         '- [ ] Workbook fits cleanly on a single 16:9 screen without horizontal scrolling.',
         '',
-        '— Greach Impact Academy | greachimpact+help@gmail.com'
+        '— Greach Impact Academy | help@greachimpact.com'
       ].join('\n')
     },
     kpi_template: {
@@ -310,7 +310,7 @@
         '- Always prefer **Single-Direction (1-to-Many)** relationships from Dimensions to Facts.',
         '- Never use calculated columns when a **Measure** can evaluate dynamically at query time.',
         '',
-        '— Greach Impact Academy | greachimpact+help@gmail.com'
+        '— Greach Impact Academy | help@greachimpact.com'
       ].join('\n')
     },
     pbix_starter: {
