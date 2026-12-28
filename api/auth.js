@@ -1986,7 +1986,7 @@ export default async function handler(req, res) {
       }
 
       if (targetEmail === SUPER_ADMIN_EMAIL) {
-        const redirectBase = certificateVerificationBaseUrl() || 'https://greach-impact-website.vercel.app';
+        const redirectBase = certificateVerificationBaseUrl() || 'https://greachimpact.com';
         try {
           await callSupabaseAuth('recover', {
             method: 'POST',

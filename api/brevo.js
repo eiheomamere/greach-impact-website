@@ -303,7 +303,7 @@ export default async function handler(req, res) {
       const sampleCohort = 'Batch 2: 2026 Masterclass';
       const sampleRef = 'GIA-2026-SAMPLE01';
       const sampleCode = 'GRX-4821-MK';
-      const adminPortalUrl = 'https://greach-impact-website.vercel.app/admin.html';
+      const adminPortalUrl = 'https://greachimpact.com/admin.html';
 
       const templates = [
         {
@@ -861,7 +861,7 @@ export default async function handler(req, res) {
             <p>You can enter the classroom portal immediately with your access code to download exercise workbooks and join live sessions:</p>
             
             <div style="text-align:center;">
-              <a href="https://greach-impact-website.vercel.app/classroom/index.html?code=${encodeURIComponent(safeCode)}" class="btn">
+              <a href="https://greachimpact.com/classroom/index.html?code=${encodeURIComponent(safeCode)}" class="btn">
                 🚀 Enter Classroom Portal
               </a>
             </div>
@@ -950,7 +950,7 @@ export default async function handler(req, res) {
           <li><strong>Amount:</strong> ${curr} ${Number(amount || 0).toLocaleString()}</li>
           <li><strong>Reference:</strong> ${safeAlertReference}</li>
         </ul>
-        <p><a href="https://greach-impact-website.vercel.app/admin.html">Open Admin Console to Verify &rarr;</a></p>
+        <p><a href="https://greachimpact.com/admin.html">Open Admin Console to Verify &rarr;</a></p>
       `;
     }
 

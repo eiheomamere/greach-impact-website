@@ -201,7 +201,7 @@
 
     sendClassReminder: async function(student, liveStreamUrl, liveSchedule) {
       const cfg = this.getConfig();
-      const url = liveStreamUrl || 'https://greach-impact-website.vercel.app/classroom/index.html?code=' + encodeURIComponent(student.password);
+      const url = liveStreamUrl || 'https://greachimpact.com/classroom/index.html?code=' + encodeURIComponent(student.password);
       const schedule = liveSchedule || 'Saturday at 10:00 AM West Africa Time (WAT)';
 
       return await this.sendEmail({
@@ -248,7 +248,7 @@
               <p>You have made fantastic progress through the 64 masterclass lessons! Remember to submit your final Capstone Project from inside the classroom hub to be certified.</p>
               <p>Once approved, your accredited <strong>Certificate of Excellence</strong> will be issued to you.</p>
               <div style="text-align:center; margin:20px 0;">
-                <a href="https://greach-impact-website.vercel.app/classroom/Excel_Master_Course_Hub.html?code=${encodeURIComponent(student.password)}" style="background:#107C41; color:white; padding:12px 24px; border-radius:24px; text-decoration:none; font-weight:bold;">
+                <a href="https://greachimpact.com/classroom/Excel_Master_Course_Hub.html?code=${encodeURIComponent(student.password)}" style="background:#107C41; color:white; padding:12px 24px; border-radius:24px; text-decoration:none; font-weight:bold;">
                   Open Project Submission Hub &rarr;
                 </a>
               </div>

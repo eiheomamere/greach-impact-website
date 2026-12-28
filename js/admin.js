@@ -2130,11 +2130,11 @@ YOUR UNIQUE CREDENTIALS:
 • Access Term: ${student.expiresAt ? ('Valid until ' + student.expiresAt) : 'Lifetime Access (Studio, Batch Replay Videos & Certificates Anytime)'}
 
 INSTANT 1-CLICK CLASSROOM ACCESS:
-https://greach-impact-website.vercel.app/classroom/index.html?id=${student.id}&key=${encodeURIComponent(student.password)}
+https://greachimpact.com/classroom/index.html?id=${student.id}&key=${encodeURIComponent(student.password)}
 
 LIFETIME CERTIFICATE RETRIEVAL:
 Even after your 1-month classroom access code expires, you will always have lifetime access to view, download, or verify your official Certificate of Completion using your registered email at:
-https://greach-impact-website.vercel.app/classroom/claim-certificate.html
+https://greachimpact.com/classroom/claim-certificate.html
 
 Warm regards,
 Emmanuel Iheomamere
