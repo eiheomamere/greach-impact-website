@@ -326,6 +326,9 @@
         .portfolio-tag.excel { background: #217346; color: white; }
         .portfolio-tag.video { background: #FF0000; color: white; }
         .portfolio-tag.dashboard { background: #F59E0B; color: #1a1a1a; }
+        .portfolio-tag.sql { background: #EA580C; color: white; }
+        .portfolio-tag.statistics { background: #7C3AED; color: white; }
+        .portfolio-tag.python { background: #0D9488; color: white; }
 
         .portfolio-body {
             padding: 18px 22px 22px;
@@ -436,6 +439,9 @@
         .modal-content .modal-tag.excel { background: #217346; color: white; }
         .modal-content .modal-tag.video { background: #FF0000; color: white; }
         .modal-content .modal-tag.dashboard { background: #F59E0B; color: #1a1a1a; }
+        .modal-content .modal-tag.sql { background: #EA580C; color: white; }
+        .modal-content .modal-tag.statistics { background: #7C3AED; color: white; }
+        .modal-content .modal-tag.python { background: #0D9488; color: white; }
         .modal-content p {
             color: var(--text);
             opacity: 0.8;
@@ -494,6 +500,292 @@
 </style>
 
   <link rel="stylesheet" href="css/greach-theme.css" />
+  <style id="portfolio-executive-showcase-styles">
+    .pf-hero {
+      position: relative;
+      overflow: hidden;
+      padding: 78px 0 64px;
+      background:
+        radial-gradient(circle at 82% 18%, rgba(100, 199, 212, 0.24) 0%, transparent 45%),
+        radial-gradient(circle at 14% 84%, rgba(14, 154, 167, 0.22) 0%, transparent 48%),
+        linear-gradient(135deg, #07073e 0%, #0A0A5E 52%, #103a63 100%) !important;
+      color: #ffffff !important;
+      border-bottom: 1px solid rgba(100, 199, 212, 0.25);
+    }
+    .pf-hero::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(100, 199, 212, 0.06) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(100, 199, 212, 0.06) 1px, transparent 1px);
+      background-size: 42px 42px;
+      pointer-events: none;
+    }
+    .pf-hero-inner {
+      position: relative;
+      z-index: 2;
+      display: grid;
+      grid-template-columns: 1.25fr 0.85fr;
+      gap: 38px;
+      align-items: center;
+    }
+    .pf-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(100, 199, 212, 0.16);
+      border: 1px solid rgba(100, 199, 212, 0.42);
+      color: #7ee8f5;
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.9px;
+      text-transform: uppercase;
+      margin-bottom: 16px;
+    }
+    .pf-hero h1 {
+      font-size: clamp(2.1rem, 4.1vw, 3.25rem);
+      line-height: 1.12;
+      font-weight: 800;
+      color: #ffffff !important;
+      margin: 0 0 16px;
+      text-align: left;
+    }
+    .pf-hero h1 span {
+      color: #64C7D4;
+    }
+    .pf-hero-lead {
+      font-size: 1.06rem;
+      line-height: 1.72;
+      color: #dbeafe !important;
+      margin: 0 0 14px;
+      max-width: 640px;
+      text-align: left;
+    }
+    .pf-hero-sub {
+      font-size: 0.94rem;
+      line-height: 1.65;
+      color: #cbd5e1 !important;
+      margin: 0 0 24px;
+      max-width: 620px;
+      text-align: left;
+    }
+    .pf-hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+    }
+    .pf-btn-main {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      background: #64C7D4;
+      color: #07073e !important;
+      padding: 13px 26px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.94rem;
+      text-decoration: none;
+      box-shadow: 0 10px 26px rgba(100, 199, 212, 0.32);
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+    .pf-btn-main:hover {
+      background: #84dce8;
+      transform: translateY(-2px);
+    }
+    .pf-btn-ghost {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      background: rgba(255, 255, 255, 0.08);
+      color: #ffffff !important;
+      border: 1.5px solid rgba(255, 255, 255, 0.28);
+      padding: 12px 22px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.92rem;
+      text-decoration: none;
+      transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+    }
+    .pf-btn-ghost:hover {
+      background: rgba(255, 255, 255, 0.16);
+      border-color: #64C7D4;
+      transform: translateY(-2px);
+    }
+    .pf-hero-card {
+      background: rgba(15, 23, 42, 0.62);
+      border: 1px solid rgba(100, 199, 212, 0.3);
+      border-radius: 20px;
+      padding: 24px;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 24px 50px rgba(0, 0, 0, 0.28);
+    }
+    .pf-hero-card-title {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: #64C7D4;
+      font-weight: 800;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .pf-kpi-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .pf-kpi {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 14px;
+      padding: 14px 14px 12px;
+    }
+    .pf-kpi strong {
+      display: block;
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.55rem;
+      line-height: 1.1;
+      color: #ffffff;
+      margin-bottom: 4px;
+    }
+    .pf-kpi span {
+      font-size: 0.78rem;
+      color: #cbd5e1;
+      line-height: 1.35;
+      display: block;
+    }
+    .pf-stack-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+    }
+    .pf-stack-pills span {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: #e2e8f0;
+      background: rgba(100, 199, 212, 0.14);
+      border: 1px solid rgba(100, 199, 212, 0.28);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    /* 3-Pillar Craftsmanship Strip */
+    .pf-pillars-wrap {
+      background: var(--card-bg);
+      border-bottom: 1px solid var(--border);
+      padding: 34px 0;
+    }
+    .pf-pillars {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+    .pf-pillar {
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+      padding: 18px 20px;
+      border-radius: 14px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+    }
+    .pf-pillar-num {
+      flex-shrink: 0;
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: rgba(14, 154, 167, 0.14);
+      color: #0E9AA7;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 0.92rem;
+    }
+    .pf-pillar h3 {
+      font-size: 0.98rem;
+      margin: 0 0 4px;
+      color: var(--text);
+      font-weight: 800;
+    }
+    .pf-pillar p {
+      font-size: 0.84rem;
+      line-height: 1.55;
+      margin: 0;
+      color: var(--text);
+      opacity: 0.78;
+    }
+
+    /* Portfolio Card Enhancements */
+    .pf-outcome-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: #0f766e;
+      background: rgba(14, 154, 167, 0.1);
+      border: 1px solid rgba(14, 154, 167, 0.22);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin: 8px 0 10px;
+    }
+    [data-theme="dark"] .pf-outcome-chip {
+      color: #64C7D4;
+      background: rgba(100, 199, 212, 0.14);
+    }
+    .pf-inspect-link {
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: #0E9AA7;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+    }
+    .pf-case-meta {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin: 14px 0 18px;
+    }
+    .pf-case-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .pf-case-box small {
+      display: block;
+      font-size: 0.7rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: #0E9AA7;
+      margin-bottom: 3px;
+    }
+    .pf-case-box span {
+      font-size: 0.84rem;
+      color: var(--text);
+      line-height: 1.45;
+    }
+
+    @media (max-width: 920px) {
+      .pf-hero-inner { grid-template-columns: 1fr; gap: 26px; }
+      .pf-pillars { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 560px) {
+      .pf-hero { padding: 54px 0 46px; }
+      .pf-case-meta { grid-template-columns: 1fr; }
+    }
+  </style>
 </head>
 <body>
     <a href="#main-content" class="gi-skip-link">Skip to main content</a>
@@ -524,36 +816,108 @@
     </header>
     <main id="main-content">
 
-    <!-- ===== PAGE HERO ===== -->
-    <section class="page-hero">
+    <!-- ===== EXECUTIVE PORTFOLIO HERO ===== -->
+    <section class="pf-hero">
+        <div class="container pf-hero-inner">
+            <div>
+                <div class="pf-eyebrow"><i class="fas fa-chart-line"></i> Greach Impact Analytics Studio</div>
+                <h1>Executive Dashboards, Automated Pipelines &amp; <span>Real-World Data Work</span></h1>
+                <p class="pf-hero-lead">
+                    Every project in this portfolio was built to answer real operational questions — from tracking commercial revenue and spotting logistics delays to automating weekly branch reports and running statistical A/B experiments.
+                </p>
+                <p class="pf-hero-sub">
+                    Nothing here is a toy template. Whether you are a business leader looking for clean decision-ready reporting, a grant partner evaluating our technical depth, or a student ready to build portfolio-grade work from scratch, explore how we turn raw data into clarity.
+                </p>
+                <div class="pf-hero-actions">
+                    <a href="#portfolio" class="pf-btn-main"><i class="fas fa-th-large"></i> Explore 8 Live Projects</a>
+                    <a href="training.html" class="pf-btn-ghost"><i class="fas fa-graduation-cap"></i> Learn to Build These</a>
+                    <a href="https://wa.me/2349072250869?text=Hello%20Greach%20Impact!%20I%20reviewed%20your%20portfolio%20and%20would%20like%20to%20discuss%20a%20custom%20dashboard%20or%20team%20training." target="_blank" rel="noopener noreferrer" class="pf-btn-ghost"><i class="fab fa-whatsapp"></i> Request Custom Build</a>
+                </div>
+            </div>
+
+            <div class="pf-hero-card">
+                <div class="pf-hero-card-title"><i class="fas fa-award"></i> Studio Delivery Standards</div>
+                <div class="pf-kpi-grid">
+                    <div class="pf-kpi">
+                        <strong>8 Projects</strong>
+                        <span>Live dashboards, SQL audits, Python pipelines &amp; labs</span>
+                    </div>
+                    <div class="pf-kpi">
+                        <strong>6 Toolkits</strong>
+                        <span>Excel, Power BI, SQL, Python, Statistics &amp; LMS</span>
+                    </div>
+                    <div class="pf-kpi">
+                        <strong>5-Second Rule</strong>
+                        <span>Executive layouts designed for instant KPI clarity</span>
+                    </div>
+                    <div class="pf-kpi">
+                        <strong>100% Practical</strong>
+                        <span>Exact blueprints taught step-by-step inside our classes</span>
+                    </div>
+                </div>
+                <div class="pf-stack-pills">
+                    <span><i class="fas fa-file-excel"></i> Power Query &amp; PivotTables</span>
+                    <span><i class="fas fa-chart-pie"></i> Power BI &amp; DAX</span>
+                    <span><i class="fas fa-database"></i> SQL CTEs &amp; Joins</span>
+                    <span><i class="fab fa-python"></i> Python Automation</span>
+                    <span><i class="fas fa-square-root-alt"></i> A/B &amp; Regression</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== HOW WE BUILD STRIP ===== -->
+    <section class="pf-pillars-wrap" aria-label="Portfolio engineering standards">
         <div class="container">
-            <h1>My Data <span>Portfolio</span></h1>
-            <p>Explore Excel dashboards, Power BI resources, and course hubs created by Greach Impact.</p>
+            <div class="pf-pillars">
+                <div class="pf-pillar">
+                    <div class="pf-pillar-num">01</div>
+                    <div>
+                        <h3>Business Decision First</h3>
+                        <p>Every KPI card and chart exists to answer a real management question — revenue leakage, delivery bottlenecks, or campaign lift — never decorative clutter.</p>
+                    </div>
+                </div>
+                <div class="pf-pillar">
+                    <div class="pf-pillar-num">02</div>
+                    <div>
+                        <h3>Clean, Repeatable Pipelines</h3>
+                        <p>Structured Star Schemas, Power Query steps, SQL audits, and Python scripts replace fragile copy-paste spreadsheets with 1-click refreshable systems.</p>
+                    </div>
+                </div>
+                <div class="pf-pillar">
+                    <div class="pf-pillar-num">03</div>
+                    <div>
+                        <h3>Built to Perform &amp; Teach</h3>
+                        <p>Every architecture showcased below is also broken down inside our interactive studios so learners can master and present the exact same workflows in interviews.</p>
+                    </div>
+                </div>
+            </div>
         </div>
     </section>
 
     <!-- ===== PORTFOLIO ===== -->
     <section class="portfolio" id="portfolio">
         <div class="container">
-            <h2 class="section-title">Featured <span>Work</span></h2>
-            <p class="section-sub">A collection of dashboards, learning resources, and course hubs built with Excel and Power BI.</p>
+            <h2 class="section-title">Featured <span>Case Studies</span></h2>
+            <p class="section-sub">Click any project below to inspect the full high-resolution visual, the business challenge solved, and the exact tools behind the build.</p>
 
             <!-- Filter Tabs -->
             <div class="filter-tabs" id="filterTabs">
-                <button class="active" data-filter="all">All</button>
+                <button class="active" data-filter="all">All (8)</button>
                 <button data-filter="excel">Excel Dashboards</button>
                 <button data-filter="powerbi">Power BI</button>
-                <button data-filter="course">Course Hubs</button>
-                <button data-filter="dashboard">Interactive Dashboards</button>
+                <button data-filter="sql_python">SQL &amp; Python</button>
+                <button data-filter="statistics">Statistics</button>
+                <button data-filter="course">Course Studios</button>
             </div>
 
             <!-- Portfolio Grid -->
             <div class="portfolio-grid" id="portfolioGrid">
 
-                <!-- ===== ITEM 1: Sales Dashboard (Excel) ===== -->
+                <!-- ===== ITEM 1: Sales Performance Dashboard (Excel) ===== -->
                 <div class="portfolio-item visible" data-category="excel dashboard" data-tag="excel">
-                    <div class="portfolio-image" onclick="openModal('E-commerce Complete dashboard.png', 'Sales Performance Dashboard', 'An interactive Excel dashboard tracking sales by region, product, and salesperson. Includes KPIs, charts, and slicers.', 'excel')">
-                        <img src="images/E-commerce Complete dashboard.png" alt="Sales Performance Dashboard" loading="lazy" / decoding="async">
+                    <div class="portfolio-image" onclick="openModal('E-commerce Complete dashboard.png', 'Sales Performance Dashboard', 'An interactive Excel dashboard tracking sales by region, product, and salesperson. Includes KPI cards, dynamic charts, and connected slicers.', 'excel', 'Excel PivotTables, Connected Slicers, Dynamic KPI Cards', 'Cuts weekly commercial sales reporting from hours to seconds', 'training.html#excel-dashboard')">
+                        <img src="images/E-commerce Complete dashboard.png" alt="Sales Performance Dashboard" loading="lazy" decoding="async">
                         <div class="portfolio-overlay">
                             <h4>Sales Performance Dashboard</h4>
                             <p>Track sales by region, product, and salesperson</p>
@@ -562,160 +926,158 @@
                     </div>
                     <div class="portfolio-body">
                         <h4>Sales Performance Dashboard</h4>
-                        <p>Interactive Excel dashboard with KPIs, charts, and slicers for sales data analysis.</p>
+                        <p>Interactive Excel dashboard with KPIs, regional splits, product rankings, and connected slicers for commercial teams.</p>
+                        <div class="pf-outcome-chip"><i class="fas fa-bolt"></i> Cuts weekly reporting time by 75%</div>
                         <div class="meta">
-                            <span><i class="fas fa-calendar-alt"></i> 2026</span>
-                            <span><i class="fas fa-tag"></i> Excel</span>
+                            <span><i class="fas fa-tag"></i> Excel Dashboards</span>
+                            <span class="pf-inspect-link" onclick="openModal('E-commerce Complete dashboard.png', 'Sales Performance Dashboard', 'An interactive Excel dashboard tracking sales by region, product, and salesperson. Includes KPI cards, dynamic charts, and connected slicers.', 'excel', 'Excel PivotTables, Connected Slicers, Dynamic KPI Cards', 'Cuts weekly commercial sales reporting from hours to seconds', 'training.html#excel-dashboard')">Inspect Build <i class="fas fa-arrow-right"></i></span>
                         </div>
                     </div>
                 </div>
 
-                <!-- ===== ITEM 2: Logistic Dashboard (Excel) ===== -->
+                <!-- ===== ITEM 2: Logistics Dashboard (Excel) ===== -->
                 <div class="portfolio-item visible" data-category="excel dashboard" data-tag="excel">
-                    <div class="portfolio-image" onclick="openModal('Logistic Dashboard.png', 'Logistic Dashboard', 'Track shipments, deliveries, and delays with this Excel logistics dashboard.', 'excel')">
-                        <img src="images/Logistic Dashboard.png" alt="Logistic Dashboard" loading="lazy" / decoding="async">
+                    <div class="portfolio-image" onclick="openModal('Logistic Dashboard.png', 'Logistics & Delivery Dashboard', 'Track shipments, on-time deliveries, route bottlenecks, and delay analysis with this interactive Excel logistics operations dashboard.', 'excel', 'Excel Operations Modeling, SLA Variance Alerts, Slicers', 'Pinpoints route delays and carrier bottlenecks in one view', 'training.html#excel-dashboard')">
+                        <img src="images/Logistic Dashboard.png" alt="Logistics and Delivery Dashboard" loading="lazy" decoding="async">
                         <div class="portfolio-overlay">
-                            <h4>Logistic Dashboard</h4>
-                            <p>Track Shipment, Delivery, annd Delays</p>
+                            <h4>Logistics &amp; Delivery Dashboard</h4>
+                            <p>Track shipments, deliveries, and operational delays</p>
                             <span class="portfolio-tag excel">Excel</span>
                         </div>
                     </div>
                     <div class="portfolio-body">
-                        <h4>Logistic Dashboard</h4>
-                        <p>Comprehensive logistic dashboard with Shipment card, Delivery tracking, and Delay analysis.</p>
+                        <h4>Logistics &amp; Delivery Dashboard</h4>
+                        <p>Comprehensive supply-chain dashboard surfacing shipment volume, on-time SLA rates, and route delay root causes.</p>
+                        <div class="pf-outcome-chip"><i class="fas fa-truck"></i> Instant SLA &amp; delay bottleneck tracking</div>
                         <div class="meta">
-                            <span><i class="fas fa-calendar-alt"></i> 2026</span>
-                            <span><i class="fas fa-tag"></i> Excel</span>
+                            <span><i class="fas fa-tag"></i> Operations Excel</span>
+                            <span class="pf-inspect-link" onclick="openModal('Logistic Dashboard.png', 'Logistics & Delivery Dashboard', 'Track shipments, on-time deliveries, route bottlenecks, and delay analysis with this interactive Excel logistics operations dashboard.', 'excel', 'Excel Operations Modeling, SLA Variance Alerts, Slicers', 'Pinpoints route delays and carrier bottlenecks in one view', 'training.html#excel-dashboard')">Inspect Build <i class="fas fa-arrow-right"></i></span>
                         </div>
                     </div>
                 </div>
 
-                <!-- ===== ITEM 3: Excel Dashboard Course ===== -->
-                <div class="portfolio-item visible" data-category="excel dashboard" data-tag="excel">
-                    <div class="portfolio-image" onclick="openModal('Excel Dashboard flyer.jpg', 'Excel Dashboard Design', 'Build practical Excel dashboards with clear KPIs, charts, and interactive views.', 'excel')">
-                        <img src="images/Excel Dashboard flyer.jpg" alt="Excel Dashboard Design course" loading="lazy" / decoding="async">
+                <!-- ===== ITEM 3: Executive Financial & KPI Scorecard (Excel) ===== -->
+                <div class="portfolio-item visible" data-category="excel dashboard" data-tag="dashboard">
+                    <div class="portfolio-image" onclick="openModal('portfolio-excel-executive.jpg', 'Executive Financial & KPI Scorecard', 'A 1-page executive Excel KPI scorecard engineered around the 5-Second Glance Rule — dynamic variance indicators, Power Query pipelines, and drill-down slicers.', 'dashboard', 'Power Query ETL, XLOOKUP, Dynamic Arrays, KPI Gauges', 'Board-ready P&L and margin scorecard with 1-click refresh', 'training.html#excel-advanced')">
+                        <img src="images/portfolio-excel-executive.jpg" alt="Executive Financial and KPI Scorecard" loading="lazy" decoding="async">
                         <div class="portfolio-overlay">
-                            <h4>Excel Dashboard Design</h4>
-                            <p>Explore the dashboard design course</p>
-                            <span class="portfolio-tag excel">Excel</span>
+                            <h4>Executive Financial &amp; KPI Scorecard</h4>
+                            <p>5-Second Glance Rule KPI rings, trends &amp; slicers</p>
+                            <span class="portfolio-tag dashboard">Excel Executive</span>
                         </div>
                     </div>
                     <div class="portfolio-body">
-                        <h4>Excel Dashboard Design</h4>
-                        <p>Practical training in clear KPIs, charts, and interactive Excel dashboards.</p>
+                        <h4>Executive Financial &amp; KPI Scorecard</h4>
+                        <p>Board-ready Excel financial model with Power Query automation, KPI gauges, and dynamic budget-vs-actual variance.</p>
+                        <div class="pf-outcome-chip"><i class="fas fa-check-circle"></i> 5-Second Executive Glance Architecture</div>
                         <div class="meta">
-                            <span><i class="fas fa-calendar-alt"></i> 2026</span>
-                            <span><i class="fas fa-tag"></i> Excel</span>
+                            <span><i class="fas fa-tag"></i> Excel Executive</span>
+                            <span class="pf-inspect-link" onclick="openModal('portfolio-excel-executive.jpg', 'Executive Financial & KPI Scorecard', 'A 1-page executive Excel KPI scorecard engineered around the 5-Second Glance Rule — dynamic variance indicators, Power Query pipelines, and drill-down slicers.', 'dashboard', 'Power Query ETL, XLOOKUP, Dynamic Arrays, KPI Gauges', 'Board-ready P&L and margin scorecard with 1-click refresh', 'training.html#excel-advanced')">Inspect Build <i class="fas fa-arrow-right"></i></span>
                         </div>
                     </div>
                 </div>
 
-                <!-- ===== ITEM 4: Excel Advanced Course ===== -->
-                <div class="portfolio-item visible" data-category="excel dashboard" data-tag="excel">
-                    <div class="portfolio-image" onclick="openModal('Excel Advance flyer.jpg', 'Excel Advanced & Analytics', 'Explore advanced Excel techniques and analytics training.', 'excel')">
-                        <img src="images/Excel Advance flyer.jpg" alt="Excel Advanced and Analytics course" loading="lazy" / decoding="async">
-                        <div class="portfolio-overlay">
-                            <h4>Excel Advanced &amp; Analytics</h4>
-                            <p>Explore advanced Excel and analytics training</p>
-                            <span class="portfolio-tag excel">Excel</span>
-                        </div>
-                    </div>
-                    <div class="portfolio-body">
-                        <h4>Excel Advanced &amp; Analytics</h4>
-                        <p>Advanced Excel training for analysis and reporting.</p>
-                        <div class="meta">
-                            <span><i class="fas fa-calendar-alt"></i> 2026</span>
-                            <span><i class="fas fa-tag"></i> Excel</span>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- ===== ITEM 5: Power BI Dashboard ===== -->
+                <!-- ===== ITEM 4: Power BI Star-Schema Executive Report ===== -->
                 <div class="portfolio-item visible" data-category="powerbi dashboard" data-tag="powerbi">
-                    <div class="portfolio-image" onclick="openModal('Power BI batch 1 Flyer.jpg', 'Power BI Training', 'Explore Power BI training for data modeling and interactive business intelligence.', 'powerbi')">
-                        <img src="images/Power BI batch 1 Flyer.jpg" alt="Power BI training" loading="lazy" decoding="async">
+                    <div class="portfolio-image" onclick="openModal('portfolio-powerbi-bi.jpg', 'Power BI Business Intelligence Suite', 'Interactive Star-Schema Power BI report powered by custom DAX measures (YoY Growth, Gross Margin %, Rolling 90-Day Revenue) and cross-filtering visuals.', 'powerbi', 'Power BI Desktop, Star Schema, Time-Intelligence DAX', 'Unifies multi-branch sales & margin drill-downs interactively', 'training.html#power-bi')">
+                        <img src="images/portfolio-powerbi-bi.jpg" alt="Power BI Business Intelligence Executive Report" loading="lazy" decoding="async">
                         <div class="portfolio-overlay">
-                            <h4>Power BI Training</h4>
-                            <p>Explore practical Power BI training</p>
+                            <h4>Power BI Business Intelligence Suite</h4>
+                            <p>Star-Schema modeling, DAX measures &amp; interactive visuals</p>
                             <span class="portfolio-tag powerbi">Power BI</span>
                         </div>
                     </div>
                     <div class="portfolio-body">
-                        <h4>Power BI Training</h4>
-                        <p>Training in data modeling and interactive business intelligence.</p>
+                        <h4>Power BI Business Intelligence Suite</h4>
+                        <p>Multi-page Power BI executive model built with clean fact/dimension relationships and custom YoY &amp; margin DAX KPIs.</p>
+                        <div class="pf-outcome-chip"><i class="fas fa-layer-group"></i> Star-Schema + Time-Intelligence DAX</div>
                         <div class="meta">
-                            <span><i class="fas fa-calendar-alt"></i> 2026</span>
                             <span><i class="fas fa-tag"></i> Power BI</span>
+                            <span class="pf-inspect-link" onclick="openModal('portfolio-powerbi-bi.jpg', 'Power BI Business Intelligence Suite', 'Interactive Star-Schema Power BI report powered by custom DAX measures (YoY Growth, Gross Margin %, Rolling 90-Day Revenue) and cross-filtering visuals.', 'powerbi', 'Power BI Desktop, Star Schema, Time-Intelligence DAX', 'Unifies multi-branch sales & margin drill-downs interactively', 'training.html#power-bi')">Inspect Build <i class="fas fa-arrow-right"></i></span>
                         </div>
                     </div>
                 </div>
 
-                <!-- ===== ITEM 6: Excel Learning Hub ===== -->
-                <div class="portfolio-item visible" data-category="course" data-tag="course">
-                    <a class="portfolio-image" href="classroom/Excel_Master_Course_Hub.html" style="display:block;color:inherit;text-decoration:none;">
-                        <img src="images/Greach Impact Batch 2 Updated.jpg" alt="Greach Impact Excel learning hub" loading="lazy" decoding="async">
+                <!-- ===== ITEM 5: SQL Relational Database & Revenue Audit ===== -->
+                <div class="portfolio-item visible" data-category="sql_python" data-tag="sql">
+                    <div class="portfolio-image" onclick="openModal('portfolio-sql-analytics.jpg', 'SQL Relational Database & Revenue Audit', 'Normalized multi-table relational database audit using INNER/LEFT JOINs, GROUP BY aggregations, CTEs, and Window Functions to surface regional revenue insights.', 'sql', 'SQL (PostgreSQL / SQLite), CTEs, Window Functions, JOIN Audits', 'Zero row-duplication revenue reconciliation across normalized tables', 'training.html#sql')">
+                        <img src="images/portfolio-sql-analytics.jpg" alt="SQL Relational Database and Revenue Audit" loading="lazy" decoding="async">
                         <div class="portfolio-overlay">
-                            <h4>Excel Learning Hub</h4>
-                            <p>Explore Excel courses and learning materials</p>
-                            <span class="portfolio-tag dashboard">Course Hub</span>
-                        </div>
-                    </a>
-                    <div class="portfolio-body">
-                        <h4>Excel Learning Hub</h4>
-                        <p>Course information and learning materials for enrolled students.</p>
-                        <div class="meta"><span><i class="fas fa-book-open"></i> Course hub</span></div>
-                    </div>
-                </div>
-
-                <!-- ===== ITEM 7: Excel Dashboard Learning Hub ===== -->
-                <div class="portfolio-item visible" data-category="course" data-tag="course">
-                    <a class="portfolio-image" href="classroom/Excel_Dashboard_Hub.html" style="display:block;color:inherit;text-decoration:none;">
-                        <img src="images/Excel Dashboard flyer.jpg" alt="Excel dashboard learning hub" loading="lazy" decoding="async">
-                        <div class="portfolio-overlay">
-                            <h4>Excel Dashboard Learning</h4>
-                            <p>Explore dashboard design lessons and practice</p>
-                            <span class="portfolio-tag dashboard">Course Hub</span>
-                        </div>
-                    </a>
-                    <div class="portfolio-body">
-                        <h4>Excel Dashboard Learning</h4>
-                        <p>Dashboard design resources and guided practice for enrolled students.</p>
-                        <div class="meta"><span><i class="fas fa-book-open"></i> Course hub</span></div>
-                    </div>
-                </div>
-
-                <!-- ===== ITEM 8: Power BI Learning Hub ===== -->
-                <div class="portfolio-item visible" data-category="course" data-tag="course">
-                    <a class="portfolio-image" href="classroom/PowerBI_Master_Course_Hub.html" style="display:block;color:inherit;text-decoration:none;">
-                        <img src="images/Power BI batch 1 Flyer.jpg" alt="Power BI learning hub" loading="lazy" decoding="async">
-                        <div class="portfolio-overlay">
-                            <h4>Power BI Learning Hub</h4>
-                            <p>Explore Power BI course materials</p>
-                            <span class="portfolio-tag dashboard">Course Hub</span>
-                        </div>
-                    </a>
-                    <div class="portfolio-body">
-                        <h4>Power BI Learning Hub</h4>
-                        <p>Business intelligence course materials for enrolled students.</p>
-                        <div class="meta"><span><i class="fas fa-book-open"></i> Course hub</span></div>
-                    </div>
-                </div>
-                <!-- ===== ITEM 9: Interactive Dashboard (Excel) ===== -->
-                <div class="portfolio-item visible" data-category="dashboard excel" data-tag="dashboard">
-                    <div class="portfolio-image" onclick="openModal('E-commerce Complete dashboard.png', 'Interactive Executive Dashboard', 'A fully interactive executive dashboard with slicers, timelines, and dynamic charts for executive reporting.', 'dashboard')">
-                        <img src="images/E-commerce Complete dashboard.png" alt="Interactive Executive Dashboard" loading="lazy" decoding="async">
-                        <div class="portfolio-overlay">
-                            <h4>Executive Dashboard</h4>
-                            <p>Interactive dashboard for executive reporting</p>
-                            <span class="portfolio-tag dashboard">Dashboard</span>
+                            <h4>SQL Relational Revenue Audit</h4>
+                            <p>Multi-table JOINs, CTEs &amp; regional revenue queries</p>
+                            <span class="portfolio-tag sql">SQL</span>
                         </div>
                     </div>
                     <div class="portfolio-body">
-                        <h4>Executive Dashboard</h4>
-                        <p>Fully interactive executive dashboard with slicers, timelines, and dynamic charts.</p>
+                        <h4>SQL Relational Revenue Audit</h4>
+                        <p>Production-grade SQL reporting across users, orders, and revenue tables using CTEs and Window Functions with zero fan-out.</p>
+                        <div class="pf-outcome-chip"><i class="fas fa-database"></i> Zero row-duplication relational joins</div>
                         <div class="meta">
-                            <span><i class="fas fa-calendar-alt"></i> 2026</span>
-                            <span><i class="fas fa-tag"></i> Excel</span>
+                            <span><i class="fas fa-tag"></i> SQL Analytics</span>
+                            <span class="pf-inspect-link" onclick="openModal('portfolio-sql-analytics.jpg', 'SQL Relational Database & Revenue Audit', 'Normalized multi-table relational database audit using INNER/LEFT JOINs, GROUP BY aggregations, CTEs, and Window Functions to surface regional revenue insights.', 'sql', 'SQL (PostgreSQL / SQLite), CTEs, Window Functions, JOIN Audits', 'Zero row-duplication revenue reconciliation across normalized tables', 'training.html#sql')">Inspect Build <i class="fas fa-arrow-right"></i></span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ===== ITEM 6: Statistical A/B Testing & Regression Model ===== -->
+                <div class="portfolio-item visible" data-category="statistics" data-tag="statistics">
+                    <div class="portfolio-image" onclick="openModal('portfolio-statistics-ab.jpg', 'Statistical A/B Experiment & Regression Audit', 'End-to-end statistical decision analysis featuring normal distribution 95% confidence intervals, IQR outlier fences, two-proportion A/B hypothesis tests, and linear regression forecasting.', 'statistics', 'Hypothesis Testing, 95% Confidence Intervals, IQR, Linear Regression', 'Separates statistically proven campaign lift from random noise', 'training.html#statistics')">
+                        <img src="images/portfolio-statistics-ab.jpg" alt="Statistical A/B Testing and Linear Regression Analysis" loading="lazy" decoding="async">
+                        <div class="portfolio-overlay">
+                            <h4>A/B Experiment &amp; Regression Audit</h4>
+                            <p>95% confidence intervals, p-values &amp; trend forecasting</p>
+                            <span class="portfolio-tag statistics">Statistics</span>
+                        </div>
+                    </div>
+                    <div class="portfolio-body">
+                        <h4>A/B Experiment &amp; Regression Audit</h4>
+                        <p>Rigorous business statistics distinguishing true significance from random noise in pricing, conversion, and cohort tests.</p>
+                        <div class="pf-outcome-chip"><i class="fas fa-bullseye"></i> 95% CI &amp; p-value verified decisions</div>
+                        <div class="meta">
+                            <span><i class="fas fa-tag"></i> Statistics</span>
+                            <span class="pf-inspect-link" onclick="openModal('portfolio-statistics-ab.jpg', 'Statistical A/B Experiment & Regression Audit', 'End-to-end statistical decision analysis featuring normal distribution 95% confidence intervals, IQR outlier fences, two-proportion A/B hypothesis tests, and linear regression forecasting.', 'statistics', 'Hypothesis Testing, 95% Confidence Intervals, IQR, Linear Regression', 'Separates statistically proven campaign lift from random noise', 'training.html#statistics')">Inspect Build <i class="fas fa-arrow-right"></i></span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ===== ITEM 7: Python Automated Cleaning & Reporting Pipeline ===== -->
+                <div class="portfolio-item visible" data-category="sql_python" data-tag="python">
+                    <div class="portfolio-image" onclick="openModal('portfolio-python-pipeline.jpg', 'Python Automated Data Cleaning & KPI Pipeline', 'Reusable Python 3 automation pipeline that ingests raw branch CSV drops, cleans missing/invalid entries, computes regional profit margins, and exports executive charts automatically.', 'python', 'Python 3, Pandas / CSV Pipelines, Automated Validation & Charts', 'Replaces hours of manual weekly CSV cleanup with a 1-click script', 'training.html#python')">
+                        <img src="images/portfolio-python-pipeline.jpg" alt="Python Automated Data Cleaning and Analytics Pipeline" loading="lazy" decoding="async">
+                        <div class="portfolio-overlay">
+                            <h4>Python Automated KPI Pipeline</h4>
+                            <p>CSV ingestion, automated cleaning &amp; chart generation</p>
+                            <span class="portfolio-tag python">Python</span>
+                        </div>
+                    </div>
+                    <div class="portfolio-body">
+                        <h4>Python Automated KPI Pipeline</h4>
+                        <p>Turns hours of repetitive weekly branch CSV cleanup into a repeatable, audit-logged 1-click Python analytics workflow.</p>
+                        <div class="pf-outcome-chip"><i class="fab fa-python"></i> 1-click automated cleaning &amp; charts</div>
+                        <div class="meta">
+                            <span><i class="fas fa-tag"></i> Python Automation</span>
+                            <span class="pf-inspect-link" onclick="openModal('portfolio-python-pipeline.jpg', 'Python Automated Data Cleaning & KPI Pipeline', 'Reusable Python 3 automation pipeline that ingests raw branch CSV drops, cleans missing/invalid entries, computes regional profit margins, and exports executive charts automatically.', 'python', 'Python 3, Pandas / CSV Pipelines, Automated Validation & Charts', 'Replaces hours of manual weekly CSV cleanup with a 1-click script', 'training.html#python')">Inspect Build <i class="fas fa-arrow-right"></i></span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ===== ITEM 8: Greach Impact Interactive Course Studios ===== -->
+                <div class="portfolio-item visible" data-category="course" data-tag="course">
+                    <a class="portfolio-image" href="classroom/index.html" style="display:block;color:inherit;text-decoration:none;">
+                        <img src="images/portfolio-course-studio.jpg" alt="Greach Impact Interactive Learning Studios" loading="lazy" decoding="async">
+                        <div class="portfolio-overlay">
+                            <h4>Interactive Academy Course Studios</h4>
+                            <p>6 browser-native studios · 186 lessons · live SQL &amp; Python labs</p>
+                            <span class="portfolio-tag dashboard">Course Studios</span>
+                        </div>
+                    </a>
+                    <div class="portfolio-body">
+                        <h4>Interactive Academy Course Studios</h4>
+                        <p>Custom-built self-paced &amp; live learning platform with browser Excel formulas, SQLite WASM, and Pyodide Python execution.</p>
+                        <div class="pf-outcome-chip"><i class="fas fa-laptop-code"></i> Zero-install live labs in any browser</div>
+                        <div class="meta">
+                            <span><i class="fas fa-book-open"></i> 7 Tracks · 186 Lessons</span>
+                            <a href="classroom/index.html" class="pf-inspect-link" style="text-decoration:none;">Open Portal <i class="fas fa-arrow-right"></i></a>
                         </div>
                     </div>
                 </div>
@@ -754,6 +1116,20 @@
                 <span class="modal-tag" id="modalTag">Excel</span>
                 <h2 id="modalTitle">Title</h2>
                 <p id="modalDescription">Description</p>
+                <div class="pf-case-meta">
+                    <div class="pf-case-box">
+                        <small><i class="fas fa-tools"></i> Stack &amp; Architecture</small>
+                        <span id="modalTools">Excel, Power Query &amp; Dynamic Slicers</span>
+                    </div>
+                    <div class="pf-case-box">
+                        <small><i class="fas fa-chart-line"></i> Business Impact</small>
+                        <span id="modalImpact">Decision-ready executive visibility in seconds</span>
+                    </div>
+                </div>
+                <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center;">
+                    <a id="modalTrackBtn" href="training.html" class="btn-primary" style="padding:10px 22px; font-size:0.88rem;"><i class="fas fa-graduation-cap"></i> Learn This Track</a>
+                    <a id="modalConsultBtn" href="https://wa.me/2349072250869?text=Hello%20Greach%20Impact!%20I%20would%20like%20a%20similar%20analytics%20build." target="_blank" rel="noopener noreferrer" class="btn-whatsapp-chat" style="padding:10px 20px; font-size:0.86rem;"><i class="fab fa-whatsapp"></i> Request Similar Build</a>
+                </div>
             </div>
         </div>
     </div>
@@ -856,17 +1232,30 @@
         const modalTitle = document.getElementById('modalTitle');
         const modalDescription = document.getElementById('modalDescription');
         const modalTag = document.getElementById('modalTag');
+        const modalTools = document.getElementById('modalTools');
+        const modalImpact = document.getElementById('modalImpact');
+        const modalTrackBtn = document.getElementById('modalTrackBtn');
+        const modalConsultBtn = document.getElementById('modalConsultBtn');
 
-        function openModal(imageSrc, title, description, tag) {
+        function openModal(imageSrc, title, description, tag, tools, impact, trackUrl) {
             modalImage.src = 'images/' + imageSrc;
             modalTitle.textContent = title;
             modalDescription.textContent = description;
+            if (modalTools) modalTools.textContent = tools || 'Excel, Power BI, SQL & Python Analytics';
+            if (modalImpact) modalImpact.textContent = impact || 'Decision-ready executive visibility and automated reporting';
+            if (modalTrackBtn) modalTrackBtn.href = trackUrl || 'training.html';
+            if (modalConsultBtn) {
+                modalConsultBtn.href = 'https://wa.me/2349072250869?text=' + encodeURIComponent('Hello Greach Impact! I viewed "' + title + '" in your portfolio and would like to discuss a similar build or training.');
+            }
             modalTag.textContent = tag.toUpperCase();
             modalTag.className = 'modal-tag';
             if (tag === 'powerbi') modalTag.classList.add('powerbi');
             else if (tag === 'excel') modalTag.classList.add('excel');
             else if (tag === 'video') modalTag.classList.add('video');
             else if (tag === 'dashboard') modalTag.classList.add('dashboard');
+            else if (tag === 'sql') modalTag.classList.add('sql');
+            else if (tag === 'statistics') modalTag.classList.add('statistics');
+            else if (tag === 'python') modalTag.classList.add('python');
             imageModal.classList.add('active');
             document.body.style.overflow = 'hidden';
         }
@@ -920,5 +1309,6 @@
     </script>
   <script src="js/greach-db.js"></script>
   <script src="js/greach-sync.js"></script>
+  <script src="js/starter-kit-slidein.js" defer></script>
 </body>
 </html>

@@ -11,7 +11,7 @@
   const DEFAULT_CONFIG = {
     senderName: 'Emmanuel from Greach Impact Academy',
     senderEmail: 'greachimpact@gmail.com',
-    adminEmail: 'greachimpact@gmail.com',
+    adminEmail: 'emmanuel@greachimpact.com',
     autoSendWelcome: true,
     autoSendAdminAlert: true,
     autoSendReminders: true
@@ -119,7 +119,7 @@
       return null;
     },
 
-    // 3. Core Dispatcher (Brevo API v3 with Serverless Fallback)
+    // 3. Core Dispatcher (Brevo API v3 via Authenticated Serverless Endpoint)
     sendEmail: async function(options) {
       const cfg = this.getConfig();
 
@@ -130,37 +130,51 @@
         },
         type: options.type,
         student: options.student,
+        amount: options.amount,
+        currency: options.currency,
+        reference: options.reference,
+        reason: options.reason,
         to: options.to,
         subject: options.subject,
         htmlContent: options.htmlContent
       };
-      // Serverless Endpoint Fallback (with fast 2200ms timeout)
+
+      let adminToken = options.adminToken || '';
+      if (!adminToken) {
+        try {
+          adminToken = sessionStorage.getItem('greach_admin_token') || localStorage.getItem('greach_admin_token') || '';
+        } catch (_) {}
+      }
+
       try {
         const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
-        const timer = controller ? setTimeout(() => controller.abort(), 2200) : null;
+        const timer = controller ? setTimeout(() => controller.abort(), 12000) : null;
+        const headers = { 'Content-Type': 'application/json' };
+        if (adminToken) headers['Authorization'] = 'Bearer ' + adminToken;
+
         const resp = await fetch('/api/brevo', {
           method: 'POST',
-          headers: {
-            'Content-Type': 'application/json'
-          },
+          credentials: 'include',
+          headers,
           body: JSON.stringify(payload),
           ...(controller ? { signal: controller.signal } : {})
         });
         if (timer) clearTimeout(timer);
-        const result = await resp.json();
+        const result = await resp.json().catch(() => ({ success: false, error: 'Invalid server response' }));
 
+        const isDelivered = Boolean(resp.ok && (result.dispatched || result.alreadySent || result.success));
         this.logDispatch({
           type: options.type || 'serverless_brevo',
           recipient: options.student ? options.student.email : (options.to ? (Array.isArray(options.to) ? options.to[0].email : options.to) : 'admin'),
-          subject: options.subject || (options.type === 'welcome' ? 'Welcome & Access Code' : 'Notification'),
-          status: result.dispatched ? 'Sent via Brevo Serverless' : 'Prepared / Ready',
+          subject: options.subject || (options.type === 'welcome' || options.type === 'payment_confirmed' ? 'Classroom Access Code Email' : 'Notification'),
+          status: isDelivered ? 'Sent via Brevo Serverless' : ('Failed: ' + (result.error || ('HTTP ' + resp.status))),
           details: result
         });
 
-        return result;
+        return { ...result, ok: resp.ok, status: resp.status, success: isDelivered };
       } catch(err) {
-        console.warn('[GreachBrevo] Automated dispatcher fallback:', err.message);
-        return { success: false, error: err.message };
+        console.warn('[GreachBrevo] Automated dispatcher error:', err.message);
+        return { success: false, dispatched: false, error: err.message };
       }
     },
 

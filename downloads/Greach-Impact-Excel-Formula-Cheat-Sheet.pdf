@@ -1,0 +1,179 @@
+%PDF-1.4
+1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj
+2 0 obj << /Type /Pages /Kids [3 0 R 4 0 R] /Count 2 >> endobj
+3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 612 842] /Resources << /Font << /F1 5 0 R /F2 6 0 R >> >> /Contents 7 0 R >> endobj
+4 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 612 842] /Resources << /Font << /F1 5 0 R /F2 6 0 R >> >> /Contents 8 0 R >> endobj
+5 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> endobj
+6 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >> endobj
+7 0 obj << /Length 5566 >> stream
+0.04 0.04 0.37 rg 0 742 612 100 re f
+0.05 0.60 0.65 rg 0 737 612 5 re f
+BT /F2 10 Tf 0.39 0.78 0.83 rg 42 806 Td (GREACH IMPACT ACADEMY  |  FREE DATA ANALYSIS STARTER KIT) Tj ET
+BT /F2 22 Tf 1 1 1 rg 42 780 Td (Workplace Excel Formula Cheat Sheet) Tj ET
+BT /F1 10.5 Tf 0.86 0.92 0.99 rg 42 758 Td (Essential formulas & shortcuts every Data Analyst uses daily  |  https://greachimpact.com) Tj ET
+0.93 0.96 0.99 rg 40 698 532 19 re f
+BT /F2 9.5 Tf 0.04 0.04 0.37 rg 48 704 Td (CORE AGGREGATION & MATH) Tj ET
+BT /F2 8.6 Tf 0.06 0.49 0.25 rg 46 680 Td (=SUM\(D2:D100\)) Tj ET
+BT /F1 8.5 Tf 0.10 0.14 0.22 rg 248 680 Td (Adds all numbers in a range) Tj ET
+BT /F1 8.2 Tf 0.35 0.42 0.50 rg 404 680 Td (Total revenue, expenses, units sold) Tj ET
+0.89 0.91 0.94 RG 0.5 w 40 674 m 572 674 l S
+BT /F2 8.6 Tf 0.06 0.49 0.25 rg 46 659 Td (=AVERAGE\(D2:D100\)) Tj ET
+BT /F1 8.5 Tf 0.10 0.14 0.22 rg 248 659 Td (Arithmetic mean of a range) Tj ET
+BT /F1 8.2 Tf 0.35 0.42 0.50 rg 404 659 Td (Average order value or monthly sales) Tj ET
+0.89 0.91 0.94 RG 0.5 w 40 653 m 572 653 l S
+BT /F2 8.6 Tf 0.06 0.49 0.25 rg 46 638 Td (=MIN\(D2:D100\) / =MAX\(D2:D100\)) Tj ET
+BT /F1 8.5 Tf 0.10 0.14 0.22 rg 248 638 Td (Lowest and highest value) Tj ET
+BT /F1 8.2 Tf 0.35 0.42 0.50 rg 404 638 Td (Find best & worst performing branch) Tj ET
+0.89 0.91 0.94 RG 0.5 w 40 632 m 572 632 l S
+BT /F2 8.6 Tf 0.06 0.49 0.25 rg 46 617 Td (=COUNT\(D2:D100\) / =COUNTA\(A2:A100\)) Tj ET
+BT /F1 8.5 Tf 0.10 0.14 0.22 rg 248 617 Td (Count numeric vs non-empty cells) Tj ET
+BT /F1 8.2 Tf 0.35 0.42 0.50 rg 404 617 Td (Audit missing rows in client tables) Tj ET
+0.89 0.91 0.94 RG 0.5 w 40 611 m 572 611 l S
+BT /F2 8.6 Tf 0.06 0.49 0.25 rg 46 596 Td (=ROUND\(D2, 2\)) Tj ET
+BT /F1 8.5 Tf 0.10 0.14 0.22 rg 248 596 Td (Rounds a number to N decimals) Tj ET
+BT /F1 8.2 Tf 0.35 0.42 0.50 rg 404 596 Td (Clean currency & percentage outputs) Tj ET
+0.89 0.91 0.94 RG 0.5 w 40 590 m 572 590 l S
+0.93 0.96 0.99 rg 40 565 532 19 re f
+BT /F2 9.5 Tf 0.04 0.04 0.37 rg 48 571 Td (CONDITIONAL LOGIC & MULTI-CRITERIA SUMMARIES) Tj ET
+BT /F2 8.6 Tf 0.06 0.49 0.25 rg 46 547 Td (=IF\(D2>=250000, "Hit", "Miss"\)) Tj ET
+BT /F1 8.5 Tf 0.10 0.14 0.22 rg 248 547 Td (Single true/false business rule) Tj ET
+BT /F1 8.2 Tf 0.35 0.42 0.50 rg 404 547 Td (Flag targets, bonuses, late orders) Tj ET
+0.89 0.91 0.94 RG 0.5 w 40 541 m 572 541 l S
+BT /F2 8.6 Tf 0.06 0.49 0.25 rg 46 526 Td (=IFS\(D2>=500k,"A", D2>=200k,"B", TRUE,"C"\)) Tj ET
+BT /F1 8.5 Tf 0.10 0.14 0.22 rg 248 526 Td (Multiple ordered conditions) Tj ET
+BT /F1 8.2 Tf 0.35 0.42 0.50 rg 404 526 Td (Customer tiers without nested IFs) Tj ET
+0.89 0.91 0.94 RG 0.5 w 40 520 m 572 520 l S
+BT /F2 8.6 Tf 0.06 0.49 0.25 rg 46 505 Td (=IFERROR\(A2/B2, 0\)) Tj ET
+BT /F1 8.5 Tf 0.10 0.14 0.22 rg 248 505 Td (Catches #DIV/0! or #N/A errors) Tj ET
+BT /F1 8.2 Tf 0.35 0.42 0.50 rg 404 505 Td (Keep executive dashboards error-free) Tj ET
+0.89 0.91 0.94 RG 0.5 w 40 499 m 572 499 l S
+BT /F2 8.6 Tf 0.06 0.49 0.25 rg 46 484 Td (=SUMIF\(E2:E99, "Lagos", D2:D99\)) Tj ET
+BT /F1 8.5 Tf 0.10 0.14 0.22 rg 248 484 Td (Sum values matching 1 rule) Tj ET
+BT /F1 8.2 Tf 0.35 0.42 0.50 rg 404 484 Td (Total Lagos branch revenue) Tj ET
+0.89 0.91 0.94 RG 0.5 w 40 478 m 572 478 l S
+BT /F2 8.6 Tf 0.06 0.49 0.25 rg 46 463 Td (=SUMIFS\(D:D, E:E, "Lagos", F:F, "Q1"\)) Tj ET
+BT /F1 8.5 Tf 0.10 0.14 0.22 rg 248 463 Td (Sum values matching 2+ rules) Tj ET
+BT /F1 8.2 Tf 0.35 0.42 0.50 rg 404 463 Td (Lagos Q1 revenue by channel) Tj ET
+0.89 0.91 0.94 RG 0.5 w 40 457 m 572 457 l S
+BT /F2 8.6 Tf 0.06 0.49 0.25 rg 46 442 Td (=COUNTIFS\(E:E, "Lagos", D:D, ">100000"\)) Tj ET
+BT /F1 8.5 Tf 0.10 0.14 0.22 rg 248 442 Td (Count rows matching 2+ rules) Tj ET
+BT /F1 8.2 Tf 0.35 0.42 0.50 rg 404 442 Td (High-value deals per region) Tj ET
+0.89 0.91 0.94 RG 0.5 w 40 436 m 572 436 l S
+0.93 0.96 0.99 rg 40 411 532 19 re f
+BT /F2 9.5 Tf 0.04 0.04 0.37 rg 48 417 Td (MODERN LOOKUPS & DATA MATCHING) Tj ET
+BT /F2 8.6 Tf 0.06 0.49 0.25 rg 46 393 Td (=XLOOKUP\(A2, G:G, H:H, "Not Found"\)) Tj ET
+BT /F1 8.5 Tf 0.10 0.14 0.22 rg 248 393 Td (Modern replacement for VLOOKUP) Tj ET
+BT /F1 8.2 Tf 0.35 0.42 0.50 rg 404 393 Td (Look left/right safely with fallback) Tj ET
+0.89 0.91 0.94 RG 0.5 w 40 387 m 572 387 l S
+BT /F2 8.6 Tf 0.06 0.49 0.25 rg 46 372 Td (=INDEX\(H:H, MATCH\(A2, G:G, 0\)\)) Tj ET
+BT /F1 8.5 Tf 0.10 0.14 0.22 rg 248 372 Td (Classic universal exact lookup) Tj ET
+BT /F1 8.2 Tf 0.35 0.42 0.50 rg 404 372 Td (Works on Excel 2016/2019/365) Tj ET
+0.89 0.91 0.94 RG 0.5 w 40 366 m 572 366 l S
+BT /F2 8.6 Tf 0.06 0.49 0.25 rg 46 351 Td (=VLOOKUP\(A2, G:J, 3, FALSE\)) Tj ET
+BT /F1 8.5 Tf 0.10 0.14 0.22 rg 248 351 Td (Exact vertical table lookup) Tj ET
+BT /F1 8.2 Tf 0.35 0.42 0.50 rg 404 351 Td (Always pass FALSE \(0\) for exact match) Tj ET
+0.89 0.91 0.94 RG 0.5 w 40 345 m 572 345 l S
+BT /F2 8.6 Tf 0.06 0.49 0.25 rg 46 330 Td (=FILTER\(A2:E99, E2:E99="Lagos"\)) Tj ET
+BT /F1 8.5 Tf 0.10 0.14 0.22 rg 248 330 Td (Dynamic array filtered table) Tj ET
+BT /F1 8.2 Tf 0.35 0.42 0.50 rg 404 330 Td (Auto-updating regional reports) Tj ET
+0.89 0.91 0.94 RG 0.5 w 40 324 m 572 324 l S
+BT /F2 8.6 Tf 0.06 0.49 0.25 rg 46 309 Td (=UNIQUE\(E2:E99\)) Tj ET
+BT /F1 8.5 Tf 0.10 0.14 0.22 rg 248 309 Td (Extracts distinct values list) Tj ET
+BT /F1 8.2 Tf 0.35 0.42 0.50 rg 404 309 Td (Generate clean branch/SKU dropdowns) Tj ET
+0.89 0.91 0.94 RG 0.5 w 40 303 m 572 303 l S
+BT /F1 8.5 Tf 0.42 0.48 0.55 rg 42 34 Td (Page 1 of 2  |  Greach Impact Academy  |  help@greachimpact.com  |  Complete 7-Track Suite: NGN 25,000) Tj ET
+endstream endobj
+8 0 obj << /Length 5652 >> stream
+0.04 0.04 0.37 rg 0 774 612 68 re f
+0.05 0.60 0.65 rg 0 770 612 4 re f
+BT /F2 17 Tf 1 1 1 rg 42 806 Td (Text, Dates, Financial Formulas & Pro Shortcuts) Tj ET
+BT /F1 9.5 Tf 0.78 0.90 0.96 rg 42 786 Td (Greach Impact Academy  |  Master all 7 Data Analytics Tracks \(186 Interactive Lessons\) at greachimpact.com) Tj ET
+0.93 0.96 0.99 rg 40 730 532 19 re f
+BT /F2 9.5 Tf 0.04 0.04 0.37 rg 48 736 Td (TEXT CLEANING & DATE INTELLIGENCE) Tj ET
+BT /F2 8.6 Tf 0.05 0.50 0.56 rg 46 712 Td (=TRIM\(A2\) / =PROPER\(A2\)) Tj ET
+BT /F1 8.5 Tf 0.10 0.14 0.22 rg 248 712 Td (Removes extra spaces & fixes case) Tj ET
+BT /F1 8.2 Tf 0.35 0.42 0.50 rg 406 712 Td (Clean messy CRM/bank customer names) Tj ET
+0.89 0.91 0.94 RG 0.5 w 40 706 m 572 706 l S
+BT /F2 8.6 Tf 0.05 0.50 0.56 rg 46 691 Td (=LEFT\(A2,3\) / =RIGHT\(A2,4\) / =MID\(A2,4,3\)) Tj ET
+BT /F1 8.5 Tf 0.10 0.14 0.22 rg 248 691 Td (Slice text codes & prefixes) Tj ET
+BT /F1 8.2 Tf 0.35 0.42 0.50 rg 406 691 Td (Extract SKU codes or state prefixes) Tj ET
+0.89 0.91 0.94 RG 0.5 w 40 685 m 572 685 l S
+BT /F2 8.6 Tf 0.05 0.50 0.56 rg 46 670 Td (=TEXTJOIN\(", ", TRUE, A2:A5\)) Tj ET
+BT /F1 8.5 Tf 0.10 0.14 0.22 rg 248 670 Td (Joins text ignoring blank cells) Tj ET
+BT /F1 8.2 Tf 0.35 0.42 0.50 rg 406 670 Td (Combine tags or multi-line addresses) Tj ET
+0.89 0.91 0.94 RG 0.5 w 40 664 m 572 664 l S
+BT /F2 8.6 Tf 0.05 0.50 0.56 rg 46 649 Td (=TEXT\(B2, "mmm-yyyy"\)) Tj ET
+BT /F1 8.5 Tf 0.10 0.14 0.22 rg 248 649 Td (Formats dates/numbers cleanly) Tj ET
+BT /F1 8.2 Tf 0.35 0.42 0.50 rg 406 649 Td (Dynamic chart labels & month buckets) Tj ET
+0.89 0.91 0.94 RG 0.5 w 40 643 m 572 643 l S
+BT /F2 8.6 Tf 0.05 0.50 0.56 rg 46 628 Td (=EOMONTH\(B2, 0\)) Tj ET
+BT /F1 8.5 Tf 0.10 0.14 0.22 rg 248 628 Td (Last calendar day of the month) Tj ET
+BT /F1 8.2 Tf 0.35 0.42 0.50 rg 406 628 Td (Monthly financial closing schedules) Tj ET
+0.89 0.91 0.94 RG 0.5 w 40 622 m 572 622 l S
+BT /F2 8.6 Tf 0.05 0.50 0.56 rg 46 607 Td (=NETWORKDAYS\(B2, C2\)) Tj ET
+BT /F1 8.5 Tf 0.10 0.14 0.22 rg 248 607 Td (Working days between two dates) Tj ET
+BT /F1 8.2 Tf 0.35 0.42 0.50 rg 406 607 Td (Delivery SLA & HR leave tracking) Tj ET
+0.89 0.91 0.94 RG 0.5 w 40 601 m 572 601 l S
+0.93 0.96 0.99 rg 40 576 532 19 re f
+BT /F2 9.5 Tf 0.04 0.04 0.37 rg 48 582 Td (TOP 10 WORKPLACE EXCEL KEYBOARD SHORTCUTS) Tj ET
+BT /F2 8.6 Tf 0.05 0.50 0.56 rg 46 558 Td (Ctrl + T) Tj ET
+BT /F1 8.5 Tf 0.10 0.14 0.22 rg 248 558 Td (Convert range to structured Table) Tj ET
+BT /F1 8.2 Tf 0.35 0.42 0.50 rg 406 558 Td (Auto-expands formulas & PivotTables) Tj ET
+0.89 0.91 0.94 RG 0.5 w 40 552 m 572 552 l S
+BT /F2 8.6 Tf 0.05 0.50 0.56 rg 46 537 Td (Alt + =) Tj ET
+BT /F1 8.5 Tf 0.10 0.14 0.22 rg 248 537 Td (Instant AutoSum selected column) Tj ET
+BT /F1 8.2 Tf 0.35 0.42 0.50 rg 406 537 Td (Fastest way to total financial sheets) Tj ET
+0.89 0.91 0.94 RG 0.5 w 40 531 m 572 531 l S
+BT /F2 8.6 Tf 0.05 0.50 0.56 rg 46 516 Td (Ctrl + Shift + L) Tj ET
+BT /F1 8.5 Tf 0.10 0.14 0.22 rg 248 516 Td (Toggle column Filter arrows) Tj ET
+BT /F1 8.2 Tf 0.35 0.42 0.50 rg 406 516 Td (Audit records in 1 second) Tj ET
+0.89 0.91 0.94 RG 0.5 w 40 510 m 572 510 l S
+BT /F2 8.6 Tf 0.05 0.50 0.56 rg 46 495 Td (Ctrl + Arrow Key) Tj ET
+BT /F1 8.5 Tf 0.10 0.14 0.22 rg 248 495 Td (Jump to edge of data block) Tj ET
+BT /F1 8.2 Tf 0.35 0.42 0.50 rg 406 495 Td (Navigate 50,000-row sheets instantly) Tj ET
+0.89 0.91 0.94 RG 0.5 w 40 489 m 572 489 l S
+BT /F2 8.6 Tf 0.05 0.50 0.56 rg 46 474 Td (Ctrl + Shift + Arrow) Tj ET
+BT /F1 8.5 Tf 0.10 0.14 0.22 rg 248 474 Td (Highlight entire data column) Tj ET
+BT /F1 8.2 Tf 0.35 0.42 0.50 rg 406 474 Td (Select ranges without mouse dragging) Tj ET
+0.89 0.91 0.94 RG 0.5 w 40 468 m 572 468 l S
+BT /F2 8.6 Tf 0.05 0.50 0.56 rg 46 453 Td (F4 \(while editing ref\)) Tj ET
+BT /F1 8.5 Tf 0.10 0.14 0.22 rg 248 453 Td (Toggle $A$1 absolute cell lock) Tj ET
+BT /F1 8.2 Tf 0.35 0.42 0.50 rg 406 453 Td (Prevents broken formulas when copying) Tj ET
+0.89 0.91 0.94 RG 0.5 w 40 447 m 572 447 l S
+BT /F2 8.6 Tf 0.05 0.50 0.56 rg 46 432 Td (Alt + H + O + I) Tj ET
+BT /F1 8.5 Tf 0.10 0.14 0.22 rg 248 432 Td (Auto-fit column widths) Tj ET
+BT /F1 8.2 Tf 0.35 0.42 0.50 rg 406 432 Td (Fixes ### display errors immediately) Tj ET
+0.89 0.91 0.94 RG 0.5 w 40 426 m 572 426 l S
+BT /F2 8.6 Tf 0.05 0.50 0.56 rg 46 411 Td (Ctrl + ;  /  Ctrl + Shift + :) Tj ET
+BT /F1 8.5 Tf 0.10 0.14 0.22 rg 248 411 Td (Insert today date / current time) Tj ET
+BT /F1 8.2 Tf 0.35 0.42 0.50 rg 406 411 Td (Fast audit timestamps in logs) Tj ET
+0.89 0.91 0.94 RG 0.5 w 40 405 m 572 405 l S
+BT /F2 8.6 Tf 0.05 0.50 0.56 rg 46 390 Td (Alt + F1) Tj ET
+BT /F1 8.5 Tf 0.10 0.14 0.22 rg 248 390 Td (Create instant chart on sheet) Tj ET
+BT /F1 8.2 Tf 0.35 0.42 0.50 rg 406 390 Td (Rapid visual exploration of tables) Tj ET
+0.89 0.91 0.94 RG 0.5 w 40 384 m 572 384 l S
+BT /F2 8.6 Tf 0.05 0.50 0.56 rg 46 369 Td (Ctrl + Shift + 1 / 4 / 5) Tj ET
+BT /F1 8.5 Tf 0.10 0.14 0.22 rg 248 369 Td (Format Number / Currency / %) Tj ET
+BT /F1 8.2 Tf 0.35 0.42 0.50 rg 406 369 Td (Clean executive number formatting) Tj ET
+0.89 0.91 0.94 RG 0.5 w 40 363 m 572 363 l S
+0.04 0.04 0.37 rg 40 84 532 74 re f
+BT /F2 12 Tf 0.96 0.62 0.04 rg 56 136 Td (READY TO MASTER EXCEL, SQL, POWER BI, STATISTICS & PYTHON?) Tj ET
+BT /F1 9.5 Tf 1 1 1 rg 56 116 Td (Unlock all 7 tracks \(186 lessons + interactive browser labs + lifetime batch replays + QR certificates\)) Tj ET
+BT /F2 10 Tf 0.39 0.78 0.83 rg 56 98 Td (Enroll at https://greachimpact.com/registration  |  Support: help@greachimpact.com) Tj ET
+BT /F1 8.5 Tf 0.42 0.48 0.55 rg 42 34 Td (Page 2 of 2  |  Greach Impact Academy  |  https://greachimpact.com) Tj ET
+endstream endobj
+xref
+0 9
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000121 00000 n 
+0000000257 00000 n 
+0000000393 00000 n 
+0000000463 00000 n 
+0000000538 00000 n 
+0000006155 00000 n 
+trailer << /Size 9 /Root 1 0 R >>
+startxref
+11858
+%%EOF

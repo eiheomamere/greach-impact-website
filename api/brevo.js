@@ -221,6 +221,114 @@ export default async function handler(req, res) {
 
   try {
     const { student, type, amount, currency, reference, reason } = req.body || {};
+
+    // =========================================================================
+    // PUBLIC LEAD MAGNET: FREE DATA ANALYSIS STARTER KIT SIGNUP (Rate-Limited)
+    // =========================================================================
+    if (type === 'starter_kit_signup' || req.body?.action === 'starter_kit_signup') {
+      // Silent honeypot check against spam bots
+      if (req.body?.website_hp && String(req.body.website_hp).trim() !== '') {
+        return res.status(200).json({ success: true, subscribed: true });
+      }
+      const rawEmail = sanitizeStr(req.body?.email || student?.email || '').toLowerCase();
+      const rawName = sanitizeStr(req.body?.name || student?.name || '').slice(0, 80);
+      if (!isValidEmail(rawEmail)) {
+        return res.status(400).json({ success: false, error: 'Please enter a valid email address.' });
+      }
+
+      const brevoKeyPublic = isExplicitStaging
+        ? (process.env.STAGING_BREVO_API_KEY || '').trim()
+        : (process.env.BREVO_API_KEY || '').trim();
+      const senderPublic = {
+        name: (process.env.BREVO_SENDER_NAME || 'Greach Impact Academy').trim(),
+        email: (process.env.BREVO_SENDER_EMAIL || 'greachimpact@gmail.com').trim()
+      };
+
+      const syllabusUrl = 'https://greachimpact.com/downloads/Greach-Impact-Academy-Syllabus-Brochure.pdf';
+      const cheatSheetUrl = 'https://greachimpact.com/downloads/Greach-Impact-Excel-Formula-Cheat-Sheet.pdf';
+      const previewUrl = 'https://greachimpact.com/classroom/Excel_Master_Course_Hub?track=beginners&demo=1';
+
+      let contactSaved = false;
+      let emailSent = false;
+
+      if (brevoKeyPublic) {
+        // 1. Add/update subscriber in Brevo Contacts CRM
+        try {
+          const cRes = await fetch('https://api.brevo.com/v3/contacts', {
+            method: 'POST',
+            headers: {
+              'accept': 'application/json',
+              'api-key': brevoKeyPublic,
+              'content-type': 'application/json'
+            },
+            body: JSON.stringify({
+              email: rawEmail,
+              attributes: rawName ? { FIRSTNAME: rawName } : undefined,
+              updateEnabled: true
+            }),
+            signal: AbortSignal.timeout(7000)
+          });
+          contactSaved = cRes.ok || cRes.status === 204;
+        } catch (_) {}
+
+        // 2. Dispatch instant Starter Kit delivery email
+        try {
+          const safeGreet = escapeHtml(rawName || 'Data Analyst');
+          const mailHtml = `
+            <!DOCTYPE html>
+            <html><head><style>
+              body { font-family: 'Segoe UI', Arial, sans-serif; background:#f8fafc; color:#0f172a; margin:0; padding:20px; }
+              .card { max-width:600px; margin:0 auto; background:#ffffff; border-radius:16px; border:1px solid #e2e8f0; padding:30px; }
+              .badge { display:inline-block; background:#e0f2fe; color:#0A0A5E; font-size:12px; font-weight:800; padding:4px 12px; border-radius:999px; text-transform:uppercase; }
+              .btn { display:inline-block; background:#0A0A5E; color:#ffffff !important; font-weight:700; text-decoration:none; padding:12px 22px; border-radius:999px; margin:6px 8px 6px 0; font-size:14px; }
+              .btn-teal { background:#0E9AA7; }
+              .box { background:#f0fdf4; border-left:4px solid #107C41; border-radius:8px; padding:14px 16px; margin:18px 0; font-size:14px; }
+            </style></head><body>
+              <div class="card">
+                <span class="badge">Free Data Analysis Starter Kit</span>
+                <h2 style="color:#0A0A5E; margin:12px 0 8px;">Your Greach Impact Starter Kit Is Ready!</h2>
+                <p>Hi ${safeGreet},</p>
+                <p>Thank you for connecting with <strong>Greach Impact Academy</strong>! Here are your free downloadable career resources:</p>
+                <p style="margin:20px 0;">
+                  <a href="${syllabusUrl}" class="btn">Download 7-Track Syllabus (PDF) &rarr;</a>
+                  <a href="${cheatSheetUrl}" class="btn btn-teal">Download Excel Formula Cheat Sheet (PDF) &rarr;</a>
+                </p>
+                <div class="box">
+                  <strong>Try Lesson 1 Free in Your Browser:</strong><br/>
+                  Test our zero-install Interactive Excel Formula Studio right now — <a href="${previewUrl}" style="color:#107C41; font-weight:700;">Open Free Interactive Preview &rarr;</a>
+                </div>
+                <p style="font-size:13px; color:#475569;">Questions? Reply anytime or email <a href="mailto:help@greachimpact.com" style="color:#0E9AA7;">help@greachimpact.com</a>.</p>
+                <p style="font-size:12px; color:#94a3b8; margin-top:20px;">&copy; 2026 Greach Impact Academy &bull; https://greachimpact.com</p>
+              </div>
+            </body></html>`;
+          const mRes = await fetch('https://api.brevo.com/v3/smtp/email', {
+            method: 'POST',
+            headers: {
+              'accept': 'application/json',
+              'api-key': brevoKeyPublic,
+              'content-type': 'application/json'
+            },
+            body: JSON.stringify({
+              sender: senderPublic,
+              to: [{ email: rawEmail, name: rawName || 'Future Analyst' }],
+              subject: 'Your Free Data Analysis Starter Kit (7-Track Syllabus + Excel Cheat Sheet)',
+              htmlContent: mailHtml
+            }),
+            signal: AbortSignal.timeout(7000)
+          });
+          emailSent = mRes.ok;
+        } catch (_) {}
+      }
+
+      return res.status(200).json({
+        success: true,
+        subscribed: true,
+        contactSaved,
+        emailSent,
+        kit: { syllabusUrl, cheatSheetUrl, previewUrl }
+      });
+    }
+
     const maintenanceActions = new Set(['retry_failed', 'reconcile_pending', 'test_connection', 'list_notifications', 'preview_templates']);
     const emailTypes = new Set([
       'registration_ack',
@@ -339,8 +447,8 @@ export default async function handler(req, res) {
           trigger: 'Sent immediately after you click Confirm Payment in Orders & Payments',
           needsApproval: true,
           recipient: 'Student Email',
-          subject: `Payment Confirmed – Course Access Activated for ${sampleCourse}`,
-          html: `<div style="font-family:Segoe UI,Arial,sans-serif;max-width:600px;margin:0 auto;background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:24px;color:#1e293b;"><div style="text-align:center;border-bottom:2px solid #0A0A5E;padding-bottom:14px;margin-bottom:18px;"><h2 style="margin:0;color:#0A0A5E;">GREACH IMPACT ACADEMY</h2><p style="margin:4px 0 0;color:#64748b;font-size:13px;">Executive Workplace Excellence</p></div><h3>Dear ${sampleName},</h3><p>Your bank transfer has been <strong>verified and confirmed</strong> by our admissions team! Your enrollment in <strong>${sampleCourse}</strong> is now officially active.</p><div style="background:#f0fdf4;border-left:4px solid #16a34a;border-radius:8px;padding:16px;margin:16px 0;"><h4 style="margin:0 0 10px;color:#0A0A5E;">Your Unique Classroom Credentials:</h4><p style="margin:4px 0;"><strong>Student ID:</strong> STU-2026-0042</p><p style="margin:4px 0;"><strong>Access Code:</strong> <span style="color:#107C41;font-family:monospace;font-size:18px;font-weight:800;">${sampleCode}</span></p><p style="margin:4px 0;"><strong>Access Validity:</strong> 2 Months Access</p></div><div style="text-align:center;"><span style="display:inline-block;background:#107C41;color:#fff;font-weight:700;padding:12px 24px;border-radius:30px;">Enter Classroom Portal</span></div></div>`
+          subject: `Registration Confirmed – Your ${sampleCourse} Access Code: ${sampleCode}`,
+          html: `<div style="font-family:Segoe UI,Arial,sans-serif;max-width:600px;margin:0 auto;background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:24px;color:#1e293b;"><div style="text-align:center;border-bottom:2px solid #0A0A5E;padding-bottom:14px;margin-bottom:18px;"><h2 style="margin:0;color:#0A0A5E;">GREACH IMPACT ACADEMY</h2><p style="margin:4px 0 0;color:#64748b;font-size:13px;">Executive Workplace Excellence</p></div><h3>Dear ${sampleName},</h3><p>Your registration for <strong>${sampleCourse}</strong> is confirmed and your classroom access is now active!</p><div style="background:#f0fdf4;border-left:4px solid #16a34a;border-radius:8px;padding:16px;margin:16px 0;"><h4 style="margin:0 0 10px;color:#0A0A5E;">Your Unique Classroom Credentials:</h4><p style="margin:4px 0;"><strong>Registered Class:</strong> ${sampleCourse}</p><p style="margin:4px 0;"><strong>Student ID:</strong> STU-2026-0042</p><p style="margin:4px 0;"><strong>Access Code:</strong> <span style="color:#107C41;font-family:monospace;font-size:18px;font-weight:800;">${sampleCode}</span></p><p style="margin:4px 0;"><strong>Access Validity:</strong> Lifetime Access (Studio, Batch Replays &amp; Certificates)</p></div><div style="text-align:center;"><span style="display:inline-block;background:#107C41;color:#fff;font-weight:700;padding:12px 24px;border-radius:30px;">Enter Classroom Portal</span></div></div>`
         },
         {
           type: 'payment_rejected',
@@ -744,7 +852,7 @@ export default async function handler(req, res) {
             <p style="font-size:14px;">After sending your transfer, return to the registration portal to submit your transfer reference and receipt for instant verification.</p>
 
             <div class="footer">
-              Greach Impact Academy &bull; greachimpact@gmail.com
+              Greach Impact Academy &bull; help@greachimpact.com &bull; https://greachimpact.com
             </div>
           </div>
         </body>
@@ -752,7 +860,7 @@ export default async function handler(req, res) {
       `;
     }
 
-    // 1. TEMPLATE: Payment Pending (Instructions)
+    // 1. TEMPLATE: Payment Pending (Submission Received & Awaiting Verification)
     if (type === 'payment_pending' && student) {
       if (!isValidEmail(student.email)) {
         return res.status(400).json({ success: false, error: 'Invalid recipient email format.' });
@@ -760,10 +868,10 @@ export default async function handler(req, res) {
 
       const safeName = escapeHtml(student.name);
       const safeCourse = escapeHtml(student.course || 'Masterclass');
-      const safeCohort = escapeHtml(student.cohort || 'Batch 2');
+      const safeCohort = escapeHtml(student.cohort || 'Batch 2: 2026 Masterclass');
 
       finalTo = [{ email: student.email.trim().toLowerCase(), name: safeName }];
-      finalSubject = `Payment Instructions – ${safeCourse} (${curr})`;
+      finalSubject = `Registration & Payment Proof Received – ${safeCourse}`;
       finalHtml = `
         <!DOCTYPE html>
         <html>
@@ -785,48 +893,51 @@ export default async function handler(req, res) {
               <p style="color:#64748b; font-size:14px; margin-top:4px;">Learn. Practice. Grow.</p>
             </div>
             <h3>Dear ${safeName},</h3>
-            <p>Thank you for registering for the <strong>${safeCourse}</strong> (${safeCohort})! Please find the official manual bank transfer details below:</p>
+            <p>Thank you for registering for <strong>${safeCourse}</strong> (${safeCohort})! We have received your registration and payment confirmation details.</p>
             
             <div class="box">
-              <h4 style="margin:0 0 10px; color:#92400e;">🏛️ OFFICIAL ACADEMY BANK ACCOUNT DETAILS</h4>
-              <p style="margin:0 0 12px; font-size:14px; color:#78350f;">
-                Please make your transfer using the exact details below:
-              </p>
-              <div style="font-size:24px; font-weight:800; color:#107C41; margin-bottom:12px;">${curr} ${Number(amount || 0).toLocaleString()}</div>
+              <h4 style="margin:0 0 10px; color:#92400e;">Submission Summary</h4>
+              <div style="font-size:22px; font-weight:800; color:#107C41; margin-bottom:12px;">${curr} ${Number(amount || 0).toLocaleString()}</div>
               <div style="background:#ffffff; border:1px solid #fed7aa; border-radius:8px; padding:14px; font-size:14px; color:#1f2937; line-height:1.6;">
+                &bull; Registered Class: <strong>${safeCourse}</strong><br>
+                &bull; Payment Reference: <strong>${escapeHtml(reference || safeName)}</strong><br>
+                &bull; Status: <strong>Awaiting Bank Verification (1–4 working hours)</strong><br><br>
                 ${bankDisplay}
-                &bull; Payment Reference: <strong>${reference || safeName}</strong>
               </div>
             </div>
 
-            <p style="font-size:14px;">Once your bank transfer is completed, return to the registration portal to submit your payment confirmation and upload your transfer receipt.</p>
-            
-            <p style="font-size:12px; color:#64748b; margin-top:20px; background:#f1f5f9; padding:10px; border-radius:6px;">
-              <strong>Verification Note:</strong> Your official Classroom Access Code will be dispatched to this email address immediately upon review and confirmation by our admissions team.
+            <p style="font-size:13px; color:#334155; margin-top:18px; background:#f0fdf4; border-left:4px solid #107C41; padding:12px 14px; border-radius:6px;">
+              <strong>What Happens Next:</strong> The moment our admissions team confirms your transfer, your personal <strong>Classroom Access Code</strong> for <strong>${safeCourse}</strong> will be automatically emailed to this address.
             </p>
 
             <div class="footer">
-              Greach Impact Academy &bull; greachimpact@gmail.com
+              Greach Impact Academy &bull; help@greachimpact.com &bull; https://greachimpact.com
             </div>
           </div>
         </body>
         </html>
       `;
     }
-    // 2. TEMPLATE: Payment Confirmed (Entitlement Activated)
+    // 2. TEMPLATE: Payment Confirmed / Dashboard Enrollment (Entitlement Activated + Access Code)
     else if ((type === 'payment_confirmed' || type === 'welcome') && student) {
       if (!isValidEmail(student.email)) {
         return res.status(400).json({ success: false, error: 'Invalid recipient email format.' });
       }
 
-      const safeName = escapeHtml(student.name);
-      const safeCourse = escapeHtml(student.course || 'Microsoft Excel Masterclass');
+      const safeName = escapeHtml(student.name || 'Student');
+      const safeCourse = escapeHtml(student.course || 'Microsoft Excel for Beginners');
+      const safeCohort = escapeHtml(student.cohort || 'Batch 2: 2026 Masterclass');
       const safeId = escapeHtml(student.id || 'STU-2026');
-      const safeCode = escapeHtml(student.accessCode || student.password || 'ACCESS-CODE');
-      const safeExp = escapeHtml(student.expiresAt || 'Lifetime Access');
+      const rawCode = sanitizeStr(student.accessCode || student.password || 'ACCESS-CODE');
+      const safeCode = escapeHtml(rawCode);
+      const safeExp = escapeHtml(student.expiresAt || 'Lifetime Access (Studio, Batch Replays & Certificates)');
+      const isDirectEnrollment = (type === 'welcome');
+      const classroomLink = `https://greachimpact.com/classroom?code=${encodeURIComponent(rawCode)}`;
 
       finalTo = [{ email: student.email.trim().toLowerCase(), name: safeName }];
-      finalSubject = `Payment Confirmed – Course Access Activated for ${safeCourse}`;
+      finalSubject = isDirectEnrollment
+        ? `Welcome to ${sanitizeStr(student.course || 'Greach Impact Academy')} – Your Classroom Access Code: ${rawCode}`
+        : `Registration Confirmed – Your ${sanitizeStr(student.course || 'Greach Impact Academy')} Access Code: ${rawCode}`;
       finalHtml = `
         <!DOCTYPE html>
         <html>
@@ -836,9 +947,10 @@ export default async function handler(req, res) {
             .card { max-width:600px; margin:0 auto; background:#ffffff; border-radius:16px; border:1px solid #e2e8f0; padding:32px; box-shadow:0 8px 24px rgba(0,0,0,0.06); }
             .header { text-align:center; border-bottom:2px solid #0A0A5E; padding-bottom:20px; margin-bottom:24px; }
             .logo-title { font-size:22px; font-weight:800; color:#0A0A5E; margin:0; }
-            .box { background:#f0fdf4; border-left:4px solid #16a34a; border-radius:8px; padding:18px; margin:20px 0; }
-            .cred-row { display:flex; justify-content:space-between; margin-bottom:8px; font-size:15px; }
-            .btn { display:inline-block; background:#107C41; color:#ffffff; font-weight:700; text-decoration:none; padding:14px 28px; border-radius:30px; margin-top:16px; }
+            .code-banner { background:#0A0A5E; color:#ffffff; border-radius:12px; padding:18px 20px; text-align:center; margin:20px 0; }
+            .code-value { font-family:monospace; font-size:26px; font-weight:800; letter-spacing:2px; color:#5eead4; margin-top:6px; display:block; }
+            .box { background:#f0fdf4; border-left:4px solid #107C41; border-radius:8px; padding:18px; margin:20px 0; }
+            .btn { display:inline-block; background:#107C41; color:#ffffff !important; font-weight:700; text-decoration:none; padding:14px 30px; border-radius:30px; margin-top:14px; font-size:15px; }
             .footer { font-size:12px; color:#94a3b8; text-align:center; margin-top:28px; }
           </style>
         </head>
@@ -846,28 +958,44 @@ export default async function handler(req, res) {
           <div class="card">
             <div class="header">
               <h2 class="logo-title">GREACH IMPACT ACADEMY</h2>
-              <p style="color:#64748b; font-size:14px; margin-top:4px;">Executive Workplace Excellence</p>
+              <p style="color:#64748b; font-size:14px; margin-top:4px;">Learn. Practice. Grow.</p>
             </div>
             <h3>Dear ${safeName},</h3>
-            <p>Your bank transfer has been <strong>verified and confirmed</strong> by our admissions team! Your enrollment in <strong>${safeCourse}</strong> is now officially active.</p>
+            <p>${isDirectEnrollment
+              ? `Welcome to <strong>Greach Impact Academy</strong>! Your registration for <strong>${safeCourse}</strong> is complete and your classroom access is now officially active.`
+              : `Your payment has been <strong>verified and confirmed</strong> by our admissions team! Your registration for <strong>${safeCourse}</strong> is now officially active.`
+            }</p>
+
+            <div class="code-banner">
+              <div style="font-size:12px; text-transform:uppercase; letter-spacing:1.2px; color:#cbd5e1;">Your Classroom Access Code</div>
+              <span class="code-value">${safeCode}</span>
+            </div>
             
             <div class="box">
-              <h4 style="margin:0 0 12px; color:#0A0A5E;">🔑 Your Unique Classroom Credentials:</h4>
-              <div class="cred-row"><span>Student ID:</span> <strong>${safeId}</strong></div>
-              <div class="cred-row"><span>Access Code:</span> <strong style="color:#107C41; font-family:monospace; font-size:18px;">${safeCode}</strong></div>
-              <div class="cred-row"><span>Access Validity:</span> <strong>${safeExp}</strong></div>
+              <h4 style="margin:0 0 12px; color:#0A0A5E;">Your Enrollment Credentials</h4>
+              <table width="100%" cellpadding="5" cellspacing="0" style="font-size:14px; color:#1e293b; border-collapse:collapse;">
+                <tr><td style="color:#475569; width:40%;">Registered Class:</td><td><strong>${safeCourse}</strong></td></tr>
+                <tr><td style="color:#475569;">Cohort / Batch:</td><td><strong>${safeCohort}</strong></td></tr>
+                <tr><td style="color:#475569;">Student ID:</td><td><strong>${safeId}</strong></td></tr>
+                <tr><td style="color:#475569;">Access Code:</td><td><strong style="color:#107C41; font-family:monospace; font-size:16px;">${safeCode}</strong></td></tr>
+                <tr><td style="color:#475569;">Access Validity:</td><td><strong>${safeExp}</strong></td></tr>
+              </table>
             </div>
 
-            <p>You can enter the classroom portal immediately with your access code to download exercise workbooks and join live sessions:</p>
+            <p style="font-size:14px; line-height:1.6;">Click the button below to enter your classroom directly (your access code will be filled in automatically), download exercise workbooks, join live classes, and watch your batch replays anytime:</p>
             
-            <div style="text-align:center;">
-              <a href="https://greachimpact.com/classroom/index.html?code=${encodeURIComponent(safeCode)}" class="btn">
-                🚀 Enter Classroom Portal
+            <div style="text-align:center; margin:20px 0;">
+              <a href="${classroomLink}" class="btn">
+                Enter Your Classroom Now &rarr;
               </a>
             </div>
 
+            <p style="font-size:12px; color:#64748b; text-align:center;">
+              Need help signing in? Reply to this email or contact <a href="mailto:help@greachimpact.com" style="color:#0E9AA7;">help@greachimpact.com</a>.
+            </p>
+
             <div class="footer">
-              Greach Impact Academy &bull; greachimpact@gmail.com
+              Greach Impact Academy &bull; help@greachimpact.com &bull; https://greachimpact.com
             </div>
           </div>
         </body>
@@ -925,7 +1053,7 @@ export default async function handler(req, res) {
             </div>
 
             <div class="footer">
-              Greach Impact Academy &bull; greachimpact@gmail.com
+              Greach Impact Academy &bull; help@greachimpact.com &bull; https://greachimpact.com
             </div>
           </div>
         </body>
@@ -934,7 +1062,8 @@ export default async function handler(req, res) {
     }
     // 4. TEMPLATE: Admin Payment Alert
     else if (type === 'admin_payment_alert') {
-      finalTo = [{ email: 'greachimpact@gmail.com', name: 'Greach Impact Admissions' }];
+      const adminAlertEmail = (isExplicitStaging ? process.env.STAGING_ADMIN_EMAIL : process.env.ADMIN_EMAIL || 'emmanuel@greachimpact.com').trim();
+      finalTo = [{ email: adminAlertEmail, name: 'Greach Impact Admissions' }];
       const safeAlertName = escapeHtml(student?.name || 'Student');
       const safeAlertEmail = escapeHtml(student?.email || '');
       const safeAlertCourse = escapeHtml(student?.course || '');
@@ -963,13 +1092,16 @@ export default async function handler(req, res) {
     const cleanRef = reference ? sanitizeStr(reference) : null;
     const cleanStudentId = student?.id ? sanitizeStr(student.id) : null;
     const cleanCourse = sanitizeStr(student?.course || 'general').toLowerCase().replace(/[^a-z0-9]/g, '_');
+    const cleanAccessCode = sanitizeStr(student?.accessCode || student?.password || '').toUpperCase().replace(/[^A-Z0-9_-]/g, '');
 
     // Refined event-specific idempotency key:
-    // Guarantees separate registrations for different courses by the same student are not blocked,
+    // Guarantees separate registrations or freshly issued codes for the same student are not blocked,
     // while concurrent double-submissions of the same event produce identical keys.
     let idempotencyKey;
     if (cleanRef) {
       idempotencyKey = `${type || 'general'}_${cleanRef}_${cleanEmail}`;
+    } else if (cleanAccessCode) {
+      idempotencyKey = `${type || 'general'}_${cleanAccessCode}_${cleanEmail}`;
     } else if (cleanStudentId) {
       idempotencyKey = `${type || 'general'}_${cleanStudentId}_${cleanCourse}_${cleanEmail}`;
     } else {
@@ -1113,6 +1245,7 @@ export default async function handler(req, res) {
         },
         body: JSON.stringify({
           sender: senderObj,
+          replyTo: { email: 'help@greachimpact.com', name: 'Greach Impact Student Support' },
           to: Array.isArray(finalTo) ? finalTo : [{ email: finalTo }],
           subject: finalSubject,
           htmlContent: finalHtml

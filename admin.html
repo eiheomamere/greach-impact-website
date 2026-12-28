@@ -379,6 +379,89 @@
         <!-- Populated dynamically by renderClassroomsControlCenter() -->
       </div>
 
+      <datalist id="adminBatchSuggestions">
+        <option value="Batch 2: 2026 Masterclass"></option>
+        <option value="Batch 1: 2026 Masterclass"></option>
+        <option value="Batch 3: 2026 Masterclass"></option>
+        <option value="Corporate Cohort"></option>
+      </datalist>
+
+      <!-- Batch-Isolated Class Replay Library (Synced with Lecturer Workbench & Student Studios) -->
+      <div style="margin-top:1.5rem; padding-top:1.35rem; border-top:1.5px solid #e2e8f0;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem; margin-bottom:1rem;">
+          <div>
+            <h3 style="margin:0; font-size:1.05rem; color:var(--navy-900);"><i class="fas fa-film" style="color:#dc2626;"></i> Batch-Isolated Class Replay Library (<span id="adminReplaysCount">0</span>)</h3>
+            <p style="margin:0.2rem 0 0; font-size:0.8rem; color:#64748b;">
+              Archive YouTube Unlisted, Google Drive, Vimeo, or Loom class recordings. Each replay stays strictly locked to its Batch unless you explicitly share it.
+            </p>
+          </div>
+          <div style="display:flex; gap:0.5rem; align-items:center; flex-wrap:wrap;">
+            <select id="adminReplayFilterCourse" class="form-control" style="width:auto; min-width:190px; padding:6px 10px; font-size:0.82rem;" onchange="renderAdminReplaysList()">
+              <option value="all">All Courses</option>
+              <option value="excel_beginners">Excel for Beginners</option>
+              <option value="excel_advanced">Excel Advanced &amp; Analytics</option>
+              <option value="excel_dashboard">Executive Dashboard Design</option>
+              <option value="sql_beginners">SQL for Beginners</option>
+              <option value="power_bi">Power BI for Beginners</option>
+              <option value="statistics">Statistics for Data Analysts</option>
+              <option value="python">Python for Beginners</option>
+            </select>
+            <button type="button" class="btn-action" onclick="loadAdminClassReplays()"><i class="fas fa-sync-alt"></i> Refresh Replays</button>
+          </div>
+        </div>
+
+        <div style="display:grid; grid-template-columns:minmax(290px, 370px) 1fr; gap:1.25rem; align-items:start;">
+          <form id="adminAddReplayForm" onsubmit="submitAdminNewReplay(event)" style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:1.15rem;">
+            <h4 style="margin:0 0 0.85rem; font-size:0.95rem; color:var(--navy-900);"><i class="fas fa-plus-circle" style="color:#107C41;"></i> Archive Recorded Class</h4>
+            <div class="form-group">
+              <label>Course Track:</label>
+              <select id="adminRepCourse" class="form-control" required>
+                <option value="excel_beginners">Microsoft Excel for Beginners</option>
+                <option value="excel_advanced">Microsoft Excel Advanced &amp; Analytics</option>
+                <option value="excel_dashboard">Executive Interactive Dashboard Design</option>
+                <option value="sql_beginners">SQL for Beginners &amp; Analytics</option>
+                <option value="power_bi">Power BI for Business Intelligence</option>
+                <option value="statistics">Statistics for Data Analysts</option>
+                <option value="python">Python for Beginners</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Primary Batch / Cohort (Locked to This Batch):</label>
+              <input type="text" id="adminRepBatch" list="adminBatchSuggestions" class="form-control" value="Batch 2: 2026 Masterclass" required />
+            </div>
+            <div class="form-group">
+              <label>Week / Session Label:</label>
+              <input type="text" id="adminRepWeek" class="form-control" placeholder="e.g. Week 2 · Live Class" />
+            </div>
+            <div class="form-group">
+              <label>Session Title:</label>
+              <input type="text" id="adminRepTitle" class="form-control" placeholder="e.g. XLOOKUP &amp; PivotTables Live Walkthrough" required />
+            </div>
+            <div class="form-group">
+              <label>Video URL (YouTube Unlisted / Google Drive / Vimeo):</label>
+              <input type="url" id="adminRepUrl" class="form-control" placeholder="https://youtu.be/... or https://drive.google.com/file/d/.../view" required />
+            </div>
+            <div class="form-group">
+              <label>Session Notes (Optional):</label>
+              <textarea id="adminRepNotes" class="form-control" rows="2" placeholder="Key takeaways or dataset references..."></textarea>
+            </div>
+            <div class="form-group">
+              <label style="display:flex; align-items:center; gap:8px; cursor:pointer; font-size:0.82rem; color:#334155;">
+                <input type="checkbox" id="adminRepShareAll" style="accent-color:#107C41;" />
+                Share with ALL batches in this course (unchecked = private to selected batch)
+              </label>
+            </div>
+            <button type="submit" class="btn-primary" style="width:100%; justify-content:center; background:#0A0A5E; border-color:#0A0A5E;">
+              <i class="fas fa-cloud-upload-alt"></i> Save to Replay Library
+            </button>
+          </form>
+
+          <div id="adminReplaysList" style="display:flex; flex-direction:column; gap:0.75rem;">
+            <div style="padding:1.4rem; text-align:center; color:#64748b; border:1px dashed #cbd5e1; border-radius:12px;">Loading saved class replays...</div>
+          </div>
+        </div>
+      </div>
+
       <!-- Active Online Students Panel -->
       <div style="margin-top:1.5rem; padding-top:1.25rem; border-top:1.5px solid #e2e8f0;">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.6rem; margin-bottom:0.85rem;">
@@ -669,6 +752,30 @@
               <input type="email" id="subAdminEmail" class="form-control" placeholder="e.g. assistant@example.com" required />
             </div>
             <div class="form-group">
+              <label>Role / Staff Category:</label>
+              <select id="subAdminCategory" class="form-control" required>
+                <option value="lecturer">Lecturer / Course Instructor</option>
+                <option value="teaching_assistant">Teaching Assistant / Lab Mentor</option>
+                <option value="admissions">Admissions &amp; Student Support</option>
+                <option value="finance">Finance &amp; Payment Verifier</option>
+                <option value="curriculum">Curriculum &amp; Content Editor</option>
+                <option value="operations">Operations / General Sub-Admin</option>
+              </select>
+              <small style="font-size:0.74rem; color:#64748b;">Helps track each team member's exact responsibility across the Academy.</small>
+            </div>
+            <div class="form-group">
+              <label>Assigned Track / Department:</label>
+              <select id="subAdminDepartment" class="form-control">
+                <option value="All Tracks">All Tracks (Academy-Wide)</option>
+                <option value="Excel Track (Beginners &amp; Advanced)">Excel Track (Beginners &amp; Advanced)</option>
+                <option value="Executive Dashboards &amp; Power BI">Executive Dashboards &amp; Power BI</option>
+                <option value="SQL &amp; Databases">SQL &amp; Databases</option>
+                <option value="Python &amp; Statistics">Python &amp; Statistics</option>
+                <option value="Admissions &amp; Student Support">Admissions &amp; Student Support</option>
+                <option value="Finance &amp; Operations">Finance &amp; Operations</option>
+              </select>
+            </div>
+            <div class="form-group">
               <label>Temporary Strong Password:</label>
               <div style="display:flex; gap:0.4rem;">
                 <input type="password" id="subAdminPassword" class="form-control" minlength="12" placeholder="12+ chars, upper, lower, number, symbol" required />
@@ -685,13 +792,24 @@
 
         <!-- Active Sub-Admins List -->
         <div>
-          <h3 style="margin:0 0 0.8rem; font-size:1.02rem; color:var(--navy-900);"><i class="fas fa-users-cog" style="color:#0284c7;"></i> Active Delegated Sub-Admins</h3>
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.65rem; margin-bottom:0.8rem;">
+            <h3 style="margin:0; font-size:1.02rem; color:var(--navy-900);"><i class="fas fa-users-cog" style="color:#0284c7;"></i> Active Delegated Sub-Admins (<span id="subAdminsCountBadge">0</span>)</h3>
+            <select id="filterSubAdminCategory" class="form-control" style="width:auto; min-width:210px; padding:6px 10px; font-size:0.82rem;" onchange="paintSubAdminsTable()">
+              <option value="all">All Categories</option>
+              <option value="lecturer">Lecturer / Course Instructor</option>
+              <option value="teaching_assistant">Teaching Assistant / Lab Mentor</option>
+              <option value="admissions">Admissions &amp; Student Support</option>
+              <option value="finance">Finance &amp; Payment Verifier</option>
+              <option value="curriculum">Curriculum &amp; Content Editor</option>
+              <option value="operations">Operations / General Sub-Admin</option>
+            </select>
+          </div>
           <div class="table-responsive">
             <table class="data-table">
               <thead>
                 <tr>
                   <th>Name &amp; Email</th>
-                  <th>Role</th>
+                  <th>Role Category &amp; Track</th>
                   <th>Created</th>
                   <th>Last Sign-In</th>
                   <th style="text-align:right;">Action</th>
@@ -1016,6 +1134,23 @@
           <input type="email" id="modalStuEmail" class="form-control" placeholder="e.g. ngozi@gmail.com" required />
         </div>
         <div class="form-group">
+          <label>Phone / WhatsApp (Optional):</label>
+          <input type="tel" id="modalStuPhone" class="form-control" placeholder="+234 801 234 5678" />
+        </div>
+        <div class="form-group">
+          <label>Registered Course / Programme:</label>
+          <select id="modalStuCourse" class="form-control" required>
+            <option value="Microsoft Excel for Beginners">Microsoft Excel for Beginners</option>
+            <option value="Microsoft Excel Advanced & Analytics">Microsoft Excel Advanced &amp; Analytics</option>
+            <option value="Executive Interactive Dashboard Design">Executive Interactive Dashboard Design</option>
+            <option value="SQL for Data Analytics & Databases">SQL for Data Analytics &amp; Databases</option>
+            <option value="Power BI for Business Intelligence">Power BI for Business Intelligence</option>
+            <option value="Statistics for Data Analysts">Statistics for Data Analysts</option>
+            <option value="Python for Beginners">Python for Beginners</option>
+            <option value="Complete Analytics Suite (3 Months · All 7 Tracks)">Complete Analytics Suite (All 7 Tracks)</option>
+          </select>
+        </div>
+        <div class="form-group">
           <label>Cohort / Batch:</label>
           <select id="modalStuCohort" class="form-control">
             <option value="Batch 2: 2026 Masterclass">Batch 2: 2026 Masterclass</option>
@@ -1027,16 +1162,22 @@
           <select id="modalStuAccessType" class="form-control">
             <option value="paid">Standard Paid (Lifetime Access — Replays &amp; Certificates)</option>
             <option value="free_lifetime">Admin Free Lifetime Access (Never Expires)</option>
-            <option value="free_grant">Temporary Access Pass (Custom Expiry)</option>
+            <option value="free_grant">Temporary Access Pass (Expires on Date Below)</option>
           </select>
         </div>
         <div class="form-group">
-          <label>Cohort End Date (Reference Only — Enrolled Students Keep Lifetime Access):</label>
+          <label>Cohort End Date (Reference Only — Paid &amp; Free Lifetime Keep Lifetime Access):</label>
           <input type="date" id="modalStuEndDate" class="form-control" required />
+        </div>
+        <div class="form-group">
+          <label style="display:flex; align-items:center; gap:8px; cursor:pointer; font-weight:600; color:#0f766e;">
+            <input type="checkbox" id="modalStuAutoEmail" checked style="accent-color:#107C41; width:16px; height:16px;" />
+            Automatically email Classroom Access Code to student's registered email
+          </label>
         </div>
         <div style="display:flex; justify-content:flex-end; gap:0.6rem; margin-top:1.5rem;">
           <button type="button" onclick="closeEnrollModal()" class="btn-action" style="padding:0.6rem 1rem;">Cancel</button>
-          <button type="submit" class="btn-primary"><i class="fas fa-check-circle"></i> Save &amp; Generate Credentials</button>
+          <button type="submit" class="btn-primary"><i class="fas fa-paper-plane"></i> Save, Sync Cloud &amp; Email Code</button>
         </div>
       </form>
     </div>
@@ -1064,9 +1205,10 @@
         <label>Email Body:</label>
         <textarea id="emailModalBody" class="form-control" rows="10" readonly style="font-family:monospace; font-size:0.82rem; background:#f8fafc;"></textarea>
       </div>
-      <div style="display:flex; justify-content:flex-end; gap:0.6rem; margin-top:1.2rem;">
+      <div style="display:flex; justify-content:flex-end; flex-wrap:wrap; gap:0.6rem; margin-top:1.2rem;">
         <button type="button" onclick="copyEmailContent()" class="btn-action" style="padding:0.6rem 1rem;"><i class="fas fa-copy"></i> Copy Text</button>
-        <a id="emailModalSendBtn" href="#" class="btn-primary" style="text-decoration:none;"><i class="fas fa-paper-plane"></i> Send via Email App</a>
+        <a id="emailModalSendBtn" href="#" class="btn-action" style="text-decoration:none; padding:0.6rem 1rem;"><i class="fas fa-external-link-alt"></i> Email App</a>
+        <button type="button" id="emailModalBrevoBtn" onclick="dispatchEmailModalViaBrevo(this)" class="btn-primary"><i class="fas fa-paper-plane"></i> Send Automatically Now</button>
       </div>
     </div>
   </div>
@@ -1168,9 +1310,15 @@
             Historical browser claim only; not verified course completion
           </label>
         </div>
+        <div class="form-group">
+          <label style="display:flex; align-items:center; gap:8px; cursor:pointer; font-weight:600; color:#0f766e;">
+            <input type="checkbox" id="pastAutoEmail" checked style="accent-color:#107C41; width:16px; height:16px;">
+            Automatically email Lifetime Classroom Access Code to this student
+          </label>
+        </div>
         <div style="display:flex; justify-content:flex-end; gap:0.6rem; margin-top:1.5rem;">
           <button type="button" onclick="closePastStudentModal()" class="btn-action" style="padding:0.6rem 1rem;">Cancel</button>
-          <button type="submit" class="btn-primary"><i class="fas fa-save"></i> Save to Alumni Bank</button>
+          <button type="submit" class="btn-primary"><i class="fas fa-save"></i> Save, Sync Cloud &amp; Email Code</button>
         </div>
       </form>
     </div>

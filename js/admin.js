@@ -365,11 +365,30 @@
             course_name: course,
             cohort: 'Batch 2: 2026 Masterclass',
             student_email: studentEmail || null,
+            student_name: studentName || null,
+            student_phone: studentPhone || null,
             expires_at: expiresAt,
-            max_uses: type === 'session_pass' ? 500 : 10,
+            max_uses: type === 'session_pass' ? 500 : 9999,
             is_session_pass: type === 'session_pass'
           })
         : { success: false, error: 'Admin API unavailable' };
+
+      // Automatically email access code whenever a real student email was entered
+      let autoEmailRes = null;
+      const hasRealEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(studentEmail) && !studentEmail.endsWith('.local');
+      if (cloudCodeRes && cloudCodeRes.success && hasRealEmail) {
+        autoEmailRes = await sendAccessCodeEmailViaBrevo({
+          type: 'welcome',
+          name: studentName || 'Student',
+          email: studentEmail,
+          course: course,
+          cohort: 'Batch 2: 2026 Masterclass',
+          id: entityId,
+          accessCode: code,
+          expiresAt: expText,
+          reference: `UC-${code}`
+        });
+      }
 
       // Store in state and display result
       lastGeneratedCodeData = {
@@ -381,12 +400,21 @@
       };
 
       document.getElementById('ucGeneratedCodeDisplay').textContent = code;
-      document.getElementById('ucGeneratedDetails').textContent = `Course: ${course} • Valid for: ${expText}` + (studentName ? ` • Student: ${studentName}` : '');
+      const emailStatusNote = autoEmailRes
+        ? (autoEmailRes.success ? ` • Emailed to ${studentEmail}` : ` • Email failed (${autoEmailRes.error || 'retry in Brevo tab'})`)
+        : '';
+      document.getElementById('ucGeneratedDetails').textContent = `Course: ${course} • Valid for: ${expText}` + (studentName ? ` • Student: ${studentName}` : '') + emailStatusNote;
       document.getElementById('ucResultBox').style.display = 'block';
 
       setButtonLoading(submitBtn, false);
       if (cloudCodeRes && cloudCodeRes.success) {
-        showToast('Code Created in Cloud DB!', `Generated ${code} (${entityId})`, 'success');
+        if (autoEmailRes && autoEmailRes.success) {
+          showToast('Code Created & Emailed!', `Generated ${code} and emailed it to ${studentEmail}.`, 'success', 6500);
+        } else if (autoEmailRes && !autoEmailRes.success) {
+          showToast('Code Created (Email Failed)', `Code ${code} is active in Cloud DB, but email to ${studentEmail} failed: ${autoEmailRes.error || 'Check Brevo logs.'}`, 'warning', 7000);
+        } else {
+          showToast('Code Created in Cloud DB!', `Generated ${code} (${entityId})`, 'success');
+        }
       } else {
         showToast('Cloud Sync Warning', `Code ${code} created locally, but cloud sync failed: ${(cloudCodeRes && cloudCodeRes.error) || 'Please verify Super Admin session.'}`, 'warning');
       }
@@ -1442,9 +1470,9 @@
                 <span style="font-family:monospace; font-size:0.72rem; font-weight:800; background:#f1f5f9; color:#475569; padding:2px 7px; border-radius:5px; border:1px solid #e2e8f0;">${escapeHtml(cls.id)}</span>
                 <span style="font-size:0.72rem; color:#64748b; margin-left:4px;">&bull; ${escapeHtml(cls.slidesCount)}</span>
               </div>
-              <span style="background:${statusBg}; color:${statusColor}; border:1px solid ${statusBorder}; padding:3px 10px; border-radius:20px; font-size:0.74rem; font-weight:800; display:inline-flex; align-items:center; gap:6px;">
+              <span style="background:${statusBg}; color:${statusColor}; border:1px solid ${statusBorder}; padding:3px 10px; border-radius:20px; font-size:0.74rem; font-weight:800; display:inline-flex; align-items:center; gap:6px;" title="Controls whether enrolled students can enter this classroom">
                 <span style="width:8px; height:8px; border-radius:50%; background:${dotColor}; display:inline-block;"></span>
-                ${cls.isLive ? 'CLASS ON / LIVE' : 'STOPPED / OFF'}
+                ${cls.isLive ? 'DOOR OPEN' : 'LOCKED'}
               </span>
             </div>
 
@@ -1484,27 +1512,34 @@
             <div style="color:#64748b;"><strong>Current Mode:</strong> <span style="font-weight:800; color:${cls.mode === 'auto' ? '#0284c7' : (cls.mode === 'force_on' ? '#15803d' : '#dc2626')};">${cls.mode === 'auto' ? 'Auto-Schedule (Timetable)' : (cls.mode === 'force_on' ? 'Forced ON (Admin Override)' : 'Stopped (Admin Override)')}</span></div>
           </div>
 
-          <!-- Cloud Live Broadcast Link Publisher (YouTube Live / Zoom / Google Meet) -->
+          <!-- Cloud Dual-Link Live Broadcast Publisher (Synced with Lecturer Workbench) -->
           ${(() => {
             const b = (window.GreachDB && window.GreachDB.getLiveBroadcast) ? (window.GreachDB.getLiveBroadcast(cls.key) || {}) : {};
-            const isBcastLive = Boolean(b.isLive && b.url);
+            const meetUrl = b.meetingUrl || (b.url && !/youtube\.com|youtu\.be|vimeo\.com|loom\.com|drive\.google\.com/i.test(b.url) ? b.url : '');
+            const streamUrl = b.streamUrl || (b.url && /youtube\.com|youtu\.be|vimeo\.com|loom\.com|drive\.google\.com/i.test(b.url) ? b.url : '');
+            const isBcastLive = Boolean(b.isLive && (meetUrl || streamUrl || b.url));
             return `
               <div style="background:${isBcastLive ? '#fef2f2' : '#f8fafc'}; border:1.5px solid ${isBcastLive ? '#fca5a5' : '#e2e8f0'}; border-radius:10px; padding:0.65rem 0.75rem; margin-bottom:0.7rem; font-size:0.76rem;">
-                <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:6px;">
-                  <strong style="color:${isBcastLive ? '#991b1b' : '#0f172a'};"><i class="fas fa-satellite-dish" style="color:${isBcastLive ? '#dc2626' : '#0E9AA7'};"></i> Live Stream / Meeting Link</strong>
-                  <span style="font-size:0.68rem; font-weight:800; padding:2px 8px; border-radius:999px; background:${isBcastLive ? '#dc2626' : '#e2e8f0'}; color:${isBcastLive ? '#fff' : '#475569'};">${isBcastLive ? '● BROADCASTING' : 'OFFLINE'}</span>
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:6px;">
+                  <strong style="color:${isBcastLive ? '#991b1b' : '#0f172a'};"><i class="fas fa-satellite-dish" style="color:${isBcastLive ? '#dc2626' : '#0E9AA7'};"></i> Dual-Link Broadcast</strong>
+                  <div style="display:flex; align-items:center; gap:5px;">
+                    <a href="https://meet.google.com/new" target="_blank" rel="noopener noreferrer" style="font-size:0.69rem; font-weight:800; color:#15803d; text-decoration:none; background:#dcfce7; padding:2px 8px; border-radius:999px;">+ New Meet &nearr;</a>
+                    <span style="font-size:0.68rem; font-weight:800; padding:2px 8px; border-radius:999px; background:${isBcastLive ? '#dc2626' : '#e0f2fe'}; color:${isBcastLive ? '#fff' : '#0369a1'};">${isBcastLive ? '● BROADCASTING' : 'NO STREAM'}</span>
+                  </div>
                 </div>
-                <input type="url" id="bcastUrl_${cls.key}" value="${escapeHtml(b.url || '')}" placeholder="YouTube Live, Zoom, or Google Meet HTTPS URL" style="width:100%; padding:6px 8px; border:1px solid #cbd5e1; border-radius:6px; font-size:0.76rem; margin-bottom:5px;" />
+                <input type="url" id="bcastMeet_${cls.key}" value="${escapeHtml(meetUrl)}" placeholder="2-Way Room: Google Meet / Zoom / Teams / Jitsi" style="width:100%; padding:6px 8px; border:1px solid #cbd5e1; border-radius:6px; font-size:0.75rem; margin-bottom:5px;" />
+                <input type="url" id="bcastStream_${cls.key}" value="${escapeHtml(streamUrl)}" placeholder="Embedded Stream: YouTube Live / Google Drive / Vimeo" style="width:100%; padding:6px 8px; border:1px solid #cbd5e1; border-radius:6px; font-size:0.75rem; margin-bottom:5px;" />
                 <div style="display:grid; grid-template-columns:1fr 1fr; gap:5px; margin-bottom:5px;">
                   <input type="text" id="bcastTitle_${cls.key}" value="${escapeHtml(b.title || '')}" placeholder="Session Topic (optional)" style="padding:5px 7px; border:1px solid #cbd5e1; border-radius:6px; font-size:0.74rem;" />
-                  <input type="text" id="bcastPass_${cls.key}" value="${escapeHtml(b.passcode || '')}" placeholder="Passcode / ID (optional)" style="padding:5px 7px; border:1px solid #cbd5e1; border-radius:6px; font-size:0.74rem;" />
+                  <input type="text" id="bcastBatch_${cls.key}" list="adminBatchSuggestions" value="${escapeHtml(b.batch || 'Batch 2: 2026 Masterclass')}" placeholder="Batch (locks replay)" style="padding:5px 7px; border:1px solid #cbd5e1; border-radius:6px; font-size:0.74rem;" />
                 </div>
+                <input type="text" id="bcastPass_${cls.key}" value="${escapeHtml(b.passcode || '')}" placeholder="Passcode / Meeting ID (optional)" style="width:100%; padding:5px 7px; border:1px solid #cbd5e1; border-radius:6px; font-size:0.74rem; margin-bottom:6px;" />
                 <div style="display:flex; gap:5px;">
                   <button type="button" class="btn-action" onclick="handlePublishLiveBroadcast('${cls.key}', true, this)" style="flex:1; justify-content:center; background:#dc2626; color:#fff; border-color:#dc2626; font-size:0.72rem; font-weight:800; padding:5px 6px;">
                     <i class="fas fa-broadcast-tower"></i> Go Live &amp; Publish
                   </button>
-                  <button type="button" class="btn-action" onclick="handlePublishLiveBroadcast('${cls.key}', false, this)" style="justify-content:center; background:#ffffff; color:#475569; border-color:#cbd5e1; font-size:0.72rem; font-weight:700; padding:5px 8px;">
-                    End Live
+                  <button type="button" class="btn-action" onclick="handlePublishLiveBroadcast('${cls.key}', false, this)" style="justify-content:center; background:#ffffff; color:#475569; border-color:#cbd5e1; font-size:0.72rem; font-weight:700; padding:5px 8px;" title="End live broadcast &amp; auto-archive YouTube/Drive link to Replays">
+                    End &amp; Archive
                   </button>
                 </div>
               </div>
@@ -1557,32 +1592,196 @@
           if (cloud && cloud.success) renderClassroomsControlCenter(true);
         });
       }
+      if (!skipCloudFetch && typeof loadAdminClassReplays === 'function') {
+        loadAdminClassReplays();
+      }
     }
 
     async function handlePublishLiveBroadcast(courseKey, goLive, btn) {
       if (!window.GreachDB || !window.GreachDB.saveLiveBroadcast) return;
-      const urlEl = document.getElementById('bcastUrl_' + courseKey);
-      const titleEl = document.getElementById('bcastTitle_' + courseKey);
-      const passEl = document.getElementById('bcastPass_' + courseKey);
-      const url = urlEl ? urlEl.value.trim() : '';
-      if (goLive && (!url || !/^https?:\/\//i.test(url))) {
-        showAdminToast('Enter a valid https:// YouTube Live, Zoom, or Google Meet link first.', 'error');
+      const meetingUrl = (document.getElementById('bcastMeet_' + courseKey)?.value || '').trim();
+      const streamUrl = (document.getElementById('bcastStream_' + courseKey)?.value || '').trim();
+      const title = (document.getElementById('bcastTitle_' + courseKey)?.value || '').trim();
+      const batch = (document.getElementById('bcastBatch_' + courseKey)?.value || '').trim() || 'Batch 2: 2026 Masterclass';
+      const passcode = (document.getElementById('bcastPass_' + courseKey)?.value || '').trim();
+      const validMeet = /^https?:\/\//i.test(meetingUrl);
+      const validStream = /^https?:\/\//i.test(streamUrl);
+      if (goLive && !validMeet && !validStream) {
+        showToast('Broadcast Link Required', 'Paste a Google Meet / Zoom / Jitsi URL or a YouTube Live / Google Drive URL first.', 'error');
         return;
       }
       if (btn) btn.disabled = true;
+      const primaryUrl = streamUrl || meetingUrl;
+      const replayCandidate = validStream ? streamUrl : (validMeet && /youtube\.com|youtu\.be|drive\.google\.com|vimeo\.com|loom\.com/i.test(meetingUrl) ? meetingUrl : '');
       const res = await window.GreachDB.saveLiveBroadcast(courseKey, {
         isLive: Boolean(goLive),
-        url: url,
-        title: titleEl ? titleEl.value.trim() : '',
-        passcode: passEl ? passEl.value.trim() : '',
-        replayUrl: !goLive && url ? url : ''
+        url: primaryUrl,
+        meetingUrl: validMeet ? meetingUrl : '',
+        streamUrl: validStream ? streamUrl : '',
+        title,
+        batch,
+        passcode,
+        replayUrl: !goLive && replayCandidate ? replayCandidate : ''
       });
+
+      let archivedNote = '';
+      if (!goLive && res && res.success && replayCandidate && window.GreachDB.addClassReplay) {
+        const clsObj = window.GreachDB.getClassroomState ? window.GreachDB.getClassroomState(courseKey) : null;
+        const repRes = await window.GreachDB.addClassReplay({
+          courseKey,
+          batch,
+          sharedWithAll: false,
+          title: title || ((clsObj?.label || courseKey) + ' — Live Session Replay'),
+          weekLabel: 'Live Replay · ' + new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }),
+          videoUrl: replayCandidate,
+          notes: 'Automatically archived from live class broadcast (locked to ' + batch + ').'
+        });
+        if (repRes && repRes.success) {
+          archivedNote = ` & archived privately for ${batch}!`;
+          loadAdminClassReplays();
+        }
+      }
+
       if (btn) btn.disabled = false;
       if (res && res.success) {
-        showAdminToast(goLive ? '🔴 Live broadcast published to all enrolled students!' : 'Live broadcast ended and saved as replay.', 'success');
+        showToast(
+          goLive ? 'Live Broadcast Published!' : 'Broadcast Ended',
+          goLive ? 'Live class links are now active for all enrolled students.' : ('Live broadcast ended' + (archivedNote || '.')),
+          'success'
+        );
         renderClassroomsControlCenter(true);
       } else {
-        showAdminToast((res && res.error) ? res.error : 'Could not publish broadcast.', 'error');
+        showToast('Broadcast Error', (res && res.error) ? res.error : 'Could not publish broadcast.', 'error');
+      }
+    }
+
+    // Batch-Isolated Class Replay Library Controller (Admin Dashboard)
+    let adminReplaysCache = [];
+    const ADMIN_TRACK_LABELS = {
+      excel_beginners: 'Microsoft Excel for Beginners',
+      excel_advanced: 'Microsoft Excel Advanced & Analytics',
+      excel_dashboard: 'Executive Interactive Dashboard Design',
+      sql_beginners: 'SQL for Beginners & Analytics',
+      power_bi: 'Power BI for Business Intelligence',
+      statistics: 'Statistics for Data Analysts',
+      python: 'Python for Beginners'
+    };
+
+    async function loadAdminClassReplays() {
+      if (!window.GreachDB || !window.GreachDB.fetchClassReplays) return;
+      try {
+        adminReplaysCache = await window.GreachDB.fetchClassReplays();
+      } catch (_) {
+        adminReplaysCache = [];
+      }
+      const cnt = document.getElementById('adminReplaysCount');
+      if (cnt) cnt.textContent = String(adminReplaysCache.length);
+      renderAdminReplaysList();
+    }
+
+    function renderAdminReplaysList() {
+      const box = document.getElementById('adminReplaysList');
+      if (!box) return;
+      const filter = document.getElementById('adminReplayFilterCourse')?.value || 'all';
+      const items = filter === 'all' ? adminReplaysCache : adminReplaysCache.filter(r => r && r.courseKey === filter);
+      if (!items.length) {
+        box.innerHTML = '<div style="padding:1.4rem; text-align:center; color:#64748b; border:1px dashed #cbd5e1; border-radius:12px;">No recorded class replays archived yet. Add a YouTube Unlisted or Google Drive link on the left, or click "End &amp; Archive" after a live stream.</div>';
+        return;
+      }
+      box.innerHTML = items.map(r => {
+        const trackLbl = ADMIN_TRACK_LABELS[r.courseKey] || r.courseKey;
+        const isDrive = /drive\.google\.com/i.test(r.videoUrl || '');
+        const isYt = /youtube\.com|youtu\.be/i.test(r.videoUrl || '');
+        const plat = isYt ? 'YouTube' : (isDrive ? 'Google Drive' : (/vimeo/i.test(r.videoUrl || '') ? 'Vimeo' : (/loom/i.test(r.videoUrl || '') ? 'Loom' : 'Video Link')));
+        const extraList = Array.isArray(r.sharedBatches) ? r.sharedBatches.filter(Boolean) : [];
+        const batchBadge = r.sharedWithAll
+          ? '<span style="background:#dcfce7; color:#166534; font-size:0.72rem; font-weight:800; padding:2px 8px; border-radius:999px;"><i class="fas fa-globe"></i> Shared With All Batches</span>'
+          : `<span style="background:#fef3c7; color:#92400e; font-size:0.72rem; font-weight:800; padding:2px 8px; border-radius:999px;"><i class="fas fa-lock"></i> Batch Only: ${escapeHtml(r.batch || 'Batch 2: 2026 Masterclass')}${extraList.length ? ' (+' + extraList.length + ' shared)' : ''}</span>`;
+        return `
+          <div style="background:#ffffff; border:1px solid #e2e8f0; border-left:4px solid ${isYt ? '#dc2626' : '#0E9AA7'}; border-radius:12px; padding:0.9rem 1rem;">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px; flex-wrap:wrap; margin-bottom:6px;">
+              <div style="display:flex; flex-wrap:wrap; gap:5px; align-items:center;">
+                <span style="background:#e0f2fe; color:#0369a1; font-size:0.72rem; font-weight:800; padding:2px 8px; border-radius:999px;">${escapeHtml(trackLbl)}</span>
+                ${batchBadge}
+                <span style="background:#f1f5f9; color:#475569; font-size:0.72rem; font-weight:700; padding:2px 8px; border-radius:999px;">${escapeHtml(r.weekLabel || 'Recorded Session')} &bull; ${escapeHtml(plat)}</span>
+              </div>
+              <div style="display:flex; gap:5px; align-items:center; flex-wrap:wrap;">
+                <button type="button" class="btn-action" style="padding:3px 9px; font-size:0.74rem;" onclick="manageAdminReplaySharing('${escapeHtml(r.id)}')"><i class="fas fa-share-alt"></i> Share / Batch</button>
+                <a href="${escapeHtml(r.videoUrl)}" target="_blank" rel="noopener noreferrer" class="btn-action" style="padding:3px 9px; font-size:0.74rem; text-decoration:none;">Open &nearr;</a>
+                <button type="button" class="btn-action" style="padding:3px 9px; font-size:0.74rem; color:#dc2626; border-color:#fecaca; background:#fef2f2;" onclick="deleteAdminSavedReplay('${escapeHtml(r.id)}')">Delete</button>
+              </div>
+            </div>
+            <strong style="display:block; font-size:0.93rem; color:var(--navy-900); margin:3px 0;">${escapeHtml(r.title)}</strong>
+            ${r.notes ? `<p style="font-size:0.8rem; color:#475569; margin:0 0 4px;">${escapeHtml(r.notes)}</p>` : ''}
+            <div style="font-size:0.73rem; color:#64748b;">Saved by ${escapeHtml(r.instructorName || 'Admin')} &bull; ${r.recordedAt ? new Date(r.recordedAt).toLocaleDateString() : ''}${extraList.length ? ' &bull; Also shared with: ' + escapeHtml(extraList.join(', ')) : ''}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function submitAdminNewReplay(e) {
+      if (e) e.preventDefault();
+      if (!window.GreachDB || !window.GreachDB.addClassReplay) return;
+      const courseKey = document.getElementById('adminRepCourse')?.value || 'excel_beginners';
+      const batch = (document.getElementById('adminRepBatch')?.value || '').trim() || 'Batch 2: 2026 Masterclass';
+      const sharedWithAll = Boolean(document.getElementById('adminRepShareAll')?.checked);
+      const weekLabel = (document.getElementById('adminRepWeek')?.value || '').trim();
+      const title = (document.getElementById('adminRepTitle')?.value || '').trim();
+      const videoUrl = (document.getElementById('adminRepUrl')?.value || '').trim();
+      const notes = (document.getElementById('adminRepNotes')?.value || '').trim();
+      if (!/^https?:\/\//i.test(videoUrl)) {
+        showToast('Invalid URL', 'Paste a valid https:// YouTube, Google Drive, Vimeo, or Loom link.', 'error');
+        return;
+      }
+      const res = await window.GreachDB.addClassReplay({ courseKey, batch, sharedWithAll, weekLabel, title, videoUrl, notes });
+      if (res && res.success) {
+        document.getElementById('adminAddReplayForm')?.reset();
+        const bInp = document.getElementById('adminRepBatch');
+        if (bInp) bInp.value = batch;
+        showToast('Replay Saved!', sharedWithAll ? 'Replay archived & shared with all batches.' : `Replay archived privately for ${batch}.`, 'success');
+        loadAdminClassReplays();
+      } else {
+        showToast('Save Failed', (res && res.error) || 'Could not save replay link.', 'error');
+      }
+    }
+
+    async function manageAdminReplaySharing(id) {
+      const rec = adminReplaysCache.find(r => r && r.id === id);
+      if (!rec || !window.GreachDB || !window.GreachDB.updateClassReplaySharing) return;
+      const currentExtra = Array.isArray(rec.sharedBatches) ? rec.sharedBatches.join(', ') : '';
+      const answer = prompt(
+        `Manage Batch Access for "${rec.title}"\n` +
+        `Primary Owner Batch: ${rec.batch || 'Batch 2: 2026 Masterclass'}\n\n` +
+        `• Type "ALL" to share with ALL batches in this course\n` +
+        `• Type comma-separated batch names to share with specific extra batches\n` +
+        `• Leave BLANK to lock strictly to "${rec.batch || 'Batch 2: 2026 Masterclass'}" only:`,
+        rec.sharedWithAll ? 'ALL' : currentExtra
+      );
+      if (answer === null) return;
+      const trimmed = answer.trim();
+      const isAll = trimmed.toUpperCase() === 'ALL';
+      const extraBatches = isAll || !trimmed ? [] : trimmed.split(',').map(s => s.trim()).filter(Boolean);
+      const res = await window.GreachDB.updateClassReplaySharing(id, {
+        batch: rec.batch || 'Batch 2: 2026 Masterclass',
+        sharedWithAll: isAll,
+        sharedBatches: extraBatches
+      });
+      if (res && res.success) {
+        showToast('Sharing Updated', isAll ? 'Replay shared with ALL batches.' : (extraBatches.length ? 'Replay shared with selected batch(es).' : 'Replay locked strictly to its primary batch.'), 'success');
+        loadAdminClassReplays();
+      } else {
+        showToast('Update Failed', (res && res.error) || 'Could not update batch sharing.', 'error');
+      }
+    }
+
+    async function deleteAdminSavedReplay(id) {
+      if (!confirm('Remove this recorded session from the Student Replay Library?')) return;
+      const res = await window.GreachDB.deleteClassReplay(id);
+      if (res && res.success) {
+        showToast('Replay Deleted', 'Removed from Replay Library.', 'info');
+        loadAdminClassReplays();
+      } else {
+        showToast('Delete Failed', (res && res.error) || 'Could not delete replay.', 'error');
       }
     }
 
@@ -1994,36 +2193,160 @@
       document.getElementById('enrollModal').classList.remove('open');
     }
 
+    function generateCourseAccessCode(courseName) {
+      const c = String(courseName || '');
+      const prefix = c.includes('Stat') ? 'STA'
+        : (c.includes('Python') ? 'PYT'
+        : (c.includes('Dashboard') ? 'DASH'
+        : (c.includes('SQL') ? 'SQL'
+        : (c.includes('Power') ? 'PBI'
+        : (c.includes('Advanced') ? 'ADV'
+        : (c.includes('Beginner') ? 'BEG' : 'SUI'))))));
+      const rand4 = Math.floor(1000 + Math.random() * 9000);
+      return `GRC-${prefix}-${rand4}`;
+    }
+
+    async function sendAccessCodeEmailViaBrevo({ type = 'welcome', name, email, course, cohort, id, accessCode, expiresAt, reference, amount, currency }) {
+      const cleanEmail = String(email || '').trim().toLowerCase();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+        return { success: false, error: 'Valid student email is required.' };
+      }
+      const token = (currentAdminSession && currentAdminSession.token)
+        || sessionStorage.getItem('greach_admin_token')
+        || localStorage.getItem('greach_admin_token')
+        || '';
+      try {
+        const res = await fetch('/api/brevo', {
+          method: 'POST',
+          credentials: 'include',
+          headers: {
+            'Content-Type': 'application/json',
+            ...(token ? { 'Authorization': 'Bearer ' + token } : {})
+          },
+          body: JSON.stringify({
+            type,
+            student: {
+              name: name || 'Student',
+              email: cleanEmail,
+              course: course || 'Microsoft Excel for Beginners',
+              cohort: cohort || 'Batch 2: 2026 Masterclass',
+              id: id || ('STU-' + Date.now().toString().slice(-6)),
+              accessCode: accessCode,
+              expiresAt: expiresAt || 'Lifetime Access (Studio, Batch Replays & Certificates)'
+            },
+            amount: amount || 0,
+            currency: currency || 'NGN',
+            reference: reference || (`ENR-${accessCode}`)
+          })
+        });
+        const data = await res.json().catch(() => ({}));
+        const ok = Boolean(res.ok && (data.success || data.dispatched || data.alreadySent));
+        if (window.GreachBrevo && window.GreachBrevo.logDispatch) {
+          window.GreachBrevo.logDispatch({
+            type,
+            recipient: cleanEmail,
+            subject: `Classroom Access Code (${course || 'Academy'}): ${accessCode}`,
+            status: ok ? 'Sent via Brevo' : ('Failed: ' + (data.error || ('HTTP ' + res.status))),
+            details: data
+          });
+        }
+        return { success: ok, ...data, error: ok ? null : (data.error || `HTTP ${res.status}`) };
+      } catch (err) {
+        return { success: false, error: err.message || 'Network error dispatching email' };
+      }
+    }
+
     function handleEnrollStudentSubmit(e) {
       if (e) e.preventDefault();
-      requireSuperAdminAuth('Enroll New Student & Issue Secret Access Password', () => {
+      requireSuperAdminAuth('Enroll New Student, Sync Cloud Code & Email Credentials', () => {
         executeEnrollStudentSubmit(e);
       });
     }
 
-    function executeEnrollStudentSubmit(e) {
+    async function executeEnrollStudentSubmit(e) {
+      const submitBtn = e && e.target && e.target.querySelector ? e.target.querySelector('button[type="submit"]') : null;
+      setButtonLoading(submitBtn, true, 'Enrolling & Emailing...');
+
       const name = document.getElementById('modalStuName').value.trim();
-      const email = document.getElementById('modalStuEmail').value.trim();
+      const email = document.getElementById('modalStuEmail').value.trim().toLowerCase();
+      const phone = (document.getElementById('modalStuPhone') ? document.getElementById('modalStuPhone').value : '').trim();
+      const course = document.getElementById('modalStuCourse') ? document.getElementById('modalStuCourse').value : 'Microsoft Excel for Beginners';
       const cohort = document.getElementById('modalStuCohort').value;
       const accessType = document.getElementById('modalStuAccessType').value;
       const classEndDate = document.getElementById('modalStuEndDate').value;
+      const autoEmail = document.getElementById('modalStuAutoEmail') ? document.getElementById('modalStuAutoEmail').checked : true;
 
       const isFree = accessType.startsWith('free');
-      const isLifetime = accessType === 'free_lifetime';
+      const isLifetime = (accessType === 'paid' || accessType === 'free_lifetime');
+      const expiresAtIso = (!isLifetime && classEndDate) ? new Date(classEndDate + 'T23:59:59Z').toISOString() : null;
+      const accessCode = generateCourseAccessCode(course);
 
       const student = window.GreachDB.registerStudent({
         name,
         email,
+        phone,
+        course,
         cohort,
         classEndDate,
+        password: accessCode,
+        paymentConfirmed: true,
         isFree,
         isLifetime
       });
+      // Ensure local student record uses our clean generated cloud code & lifetime status
+      student.password = accessCode;
+      student.course = course;
+      student.expiresAt = expiresAtIso;
 
-      showToast('Student Enrolled', `ID: ${student.id} | Password: ${student.password} | Expires: ${student.expiresAt || 'Lifetime'}`, 'success', 7000);
+      // 1. Authoritatively persist Access Code + Student in Supabase Cloud
+      const cloudRes = (window.GreachDB && window.GreachDB.callAdminApi)
+        ? await window.GreachDB.callAdminApi('create_access_pass', {
+            code: accessCode,
+            label: name,
+            course_name: course,
+            cohort: cohort,
+            student_id: student.id,
+            student_email: email,
+            student_name: name,
+            student_phone: phone,
+            expires_at: expiresAtIso,
+            max_uses: 9999,
+            is_session_pass: false
+          })
+        : { success: false, error: 'Admin API unavailable' };
+
+      // 2. Automatically dispatch Access Code email via Brevo
+      let emailRes = null;
+      if (autoEmail) {
+        emailRes = await sendAccessCodeEmailViaBrevo({
+          type: 'welcome',
+          name,
+          email,
+          course,
+          cohort,
+          id: student.id,
+          accessCode,
+          expiresAt: isLifetime ? 'Lifetime Access (Studio, Batch Replays & Certificates)' : (`Valid until ${classEndDate}`),
+          reference: `ENR-${accessCode}`
+        });
+      }
+
+      setButtonLoading(submitBtn, false);
       closeEnrollModal();
       refreshAllData();
-      openEmailModal(student.id);
+
+      if (cloudRes && cloudRes.success && emailRes && emailRes.success) {
+        showToast('Student Enrolled & Emailed!', `Access Code ${accessCode} (${course}) synced to Cloud & emailed to ${email}.`, 'success', 7500);
+      } else if (cloudRes && cloudRes.success && !autoEmail) {
+        showToast('Student Enrolled in Cloud', `Code ${accessCode} (${course}) is live. Auto-email was unchecked.`, 'success', 6000);
+        openEmailModal(student.id);
+      } else if (cloudRes && cloudRes.success && emailRes && !emailRes.success) {
+        showToast('Enrolled in Cloud (Email Failed)', `Code ${accessCode} is live, but automatic email failed: ${emailRes.error}. You can retry from the modal.`, 'warning', 8000);
+        openEmailModal(student.id);
+      } else {
+        showToast('Cloud Sync Warning', `Code ${accessCode} saved locally, but cloud sync failed: ${(cloudRes && cloudRes.error) || 'Check Admin session.'}`, 'error', 8000);
+        openEmailModal(student.id);
+      }
     }
 
     function openPastStudentModal() {
@@ -2037,18 +2360,23 @@
 
     function handlePastStudentSubmit(e) {
       if (e) e.preventDefault();
-      requireSuperAdminAuth('Add Past Student Record to Database', () => {
+      requireSuperAdminAuth('Add Past Student Record, Sync Cloud Code & Email Credentials', () => {
         executePastStudentSubmit(e);
       });
     }
 
-    function executePastStudentSubmit(e) {
+    async function executePastStudentSubmit(e) {
+      const submitBtn = e && e.target && e.target.querySelector ? e.target.querySelector('button[type="submit"]') : null;
+      setButtonLoading(submitBtn, true, 'Saving & Emailing...');
+
       const name = document.getElementById('pastName').value.trim();
-      const email = document.getElementById('pastEmail').value.trim();
+      const email = document.getElementById('pastEmail').value.trim().toLowerCase();
       const phone = (document.getElementById('pastPhone').value || '').trim();
       const course = document.getElementById('pastCourse').value;
       const cohort = document.getElementById('pastCohort').value.trim();
       const certClaimed = document.getElementById('pastCertClaimed').checked;
+      const autoEmail = document.getElementById('pastAutoEmail') ? document.getElementById('pastAutoEmail').checked : true;
+      const accessCode = generateCourseAccessCode(course);
 
       const student = window.GreachDB.registerStudent({
         name,
@@ -2056,14 +2384,57 @@
         phone,
         course,
         cohort,
+        password: accessCode,
         certificateClaimed: certClaimed,
         isFree: true,
         isLifetime: true
       });
+      student.password = accessCode;
 
-      showToast('Past Student Added', `ID: ${student.id} | Name: ${student.name} | Course: ${student.course}`, 'success', 6000);
+      const cloudRes = (window.GreachDB && window.GreachDB.callAdminApi)
+        ? await window.GreachDB.callAdminApi('create_access_pass', {
+            code: accessCode,
+            label: name,
+            course_name: course,
+            cohort: cohort,
+            student_id: student.id,
+            student_email: email,
+            student_name: name,
+            student_phone: phone,
+            expires_at: null,
+            max_uses: 9999,
+            is_session_pass: false
+          })
+        : { success: false, error: 'Admin API unavailable' };
+
+      let emailRes = null;
+      if (autoEmail && cloudRes && cloudRes.success) {
+        emailRes = await sendAccessCodeEmailViaBrevo({
+          type: 'welcome',
+          name,
+          email,
+          course,
+          cohort,
+          id: student.id,
+          accessCode,
+          expiresAt: 'Lifetime Access (Studio, Batch Replays & Certificates)',
+          reference: `ALUM-${accessCode}`
+        });
+      }
+
+      setButtonLoading(submitBtn, false);
       closePastStudentModal();
       refreshAllData();
+
+      if (cloudRes && cloudRes.success && emailRes && emailRes.success) {
+        showToast('Past Student Added & Emailed!', `Code ${accessCode} (${course}) synced to Cloud & emailed to ${email}.`, 'success', 7000);
+      } else if (cloudRes && cloudRes.success && emailRes && !emailRes.success) {
+        showToast('Past Student Saved (Email Failed)', `Code ${accessCode} is active in Cloud, but email failed: ${emailRes.error}`, 'warning', 7000);
+      } else if (cloudRes && cloudRes.success) {
+        showToast('Past Student Added', `Code ${accessCode} (${course}) synced to Cloud DB.`, 'success', 6000);
+      } else {
+        showToast('Cloud Sync Warning', `Saved locally, but Cloud DB sync failed: ${(cloudRes && cloudRes.error) || 'Verify Admin session.'}`, 'warning', 6500);
+      }
     }
 
     function openBulkAlumniModal() {
@@ -2107,44 +2478,71 @@
     }
 
     // 6. Email Modal
+    let activeEmailModalStudent = null;
+
     function openEmailModal(studentId) {
       const student = window.GreachDB.findStudent(studentId);
       if (!student) return;
+      activeEmailModalStudent = student;
 
+      const courseName = student.course || 'Microsoft Excel for Beginners';
       document.getElementById('emailModalTo').value = student.email;
-      const subject = `Welcome to Microsoft Excel Masterclass - Your Access Code: ${student.password}`;
+      const subject = `Welcome to ${courseName} – Your Classroom Access Code: ${student.password}`;
       document.getElementById('emailModalSubject').value = subject;
 
       const bodyText = `Dear ${student.name},
 
-Congratulations on enrolling in the Microsoft Excel Masterclass at Greach Impact Academy!
-
-Here are your official login credentials and access details:
+Welcome to Greach Impact Academy! Your registration for ${courseName} is complete and your classroom access is active.
 
 YOUR UNIQUE CREDENTIALS:
 ------------------------
+• Registered Class: ${courseName}
 • Student ID: ${student.id}
 • Registered Email: ${student.email}
-• Secret Access Password: ${student.password}
+• Classroom Access Code: ${student.password}
 • Cohort: ${student.cohort || 'Batch 2: 2026 Masterclass'}
 • Access Term: ${student.expiresAt ? ('Valid until ' + student.expiresAt) : 'Lifetime Access (Studio, Batch Replay Videos & Certificates Anytime)'}
 
 INSTANT 1-CLICK CLASSROOM ACCESS:
-https://greachimpact.com/classroom/index.html?id=${student.id}&key=${encodeURIComponent(student.password)}
+https://greachimpact.com/classroom?code=${encodeURIComponent(student.password)}
 
 LIFETIME CERTIFICATE RETRIEVAL:
-Even after your 1-month classroom access code expires, you will always have lifetime access to view, download, or verify your official Certificate of Completion using your registered email at:
+You have lifetime access to your course studio, batch replay videos, and QR-verifiable Certificate of Completion anytime at:
 https://greachimpact.com/classroom/claim-certificate.html
 
 Warm regards,
 Emmanuel Iheomamere
 Lead Instructor & Founder, Greach Impact Academy
-greachimpact@gmail.com`;
+help@greachimpact.com`;
 
       document.getElementById('emailModalBody').value = bodyText;
       const mailtoLink = `mailto:${encodeURIComponent(student.email)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(bodyText)}`;
       document.getElementById('emailModalSendBtn').href = mailtoLink;
       document.getElementById('emailModal').classList.add('open');
+    }
+
+    async function dispatchEmailModalViaBrevo(btn) {
+      if (!activeEmailModalStudent) return;
+      setButtonLoading(btn, true, 'Sending Email...');
+      const s = activeEmailModalStudent;
+      const res = await sendAccessCodeEmailViaBrevo({
+        type: 'welcome',
+        name: s.name,
+        email: s.email,
+        course: s.course || 'Microsoft Excel for Beginners',
+        cohort: s.cohort || 'Batch 2: 2026 Masterclass',
+        id: s.id,
+        accessCode: s.password,
+        expiresAt: s.expiresAt ? ('Valid until ' + s.expiresAt) : 'Lifetime Access (Studio, Batch Replays & Certificates)',
+        reference: `RESEND-${s.password}-${Date.now().toString().slice(-4)}`
+      });
+      setButtonLoading(btn, false);
+      if (res && res.success) {
+        showToast('Email Sent!', `Access code ${s.password} delivered to ${s.email}.`, 'success', 6000);
+        closeEmailModal();
+      } else {
+        showToast('Email Failed', (res && res.error) || 'Could not send email via Brevo. Check Brevo Delivery Logs.', 'error', 7000);
+      }
     }
 
     function closeEmailModal() {
@@ -2870,7 +3268,15 @@ greachimpact@gmail.com`;
           throw new Error(data.error || 'Failed to process verification.');
         }
 
-        showToast('Payment Updated', data.message || 'Payment status updated successfully.', 'success');
+        if (decision === 'confirmed') {
+          if (data.notificationSuccess) {
+            showToast('Payment Confirmed & Emailed!', `Access Code ${data.accessCode || ''} created (Lifetime Access) and emailed to the student.`, 'success', 7000);
+          } else {
+            showToast('Payment Confirmed (Check Email Log)', `Access Code ${data.accessCode || ''} activated, but email status is '${data.notificationStatus || 'unknown'}'. Check Brevo tab to retry if needed.`, 'warning', 8000);
+          }
+        } else {
+          showToast('Payment Updated', data.message || 'Payment status updated successfully.', 'success');
+        }
         await loadAndRenderOrders();
 
       } catch (err) {
@@ -3037,25 +3443,35 @@ greachimpact@gmail.com`;
     }
 
     async function executeManualOrderSubmit(e) {
+      const submitBtn = e && e.target && e.target.querySelector ? e.target.querySelector('button[type="submit"]') : null;
+      setButtonLoading(submitBtn, true, 'Saving & Emailing...');
+
       const name = document.getElementById('moName').value.trim();
-      const email = document.getElementById('moEmail').value.trim();
+      const email = document.getElementById('moEmail').value.trim().toLowerCase();
       const phone = document.getElementById('moPhone').value.trim();
       const courseVal = document.getElementById('moCourse').value.split('|');
       const courseName = courseVal[0];
       const amount = Number(document.getElementById('moAmount').value) || Number(courseVal[1]);
       const status = document.getElementById('moStatus').value;
+      const cohort = 'Batch 2: 2026 Masterclass';
+      const isApproved = (status === 'Verified & Paid' || status === 'Sponsored / Free');
+      const accessCode = generateCourseAccessCode(courseName);
 
-      // Register student in GreachDB
+      // Register student locally with clean access code
       const student = window.GreachDB.registerStudent({
         name: name,
         email: email,
         phone: phone,
         course: courseName,
-        cohort: 'Batch 2: 2026 Masterclass',
-        isFree: (status === 'Sponsored / Free')
+        cohort: cohort,
+        password: accessCode,
+        paymentConfirmed: isApproved,
+        isFree: (status === 'Sponsored / Free'),
+        isLifetime: true
       });
+      student.password = accessCode;
 
-      // Save Order & Dispatch
+      // Save Order locally
       const order = window.GreachBrevo.saveOrder({
         ...student,
         amount: amount,
@@ -3064,13 +3480,48 @@ greachimpact@gmail.com`;
         paymentMethod: 'Manual Admin Record'
       });
 
-      await window.GreachBrevo.sendEmail({
-        type: 'welcome',
-        student: student
+      // Sync Access Code to Supabase Cloud when Verified & Paid or Sponsored / Free
+      let cloudRes = { success: true };
+      if (isApproved && window.GreachDB && window.GreachDB.callAdminApi) {
+        cloudRes = await window.GreachDB.callAdminApi('create_access_pass', {
+          code: accessCode,
+          label: name,
+          course_name: courseName,
+          cohort: cohort,
+          student_id: student.id,
+          student_email: email,
+          student_name: name,
+          student_phone: phone,
+          expires_at: null,
+          max_uses: 9999,
+          is_session_pass: false
+        });
+      }
+
+      // Automatically dispatch authenticated email via Brevo
+      const emailRes = await sendAccessCodeEmailViaBrevo({
+        type: isApproved ? 'welcome' : 'payment_pending',
+        name: name,
+        email: email,
+        course: courseName,
+        cohort: cohort,
+        id: student.id,
+        accessCode: accessCode,
+        expiresAt: 'Lifetime Access (Studio, Batch Replays & Certificates)',
+        amount: amount,
+        currency: 'NGN',
+        reference: order.orderId || (`ORD-${accessCode}`)
       });
 
+      setButtonLoading(submitBtn, false);
       closeNewOrderModal();
-      showToast('Order Recorded', `Access code ${student.password} dispatched to ${email}.`, 'success', 6000);
+      if (isApproved && cloudRes && cloudRes.success && emailRes && emailRes.success) {
+        showToast('Order Recorded & Emailed!', `Access Code ${accessCode} (${courseName}) synced to Cloud & emailed to ${email}.`, 'success', 7000);
+      } else if (!isApproved && emailRes && emailRes.success) {
+        showToast('Pending Order Recorded', `Pending instructions emailed to ${email}. Access code will activate once verified.`, 'info', 6000);
+      } else {
+        showToast('Order Saved (Action Needed)', `Order saved (${accessCode}), but ${!(cloudRes && cloudRes.success) ? 'cloud sync failed' : ('email failed: ' + (emailRes && emailRes.error))}.`, 'warning', 8000);
+      }
       renderOrdersTable();
       renderStudentsTable();
       renderStats();
@@ -3655,6 +4106,65 @@ greachimpact@gmail.com`;
     // =========================================================================
     // SERVER-BACKED SUB-ADMINS MANAGER (Supabase Auth Admin API via /api/auth)
     // =========================================================================
+    let cachedSubAdminsList = [];
+    const SUB_ADMIN_CATEGORY_META = {
+      lecturer: { label: 'Lecturer / Course Instructor', icon: 'fa-chalkboard-teacher', bg: '#e0f2fe', color: '#0369a1' },
+      teaching_assistant: { label: 'Teaching Assistant / Mentor', icon: 'fa-user-graduate', bg: '#ede9fe', color: '#6d28d9' },
+      admissions: { label: 'Admissions & Student Support', icon: 'fa-headset', bg: '#ccfbf1', color: '#0f766e' },
+      finance: { label: 'Finance & Payment Verifier', icon: 'fa-file-invoice-dollar', bg: '#dcfce7', color: '#15803d' },
+      curriculum: { label: 'Curriculum & Content Editor', icon: 'fa-book-open', bg: '#fef3c7', color: '#b45309' },
+      operations: { label: 'Operations / General Sub-Admin', icon: 'fa-user-shield', bg: '#f1f5f9', color: '#334155' }
+    };
+
+    function paintSubAdminsTable() {
+      const tbody = document.getElementById('subAdminsTableBody');
+      const countBadge = document.getElementById('subAdminsCountBadge');
+      if (!tbody) return;
+      const filterCat = document.getElementById('filterSubAdminCategory')?.value || 'all';
+      const filtered = filterCat === 'all'
+        ? cachedSubAdminsList
+        : cachedSubAdminsList.filter(sa => (sa.category || 'operations') === filterCat);
+
+      if (countBadge) countBadge.textContent = String(filtered.length);
+
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:#64748b; padding:2rem;">${cachedSubAdminsList.length ? 'No sub-admins match this role category filter.' : 'No delegated sub-admins yet. Use the form on the left to create one.'}</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(sa => {
+        const created = sa.createdAt ? new Date(sa.createdAt).toLocaleDateString() : '—';
+        const lastIn = sa.lastSignInAt ? new Date(sa.lastSignInAt).toLocaleString() : 'Never';
+        const catKey = SUB_ADMIN_CATEGORY_META[sa.category] ? sa.category : 'operations';
+        const meta = SUB_ADMIN_CATEGORY_META[catKey];
+        const dept = sa.department || 'All Tracks';
+        return `
+          <tr>
+            <td>
+              <strong style="color:var(--navy-900);">${escapeHtml(sa.name)}</strong>
+              <div style="font-size:0.78rem; color:#64748b;">${escapeHtml(sa.email)}</div>
+            </td>
+            <td>
+              <span style="display:inline-flex; align-items:center; gap:5px; background:${meta.bg}; color:${meta.color}; font-size:0.75rem; font-weight:800; padding:3px 10px; border-radius:999px;">
+                <i class="fas ${meta.icon}"></i> ${escapeHtml(meta.label)}
+              </span>
+              <div style="font-size:0.74rem; color:#64748b; margin-top:4px;"><i class="fas fa-layer-group" style="font-size:0.68rem;"></i> ${escapeHtml(dept)}</div>
+            </td>
+            <td style="font-size:0.82rem; color:#475569;">${escapeHtml(created)}</td>
+            <td style="font-size:0.82rem; color:#475569;">${escapeHtml(lastIn)}</td>
+            <td style="text-align:right; white-space:nowrap;">
+              <button type="button" class="btn-action" style="margin-right:4px;" onclick="handleEditSubAdminRole('${escapeHtml(sa.id)}', '${escapeHtml(sa.email)}', '${escapeHtml(catKey)}', '${escapeHtml(dept)}', this)" title="Change Role Category &amp; Department">
+                <i class="fas fa-user-tag"></i> Role
+              </button>
+              <button type="button" class="btn-action" style="color:#dc2626; border-color:#fecaca; background:#fef2f2;" onclick="handleRevokeSubAdmin('${escapeHtml(sa.id)}', '${escapeHtml(sa.email)}', this)">
+                <i class="fas fa-user-slash"></i> Revoke
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
     async function renderSubAdminsTable() {
       const tbody = document.getElementById('subAdminsTableBody');
       if (!tbody) return;
@@ -3669,44 +4179,24 @@ greachimpact@gmail.com`;
         return;
       }
 
-      const list = Array.isArray(res.subAdmins) ? res.subAdmins : [];
-      if (!list.length) {
-        tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; color:#64748b; padding:2rem;">No delegated sub-admins yet. Use the form on the left to create one.</td></tr>';
-        return;
-      }
-
-      tbody.innerHTML = list.map(sa => {
-        const created = sa.createdAt ? new Date(sa.createdAt).toLocaleDateString() : '—';
-        const lastIn = sa.lastSignInAt ? new Date(sa.lastSignInAt).toLocaleString() : 'Never';
-        return `
-          <tr>
-            <td>
-              <strong style="color:var(--navy-900);">${escapeHtml(sa.name)}</strong>
-              <div style="font-size:0.78rem; color:#64748b;">${escapeHtml(sa.email)}</div>
-            </td>
-            <td><span class="badge-status badge-active"><i class="fas fa-user-shield"></i> Sub-Admin</span></td>
-            <td style="font-size:0.82rem; color:#475569;">${escapeHtml(created)}</td>
-            <td style="font-size:0.82rem; color:#475569;">${escapeHtml(lastIn)}</td>
-            <td style="text-align:right;">
-              <button type="button" class="btn-action" style="color:#dc2626; border-color:#fecaca; background:#fef2f2;" onclick="handleRevokeSubAdmin('${escapeHtml(sa.id)}', '${escapeHtml(sa.email)}', this)">
-                <i class="fas fa-user-slash"></i> Revoke
-              </button>
-            </td>
-          </tr>
-        `;
-      }).join('');
+      cachedSubAdminsList = Array.isArray(res.subAdmins) ? res.subAdmins : [];
+      paintSubAdminsTable();
     }
 
     async function handleCreateSubAdmin(e) {
       e.preventDefault();
       const nameEl = document.getElementById('subAdminName');
       const emailEl = document.getElementById('subAdminEmail');
+      const catEl = document.getElementById('subAdminCategory');
+      const deptEl = document.getElementById('subAdminDepartment');
       const passEl = document.getElementById('subAdminPassword');
       const msgEl = document.getElementById('subAdminFormMsg');
       const btn = e.target.querySelector('button[type="submit"]');
 
       const name = (nameEl?.value || '').trim();
       const email = (emailEl?.value || '').trim().toLowerCase();
+      const category = (catEl?.value || 'lecturer').trim();
+      const department = (deptEl?.value || 'All Tracks').trim();
       const password = passEl?.value || '';
 
       if (msgEl) {
@@ -3718,15 +4208,16 @@ greachimpact@gmail.com`;
       setButtonLoading(btn, true, 'Creating...');
 
       try {
-        const res = await window.GreachDB.callAdminApi('create_sub_admin', { name, email, password });
+        const res = await window.GreachDB.callAdminApi('create_sub_admin', { name, email, password, category, department });
         if (res && res.success) {
+          const catLabel = (SUB_ADMIN_CATEGORY_META[category] || {}).label || category;
           if (msgEl) {
             msgEl.style.background = '#ecfdf5';
             msgEl.style.color = '#065f46';
-            msgEl.textContent = `Sub-admin ${email} created! Share their email and temporary password securely.`;
+            msgEl.textContent = `${name} (${email}) created as ${catLabel} (${department})! Share their email and temporary password securely.`;
           }
           document.getElementById('createSubAdminForm')?.reset();
-          showToast('Sub-Admin Created', `${name} (${email}) added with sub_admin role.`, 'success');
+          showToast('Sub-Admin Created', `${name} added as ${catLabel} (${department}).`, 'success');
           await renderSubAdminsTable();
         } else {
           if (msgEl) {
@@ -3743,6 +4234,48 @@ greachimpact@gmail.com`;
         }
       } finally {
         setButtonLoading(btn, false);
+      }
+    }
+
+    async function handleEditSubAdminRole(userId, email, currentCat, currentDept, btn) {
+      const catChoices = [
+        '1 = Lecturer / Course Instructor (lecturer)',
+        '2 = Teaching Assistant / Mentor (teaching_assistant)',
+        '3 = Admissions & Student Support (admissions)',
+        '4 = Finance & Payment Verifier (finance)',
+        '5 = Curriculum & Content Editor (curriculum)',
+        '6 = Operations / General Sub-Admin (operations)'
+      ].join('\n');
+      const pick = prompt(
+        `Update Role Category for ${email}:\n\n${catChoices}\n\nEnter a number (1–6) or category key:`,
+        currentCat || 'lecturer'
+      );
+      if (pick === null) return;
+      const numMap = { '1': 'lecturer', '2': 'teaching_assistant', '3': 'admissions', '4': 'finance', '5': 'curriculum', '6': 'operations' };
+      const cleaned = pick.trim().toLowerCase();
+      const newCategory = numMap[cleaned] || (SUB_ADMIN_CATEGORY_META[cleaned] ? cleaned : '');
+      if (!newCategory) {
+        showToast('Invalid Selection', 'Please enter 1–6 or a valid category key (e.g. lecturer, admissions, finance).', 'warning');
+        return;
+      }
+      const newDept = prompt(`Assigned Track / Department for ${email}:`, currentDept || 'All Tracks');
+      if (newDept === null) return;
+
+      if (btn) setButtonLoading(btn, true, 'Saving...');
+      try {
+        const res = await window.GreachDB.callAdminApi('update_sub_admin', {
+          userId,
+          category: newCategory,
+          department: newDept.trim() || 'All Tracks'
+        });
+        if (res && res.success) {
+          showToast('Role Updated', `${email} is now ${(SUB_ADMIN_CATEGORY_META[newCategory] || {}).label} (${newDept.trim() || 'All Tracks'}).`, 'success');
+          await renderSubAdminsTable();
+        } else {
+          showToast('Update Failed', (res && res.error) || 'Could not update sub-admin category.', 'error');
+        }
+      } finally {
+        if (btn) setButtonLoading(btn, false);
       }
     }
 

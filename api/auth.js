@@ -2406,6 +2406,7 @@ export default async function handler(req, res) {
         'terminate_presence',
         'list_sub_admins',
         'create_sub_admin',
+        'update_sub_admin',
         'revoke_sub_admin'
       ]);
 
@@ -2461,7 +2462,7 @@ export default async function handler(req, res) {
           return res.status(sRes.ok ? 200 : sRes.status).json({ success: sRes.ok });
         }
 
-        // OP 3: Create Access Pass
+        // OP 3: Create Access Pass (+ optional Cloud Student Sync)
         if (operation === 'create_access_pass') {
           if (!data || !data.code || typeof data.code !== 'string' || data.code.length < 4 || (data.max_uses && Number(data.max_uses) < 1)) {
             return res.status(400).json({ success: false, error: 'Invalid access pass parameters.' });
@@ -2471,7 +2472,7 @@ export default async function handler(req, res) {
             code: data.code.trim().toUpperCase(),
             label: data.label || 'Access Pass',
             course_name: data.course_name,
-            max_uses: Number(data.max_uses) || (isSessPass ? 500 : 1),
+            max_uses: Number(data.max_uses) || (isSessPass ? 500 : 9999),
             times_used: 0,
             is_session_pass: isSessPass,
             is_active: true
@@ -2487,6 +2488,8 @@ export default async function handler(req, res) {
           }
           if (data.expires_at && typeof data.expires_at === 'string') {
             insertRecord.expires_at = data.expires_at;
+          } else {
+            insertRecord.expires_at = null;
           }
           const cRes = await fetch(`${SUPABASE_URL}/rest/v1/access_codes`, {
             method: 'POST',
@@ -2498,7 +2501,47 @@ export default async function handler(req, res) {
             },
             body: JSON.stringify(insertRecord)
           });
-          return res.status(cRes.ok ? 200 : cRes.status).json({ success: cRes.ok });
+
+          let studentSynced = false;
+          if (cRes.ok && !isSessPass && insertRecord.student_email) {
+            try {
+              const stuId = insertRecord.student_id || ('STU-' + Date.now().toString().slice(-6));
+              const stuName = (data.student_name && typeof data.student_name === 'string' && data.student_name.trim())
+                ? data.student_name.trim()
+                : String(insertRecord.label || 'Enrolled Student').replace(/^Pass\s*-\s*/i, '').trim();
+              const stuPayload = {
+                id: stuId,
+                full_name: stuName || 'Enrolled Student',
+                registered_email: insertRecord.student_email,
+                phone: (data.student_phone && typeof data.student_phone === 'string') ? data.student_phone.trim() : '',
+                secret_password: insertRecord.code,
+                enrolled_course: insertRecord.course_name || 'Microsoft Excel for Beginners',
+                cohort: insertRecord.cohort || 'Batch 2: 2026 Masterclass',
+                expires_at: insertRecord.expires_at,
+                status: 'Active',
+                updated_at: new Date().toISOString()
+              };
+              const sRes = await fetch(`${SUPABASE_URL}/rest/v1/students`, {
+                method: 'POST',
+                headers: {
+                  'apikey': SUPABASE_SERVICE_ROLE_KEY,
+                  'Authorization': `Bearer ${SUPABASE_SERVICE_ROLE_KEY}`,
+                  'Content-Type': 'application/json',
+                  'Prefer': 'resolution=merge-duplicates'
+                },
+                body: JSON.stringify(stuPayload)
+              });
+              studentSynced = sRes.ok;
+            } catch (e) {
+              console.warn('[API Auth] Optional students cloud sync warning:', e.message);
+            }
+          }
+
+          return res.status(cRes.ok ? 200 : cRes.status).json({
+            success: cRes.ok,
+            code: insertRecord.code,
+            studentSynced
+          });
         }
 
         // OP 4: Revoke Access Pass
@@ -2574,6 +2617,8 @@ export default async function handler(req, res) {
               email: u.email,
               name: u.user_metadata?.name || (u.email ? u.email.split('@')[0] : 'Sub-Admin'),
               role: u.app_metadata?.role,
+              category: u.app_metadata?.staff_category || u.user_metadata?.staff_category || 'operations',
+              department: u.app_metadata?.department || u.user_metadata?.department || 'All Tracks',
               createdAt: u.created_at || null,
               lastSignInAt: u.last_sign_in_at || null,
               bannedUntil: u.banned_until || null
@@ -2581,11 +2626,22 @@ export default async function handler(req, res) {
           return res.status(200).json({ success: true, subAdmins });
         }
 
-        // OP 8: Create Sub-Admin (Supabase Auth Admin API with app_metadata.role = 'sub_admin')
+        // OP 8: Create Sub-Admin (Supabase Auth Admin API with app_metadata.role = 'sub_admin' & category tracking)
         if (operation === 'create_sub_admin') {
+          const ALLOWED_STAFF_CATEGORIES = new Set([
+            'lecturer',
+            'teaching_assistant',
+            'admissions',
+            'finance',
+            'curriculum',
+            'operations'
+          ]);
           const name = typeof data?.name === 'string' ? data.name.trim() : '';
           const subEmail = typeof data?.email === 'string' ? data.email.trim().toLowerCase() : '';
           const subPass = typeof data?.password === 'string' ? data.password : '';
+          const rawCat = typeof data?.category === 'string' ? data.category.trim().toLowerCase() : 'lecturer';
+          const staffCategory = ALLOWED_STAFF_CATEGORIES.has(rawCat) ? rawCat : 'operations';
+          const department = (typeof data?.department === 'string' ? data.department.trim().slice(0, 80) : '') || 'All Tracks';
           const validEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(subEmail);
           const strongPw = subPass.length >= 12 && /[A-Z]/.test(subPass) && /[a-z]/.test(subPass) && /\d/.test(subPass) && /[^A-Za-z0-9]/.test(subPass);
 
@@ -2609,8 +2665,8 @@ export default async function handler(req, res) {
               email: subEmail,
               password: subPass,
               email_confirm: true,
-              user_metadata: { name },
-              app_metadata: { role: 'sub_admin' }
+              user_metadata: { name, staff_category: staffCategory, department },
+              app_metadata: { role: 'sub_admin', staff_category: staffCategory, department }
             })
           });
           const created = await createRes.json().catch(() => ({}));
@@ -2629,7 +2685,7 @@ export default async function handler(req, res) {
                 action: 'sub_admin_created',
                 performed_by: payload.email || 'Super Admin',
                 target: created.id || subEmail,
-                details: { email: subEmail, name, role: 'sub_admin' },
+                details: { email: subEmail, name, role: 'sub_admin', staff_category: staffCategory, department },
                 ip_address: clientIp || 'unknown'
               })
             });
@@ -2642,9 +2698,70 @@ export default async function handler(req, res) {
               email: created.email || subEmail,
               name,
               role: 'sub_admin',
+              category: staffCategory,
+              department,
               createdAt: created.created_at || new Date().toISOString()
             }
           });
+        }
+
+        // OP 8B: Update Sub-Admin Role Category & Assigned Department
+        if (operation === 'update_sub_admin') {
+          const ALLOWED_STAFF_CATEGORIES = new Set([
+            'lecturer',
+            'teaching_assistant',
+            'admissions',
+            'finance',
+            'curriculum',
+            'operations'
+          ]);
+          const userId = typeof data?.userId === 'string' ? data.userId.trim() : '';
+          const rawCat = typeof data?.category === 'string' ? data.category.trim().toLowerCase() : '';
+          const staffCategory = ALLOWED_STAFF_CATEGORIES.has(rawCat) ? rawCat : '';
+          const department = (typeof data?.department === 'string' ? data.department.trim().slice(0, 80) : '') || 'All Tracks';
+
+          if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(userId) || !staffCategory) {
+            return res.status(400).json({ success: false, error: 'A valid sub-admin user ID and role category are required.' });
+          }
+
+          const targetRes = await fetch(`${SUPABASE_URL}/auth/v1/admin/users/${encodeURIComponent(userId)}`, {
+            headers: serviceRoleHeaders()
+          });
+          if (!targetRes.ok) {
+            return res.status(404).json({ success: false, error: 'Sub-admin account not found.' });
+          }
+          const targetUser = await targetRes.json();
+          if (targetUser.app_metadata?.role !== 'sub_admin' || (targetUser.email || '').toLowerCase() === SUPER_ADMIN_EMAIL) {
+            return res.status(403).json({ success: false, error: 'Only delegated sub-admin accounts can be updated here.' });
+          }
+
+          const updRes = await fetch(`${SUPABASE_URL}/auth/v1/admin/users/${encodeURIComponent(userId)}`, {
+            method: 'PUT',
+            headers: serviceRoleHeaders(),
+            body: JSON.stringify({
+              user_metadata: { ...(targetUser.user_metadata || {}), staff_category: staffCategory, department },
+              app_metadata: { ...(targetUser.app_metadata || {}), role: 'sub_admin', staff_category: staffCategory, department }
+            })
+          });
+          if (!updRes.ok) {
+            return res.status(503).json({ success: false, error: 'Could not update sub-admin category in Supabase Auth.' });
+          }
+
+          try {
+            await fetch(`${SUPABASE_URL}/rest/v1/audit_logs`, {
+              method: 'POST',
+              headers: serviceRoleHeaders(),
+              body: JSON.stringify({
+                action: 'sub_admin_role_updated',
+                performed_by: payload.email || 'Super Admin',
+                target: userId,
+                details: { email: targetUser.email, staff_category: staffCategory, department },
+                ip_address: clientIp || 'unknown'
+              })
+            });
+          } catch (e) {}
+
+          return res.status(200).json({ success: true, userId, category: staffCategory, department });
         }
 
         // OP 9: Revoke Sub-Admin (Demote role & disable login, never touches Super Admin)

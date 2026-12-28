@@ -82,7 +82,7 @@ async function recordCallbackConfigurationFailure(notification, idempotencyKey, 
   const type = notification.type;
   const student = notification.student || {};
   const recipientEmail = type === 'admin_payment_alert'
-    ? 'greachimpact@gmail.com'
+    ? (SUPER_ADMIN_EMAIL || 'emmanuel@greachimpact.com')
     : String(student.email || '').trim().toLowerCase();
   const response = await callSupabaseDb('email_notifications', {
     method: 'POST',
@@ -112,7 +112,7 @@ export async function dispatchBrevoNotification(notification, options = {}) {
   const callbackUrl = resolveBrevoCallbackUrl();
   const studentEmail = String(notification.student?.email || '').trim().toLowerCase();
   const recipientEmail = notification.type === 'admin_payment_alert'
-    ? 'greachimpact@gmail.com'
+    ? (SUPER_ADMIN_EMAIL || 'emmanuel@greachimpact.com')
     : studentEmail;
   const reference = notification.reference ? String(notification.reference) : '';
   const idempotencyKey = notification.idempotencyKey ||
@@ -1628,8 +1628,10 @@ export default async function handler(req, res) {
             name: order.customer_name || order.student_name,
             email: order.customer_email || order.student_email,
             course: order.course_name,
+            cohort: order.cohort || 'Batch 2: 2026 Masterclass',
             id: order.student_id,
-            accessCode: existingCode
+            accessCode: existingCode,
+            expiresAt: 'Lifetime Access (Studio, Batch Replays & Certificates)'
           },
           amount: order.amount_paid ?? order.amount,
           currency: order.currency,
@@ -1685,8 +1687,6 @@ export default async function handler(req, res) {
           });
         }
 
-        const expiryDate = new Date();
-        expiryDate.setMonth(expiryDate.getMonth() + 2);
         const accessCodeEndpoint = `access_codes?code=eq.${encodeURIComponent(generatedCode)}&select=code,is_active,student_id,student_email,expires_at`;
         let accessCodeRes = await callSupabaseDb(accessCodeEndpoint);
         if (!accessCodeRes.ok) {
@@ -1703,13 +1703,14 @@ export default async function handler(req, res) {
               code: generatedCode,
               label: order.customer_name || order.student_name || 'Enrolled Student',
               course_name: order.course_name || 'Microsoft Excel Masterclass',
+              cohort: order.cohort || 'Batch 2: 2026 Masterclass',
               student_id: order.student_id || null,
               student_email: order.customer_email || order.student_email || null,
-              max_uses: 1,
+              max_uses: 9999,
               times_used: 0,
               is_active: true,
               is_session_pass: false,
-              expires_at: expiryDate.toISOString(),
+              expires_at: null,
               created_at: new Date().toISOString()
             })
           });
@@ -1763,7 +1764,7 @@ export default async function handler(req, res) {
             body: JSON.stringify({
               status: 'Active',
               secret_password: generatedCode,
-              expires_at: codeRecord.expires_at || expiryDate.toISOString(),
+              expires_at: codeRecord.expires_at ?? null,
               updated_at: new Date().toISOString()
             })
           });
@@ -1795,8 +1796,10 @@ export default async function handler(req, res) {
             name: order.customer_name || order.student_name,
             email: order.customer_email || order.student_email,
             course: order.course_name,
+            cohort: order.cohort || 'Batch 2: 2026 Masterclass',
             id: order.student_id,
-            accessCode: generatedCode
+            accessCode: generatedCode,
+            expiresAt: 'Lifetime Access (Studio, Batch Replays & Certificates)'
           },
           amount: order.amount_paid ?? order.amount,
           currency: order.currency,
