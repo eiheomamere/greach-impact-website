@@ -2727,8 +2727,8 @@
         return {
           ...verified,
           isLecturer: isLecturerOk,
-          token: (adminSession && adminSession.token) || '',
-          csrfToken: (adminSession && adminSession.csrfToken) || '',
+          token: (adminSession && adminSession.token) || verified.token || '',
+          csrfToken: (adminSession && adminSession.csrfToken) || verified.csrfToken || '',
           cookieAuthenticated: !(adminSession && adminSession.token)
         };
       } catch (error) {

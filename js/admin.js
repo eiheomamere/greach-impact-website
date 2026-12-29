@@ -746,13 +746,14 @@
         });
         const verified = await res.json().catch(() => ({}));
         if (res.ok && verified.success && verified.valid) {
+          const restoredToken = (parsed && parsed.token) || verified.token || '';
           currentAdminSession = {
             username: verified.user,
             name: verified.name,
             email: verified.email,
             role: verified.role,
             isSuper: !!verified.isSuper,
-            token: (parsed && parsed.token) || '',
+            token: restoredToken,
             csrfToken: verified.csrfToken || (parsed && parsed.csrfToken) || '',
             expiresAt: verified.expiresAt
           };
@@ -762,6 +763,16 @@
           if (window.GreachDB && window.GreachDB.touchSessionActivity) window.GreachDB.touchSessionActivity(true);
           unlockAdminConsole();
           return;
+        }
+        // Only purge on explicit 401/403 rejection; preserve unexpired local session on transient 5xx
+        if (res.status >= 500) {
+          const expMs = parsed && parsed.expiresAt ? new Date(parsed.expiresAt).getTime() : 0;
+          if (parsed && parsed.token && (!expMs || expMs > Date.now())) {
+            currentAdminSession = parsed;
+            if (window.GreachDB && window.GreachDB.touchSessionActivity) window.GreachDB.touchSessionActivity(true);
+            unlockAdminConsole();
+            return;
+          }
         }
       } catch (e) {
         // Temporary network hiccup on refresh: if we have a valid unexpired local token, keep user logged in
@@ -1580,12 +1591,24 @@
                   <input type="text" id="bcastBatch_${cls.key}" list="adminBatchSuggestions" value="${escapeHtml(b.batch || 'Batch 2: 2026 Masterclass')}" placeholder="Batch (locks replay)" style="padding:5px 7px; border:1px solid #cbd5e1; border-radius:6px; font-size:0.74rem;" />
                 </div>
                 <input type="text" id="bcastPass_${cls.key}" value="${escapeHtml(b.passcode || '')}" placeholder="Passcode / Meeting ID (optional)" style="width:100%; padding:5px 7px; border:1px solid #cbd5e1; border-radius:6px; font-size:0.74rem; margin-bottom:6px;" />
-                <div style="display:flex; gap:5px;">
+                <label style="display:flex; align-items:center; gap:6px; font-size:0.72rem; font-weight:700; color:#334155; margin-bottom:6px; cursor:pointer;">
+                  <input type="checkbox" id="bcastNotify_${cls.key}" checked style="accent-color:#dc2626;" />
+                  Email enrolled students automatically when clicking Go Live
+                </label>
+                <div style="display:flex; gap:5px; margin-bottom:5px;">
                   <button type="button" class="btn-action" onclick="handlePublishLiveBroadcast('${cls.key}', true, this)" style="flex:1; justify-content:center; background:#dc2626; color:#fff; border-color:#dc2626; font-size:0.72rem; font-weight:800; padding:5px 6px;">
                     <i class="fas fa-broadcast-tower"></i> Go Live &amp; Publish
                   </button>
                   <button type="button" class="btn-action" onclick="handlePublishLiveBroadcast('${cls.key}', false, this)" style="justify-content:center; background:#ffffff; color:#475569; border-color:#cbd5e1; font-size:0.72rem; font-weight:700; padding:5px 8px;" title="End live broadcast &amp; auto-archive YouTube/Drive link to Replays">
                     End &amp; Archive
+                  </button>
+                </div>
+                <div style="display:flex; gap:5px;">
+                  <button type="button" class="btn-action" onclick="handleSendPreClassReminder('${cls.key}', this)" style="flex:1; justify-content:center; background:#eff6ff; color:#1d4ed8; border-color:#bfdbfe; font-size:0.71rem; font-weight:700; padding:4px 6px;" title="Send 2-hour / pre-class email reminder to enrolled students">
+                    <i class="fas fa-bell"></i> 2-Hr Email Reminder
+                  </button>
+                  <button type="button" class="btn-action" onclick="handleShareClassWhatsApp('${cls.key}')" style="flex:1; justify-content:center; background:#ecfdf5; color:#15803d; border-color:#86efac; font-size:0.71rem; font-weight:700; padding:4px 6px;" title="Copy &amp; share ready-made WhatsApp alert to your Group or Channel">
+                    <i class="fab fa-whatsapp"></i> WhatsApp Alert
                   </button>
                 </div>
               </div>
@@ -1688,17 +1711,91 @@
         }
       }
 
+      let emailNote = '';
+      const shouldNotify = Boolean(goLive && document.getElementById('bcastNotify_' + courseKey)?.checked);
+      if (shouldNotify && res && res.success) {
+        const alertRes = await dispatchClassReminderEmail(courseKey, 'live_now', title, batch);
+        if (alertRes && alertRes.sent > 0) {
+          emailNote = ` + emailed ${alertRes.sent} enrolled student(s)!`;
+        } else if (alertRes && alertRes.totalMatched === 0) {
+          emailNote = ' (0 enrolled students with emails to notify yet.)';
+        }
+      }
+
       if (btn) btn.disabled = false;
       if (res && res.success) {
         showToast(
           goLive ? 'Live Broadcast Published!' : 'Broadcast Ended',
-          goLive ? 'Live class links are now active for all enrolled students.' : ('Live broadcast ended' + (archivedNote || '.')),
-          'success'
+          goLive ? ('Live class links are active for enrolled students' + emailNote) : ('Live broadcast ended' + (archivedNote || '.')),
+          'success',
+          6500
         );
         renderClassroomsControlCenter(true);
       } else {
         showToast('Broadcast Error', (res && res.error) ? res.error : 'Could not publish broadcast.', 'error');
       }
+    }
+
+    async function dispatchClassReminderEmail(courseKey, alertType, topic, batch, timeLabel) {
+      const token = (currentAdminSession && currentAdminSession.token)
+        || sessionStorage.getItem('greach_admin_token')
+        || localStorage.getItem('greach_admin_token')
+        || '';
+      try {
+        const r = await fetch('/api/class-reminders', {
+          method: 'POST',
+          credentials: 'include',
+          headers: {
+            'Content-Type': 'application/json',
+            ...(token ? { 'Authorization': 'Bearer ' + token } : {})
+          },
+          body: JSON.stringify({ action: 'send_class_alert', courseKey, alertType, topic, batch, timeLabel })
+        });
+        return await r.json().catch(() => ({ success: false }));
+      } catch (err) {
+        return { success: false, error: err.message };
+      }
+    }
+
+    async function handleSendPreClassReminder(courseKey, btn) {
+      const clsObj = window.GreachDB && window.GreachDB.getClassroomState ? window.GreachDB.getClassroomState(courseKey) : null;
+      const label = clsObj?.label || ADMIN_TRACK_LABELS[courseKey] || courseKey;
+      const topic = (document.getElementById('bcastTitle_' + courseKey)?.value || '').trim();
+      const batch = (document.getElementById('bcastBatch_' + courseKey)?.value || '').trim();
+      const timeLabel = prompt(`Send a Pre-Class Email Reminder to all enrolled students in "${label}".\n\nWhen does class start? (e.g. "in 2 hours at 10:00 AM WAT"):`, 'in 2 hours');
+      if (timeLabel === null) return;
+      if (btn) btn.disabled = true;
+      const res = await dispatchClassReminderEmail(courseKey, 'pre_class', topic, batch, timeLabel.trim());
+      if (btn) btn.disabled = false;
+      if (res && res.success) {
+        showToast('Pre-Class Reminder Sent!', res.message || `Emailed ${res.sent || 0} student(s).`, 'success', 6000);
+      } else {
+        showToast('Reminder Failed', (res && (res.error || res.lastError)) || 'Could not send pre-class reminder.', 'error', 6500);
+      }
+    }
+
+    function handleShareClassWhatsApp(courseKey) {
+      const clsObj = window.GreachDB && window.GreachDB.getClassroomState ? window.GreachDB.getClassroomState(courseKey) : null;
+      const label = clsObj?.label || ADMIN_TRACK_LABELS[courseKey] || courseKey;
+      const topic = (document.getElementById('bcastTitle_' + courseKey)?.value || '').trim();
+      const batch = (document.getElementById('bcastBatch_' + courseKey)?.value || '').trim() || '2026 Masterclass';
+      const msg = [
+        `📢 *GREACH IMPACT ACADEMY — LIVE CLASS ALERT*`,
+        ``,
+        `🎓 *Course:* ${label}`,
+        topic ? `📌 *Topic:* ${topic}` : '',
+        `👥 *Batch:* ${batch}`,
+        ``,
+        `🔴 Join directly inside your Classroom Portal using your personal Access Code:`,
+        `👉 https://greachimpact.com/classroom`,
+        ``,
+        `See you inside class! 🚀`
+      ].filter(Boolean).join('\n');
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(msg).catch(() => {});
+      }
+      showToast('WhatsApp Alert Ready!', 'Message copied to clipboard & opening WhatsApp to share to your Group or Channel.', 'success', 5000);
+      window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank', 'noopener,noreferrer');
     }
 
     // Batch-Isolated Class Replay Library Controller (Admin Dashboard)

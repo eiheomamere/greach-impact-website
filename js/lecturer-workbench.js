@@ -256,9 +256,17 @@
                   <input type="text" id="lwBcastBatch_${cls.key}" list="lwBatchSuggestions" class="lw-input" value="${esc(b.batch || 'Batch 2: 2026 Masterclass')}" placeholder="Batch (locks replay)" style="padding:5px 8px; font-size:0.75rem;" />
                 </div>
                 <input type="text" id="lwBcastPass_${cls.key}" class="lw-input" value="${esc(b.passcode || '')}" placeholder="Passcode / Meeting ID (optional)" style="padding:5px 8px; font-size:0.75rem; margin-bottom:6px;" />
-                <div style="display:flex; gap:6px;">
+                <label style="display:flex; align-items:center; gap:6px; font-size:0.72rem; font-weight:700; color:var(--text); margin-bottom:6px; cursor:pointer;">
+                  <input type="checkbox" id="lwBcastNotify_${cls.key}" checked style="accent-color:#dc2626;" />
+                  Email enrolled students on Go Live
+                </label>
+                <div style="display:flex; gap:6px; margin-bottom:5px;">
                   <button type="button" class="lw-btn danger" style="flex:1; justify-content:center; padding:5px 8px; font-size:0.74rem;" onclick="lecturerPublishBroadcast('${cls.key}', true, this)"><i class="fas fa-broadcast-tower"></i> Go Live</button>
                   <button type="button" class="lw-btn soft" style="padding:5px 9px; font-size:0.74rem;" onclick="lecturerPublishBroadcast('${cls.key}', false, this)" title="End live class &amp; auto-archive YouTube/Drive link to Replays">End &amp; Archive</button>
+                </div>
+                <div style="display:flex; gap:6px;">
+                  <button type="button" class="lw-btn soft" style="flex:1; justify-content:center; padding:4px 7px; font-size:0.71rem; color:#1d4ed8;" onclick="lecturerSendPreClassReminder('${cls.key}', this)"><i class="fas fa-bell"></i> 2-Hr Email</button>
+                  <button type="button" class="lw-btn soft" style="flex:1; justify-content:center; padding:4px 7px; font-size:0.71rem; color:#15803d;" onclick="lecturerShareWhatsAppAlert('${cls.key}')"><i class="fab fa-whatsapp"></i> WhatsApp</button>
                 </div>
               </div>
             </div>
@@ -345,13 +353,73 @@
       }
     }
 
+    let notifiedNote = '';
+    const shouldNotify = Boolean(goLive && document.getElementById('lwBcastNotify_' + courseKey)?.checked);
+    if (shouldNotify && res && res.success) {
+      try {
+        const aRes = await fetch('/api/class-reminders', {
+          method: 'POST',
+          credentials: 'include',
+          headers: authHeaders(),
+          body: JSON.stringify({ action: 'send_class_alert', courseKey, alertType: 'live_now', topic: title, batch })
+        });
+        const aData = await aRes.json().catch(() => ({}));
+        if (aData && aData.sent > 0) notifiedNote = ` & emailed ${aData.sent} enrolled student(s)!`;
+      } catch (_) {}
+    }
+
     if (btn) btn.disabled = false;
     if (res && res.success) {
-      showToast(goLive ? 'Live broadcast published to all enrolled students!' : ('Live broadcast ended' + (archivedMsg || '.')));
+      showToast(goLive ? ('Live broadcast published to enrolled students' + (notifiedNote || '!')) : ('Live broadcast ended' + (archivedMsg || '.')));
       window.loadLiveClassrooms();
     } else {
       showToast((res && res.error) ? res.error : 'Could not save broadcast link.', true);
     }
+  };
+
+  window.lecturerSendPreClassReminder = async function (courseKey, btn) {
+    const label = TRACK_META[courseKey]?.label || courseKey;
+    const topic = (document.getElementById('lwBcastTitle_' + courseKey)?.value || '').trim();
+    const batch = (document.getElementById('lwBcastBatch_' + courseKey)?.value || '').trim();
+    const timeLabel = prompt(`Email a Pre-Class Reminder to all enrolled students in "${label}".\n\nWhen does class start? (e.g. "in 2 hours at 10:00 AM WAT"):`, 'in 2 hours');
+    if (timeLabel === null) return;
+    if (btn) btn.disabled = true;
+    try {
+      const r = await fetch('/api/class-reminders', {
+        method: 'POST',
+        credentials: 'include',
+        headers: authHeaders(),
+        body: JSON.stringify({ action: 'send_class_alert', courseKey, alertType: 'pre_class', topic, batch, timeLabel: timeLabel.trim() })
+      });
+      const d = await r.json().catch(() => ({}));
+      if (r.ok && d.success) showToast(d.message || `Emailed ${d.sent || 0} student(s).`);
+      else showToast(d.error || d.lastError || 'Could not send pre-class reminder.', true);
+    } finally {
+      if (btn) btn.disabled = false;
+    }
+  };
+
+  window.lecturerShareWhatsAppAlert = function (courseKey) {
+    const label = TRACK_META[courseKey]?.label || courseKey;
+    const topic = (document.getElementById('lwBcastTitle_' + courseKey)?.value || '').trim();
+    const batch = (document.getElementById('lwBcastBatch_' + courseKey)?.value || '').trim() || '2026 Masterclass';
+    const msg = [
+      `📢 *GREACH IMPACT ACADEMY — LIVE CLASS ALERT*`,
+      ``,
+      `🎓 *Course:* ${label}`,
+      topic ? `📌 *Topic:* ${topic}` : '',
+      `👥 *Batch:* ${batch}`,
+      ``,
+      `🔴 Enter your Classroom Portal using your personal Access Code:`,
+      `👉 https://greachimpact.com/classroom`,
+      ``,
+      `See you inside class! 🚀`
+    ].filter(Boolean).join('\n');
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(msg).catch(() => {});
+    }
+    showToast('WhatsApp alert copied & opening WhatsApp to share!');
+    window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank', 'noopener,noreferrer');
   };
 
   // =========================================================================

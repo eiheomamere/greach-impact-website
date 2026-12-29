@@ -679,7 +679,7 @@ export default async function handler(req, res) {
   const bearerToken = req.headers.authorization?.replace(/^Bearer\s+/i, '');
   const bodyToken = req.body?.token;
 
-  const activeToken = cookieSession || bearerToken || bodyToken;
+  const activeToken = bearerToken || cookieSession || bodyToken;
   const isCookieAuth = Boolean(cookieSession && !bearerToken && !bodyToken);
 
   try {
@@ -863,32 +863,35 @@ export default async function handler(req, res) {
       }
 
       // Check live state in Supabase Auth to detect immediate role revocation or account bans
-      if (payload.sbToken || (payload.role === 'super_admin' && payload.sub)) {
+      if (payload.sub || payload.sbToken) {
         try {
           let userRes = null;
-          if (payload.sbToken) {
-            userRes = await callSupabaseAuth('user', {
-              headers: { 'Authorization': `Bearer ${payload.sbToken}` }
-            });
-            if (!userRes.ok) {
-              return res.status(401).json({
-                success: false,
-                valid: false,
-                error: 'Supabase session has been revoked or expired.'
-              });
-            }
-          }
-          if ((!userRes || !userRes.ok) && payload.sub) {
+          // Prefer authoritative service-role Admin API lookup by user UUID so short-lived
+          // 1-hour Supabase access_tokens or AAL2 MFA rotations never falsely log out an active admin on refresh,
+          // while still enforcing instant real-time revocation, role changes, and account bans.
+          const isUuidSub = typeof payload.sub === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(payload.sub);
+          if (isUuidSub && SUPABASE_SERVICE_ROLE_KEY) {
             userRes = await fetch(`${SUPABASE_URL}/auth/v1/admin/users/${encodeURIComponent(payload.sub)}`, {
               headers: {
                 'apikey': SUPABASE_SERVICE_ROLE_KEY,
                 'Authorization': `Bearer ${SUPABASE_SERVICE_ROLE_KEY}`
               }
             });
+          } else if (payload.sbToken) {
+            userRes = await callSupabaseAuth('user', {
+              headers: { 'Authorization': `Bearer ${payload.sbToken}` }
+            });
           }
 
           if (userRes && userRes.ok) {
             const liveUser = await userRes.json();
+            if (liveUser.banned_until && new Date(liveUser.banned_until).getTime() > Date.now()) {
+              return res.status(403).json({
+                success: false,
+                valid: false,
+                error: 'Administrator account has been suspended. Session terminated.'
+              });
+            }
             const liveAppRole = liveUser.app_metadata?.role;
             const isSuperAdminEmail = (liveUser.email || '').toLowerCase() === SUPER_ADMIN_EMAIL;
 
@@ -912,7 +915,7 @@ export default async function handler(req, res) {
               });
             }
           } else if (userRes && (userRes.status === 404 || userRes.status === 401)) {
-            if (payload.role === 'super_admin') {
+            if (payload.role === 'super_admin' || payload.role === 'sub_admin') {
               return res.status(403).json({
                 success: false,
                 valid: false,
@@ -951,6 +954,7 @@ export default async function handler(req, res) {
         isSuper: !!payload.isSuper,
         mfaVerified: payload.mfaVerified === true,
         csrfToken: payload.csrf || '',
+        token: activeToken,
         expiresAt: new Date(payload.exp).toISOString()
       });
     }
@@ -1709,6 +1713,7 @@ export default async function handler(req, res) {
           });
         }
 
+        let verifiedAccessToken = authData.access_token;
         if (verifiedTotp && mfaCode) {
           try {
             const challengeRes = await callSupabaseAuth(`factors/${verifiedTotp.id}/challenge`, {
@@ -1726,6 +1731,10 @@ export default async function handler(req, res) {
             });
             if (!verifyRes.ok) {
               return res.status(401).json({ success: false, error: 'Invalid MFA verification code.' });
+            }
+            const verifyData = await verifyRes.json().catch(() => ({}));
+            if (verifyData && verifyData.access_token) {
+              verifiedAccessToken = verifyData.access_token;
             }
           } catch (e) {
             return res.status(401).json({ success: false, error: 'MFA verification failed: ' + e.message });
@@ -1746,7 +1755,7 @@ export default async function handler(req, res) {
           role: role,
           isSuper: isSuper,
           mfaVerified: isSuper && Boolean(verifiedTotp && mfaCode),
-          sbToken: authData.access_token,
+          sbToken: verifiedAccessToken,
           csrf: csrfToken,
           exp: expTime,
           iat: Date.now()
