@@ -2670,6 +2670,8 @@
 
       const storageKeys = [
         'greach_admin_auth_v2',
+        'greach_admin_token',
+        'greach_last_activity_at',
         'greach_student_token',
         'greach_student_session',
         'greach_active_user_session_v2',
@@ -3204,6 +3206,180 @@
         this.logAudit(adminUser || 'Super Admin', 'Website Analytics Reset', 'Cleared local website visitor analytics counters and recent visit log.');
       }
       return { success: true };
+    },
+
+    // ==============================================================
+    // UNIVERSAL 30-MINUTE INACTIVITY AUTO-LOGOUT GUARD
+    // Keeps users logged in seamlessly across page refreshes while
+    // automatically logging out any Admin, Lecturer, or Student after
+    // 30 minutes of continuous screen inactivity.
+    // ==============================================================
+    IDLE_TIMEOUT_MS: 30 * 60 * 1000, // 30 minutes
+    IDLE_WARN_MS: 28 * 60 * 1000,    // Show 2-minute countdown warning at 28m
+    LAST_ACTIVITY_KEY: 'greach_last_activity_at',
+    _lastTouchWriteAt: 0,
+    _idleLogoutInFlight: false,
+    _idleGuardInitialized: false,
+
+    hasAnyActiveSession: function() {
+      try {
+        if (sessionStorage.getItem('greach_admin_auth_v2') || localStorage.getItem('greach_admin_auth_v2')) return true;
+        if (localStorage.getItem('greach_active_user_session_v2') || localStorage.getItem('greach_student_session') || localStorage.getItem('greach_student_token')) return true;
+        if (typeof document !== 'undefined' && /(?:^|;\s*)gi_csrf=/.test(document.cookie || '')) return true;
+      } catch (_) {}
+      return false;
+    },
+
+    touchSessionActivity: function(force) {
+      try {
+        const now = Date.now();
+        if (!force && (now - this._lastTouchWriteAt < 5000)) return;
+        this._lastTouchWriteAt = now;
+        localStorage.setItem(this.LAST_ACTIVITY_KEY, String(now));
+        const warn = typeof document !== 'undefined' ? document.getElementById('giIdleWarningBanner') : null;
+        if (warn) warn.remove();
+      } catch (_) {}
+    },
+
+    isSessionIdleExpired: function() {
+      try {
+        if (!this.hasAnyActiveSession()) return false;
+        const raw = localStorage.getItem(this.LAST_ACTIVITY_KEY);
+        if (!raw) return false;
+        const last = Number(raw);
+        if (!Number.isFinite(last) || last <= 0) return false;
+        return (Date.now() - last) >= this.IDLE_TIMEOUT_MS;
+      } catch (_) {
+        return false;
+      }
+    },
+
+    _showIdleWarningBanner: function(remainingSec) {
+      if (typeof document === 'undefined' || !document.body) return;
+      let el = document.getElementById('giIdleWarningBanner');
+      const mins = Math.floor(remainingSec / 60);
+      const secs = String(Math.max(0, remainingSec % 60)).padStart(2, '0');
+      if (!el) {
+        el = document.createElement('div');
+        el.id = 'giIdleWarningBanner';
+        el.style.cssText = 'position:fixed; bottom:20px; right:20px; z-index:99999; max-width:360px; background:#0A0A5E; color:#ffffff; border:2px solid #64C7D4; border-radius:14px; padding:16px 18px; box-shadow:0 16px 40px rgba(10,10,94,0.35); font-family:Plus Jakarta Sans,Segoe UI,sans-serif;';
+        el.innerHTML = `
+          <div style="font-size:0.86rem; font-weight:800; color:#64C7D4; margin-bottom:4px;">Inactivity Security Warning</div>
+          <div style="font-size:0.82rem; line-height:1.45; color:#e2e8f0; margin-bottom:10px;">
+            Your screen has been inactive. You will be automatically logged out in <strong id="giIdleCountdown" style="color:#fcd34d; font-family:monospace;"></strong>.
+          </div>
+          <button type="button" id="giStayLoggedInBtn" style="background:#64C7D4; color:#0A0A5E; border:none; border-radius:999px; padding:7px 16px; font-weight:800; font-size:0.8rem; cursor:pointer;">Stay Logged In</button>
+        `;
+        document.body.appendChild(el);
+        const stayBtn = document.getElementById('giStayLoggedInBtn');
+        if (stayBtn) stayBtn.addEventListener('click', () => this.touchSessionActivity(true));
+      }
+      const cd = document.getElementById('giIdleCountdown');
+      if (cd) cd.textContent = `${mins}:${secs}`;
+    },
+
+    _showIdleLoggedOutNoticeIfNeeded: function() {
+      if (typeof window === 'undefined' || typeof document === 'undefined') return;
+      try {
+        const params = new URLSearchParams(window.location.search);
+        if (params.get('idle') !== '1') return;
+        params.delete('idle');
+        const cleanUrl = window.location.pathname + (params.toString() ? '?' + params.toString() : '') + window.location.hash;
+        window.history.replaceState({}, '', cleanUrl);
+        const showNotice = () => {
+          if (!document.body) return;
+          const n = document.createElement('div');
+          n.style.cssText = 'position:fixed; top:18px; left:50%; transform:translateX(-50%); z-index:99999; background:#fffbeb; color:#92400e; border:1.5px solid #f59e0b; border-radius:12px; padding:12px 18px; font-size:0.86rem; font-weight:700; box-shadow:0 12px 30px rgba(0,0,0,0.16); display:flex; align-items:center; gap:10px; max-width:92vw;';
+          n.innerHTML = '<span>You were logged out automatically after 30 minutes of inactivity. Please sign in again.</span><button type="button" style="background:none;border:none;font-size:1.1rem;cursor:pointer;color:#92400e;font-weight:800;">&times;</button>';
+          n.querySelector('button').onclick = () => n.remove();
+          document.body.appendChild(n);
+          setTimeout(() => { if (n.parentNode) n.remove(); }, 9000);
+        };
+        if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', showNotice, { once: true });
+        else showNotice();
+      } catch (_) {}
+    },
+
+    _resolveIdleRedirectUrl: function() {
+      const p = (typeof window !== 'undefined' && window.location && window.location.pathname) ? window.location.pathname.toLowerCase() : '';
+      if (p.includes('/admin')) return '/admin.html?idle=1';
+      if (p.includes('lecturer')) return '/classroom/lecturer.html?idle=1';
+      if (p.includes('/classroom')) return '/classroom/index.html?idle=1';
+      return '/index.html?idle=1';
+    },
+
+    initIdleLogoutGuard: function() {
+      if (typeof window === 'undefined' || typeof document === 'undefined' || this._idleGuardInitialized) return;
+      this._idleGuardInitialized = true;
+      this._showIdleLoggedOutNoticeIfNeeded();
+
+      const self = this;
+
+      const checkIdleNow = () => {
+        if (self._idleLogoutInFlight) return;
+        if (!self.hasAnyActiveSession()) {
+          const warn = document.getElementById('giIdleWarningBanner');
+          if (warn) warn.remove();
+          return;
+        }
+        let lastAt = Number(localStorage.getItem(self.LAST_ACTIVITY_KEY) || 0);
+        if (!Number.isFinite(lastAt) || lastAt <= 0) {
+          self.touchSessionActivity(true);
+          return;
+        }
+        const idleMs = Date.now() - lastAt;
+        if (idleMs >= self.IDLE_TIMEOUT_MS) {
+          self._idleLogoutInFlight = true;
+          const warn = document.getElementById('giIdleWarningBanner');
+          if (warn) warn.remove();
+          self.logoutEverywhere({
+            reason: 'Automatic logout after 30 minutes of inactivity',
+            redirectTo: self._resolveIdleRedirectUrl()
+          });
+          return;
+        }
+        if (idleMs >= self.IDLE_WARN_MS) {
+          const remSec = Math.ceil((self.IDLE_TIMEOUT_MS - idleMs) / 1000);
+          self._showIdleWarningBanner(remSec);
+        }
+      };
+
+      // If already idle >= 30m upon returning or refreshing a stale tab, log out immediately;
+      // otherwise a normal refresh within 30 minutes counts as active and keeps the user logged in!
+      if (self.isSessionIdleExpired()) {
+        checkIdleNow();
+      } else if (self.hasAnyActiveSession()) {
+        self.touchSessionActivity(true);
+      }
+
+      const onUserActivity = () => {
+        if (!self.hasAnyActiveSession()) return;
+        if (self.isSessionIdleExpired()) {
+          checkIdleNow();
+          return;
+        }
+        self.touchSessionActivity(false);
+      };
+
+      ['mousemove', 'mousedown', 'keydown', 'scroll', 'touchstart', 'click', 'pointerdown'].forEach(evt => {
+        window.addEventListener(evt, onUserActivity, { passive: true });
+      });
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') {
+          checkIdleNow();
+        }
+      });
+
+      // Check every 1 second when warning is visible, otherwise every 10 seconds
+      setInterval(() => {
+        if (!self.hasAnyActiveSession()) return;
+        const lastAt = Number(localStorage.getItem(self.LAST_ACTIVITY_KEY) || 0);
+        const idleMs = lastAt > 0 ? (Date.now() - lastAt) : 0;
+        if (idleMs >= self.IDLE_WARN_MS) {
+          checkIdleNow();
+        }
+      }, 1000);
     }
   };
 
@@ -3211,6 +3387,7 @@
 
   // Initialize immediately
   GreachDB.init();
+  GreachDB.initIdleLogoutGuard();
   window.GreachDB = GreachDB;
 
   // Trigger real-time card synchronization across pages

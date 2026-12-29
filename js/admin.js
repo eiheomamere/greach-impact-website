@@ -703,15 +703,16 @@
     }
 
 
-    // 1. Check Authentication on Load
+    // 1. Check Authentication on Load (Survives Refresh seamlessly, enforces 30m idle timeout)
     async function checkAdminAuth() {
       const overlay = document.getElementById('adminAuthOverlay');
       if (pendingRecoveryAccessToken) {
         showAdminAuthView('recovery');
         return;
       }
-      const stored = sessionStorage.getItem(ADMIN_SESSION_KEY) || localStorage.getItem(ADMIN_SESSION_KEY);
-      if (!stored) {
+
+      if (window.GreachDB && typeof window.GreachDB.isSessionIdleExpired === 'function' && window.GreachDB.isSessionIdleExpired()) {
+        await window.GreachDB.logoutEverywhere({ reason: 'Automatic logout after 30 minutes of inactivity' });
         if (overlay) {
           overlay.classList.remove('unlocked');
           overlay.style.display = 'flex';
@@ -719,41 +720,65 @@
         return;
       }
 
+      const stored = sessionStorage.getItem(ADMIN_SESSION_KEY) || localStorage.getItem(ADMIN_SESSION_KEY);
+      const hasCsrfCookie = /(?:^|;\s*)gi_csrf=/.test(document.cookie || '');
+      if (!stored && !hasCsrfCookie) {
+        if (overlay) {
+          overlay.classList.remove('unlocked');
+          overlay.style.display = 'flex';
+        }
+        return;
+      }
+
+      let parsed = null;
+      try { parsed = stored ? JSON.parse(stored) : null; } catch (_) { parsed = null; }
+
       try {
-        const parsed = JSON.parse(stored);
+        const headers = { 'Content-Type': 'application/json' };
         if (parsed && parsed.token) {
-          const res = await fetch('/api/auth', {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              'Authorization': 'Bearer ' + parsed.token
-            },
-            body: JSON.stringify({ action: 'verify' })
-          });
-          const verified = await res.json();
-          if (res.ok && verified.success && verified.valid) {
-            currentAdminSession = {
-              username: verified.user,
-              name: verified.name,
-              email: verified.email,
-              role: verified.role,
-              isSuper: !!verified.isSuper,
-              token: parsed.token,
-              csrfToken: verified.csrfToken || parsed.csrfToken || '',
-              expiresAt: verified.expiresAt
-            };
-            sessionStorage.setItem(ADMIN_SESSION_KEY, JSON.stringify(currentAdminSession));
-            localStorage.removeItem(ADMIN_SESSION_KEY);
-            unlockAdminConsole();
-            return;
-          }
+          headers['Authorization'] = 'Bearer ' + parsed.token;
+        }
+        const res = await fetch('/api/auth', {
+          method: 'POST',
+          credentials: 'include',
+          headers,
+          body: JSON.stringify({ action: 'verify' })
+        });
+        const verified = await res.json().catch(() => ({}));
+        if (res.ok && verified.success && verified.valid) {
+          currentAdminSession = {
+            username: verified.user,
+            name: verified.name,
+            email: verified.email,
+            role: verified.role,
+            isSuper: !!verified.isSuper,
+            token: (parsed && parsed.token) || '',
+            csrfToken: verified.csrfToken || (parsed && parsed.csrfToken) || '',
+            expiresAt: verified.expiresAt
+          };
+          sessionStorage.setItem(ADMIN_SESSION_KEY, JSON.stringify(currentAdminSession));
+          if (currentAdminSession.token) sessionStorage.setItem('greach_admin_token', currentAdminSession.token);
+          localStorage.removeItem(ADMIN_SESSION_KEY);
+          if (window.GreachDB && window.GreachDB.touchSessionActivity) window.GreachDB.touchSessionActivity(true);
+          unlockAdminConsole();
+          return;
         }
       } catch (e) {
+        // Temporary network hiccup on refresh: if we have a valid unexpired local token, keep user logged in
+        const expMs = parsed && parsed.expiresAt ? new Date(parsed.expiresAt).getTime() : 0;
+        if (parsed && parsed.token && (!expMs || expMs > Date.now())) {
+          console.warn('[AdminAuth] Network blip on refresh; preserving active unexpired session.');
+          currentAdminSession = parsed;
+          if (window.GreachDB && window.GreachDB.touchSessionActivity) window.GreachDB.touchSessionActivity(true);
+          unlockAdminConsole();
+          return;
+        }
         console.warn('[AdminAuth] Server session validation failed:', e.message);
       }
 
-      // If token verification fails, lock console and purge stored data
+      // Server explicitly rejected token/cookie: lock console and purge stored data
       sessionStorage.removeItem(ADMIN_SESSION_KEY);
+      sessionStorage.removeItem('greach_admin_token');
       localStorage.removeItem(ADMIN_SESSION_KEY);
       currentAdminSession = null;
       if (overlay) {
@@ -776,12 +801,12 @@
           ? '<i class="fas fa-crown"></i> Super Admin'
           : '<i class="fas fa-chalkboard-teacher"></i> Lecturer / Instructor';
         greet.textContent = `Logged in as: ${currentAdminSession.name || currentAdminSession.username} • ${currentAdminSession.isSuper ? 'Global Superuser Access' : 'Lecturer Teaching Console'}`;
-        // Role-scoped lecturer experience: hide Super-Admin-only billing/admin tabs & land on Live Classrooms
-        const superOnlyTabs = ['orders', 'prices', 'admins', 'brevo', 'analytics'];
-        document.querySelectorAll('.tab-btn').forEach(btn => {
-          const oc = btn.getAttribute('onclick') || '';
-          const isSuperTab = superOnlyTabs.some(k => oc.includes(`'${k}'`));
-          btn.style.display = (isLect && isSuperTab) ? 'none' : '';
+        // Role-scoped lecturer experience: hide Super-Admin-only financial/billing/admin tabs & KPI cards
+        const superOnlyTabs = ['finance', 'orders', 'prices', 'admins', 'brevo', 'analytics'];
+        document.querySelectorAll('.tab-btn, .stat-card').forEach(el => {
+          const oc = el.getAttribute('onclick') || '';
+          const isSuperOnly = superOnlyTabs.some(k => oc.includes(`'${k}'`));
+          if (isSuperOnly) el.style.display = isLect ? 'none' : '';
         });
         if (isLect && typeof switchAdminTab === 'function') {
           setTimeout(() => switchAdminTab('classrooms'), 80);
@@ -865,7 +890,11 @@
         expiresAt: data.expiresAt
       };
       sessionStorage.setItem(ADMIN_SESSION_KEY, JSON.stringify(currentAdminSession));
+      if (data.token) sessionStorage.setItem('greach_admin_token', data.token);
       localStorage.removeItem(ADMIN_SESSION_KEY);
+      if (window.GreachDB && window.GreachDB.touchSessionActivity) {
+        window.GreachDB.touchSessionActivity(true);
+      }
       unlockAdminConsole();
       showToast('Login Successful', `Authenticated as ${data.name} (${data.role})`, 'success');
     }
@@ -1024,6 +1053,7 @@
         }
         const res = await fetch('/api/auth', {
           method: 'POST',
+          credentials: 'include',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(body)
         });
@@ -1075,6 +1105,7 @@
       try {
         const res = await fetch('/api/auth', {
           method: 'POST',
+          credentials: 'include',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ action: 'login', email: user, password: pass })
         });
@@ -1320,6 +1351,7 @@
     // Streamlined Tab Switching Map (Server-Backed + Live Classrooms + Website Statistics)
     const ADMIN_TAB_MAP = {
       students: 'tabStudents',
+      finance: 'tabFinance',
       classrooms: 'tabClassrooms',
       orders: 'tabOrders',
       session_passes: 'tabSessionPasses',
@@ -1353,6 +1385,12 @@
       // Tab specific server-backed hydration
       if (tabKey === 'classrooms') {
         if (typeof renderClassroomsControlCenter === 'function') renderClassroomsControlCenter();
+      if (isSuper && typeof loadFinanceDashboard === 'function') {
+        loadFinanceDashboard();
+        if (window.location.hash === '#finance') {
+          switchAdminTab('finance');
+        }
+      }
         if (typeof renderStudentActivity === 'function') renderStudentActivity();
       } else if (tabKey === 'session_passes') {
         if (typeof renderSessionPassesTable === 'function') renderSessionPassesTable();
@@ -1372,6 +1410,8 @@
         if (typeof loadBrevoHub === 'function') loadBrevoHub(false);
       } else if (tabKey === 'analytics') {
         if (typeof renderWebsiteAnalyticsTab === 'function') renderWebsiteAnalyticsTab();
+      } else if (tabKey === 'finance') {
+        if (typeof loadFinanceDashboard === 'function') loadFinanceDashboard();
       }
     }
 
@@ -1403,6 +1443,12 @@
       renderStats();
       populateDynamicCohortFilter();
       if (typeof renderClassroomsControlCenter === 'function') renderClassroomsControlCenter();
+      if (isSuper && typeof loadFinanceDashboard === 'function') {
+        loadFinanceDashboard();
+        if (window.location.hash === '#finance') {
+          switchAdminTab('finance');
+        }
+      }
       if (typeof renderStudentsTable === 'function') renderStudentsTable();
       if (isSuper && typeof loadAndRenderOrders === 'function') loadAndRenderOrders();
       if (isSuper && typeof loadBrevoCloudNotifications === 'function') loadBrevoCloudNotifications(true);

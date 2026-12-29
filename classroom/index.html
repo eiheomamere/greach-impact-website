@@ -1015,6 +1015,9 @@
       };
       localStorage.setItem(ACTIVE_SESSION_KEY, JSON.stringify(session));
       localStorage.setItem('greach_student_session', JSON.stringify(session));
+      if (window.GreachDB && window.GreachDB.touchSessionActivity) {
+        window.GreachDB.touchSessionActivity(true);
+      }
 
       if (securityGateOverlay) securityGateOverlay.classList.add('unlocked');
       if (studentStatusPill) {

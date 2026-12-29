@@ -92,6 +92,12 @@
   // 1. AUTHENTICATION
   // =========================================================================
   async function checkLecturerAuth() {
+    if (window.GreachDB && typeof window.GreachDB.isSessionIdleExpired === 'function' && window.GreachDB.isSessionIdleExpired()) {
+      await window.GreachDB.logoutEverywhere({ reason: 'Automatic logout after 30 minutes of inactivity' });
+      const gateEl = document.getElementById('lecturerAuthGate');
+      if (gateEl) gateEl.classList.remove('unlocked');
+      return false;
+    }
     const verified = (window.GreachDB && window.GreachDB.getVerifiedAdminClassroomSession)
       ? await window.GreachDB.getVerifiedAdminClassroomSession()
       : null;
@@ -101,6 +107,7 @@
       return false;
     }
     lecturerSession = verified;
+    if (window.GreachDB && window.GreachDB.touchSessionActivity) window.GreachDB.touchSessionActivity(true);
     if (gate) gate.classList.add('unlocked');
     const roleBadge = document.getElementById('lwRoleBadge');
     const idLine = document.getElementById('lwIdentityLine');
@@ -155,6 +162,7 @@
           csrfToken: res.csrfToken || '',
           expiresAt: res.expiresAt
         }));
+        if (window.GreachDB && window.GreachDB.touchSessionActivity) window.GreachDB.touchSessionActivity(true);
         await checkLecturerAuth();
         showToast(`Welcome back, ${res.admin.name || 'Lecturer'}!`);
       } else {

@@ -56,5 +56,19 @@
     { "source": "/classroom/hub", "destination": "/classroom/Excel_Master_Course_Hub.html" },
     { "source": "/classroom/Statistics_Master_Course_Hub", "destination": "/classroom/Statistics_Master_Course_Hub.html" },
     { "source": "/classroom/Python_Master_Course_Hub", "destination": "/classroom/Python_Master_Course_Hub.html" }
+  ],
+  "crons": [
+    {
+      "path": "/api/finance?action=cron_weekly",
+      "schedule": "0 18 * * 0"
+    },
+    {
+      "path": "/api/finance?action=cron_monthly",
+      "schedule": "0 7 1 * *"
+    },
+    {
+      "path": "/api/finance?action=cron_stewardship_reminder",
+      "schedule": "0 8 * * 5"
+    }
   ]
 }

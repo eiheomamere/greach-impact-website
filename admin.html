@@ -257,11 +257,17 @@
         <div class="stat-val" id="statCertsIssued">—</div>
         <div class="stat-sub">Server-verified registry</div>
       </div>
+      <div class="stat-card" style="cursor:pointer; border-top:3px solid #107C41; background:linear-gradient(180deg,#f0fdf4 0%,#ffffff 100%);" onclick="switchAdminTab('finance')" title="Open Executive Financial &amp; Stewardship Dashboard">
+        <div class="stat-title"><span>Finance &amp; Stewardship</span> <i class="fas fa-wallet" style="color:#107C41;"></i></div>
+        <div class="stat-val" id="statFinanceNetCash" style="color:#0A0A5E;">—</div>
+        <div class="stat-sub" id="statFinanceSub">Income, Tithe 10%, Kingdom 20%</div>
+      </div>
     </section>
 
-    <!-- Streamlined Navigation Tabs (10 Working, Server-Backed Tabs) -->
+    <!-- Streamlined Navigation Tabs (11 Working, Server-Backed Tabs) -->
     <div class="tab-bar">
       <button class="tab-btn active" onclick="switchAdminTab('students')"><i class="fas fa-user-graduate"></i> Students &amp; Access Codes</button>
+      <button class="tab-btn" onclick="switchAdminTab('finance')" style="border-color:#86efac; background:#f0fdf4; color:#065f46; font-weight:800;"><i class="fas fa-wallet" style="color:#107C41;"></i> Finance &amp; Stewardship</button>
       <button class="tab-btn" onclick="switchAdminTab('classrooms')" style="border-color:#fca5a5;"><i class="fas fa-broadcast-tower" style="color:#dc2626;"></i> Live Classrooms &amp; Broadcast</button>
       <button class="tab-btn" onclick="switchAdminTab('orders')"><i class="fas fa-shopping-cart"></i> Orders &amp; Payments</button>
       <button class="tab-btn" onclick="switchAdminTab('session_passes')"><i class="fas fa-stopwatch"></i> Live Session Passes</button>
@@ -1111,7 +1117,381 @@
       </div>
     </section>
 
+    <!-- ================================================================== -->
+    <!-- TAB: EXECUTIVE FINANCIAL & STEWARDSHIP COMMAND CENTER (SUPER ADMIN) -->
+    <!-- ================================================================== -->
+    <section id="tabFinance" class="admin-card" style="display:none;">
+      <style>
+        .fin-period-btn { padding:6px 13px; border-radius:999px; border:1.5px solid #cbd5e1; background:#fff; color:#334155; font-size:0.78rem; font-weight:700; cursor:pointer; }
+        .fin-period-btn.active { background:#0A0A5E; color:#fff; border-color:#0A0A5E; }
+        .fin-trk-filter-btn { padding:5px 12px; border-radius:999px; border:1px solid #cbd5e1; background:#fff; color:#475569; font-size:0.76rem; font-weight:700; cursor:pointer; }
+        .fin-trk-filter-btn.active { background:#0E9AA7; color:#fff; border-color:#0E9AA7; }
+        .fin-kpi-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:12px; margin-bottom:1.35rem; }
+        .fin-kpi-card { background:#f8fafc; border:1.5px solid #e2e8f0; border-radius:12px; padding:0.95rem 1.05rem; }
+        .fin-kpi-card .lbl { font-size:0.72rem; font-weight:800; text-transform:uppercase; color:#64748b; letter-spacing:0.4px; }
+        .fin-kpi-card .val { font-size:1.5rem; font-weight:900; color:#0A0A5E; margin:4px 0 2px; font-family:'Outfit',sans-serif; }
+        .fin-kpi-card .sub { font-size:0.74rem; color:#475569; }
+      </style>
+
+      <div class="card-head" style="align-items:flex-start;">
+        <div>
+          <h2><i class="fas fa-wallet" style="color:#107C41;"></i> Executive Financial &amp; Stewardship Command Center</h2>
+          <p style="color:var(--text-muted); font-size:0.84rem; margin-top:0.2rem;">
+            Full Profit-First &amp; Stewardship ledger: <strong>Income</strong> (auto-synced with course orders), <strong>Tithe (10%)</strong>, <strong>Kingdom Investment (20%)</strong>, <strong>Tax</strong>, <strong>Salaries</strong>, <strong>Maintenance</strong>, <strong>House Bill</strong>, <strong>Internet</strong>, <strong>Light</strong>, <strong>Call/Credit</strong> &amp; <strong>Fund Trackers</strong> with automated Weekly/Monthly email reports.
+          </p>
+          <div id="finSyncStatusBadge" style="display:inline-flex; align-items:center; gap:6px; margin-top:6px; font-size:0.76rem; font-weight:700; color:#334155; background:#f1f5f9; padding:4px 10px; border-radius:999px;">
+            <i class="fas fa-clock"></i> Click refresh to load cloud ledger
+          </div>
+        </div>
+        <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+          <button type="button" class="btn-primary" style="background:#107C41; border-color:#107C41;" onclick="openFinanceTxModal('income')"><i class="fas fa-plus-circle"></i> + Record Income</button>
+          <button type="button" class="btn-primary" style="background:#dc2626; border-color:#dc2626;" onclick="openFinanceTxModal('expense')"><i class="fas fa-minus-circle"></i> + Record Expense</button>
+          <button type="button" class="btn-primary" style="background:#0E9AA7; border-color:#0E9AA7;" onclick="openFundTrackerModal()"><i class="fas fa-tasks"></i> + Track Fund / Bill</button>
+          <button type="button" class="btn-action" onclick="toggleFinanceSettingsPanel()"><i class="fas fa-sliders-h"></i> Rates, Budgets &amp; Auto-Emails</button>
+          <button type="button" class="btn-gold" onclick="exportFinanceCSV()"><i class="fas fa-file-csv"></i> CSV</button>
+          <button type="button" class="btn-action" onclick="printFinanceStatement()"><i class="fas fa-print"></i> Print / PDF</button>
+        </div>
+      </div>
+
+      <!-- Period Filter Bar + Instant Email Dispatch Strip -->
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:10px 14px; margin-bottom:1.25rem;">
+        <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+          <button type="button" class="fin-period-btn" data-period="week" onclick="loadFinanceDashboard('week')">This Week</button>
+          <button type="button" class="fin-period-btn active" data-period="month" onclick="loadFinanceDashboard('month')">This Month</button>
+          <button type="button" class="fin-period-btn" data-period="quarter" onclick="loadFinanceDashboard('quarter')">This Quarter</button>
+          <button type="button" class="fin-period-btn" data-period="year" onclick="loadFinanceDashboard('year')">This Year</button>
+          <button type="button" class="fin-period-btn" data-period="all" onclick="loadFinanceDashboard('all')">All Time</button>
+          <span style="color:#cbd5e1;">|</span>
+          <input type="date" id="finFromDate" class="form-control" style="width:auto; padding:4px 8px; font-size:0.78rem;" />
+          <span style="font-size:0.78rem; color:#64748b;">to</span>
+          <input type="date" id="finToDate" class="form-control" style="width:auto; padding:4px 8px; font-size:0.78rem;" />
+          <button type="button" class="btn-action" style="padding:5px 10px; font-size:0.76rem;" onclick="applyCustomFinanceRange()">Apply</button>
+        </div>
+        <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+          <button type="button" class="btn-action" style="font-size:0.75rem; background:#eff6ff; color:#1d4ed8; border-color:#bfdbfe;" onclick="sendFinanceReportNow('weekly', this)"><i class="fas fa-envelope"></i> Email Weekly Report</button>
+          <button type="button" class="btn-action" style="font-size:0.75rem; background:#f0fdf4; color:#15803d; border-color:#bbf7d0;" onclick="sendFinanceReportNow('monthly', this)"><i class="fas fa-file-invoice"></i> Email Monthly Report</button>
+          <button type="button" class="btn-action" style="font-size:0.75rem; background:#fffbeb; color:#b45309; border-color:#fde68a;" onclick="sendFinanceReportNow('stewardship_reminder', this)"><i class="fas fa-bell"></i> Email Tithe/Kingdom Reminder</button>
+        </div>
+      </div>
+
+      <!-- Collapsible Settings, Budgets & Schedule Panel -->
+      <div id="finSettingsPanel" style="display:none; background:#f8fafc; border:1.5px solid #cbd5e1; border-radius:14px; padding:1.25rem; margin-bottom:1.4rem;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.9rem;">
+          <h3 style="margin:0; font-size:1rem; color:#0A0A5E;"><i class="fas fa-cog" style="color:#0E9AA7;"></i> Allocation Percentages, Monthly Budgets &amp; Automated Email Schedule</h3>
+          <span style="font-size:0.75rem; font-weight:700; color:#0f766e; background:#ccfbf1; padding:4px 10px; border-radius:999px;">Auto-Cron: Weekly (Sun 7 PM WAT) · Monthly (1st 8 AM WAT) · Reminder (Fri 9 AM WAT)</span>
+        </div>
+        <form onsubmit="handleSaveFinanceSettings(event)">
+          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(175px, 1fr)); gap:12px; margin-bottom:12px;">
+            <div class="form-group" style="margin:0;"><label>Tithe %:</label><input type="number" step="0.5" id="finSetTithePct" class="form-control" value="10" /></div>
+            <div class="form-group" style="margin:0;"><label>Kingdom Investment %:</label><input type="number" step="0.5" id="finSetKingdomPct" class="form-control" value="20" /></div>
+            <div class="form-group" style="margin:0;"><label>Tax Reserve %:</label><input type="number" step="0.5" id="finSetTaxPct" class="form-control" value="7.5" /></div>
+            <div class="form-group" style="margin:0;"><label>Savings Reserve %:</label><input type="number" step="0.5" id="finSetSavingsPct" class="form-control" value="10" /></div>
+            <div class="form-group" style="margin:0;"><label>Report Email Address:</label><input type="email" id="finSetReportEmail" class="form-control" value="emmanuel@greachimpact.com" /></div>
+          </div>
+
+          <div style="display:flex; gap:18px; flex-wrap:wrap; margin-bottom:14px; font-size:0.82rem; font-weight:600; color:#334155;">
+            <label style="display:flex; align-items:center; gap:6px; cursor:pointer;"><input type="checkbox" id="finSetWeeklyOn" checked /> Auto-send Weekly Report (Sundays)</label>
+            <label style="display:flex; align-items:center; gap:6px; cursor:pointer;"><input type="checkbox" id="finSetMonthlyOn" checked /> Auto-send Monthly Statement (1st of Month)</label>
+            <label style="display:flex; align-items:center; gap:6px; cursor:pointer;"><input type="checkbox" id="finSetReminderOn" checked /> Auto-send Tithe &amp; Kingdom Reminders (Fridays if unpaid)</label>
+          </div>
+
+          <div style="font-size:0.8rem; font-weight:800; color:#0A0A5E; margin-bottom:8px;">Monthly Expense Budgets (₦ — powers Budget vs. Actual variance bars):</div>
+          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:10px; margin-bottom:14px;">
+            <div><label style="font-size:0.74rem;">Salaries (₦)</label><input type="number" id="finBudget_salaries" class="form-control" /></div>
+            <div><label style="font-size:0.74rem;">House Bill (₦)</label><input type="number" id="finBudget_house_bill" class="form-control" /></div>
+            <div><label style="font-size:0.74rem;">Light / Power (₦)</label><input type="number" id="finBudget_light" class="form-control" /></div>
+            <div><label style="font-size:0.74rem;">Internet (₦)</label><input type="number" id="finBudget_internet" class="form-control" /></div>
+            <div><label style="font-size:0.74rem;">Maintenance (₦)</label><input type="number" id="finBudget_maintenance" class="form-control" /></div>
+            <div><label style="font-size:0.74rem;">Call / Credit (₦)</label><input type="number" id="finBudget_call_credit" class="form-control" /></div>
+            <div><label style="font-size:0.74rem;">Miscellaneous (₦)</label><input type="number" id="finBudget_miscellaneous" class="form-control" /></div>
+          </div>
+
+          <div style="display:flex; justify-content:flex-end; gap:8px;">
+            <button type="button" class="btn-action" onclick="toggleFinanceSettingsPanel()">Close</button>
+            <button type="submit" class="btn-primary" style="background:#0A0A5E; border-color:#0A0A5E;"><i class="fas fa-save"></i> Save Financial Settings</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- TIER 1: 6 Executive Health KPI Cards -->
+      <div class="fin-kpi-grid">
+        <div class="fin-kpi-card" style="border-top:4px solid #10b981;">
+          <div class="lbl">1. Total Income</div>
+          <div class="val" id="finKpiIncome" style="color:#15803d;">₦0</div>
+          <div class="sub" id="finKpiIncomeSub">Course Orders + Manual Income</div>
+        </div>
+        <div class="fin-kpi-card" style="border-top:4px solid #dc2626;">
+          <div class="lbl">2. Total Expenses</div>
+          <div class="val" id="finKpiExpenses" style="color:#dc2626;">₦0</div>
+          <div class="sub" id="finKpiExpensesSub">Operating &amp; Household Bills</div>
+        </div>
+        <div class="fin-kpi-card" style="border-top:4px solid #0A0A5E;">
+          <div class="lbl">3. Net Cash Flow</div>
+          <div class="val" id="finKpiNet">₦0</div>
+          <div class="sub" id="finKpiNetSub">After expenses &amp; paid allocations</div>
+        </div>
+        <div class="fin-kpi-card" style="border-top:4px solid #16a34a; background:#f0fdf4;">
+          <div class="lbl">4. Tithe Due (10%)</div>
+          <div class="val" id="finKpiTitheDue" style="color:#15803d;">₦0</div>
+          <div class="sub" id="finKpiTitheSub">Target vs Paid</div>
+        </div>
+        <div class="fin-kpi-card" style="border-top:4px solid #2563eb; background:#eff6ff;">
+          <div class="lbl">5. Kingdom Inv. Due (20%)</div>
+          <div class="val" id="finKpiKingdomDue" style="color:#1d4ed8;">₦0</div>
+          <div class="sub" id="finKpiKingdomSub">Target vs Paid</div>
+        </div>
+        <div class="fin-kpi-card" style="border-top:4px solid #d97706; background:#fffbeb;">
+          <div class="lbl">6. Tax Reserve Due</div>
+          <div class="val" id="finKpiTaxDue" style="color:#b45309;">₦0</div>
+          <div class="sub" id="finKpiTaxSub">Statutory reserve vs Remitted</div>
+        </div>
+      </div>
+
+      <!-- TIER 2: Stewardship 1-Click Mark Done + Custom Fund & Bill Trackers -->
+      <div style="display:grid; grid-template-columns:1.15fr 1fr; gap:18px; margin-bottom:1.5rem; align-items:start;">
+        <div>
+          <h3 style="margin:0 0 0.75rem; font-size:1.02rem; color:#0A0A5E;"><i class="fas fa-hand-holding-heart" style="color:#16a34a;"></i> Stewardship &amp; Statutory Allocations (Click Done When Paid)</h3>
+          <div id="finStewardshipCards" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(245px, 1fr)); gap:12px;"></div>
+        </div>
+
+        <div style="background:#f8fafc; border:1.5px solid #e2e8f0; border-radius:14px; padding:1.05rem;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:0.85rem;">
+            <h3 style="margin:0; font-size:1rem; color:#0A0A5E;"><i class="fas fa-tasks" style="color:#0E9AA7;"></i> Fund &amp; Bill Trackers (<span id="finActiveTrackersBadge">0</span> Active)</h3>
+            <div style="display:flex; gap:5px; align-items:center;">
+              <button type="button" class="fin-trk-filter-btn active" data-mode="active" onclick="setFundTrackerFilter('active')">Active</button>
+              <button type="button" class="fin-trk-filter-btn" data-mode="done" onclick="setFundTrackerFilter('done')">Completed ✓</button>
+              <button type="button" class="fin-trk-filter-btn" data-mode="all" onclick="setFundTrackerFilter('all')">All</button>
+            </div>
+          </div>
+          <div id="finFundTrackersList" style="display:flex; flex-direction:column; gap:10px; max-height:430px; overflow-y:auto;"></div>
+        </div>
+      </div>
+
+      <!-- TIER 3: Executive Charts + Monthly Budget vs Actual Variance -->
+      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(300px, 1fr)); gap:16px; margin-bottom:1.5rem;">
+        <div style="background:#ffffff; border:1.5px solid #e2e8f0; border-radius:14px; padding:1.1rem;">
+          <h3 style="margin:0 0 0.75rem; font-size:0.96rem; color:#0A0A5E;"><i class="fas fa-chart-bar" style="color:#10b981;"></i> 6-Month Cash Flow &amp; P&amp;L Trend</h3>
+          <div style="height:260px;"><canvas id="finCashFlowChart"></canvas></div>
+        </div>
+        <div style="background:#ffffff; border:1.5px solid #e2e8f0; border-radius:14px; padding:1.1rem;">
+          <h3 style="margin:0 0 0.75rem; font-size:0.96rem; color:#0A0A5E;"><i class="fas fa-chart-pie" style="color:#2563eb;"></i> Expenses &amp; Stewardship Mix</h3>
+          <div style="height:260px;"><canvas id="finBreakdownChart"></canvas></div>
+        </div>
+        <div style="background:#ffffff; border:1.5px solid #e2e8f0; border-radius:14px; padding:1.1rem;">
+          <h3 style="margin:0 0 0.75rem; font-size:0.96rem; color:#0A0A5E;"><i class="fas fa-tachometer-alt" style="color:#d97706;"></i> This Month: Budget vs. Actual</h3>
+          <div id="finBudgetVarianceBox" style="max-height:260px; overflow-y:auto; padding-right:4px;"></div>
+        </div>
+      </div>
+
+      <!-- TIER 4A: Complete Line-by-Line Financial Statement (All 13+ Categories) -->
+      <div style="margin-bottom:1.5rem;">
+        <h3 style="margin:0 0 0.75rem; font-size:1.02rem; color:#0A0A5E;"><i class="fas fa-file-invoice-dollar" style="color:#0A0A5E;"></i> Detailed Financial Statement Breakdown (Weekly vs. Monthly vs. Selected Period)</h3>
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Financial Line Item / Category</th>
+                <th style="text-align:right;">This Week</th>
+                <th style="text-align:right;">This Month</th>
+                <th style="text-align:right;">Selected Period</th>
+                <th style="text-align:right;">% of Income</th>
+              </tr>
+            </thead>
+            <tbody id="finCategorySummaryBody">
+              <tr><td colspan="5" style="text-align:center; padding:1.5rem; color:#64748b;">Loading financial breakdown...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- TIER 4B: Searchable Transaction Ledger -->
+      <div>
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:0.75rem;">
+          <h3 style="margin:0; font-size:1.02rem; color:#0A0A5E;"><i class="fas fa-list-alt" style="color:#0E9AA7;"></i> Full Transaction Ledger (Income, Expenses &amp; Paid Allocations)</h3>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <input type="text" id="finLedgerSearch" class="form-control" placeholder="Search title, notes..." style="width:175px; padding:5px 9px; font-size:0.8rem;" oninput="renderFinanceLedgerTable()" />
+            <select id="finLedgerTypeFilter" class="form-control" style="width:auto; padding:5px 9px; font-size:0.8rem;" onchange="renderFinanceLedgerTable()">
+              <option value="all">All Types</option>
+              <option value="income">Income Only</option>
+              <option value="expense">Expenses Only</option>
+              <option value="allocation_payment">Tithe / Kingdom / Tax Paid</option>
+            </select>
+            <select id="finLedgerCatFilter" class="form-control" style="width:auto; padding:5px 9px; font-size:0.8rem;" onchange="renderFinanceLedgerTable()">
+              <option value="all">All Categories</option>
+              <option value="tithe">Tithe (10%)</option>
+              <option value="kingdom_investment">Kingdom Investment (20%)</option>
+              <option value="tax">Tax</option>
+              <option value="salaries">Salaries</option>
+              <option value="maintenance">Maintenance</option>
+              <option value="house_bill">House Bill</option>
+              <option value="internet">Internet</option>
+              <option value="light">Light / Power</option>
+              <option value="call_credit">Call / Credit</option>
+              <option value="software_hosting">Software &amp; Hosting</option>
+              <option value="marketing">Marketing</option>
+              <option value="transport">Transport</option>
+              <option value="equipment">Equipment</option>
+              <option value="miscellaneous">Miscellaneous</option>
+            </select>
+            <select id="finLedgerStatusFilter" class="form-control" style="width:auto; padding:5px 9px; font-size:0.8rem;" onchange="renderFinanceLedgerTable()">
+              <option value="all">All Status</option>
+              <option value="completed">Done ✓</option>
+              <option value="pending">Pending</option>
+            </select>
+          </div>
+        </div>
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Description &amp; Notes</th>
+                <th>Category</th>
+                <th>Channel</th>
+                <th style="text-align:right;">Amount (₦)</th>
+                <th>Status</th>
+                <th style="text-align:right;">Action</th>
+              </tr>
+            </thead>
+            <tbody id="finLedgerTableBody">
+              <tr><td colspan="7" style="text-align:center; padding:1.5rem; color:#64748b;">Loading ledger...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
   </main>
+
+  <!-- Record Financial Transaction Modal -->
+  <div class="modal-overlay" id="financeTxModal">
+    <div class="modal-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.1rem;">
+        <h3><i class="fas fa-wallet" style="color:#107C41;"></i> Record Financial Entry</h3>
+        <button onclick="closeFinanceTxModal()" style="background:none; border:none; font-size:1.3rem; cursor:pointer; color:#64748b;">&times;</button>
+      </div>
+      <form id="financeTxForm" onsubmit="handleSaveFinanceTx(event)">
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+          <div class="form-group">
+            <label>Entry Type:</label>
+            <select id="finTxType" class="form-control" onchange="syncFinanceTxCategories()">
+              <option value="expense">Expense / Bill</option>
+              <option value="income">Income / Revenue</option>
+              <option value="allocation_payment">Stewardship / Tax Payment</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Date:</label>
+            <input type="date" id="finTxDate" class="form-control" required />
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Category:</label>
+          <select id="finTxCategory" class="form-control" required></select>
+        </div>
+        <div class="form-group">
+          <label>Description / Title:</label>
+          <input type="text" id="finTxTitle" class="form-control" placeholder="e.g. Monthly Fibre Internet, NEPA Light Token, Staff Salary..." required />
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+          <div class="form-group">
+            <label>Amount (₦ NGN):</label>
+            <input type="number" step="0.01" min="1" id="finTxAmount" class="form-control" placeholder="e.g. 25000" required />
+          </div>
+          <div class="form-group">
+            <label>Payment Channel:</label>
+            <select id="finTxMethod" class="form-control">
+              <option value="Bank Transfer">Bank Transfer</option>
+              <option value="Cash">Cash</option>
+              <option value="Debit Card / POS">Debit Card / POS</option>
+              <option value="Mobile Money / USSD">Mobile Money / USSD</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Status:</label>
+          <select id="finTxStatus" class="form-control">
+            <option value="completed">Completed / Paid (Done ✓)</option>
+            <option value="pending">Pending (Mark Done later)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Notes / Receipt Reference (Optional):</label>
+          <textarea id="finTxNotes" class="form-control" rows="2" placeholder="Vendor name, bank transfer reference, or remarks..."></textarea>
+        </div>
+        <div style="display:flex; justify-content:flex-end; gap:0.6rem; margin-top:1.2rem;">
+          <button type="button" onclick="closeFinanceTxModal()" class="btn-action" style="padding:0.6rem 1rem;">Cancel</button>
+          <button type="submit" class="btn-primary" style="background:#107C41; border-color:#107C41;"><i class="fas fa-save"></i> Save to Cloud Ledger</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Add Fund / Bill Tracker Modal -->
+  <div class="modal-overlay" id="financeFundModal">
+    <div class="modal-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.1rem;">
+        <h3><i class="fas fa-tasks" style="color:#0E9AA7;"></i> Create Fund or Bill Tracker</h3>
+        <button onclick="closeFundTrackerModal()" style="background:none; border:none; font-size:1.3rem; cursor:pointer; color:#64748b;">&times;</button>
+      </div>
+      <form id="financeFundForm" onsubmit="handleSaveFundTracker(event)">
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+          <div class="form-group">
+            <label>Tracker Type:</label>
+            <select id="finFundType" class="form-control">
+              <option value="fund_goal">Savings / Dedicated Fund</option>
+              <option value="recurring_bill">Bill to Pay (Click Done when paid)</option>
+              <option value="tithe">Tithe Tracker</option>
+              <option value="kingdom_investment">Kingdom Investment Seed</option>
+              <option value="tax">Tax Remittance Tracker</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Category:</label>
+            <select id="finFundCategory" class="form-control">
+              <option value="house_bill">House Bill / Rent</option>
+              <option value="salaries">Salaries</option>
+              <option value="maintenance">Maintenance</option>
+              <option value="internet">Internet</option>
+              <option value="light">Light / Electricity</option>
+              <option value="call_credit">Call / Credit</option>
+              <option value="tithe">Tithe (10%)</option>
+              <option value="kingdom_investment">Kingdom Investment (20%)</option>
+              <option value="tax">Tax</option>
+              <option value="equipment">Equipment &amp; Hardware</option>
+              <option value="miscellaneous">Miscellaneous</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Fund / Bill Title:</label>
+          <input type="text" id="finFundTitle" class="form-control" placeholder="e.g. January House Rent Fund, Office Generator Service, Kingdom Project..." required />
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+          <div class="form-group">
+            <label>Target Amount (₦):</label>
+            <input type="number" min="1" id="finFundTarget" class="form-control" placeholder="e.g. 100000" required />
+          </div>
+          <div class="form-group">
+            <label>Already Set Aside (₦):</label>
+            <input type="number" min="0" id="finFundFunded" class="form-control" value="0" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Target / Due Date (Optional — triggers reminder if overdue):</label>
+          <input type="date" id="finFundDue" class="form-control" />
+        </div>
+        <div class="form-group">
+          <label>Notes (Optional):</label>
+          <textarea id="finFundNotes" class="form-control" rows="2" placeholder="Account where fund is kept or recipient details..."></textarea>
+        </div>
+        <div style="display:flex; justify-content:flex-end; gap:0.6rem; margin-top:1.2rem;">
+          <button type="button" onclick="closeFundTrackerModal()" class="btn-action" style="padding:0.6rem 1rem;">Cancel</button>
+          <button type="submit" class="btn-primary" style="background:#0E9AA7; border-color:#0E9AA7;"><i class="fas fa-plus-circle"></i> Start Tracking Fund</button>
+        </div>
+      </form>
+    </div>
+  </div>
 
   <!-- ========================================== -->
   <!-- MODALS -->
@@ -1654,11 +2034,13 @@
     </div>
   </div>
 
-  <!-- Greach DB Layer -->
+  <!-- Chart.js + Greach DB Layer -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js" defer></script>
   <script src="js/greach-db.js"></script>
   <script src="js/greach-brevo.js"></script>
 
   <script src="js/admin.js"></script>
+  <script src="js/admin-finance.js"></script>
   <div id="greachToastContainer" class="toast-container"></div>
 
   <!-- PAYMENT EVIDENCE & AUDIT MODAL -->
