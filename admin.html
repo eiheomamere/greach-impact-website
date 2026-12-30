@@ -1563,6 +1563,81 @@
     </div>
   </div>
 
+  <!-- Edit Student Modal (Syncs Local + Supabase Cloud) -->
+  <div class="modal-overlay" id="editStudentModal">
+    <div class="modal-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.2rem;">
+        <h3><i class="fas fa-user-edit" style="color:#0284c7;"></i> Edit Student Details &amp; Sync Cloud</h3>
+        <button onclick="closeEditStudentModal()" style="background:none; border:none; font-size:1.2rem; cursor:pointer; color:#64748b;">&times;</button>
+      </div>
+      <form id="editStudentForm" onsubmit="handleEditStudentSubmit(event)">
+        <input type="hidden" id="editStuId" />
+        <input type="hidden" id="editStuOldCode" />
+        <div class="form-group">
+          <label>Full Student Name:</label>
+          <input type="text" id="editStuName" class="form-control" required />
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+          <div class="form-group">
+            <label>Email Address:</label>
+            <input type="email" id="editStuEmail" class="form-control" required />
+          </div>
+          <div class="form-group">
+            <label>Phone / WhatsApp:</label>
+            <input type="tel" id="editStuPhone" class="form-control" placeholder="+234..." />
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Registered Course / Programme:</label>
+          <select id="editStuCourse" class="form-control" required>
+            <option value="Microsoft Excel for Beginners">Microsoft Excel for Beginners</option>
+            <option value="Microsoft Excel Advanced & Analytics">Microsoft Excel Advanced &amp; Analytics</option>
+            <option value="Executive Interactive Dashboard Design">Executive Interactive Dashboard Design</option>
+            <option value="SQL for Data Analytics & Databases">SQL for Data Analytics &amp; Databases</option>
+            <option value="Power BI for Business Intelligence">Power BI for Business Intelligence</option>
+            <option value="Statistics for Data Analysts">Statistics for Data Analysts</option>
+            <option value="Python for Beginners">Python for Beginners</option>
+            <option value="Complete Analytics Suite (3 Months · All 7 Tracks)">Complete Analytics Suite (All 7 Tracks)</option>
+          </select>
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+          <div class="form-group">
+            <label>Cohort / Batch:</label>
+            <input type="text" id="editStuCohort" list="adminBatchSuggestions" class="form-control" required />
+          </div>
+          <div class="form-group">
+            <label>Classroom Access Code:</label>
+            <input type="text" id="editStuCode" class="form-control" style="font-family:monospace; font-weight:700; text-transform:uppercase;" minlength="4" required />
+          </div>
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+          <div class="form-group">
+            <label>Status:</label>
+            <select id="editStuStatus" class="form-control">
+              <option value="Active">Active</option>
+              <option value="Pending Payment">Pending Payment</option>
+              <option value="Suspended">Suspended / Revoked</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Expiry Date (Leave blank for Lifetime Access):</label>
+            <input type="date" id="editStuExpires" class="form-control" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label style="display:flex; align-items:center; gap:8px; cursor:pointer; font-size:0.84rem; color:#0f766e; font-weight:600;">
+            <input type="checkbox" id="editStuResendEmail" style="accent-color:#107C41; width:16px; height:16px;" />
+            Email updated Classroom Access Code to this student after saving
+          </label>
+        </div>
+        <div style="display:flex; justify-content:flex-end; gap:0.6rem; margin-top:1.25rem;">
+          <button type="button" onclick="closeEditStudentModal()" class="btn-action" style="padding:0.6rem 1rem;">Cancel</button>
+          <button type="submit" class="btn-primary" style="background:#0284c7; border-color:#0284c7;"><i class="fas fa-save"></i> Save Changes &amp; Sync Cloud</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- Email Credentials Modal -->
   <div class="modal-overlay" id="emailModal">
     <div class="modal-card">

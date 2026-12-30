@@ -2276,6 +2276,9 @@
             <td>${certBadge}</td>
             <td style="text-align:right;">
               <div class="action-group" style="justify-content:flex-end;">
+                <button onclick="openEditStudentModal('${s.id}')" class="btn-action" style="color:#0284c7; border-color:#bae6fd; background:#f0f9ff; font-weight:700;" title="Edit Student Details &amp; Sync to Cloud">
+                  <i class="fas fa-edit"></i> Edit
+                </button>
                 <button onclick="grantFreeAccessClick('${s.id}')" class="btn-action free" title="Grant 1-Click Free Access">
                   <i class="fas fa-gift"></i> Free
                 </button>
@@ -2296,7 +2299,145 @@
       tbody.innerHTML = rowsHtml;
     }
 
-    // 4. Quick Actions
+    // 4. Quick Actions + Edit Student Modal
+    function openEditStudentModal(studentId) {
+      const s = window.GreachDB && window.GreachDB.findStudent ? window.GreachDB.findStudent(studentId) : null;
+      if (!s) {
+        showToast('Not Found', 'Could not locate student record.', 'warning');
+        return;
+      }
+      document.getElementById('editStuId').value = s.id;
+      document.getElementById('editStuOldCode').value = s.password || '';
+      document.getElementById('editStuName').value = s.name || '';
+      document.getElementById('editStuEmail').value = s.email || '';
+      document.getElementById('editStuPhone').value = s.phone || '';
+      document.getElementById('editStuCohort').value = s.cohort || 'Batch 2: 2026 Masterclass';
+      document.getElementById('editStuCode').value = (s.password || '').toUpperCase();
+      document.getElementById('editStuStatus').value = s.status || 'Active';
+      const expEl = document.getElementById('editStuExpires');
+      if (expEl) {
+        expEl.value = (s.expiresAt && !s.isLifetime) ? String(s.expiresAt).slice(0, 10) : '';
+      }
+      const courseSel = document.getElementById('editStuCourse');
+      if (courseSel) {
+        const curCourse = s.course || 'Microsoft Excel for Beginners';
+        const hasOpt = Array.from(courseSel.options).some(o => o.value === curCourse);
+        if (!hasOpt) {
+          const opt = document.createElement('option');
+          opt.value = curCourse;
+          opt.textContent = curCourse;
+          courseSel.appendChild(opt);
+        }
+        courseSel.value = curCourse;
+      }
+      const chk = document.getElementById('editStuResendEmail');
+      if (chk) chk.checked = false;
+      const m = document.getElementById('editStudentModal');
+      if (m) { m.classList.add('open'); m.classList.add('active'); }
+    }
+
+    function closeEditStudentModal() {
+      const m = document.getElementById('editStudentModal');
+      if (m) { m.classList.remove('open'); m.classList.remove('active'); }
+    }
+
+    function handleEditStudentSubmit(e) {
+      if (e) e.preventDefault();
+      const name = (document.getElementById('editStuName')?.value || '').trim();
+      requireSuperAdminAuth(`Update Student Record & Cloud Access Code for "${name}"`, () => {
+        executeEditStudentSubmit(e);
+      });
+    }
+
+    async function executeEditStudentSubmit(e) {
+      const submitBtn = e && e.target && e.target.querySelector ? e.target.querySelector('button[type="submit"]') : null;
+      setButtonLoading(submitBtn, true, 'Saving & Syncing...');
+
+      const id = document.getElementById('editStuId').value.trim();
+      const oldCode = document.getElementById('editStuOldCode').value.trim().toUpperCase();
+      const name = document.getElementById('editStuName').value.trim();
+      const email = document.getElementById('editStuEmail').value.trim().toLowerCase();
+      const phone = document.getElementById('editStuPhone').value.trim();
+      const course = document.getElementById('editStuCourse').value;
+      const cohort = document.getElementById('editStuCohort').value.trim() || 'Batch 2: 2026 Masterclass';
+      const code = document.getElementById('editStuCode').value.trim().toUpperCase();
+      const status = document.getElementById('editStuStatus').value || 'Active';
+      const expDate = (document.getElementById('editStuExpires')?.value || '').trim();
+      const expiresAtIso = expDate ? new Date(expDate + 'T23:59:59Z').toISOString() : null;
+      const resendEmail = Boolean(document.getElementById('editStuResendEmail')?.checked);
+
+      // 1. Update local roster immediately
+      if (window.GreachDB && window.GreachDB.getAllStudents && window.GreachDB.saveAllStudents) {
+        const list = window.GreachDB.getAllStudents();
+        const idx = list.findIndex(x => x && x.id === id);
+        if (idx >= 0) {
+          list[idx] = {
+            ...list[idx],
+            name,
+            email,
+            phone,
+            course,
+            courseKey: window.GreachDB.normalizeCourseKey ? window.GreachDB.normalizeCourseKey(course) : list[idx].courseKey,
+            cohort,
+            password: code,
+            status,
+            isLifetime: !expiresAtIso,
+            expiresAt: expDate || null,
+            updatedAt: new Date().toISOString()
+          };
+          window.GreachDB.saveAllStudents(list);
+        }
+      }
+
+      // 2. Sync authoritatively to Production Supabase (students + access_codes)
+      const cloudRes = (window.GreachDB && window.GreachDB.callAdminApi)
+        ? await window.GreachDB.callAdminApi('update_student_record', {
+            id,
+            oldCode,
+            code,
+            name,
+            email,
+            phone,
+            course,
+            cohort,
+            status,
+            expires_at: expiresAtIso
+          })
+        : { success: false, error: 'Admin API unavailable' };
+
+      // 3. Optionally email updated credentials
+      let emailRes = null;
+      if (resendEmail && cloudRes && cloudRes.success) {
+        emailRes = await sendAccessCodeEmailViaBrevo({
+          type: 'welcome',
+          name,
+          email,
+          course,
+          cohort,
+          id,
+          accessCode: code,
+          expiresAt: expDate ? ('Valid until ' + expDate) : 'Lifetime Access (Studio, Batch Replays & Certificates)',
+          reference: `UPD-${code}-${Date.now().toString().slice(-4)}`
+        });
+      }
+
+      setButtonLoading(submitBtn, false);
+      closeEditStudentModal();
+      refreshAllData();
+
+      if (cloudRes && cloudRes.success) {
+        if (resendEmail && emailRes && emailRes.success) {
+          showToast('Student Updated & Emailed!', `${name} (${code}) synced to Cloud DB and emailed to ${email}.`, 'success', 6500);
+        } else if (resendEmail && emailRes && !emailRes.success) {
+          showToast('Updated in Cloud (Email Failed)', `${name} saved in Cloud DB, but email failed: ${emailRes.error}`, 'warning', 7000);
+        } else {
+          showToast('Student Updated in Cloud!', `${name} (${code} · ${course}) saved and synced to Supabase.`, 'success', 5500);
+        }
+      } else {
+        showToast('Cloud Sync Error', `Updated locally, but Supabase sync failed: ${(cloudRes && cloudRes.error) || 'Unknown error'}`, 'error', 7500);
+      }
+    }
+
     function grantFreeAccessClick(studentId) {
       const choice = confirm(`Grant Free Access to student (${studentId})?\n\n• Click OK for Free 1-Month Extension\n• Click Cancel to abort`);
       if (choice) {

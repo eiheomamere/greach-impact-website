@@ -404,10 +404,11 @@
         }
         const res = await fetch('/api/auth', {
           method: 'POST',
+          credentials: 'include',
           headers: {
             'Content-Type': 'application/json',
-            'Authorization': token ? `Bearer ${token}` : '',
-            'X-CSRF-Token': csrfToken
+            ...(token ? { 'Authorization': `Bearer ${token}` } : {}),
+            ...(csrfToken ? { 'X-CSRF-Token': csrfToken } : {})
           },
           body: JSON.stringify({
             action: 'admin_operation',
@@ -415,7 +416,11 @@
             data: data
           })
         });
-        return await res.json();
+        const parsedRes = await res.json().catch(() => ({ success: false, error: `HTTP ${res.status}` }));
+        if (!res.ok && !parsedRes.error) {
+          parsedRes.error = `Server error (HTTP ${res.status})`;
+        }
+        return parsedRes;
       } catch (err) {
         console.warn('[GreachDB] Admin API Call Warning:', err);
         return { success: false, error: err.message };

@@ -2410,6 +2410,7 @@ export default async function handler(req, res) {
         'update_price',
         'update_schedule',
         'create_access_pass',
+        'update_student_record',
         'revoke_access_pass',
         'delete_access_pass',
         'terminate_presence',
@@ -2471,62 +2472,39 @@ export default async function handler(req, res) {
           return res.status(sRes.ok ? 200 : sRes.status).json({ success: sRes.ok });
         }
 
-        // OP 3: Create Access Pass (+ optional Cloud Student Sync)
+        // OP 3: Create Access Pass (Upsert Student FIRST to satisfy access_codes_student_id_fkey, then Access Pass)
         if (operation === 'create_access_pass') {
           if (!data || !data.code || typeof data.code !== 'string' || data.code.length < 4 || (data.max_uses && Number(data.max_uses) < 1)) {
             return res.status(400).json({ success: false, error: 'Invalid access pass parameters.' });
           }
           const isSessPass = !!data.is_session_pass;
-          const insertRecord = {
-            code: data.code.trim().toUpperCase(),
-            label: data.label || 'Access Pass',
-            course_name: data.course_name,
-            max_uses: Number(data.max_uses) || (isSessPass ? 500 : 9999),
-            times_used: 0,
-            is_session_pass: isSessPass,
-            is_active: true
-          };
-          if (data.cohort && typeof data.cohort === 'string') {
-            insertRecord.cohort = data.cohort.trim();
-          }
-          if (data.student_email && typeof data.student_email === 'string') {
-            insertRecord.student_email = data.student_email.trim().toLowerCase();
-          }
-          if (data.student_id && typeof data.student_id === 'string') {
-            insertRecord.student_id = data.student_id.trim();
-          }
-          if (data.expires_at && typeof data.expires_at === 'string') {
-            insertRecord.expires_at = data.expires_at;
-          } else {
-            insertRecord.expires_at = null;
-          }
-          const cRes = await fetch(`${SUPABASE_URL}/rest/v1/access_codes`, {
-            method: 'POST',
-            headers: {
-              'apikey': SUPABASE_SERVICE_ROLE_KEY,
-              'Authorization': `Bearer ${SUPABASE_SERVICE_ROLE_KEY}`,
-              'Content-Type': 'application/json',
-              'Prefer': 'resolution=merge-duplicates'
-            },
-            body: JSON.stringify(insertRecord)
-          });
+          const cleanCode = data.code.trim().toUpperCase();
+          const cleanEmail = (data.student_email && typeof data.student_email === 'string') ? data.student_email.trim().toLowerCase() : null;
+          const cleanCourse = data.course_name || 'Microsoft Excel for Beginners';
+          const cleanCohort = (data.cohort && typeof data.cohort === 'string' && data.cohort.trim()) ? data.cohort.trim() : 'Batch 2: 2026 Masterclass';
+          const cleanExpiresAt = (data.expires_at && typeof data.expires_at === 'string') ? data.expires_at : null;
+          const cleanName = (data.student_name && typeof data.student_name === 'string' && data.student_name.trim())
+            ? data.student_name.trim()
+            : String(data.label || 'Enrolled Student').replace(/^Pass\s*-\s*/i, '').trim();
 
+          // Step 1: Upsert student into public.students FIRST so foreign key access_codes_student_id_fkey is always satisfied
+          let resolvedStudentId = null;
           let studentSynced = false;
-          if (cRes.ok && !isSessPass && insertRecord.student_email) {
+          if (!isSessPass && (cleanEmail || data.student_id)) {
             try {
-              const stuId = insertRecord.student_id || ('STU-' + Date.now().toString().slice(-6));
-              const stuName = (data.student_name && typeof data.student_name === 'string' && data.student_name.trim())
-                ? data.student_name.trim()
-                : String(insertRecord.label || 'Enrolled Student').replace(/^Pass\s*-\s*/i, '').trim();
+              const stuId = (data.student_id && typeof data.student_id === 'string' && data.student_id.trim())
+                ? data.student_id.trim()
+                : ('STU-' + Date.now().toString().slice(-6));
               const stuPayload = {
                 id: stuId,
-                full_name: stuName || 'Enrolled Student',
-                registered_email: insertRecord.student_email,
+                full_name: cleanName || 'Enrolled Student',
+                registered_email: cleanEmail || `student-${cleanCode.toLowerCase()}@greachimpact.local`,
                 phone: (data.student_phone && typeof data.student_phone === 'string') ? data.student_phone.trim() : '',
-                secret_password: insertRecord.code,
-                enrolled_course: insertRecord.course_name || 'Microsoft Excel for Beginners',
-                cohort: insertRecord.cohort || 'Batch 2: 2026 Masterclass',
-                expires_at: insertRecord.expires_at,
+                secret_password: cleanCode,
+                enrolled_course: cleanCourse,
+                cohort: cleanCohort,
+                expires_at: cleanExpiresAt,
+                access_type: cleanExpiresAt ? 'temporary' : 'lifetime',
                 status: 'Active',
                 updated_at: new Date().toISOString()
               };
@@ -2540,17 +2518,147 @@ export default async function handler(req, res) {
                 },
                 body: JSON.stringify(stuPayload)
               });
-              studentSynced = sRes.ok;
+              if (sRes.ok) {
+                studentSynced = true;
+                resolvedStudentId = stuId;
+              } else {
+                const sErr = await sRes.text().catch(() => '');
+                console.warn('[API Auth] Student upsert returned', sRes.status, sErr);
+              }
             } catch (e) {
               console.warn('[API Auth] Optional students cloud sync warning:', e.message);
             }
           }
 
-          return res.status(cRes.ok ? 200 : cRes.status).json({
-            success: cRes.ok,
+          // Step 2: Upsert into public.access_codes (only link student_id if student row exists in Cloud DB)
+          const insertRecord = {
+            code: cleanCode,
+            label: data.label || cleanName || 'Access Pass',
+            course_name: cleanCourse,
+            cohort: cleanCohort,
+            max_uses: Number(data.max_uses) || (isSessPass ? 500 : 9999),
+            times_used: 0,
+            is_session_pass: isSessPass,
+            is_active: true,
+            expires_at: cleanExpiresAt
+          };
+          if (cleanEmail) insertRecord.student_email = cleanEmail;
+          if (resolvedStudentId) insertRecord.student_id = resolvedStudentId;
+
+          const cRes = await fetch(`${SUPABASE_URL}/rest/v1/access_codes`, {
+            method: 'POST',
+            headers: {
+              'apikey': SUPABASE_SERVICE_ROLE_KEY,
+              'Authorization': `Bearer ${SUPABASE_SERVICE_ROLE_KEY}`,
+              'Content-Type': 'application/json',
+              'Prefer': 'resolution=merge-duplicates'
+            },
+            body: JSON.stringify(insertRecord)
+          });
+
+          if (!cRes.ok) {
+            const cErr = await cRes.text().catch(() => '');
+            console.error('[API Auth] access_codes upsert failed:', cRes.status, cErr);
+            return res.status(cRes.status).json({
+              success: false,
+              error: `Cloud database rejected access code (HTTP ${cRes.status}): ${cErr.slice(0, 180) || 'Database error'}`
+            });
+          }
+
+          return res.status(200).json({
+            success: true,
             code: insertRecord.code,
+            studentId: resolvedStudentId,
             studentSynced
           });
+        }
+
+        // OP 3B: Update Existing Student Record & Sync Cloud Access Code
+        if (operation === 'update_student_record') {
+          const stuId = (data && typeof data.id === 'string') ? data.id.trim() : '';
+          const fullName = (data && typeof data.name === 'string') ? data.name.trim() : '';
+          const email = (data && typeof data.email === 'string') ? data.email.trim().toLowerCase() : '';
+          const phone = (data && typeof data.phone === 'string') ? data.phone.trim() : '';
+          const course = (data && typeof data.course === 'string') ? data.course.trim() : 'Microsoft Excel for Beginners';
+          const cohort = (data && typeof data.cohort === 'string') ? data.cohort.trim() : 'Batch 2: 2026 Masterclass';
+          const newCode = (data && typeof data.code === 'string') ? data.code.trim().toUpperCase() : '';
+          const oldCode = (data && typeof data.oldCode === 'string') ? data.oldCode.trim().toUpperCase() : '';
+          const expiresAt = (data && typeof data.expires_at === 'string' && data.expires_at.trim()) ? data.expires_at.trim() : null;
+          const status = (data && typeof data.status === 'string' && data.status.trim()) ? data.status.trim() : 'Active';
+
+          if (!stuId || !fullName || !email || !newCode || newCode.length < 4) {
+            return res.status(400).json({ success: false, error: 'Student ID, name, email, and access code (4+ chars) are required.' });
+          }
+
+          // 1. Upsert updated student record in public.students
+          const sRes = await fetch(`${SUPABASE_URL}/rest/v1/students`, {
+            method: 'POST',
+            headers: {
+              'apikey': SUPABASE_SERVICE_ROLE_KEY,
+              'Authorization': `Bearer ${SUPABASE_SERVICE_ROLE_KEY}`,
+              'Content-Type': 'application/json',
+              'Prefer': 'resolution=merge-duplicates'
+            },
+            body: JSON.stringify({
+              id: stuId,
+              full_name: fullName,
+              registered_email: email,
+              phone: phone,
+              secret_password: newCode,
+              enrolled_course: course,
+              cohort: cohort,
+              expires_at: expiresAt,
+              access_type: expiresAt ? 'temporary' : 'lifetime',
+              status: status,
+              updated_at: new Date().toISOString()
+            })
+          });
+          if (!sRes.ok) {
+            const sErr = await sRes.text().catch(() => '');
+            return res.status(sRes.status).json({ success: false, error: `Could not update student in Cloud DB: ${sErr.slice(0, 160)}` });
+          }
+
+          // 2. If access code changed, deactivate old code
+          if (oldCode && oldCode !== newCode) {
+            await fetch(`${SUPABASE_URL}/rest/v1/access_codes?code=eq.${encodeURIComponent(oldCode)}`, {
+              method: 'PATCH',
+              headers: {
+                'apikey': SUPABASE_SERVICE_ROLE_KEY,
+                'Authorization': `Bearer ${SUPABASE_SERVICE_ROLE_KEY}`,
+                'Content-Type': 'application/json'
+              },
+              body: JSON.stringify({ is_active: false })
+            }).catch(() => {});
+          }
+
+          // 3. Upsert active access_codes row linked cleanly to stuId
+          const cRes = await fetch(`${SUPABASE_URL}/rest/v1/access_codes`, {
+            method: 'POST',
+            headers: {
+              'apikey': SUPABASE_SERVICE_ROLE_KEY,
+              'Authorization': `Bearer ${SUPABASE_SERVICE_ROLE_KEY}`,
+              'Content-Type': 'application/json',
+              'Prefer': 'resolution=merge-duplicates'
+            },
+            body: JSON.stringify({
+              code: newCode,
+              label: fullName,
+              course_name: course,
+              cohort: cohort,
+              student_id: stuId,
+              student_email: email,
+              max_uses: 9999,
+              is_session_pass: false,
+              is_active: status !== 'Suspended' && status !== 'Revoked',
+              expires_at: expiresAt
+            })
+          });
+          if (!cRes.ok) {
+            const cErr = await cRes.text().catch(() => '');
+            return res.status(cRes.status).json({ success: false, error: `Student updated, but access code sync failed: ${cErr.slice(0, 160)}` });
+          }
+
+          return res.status(200).json({ success: true, id: stuId, code: newCode });
         }
 
         // OP 4: Revoke Access Pass
