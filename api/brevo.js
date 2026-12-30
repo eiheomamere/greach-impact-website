@@ -9,6 +9,44 @@ import crypto from 'crypto';
 const GREACH_LOGO_URL = 'https://greachimpact.com/images/greach-logo.jpg';
 const GREACH_EMAIL_LOGO_LIGHT = `<img src="${GREACH_LOGO_URL}" alt="Greach Impact Academy" width="92" style="display:block; margin:0 auto 10px; width:92px; height:auto; border-radius:10px;" />`;
 
+function buildWelcomeJobLinksHtml(courseName) {
+  const c = String(courseName || '').toLowerCase();
+  let ngQuery = 'Data%20Analyst';
+  let jbQuery = 'data+analyst';
+  let glQuery = 'Data%20Analyst';
+  let trackLabel = courseName || 'Data Analytics';
+  if (c.includes('power') || c.includes('pbi')) {
+    ngQuery = 'Power%20BI%20Analyst'; jbQuery = 'power+bi'; glQuery = 'Power%20BI%20Developer';
+  } else if (c.includes('sql')) {
+    ngQuery = 'SQL%20Data%20Analyst'; jbQuery = 'sql+data+analyst'; glQuery = 'SQL%20Data%20Analyst';
+  } else if (c.includes('python')) {
+    ngQuery = 'Python%20Data%20Analyst'; jbQuery = 'python+data'; glQuery = 'Python%20Data%20Analyst';
+  } else if (c.includes('stat')) {
+    ngQuery = 'Monitoring%20Evaluation%20Data%20Analyst'; jbQuery = 'research+data+analyst'; glQuery = 'Quantitative%20Data%20Analyst';
+  } else if (c.includes('dashboard')) {
+    ngQuery = 'Reporting%20Analyst%20Dashboard'; jbQuery = 'reporting+analyst'; glQuery = 'Reporting%20Analyst%20Dashboard';
+  } else if (c.includes('advanced')) {
+    ngQuery = 'Financial%20Analyst%20Excel'; jbQuery = 'financial+analyst'; glQuery = 'Business%20Analyst%20Excel';
+  } else if (c.includes('excel')) {
+    ngQuery = 'Excel%20Data%20Analyst'; jbQuery = 'excel+data+analyst'; glQuery = 'Junior%20Data%20Analyst%20Excel';
+  }
+  return `
+    <div style="background:#f8fafc; border:1px solid #cbd5e1; border-left:4px solid #0E9AA7; border-radius:8px; padding:14px 16px; margin:20px 0; font-size:13px; line-height:1.65;">
+      <div style="font-weight:800; color:#0A0A5E; margin-bottom:4px;">Career &amp; Job Recruitment Links (${escapeHtml(trackLabel)})</div>
+      <div><strong>Nigeria:</strong>
+        <a href="https://www.linkedin.com/jobs/search/?keywords=${ngQuery}&amp;location=Nigeria" style="color:#0A0A5E; font-weight:700;">LinkedIn Nigeria</a> &bull;
+        <a href="https://www.jobberman.com/jobs?q=${jbQuery}" style="color:#0A0A5E; font-weight:700;">Jobberman</a> &bull;
+        <a href="https://www.myjobmag.com/jobs-in-nigeria/data-analyst" style="color:#0A0A5E; font-weight:700;">MyJobMag</a>
+      </div>
+      <div><strong>Global / Remote:</strong>
+        <a href="https://www.linkedin.com/jobs/search/?keywords=${glQuery}&amp;f_WT=2" style="color:#0369a1; font-weight:700;">LinkedIn Global Remote</a> &bull;
+        <a href="https://remotive.com/remote-jobs/data" style="color:#0369a1; font-weight:700;">Remotive Data</a> &bull;
+        <a href="https://weworkremotely.com/remote-jobs/search?term=${jbQuery}" style="color:#0369a1; font-weight:700;">We Work Remotely</a>
+      </div>
+    </div>
+  `;
+}
+
 // Strict Environment-Driven Supabase Configuration (Zero Staging-to-Production Fallback)
 const hasStagingVars = Object.keys(process.env).some(k => k.startsWith('STAGING_'));
 const isExplicitStaging = process.env.APP_ENV === 'staging' || process.env.STAGING === 'true';
@@ -998,6 +1036,8 @@ export default async function handler(req, res) {
                 Enter Your Classroom Now &rarr;
               </a>
             </div>
+
+            ${buildWelcomeJobLinksHtml(student.course || 'Microsoft Excel for Beginners')}
 
             <p style="font-size:12px; color:#64748b; text-align:center;">
               Need help signing in? Reply to this email or contact <a href="mailto:help@greachimpact.com" style="color:#0E9AA7;">help@greachimpact.com</a>.

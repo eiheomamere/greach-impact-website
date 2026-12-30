@@ -31,8 +31,191 @@ const COURSE_META = {
   sql_beginners: { label: 'SQL for Data Analytics & Databases', checklist: 'No installation required — our interactive SQLite WASM Query Lab runs directly inside your browser.' },
   power_bi: { label: 'Power BI for Business Intelligence', checklist: 'Open Power BI Desktop (or follow along inside our interactive Power BI Studio).' },
   statistics: { label: 'Statistics for Data Analysts', checklist: 'Open your Statistics Studio & live browser calculator lab for hands-on probability & A/B testing.' },
-  python: { label: 'Python for Beginners', checklist: 'No install needed — our Pyodide Python 3 lab runs live inside your browser classroom.' }
+  python: { label: 'Python for Beginners', checklist: 'No install needed — our Pyodide Python 3 lab runs live inside your browser classroom.' },
+  complete_package: { label: 'Complete Analytics Suite (All 7 Tracks)', checklist: 'Sign into your classroom hub to access Excel, SQL, Power BI, Statistics, and Python studios.' }
 };
+
+const COURSE_CAREER_HUBS = {
+  excel_beginners: {
+    trackTitle: 'Microsoft Excel for Beginners',
+    roles: 'Junior Data Analyst • Operations & Reporting Assistant • Data Entry & Excel Specialist',
+    nigeria: [
+      { label: 'LinkedIn Nigeria — Excel & Junior Data Analyst Jobs', url: 'https://www.linkedin.com/jobs/search/?keywords=Excel%20Data%20Analyst&location=Nigeria' },
+      { label: 'Jobberman Nigeria — Excel & Data Operations Roles', url: 'https://www.jobberman.com/jobs?q=excel+data+analyst' },
+      { label: 'MyJobMag Nigeria — Entry-Level Data Analyst Openings', url: 'https://www.myjobmag.com/jobs-in-nigeria/data-analyst' }
+    ],
+    global: [
+      { label: 'LinkedIn Worldwide Remote — Junior Data & Excel Analyst', url: 'https://www.linkedin.com/jobs/search/?keywords=Junior%20Data%20Analyst%20Excel&f_WT=2' },
+      { label: 'Remotive Global Remote — Data & Analytics Jobs', url: 'https://remotive.com/remote-jobs/data' },
+      { label: 'We Work Remotely — Global Remote Data & Operations', url: 'https://weworkremotely.com/remote-jobs/search?term=excel+analyst' }
+    ]
+  },
+  excel_advanced: {
+    trackTitle: 'Microsoft Excel Advanced & Analytics',
+    roles: 'Financial & Business Analyst • FP&A Analyst • Senior Excel Reporting Specialist',
+    nigeria: [
+      { label: 'LinkedIn Nigeria — Financial & Business Analyst (Excel)', url: 'https://www.linkedin.com/jobs/search/?keywords=Financial%20Analyst%20Excel&location=Nigeria' },
+      { label: 'Jobberman Nigeria — Financial & Business Analyst Jobs', url: 'https://www.jobberman.com/jobs?q=financial+analyst' },
+      { label: 'MyJobMag Nigeria — Data & Business Analysis Hub', url: 'https://www.myjobmag.com/jobs-by-field/data-analysis' }
+    ],
+    global: [
+      { label: 'LinkedIn Worldwide Remote — Business & Financial Analyst', url: 'https://www.linkedin.com/jobs/search/?keywords=Business%20Analyst%20Excel&f_WT=2' },
+      { label: 'Remotive Global Remote — Data & Analytics Roles', url: 'https://remotive.com/remote-jobs/data' },
+      { label: 'We Work Remotely — Global Financial & Data Analyst', url: 'https://weworkremotely.com/remote-jobs/search?term=financial+analyst' }
+    ]
+  },
+  excel_dashboard: {
+    trackTitle: 'Executive Interactive Dashboard Design',
+    roles: 'MIS Reporting Officer • KPI Dashboard Specialist • Executive Reporting Analyst',
+    nigeria: [
+      { label: 'LinkedIn Nigeria — Reporting & KPI Dashboard Analyst', url: 'https://www.linkedin.com/jobs/search/?keywords=Reporting%20Analyst%20Dashboard&location=Nigeria' },
+      { label: 'Jobberman Nigeria — MIS & Reporting Analyst Jobs', url: 'https://www.jobberman.com/jobs?q=reporting+analyst' },
+      { label: 'MyJobMag Nigeria — Data & BI Reporting Roles', url: 'https://www.myjobmag.com/jobs-in-nigeria/data-analyst' }
+    ],
+    global: [
+      { label: 'LinkedIn Worldwide Remote — Dashboard & Reporting Analyst', url: 'https://www.linkedin.com/jobs/search/?keywords=Reporting%20Analyst%20Dashboard&f_WT=2' },
+      { label: 'Remotive Global Remote — Analytics & BI Openings', url: 'https://remotive.com/remote-jobs/data' },
+      { label: 'We Work Remotely — Global Reporting & Analytics', url: 'https://weworkremotely.com/remote-jobs/search?term=reporting+analyst' }
+    ]
+  },
+  sql_beginners: {
+    trackTitle: 'SQL for Data Analytics & Databases',
+    roles: 'SQL Data Analyst • Database & Product Analyst • Business Intelligence Analyst',
+    nigeria: [
+      { label: 'LinkedIn Nigeria — SQL Data Analyst Openings', url: 'https://www.linkedin.com/jobs/search/?keywords=SQL%20Data%20Analyst&location=Nigeria' },
+      { label: 'Jobberman Nigeria — SQL & Database Analyst Jobs', url: 'https://www.jobberman.com/jobs?q=sql+data+analyst' },
+      { label: 'MyJobMag Nigeria — Data Analysis & Database Roles', url: 'https://www.myjobmag.com/jobs-by-field/data-analysis' }
+    ],
+    global: [
+      { label: 'LinkedIn Worldwide Remote — SQL Data Analyst', url: 'https://www.linkedin.com/jobs/search/?keywords=SQL%20Data%20Analyst&f_WT=2' },
+      { label: 'Remotive Global Remote — Data & SQL Jobs', url: 'https://remotive.com/remote-jobs/data' },
+      { label: 'We Work Remotely — Global SQL & Analytics Roles', url: 'https://weworkremotely.com/remote-jobs/search?term=sql+analyst' }
+    ]
+  },
+  power_bi: {
+    trackTitle: 'Power BI for Business Intelligence',
+    roles: 'Power BI Developer • Business Intelligence Analyst • Executive BI Consultant',
+    nigeria: [
+      { label: 'LinkedIn Nigeria — Power BI & BI Analyst Jobs', url: 'https://www.linkedin.com/jobs/search/?keywords=Power%20BI%20Analyst&location=Nigeria' },
+      { label: 'Jobberman Nigeria — Power BI & Business Intelligence', url: 'https://www.jobberman.com/jobs?q=power+bi' },
+      { label: 'MyJobMag Nigeria — BI & Data Analytics Openings', url: 'https://www.myjobmag.com/jobs-by-field/data-analysis' }
+    ],
+    global: [
+      { label: 'LinkedIn Worldwide Remote — Power BI Developer / Analyst', url: 'https://www.linkedin.com/jobs/search/?keywords=Power%20BI%20Developer&f_WT=2' },
+      { label: 'Remotive Global Remote — BI & Data Analytics', url: 'https://remotive.com/remote-jobs/data' },
+      { label: 'We Work Remotely — Global Power BI & Analytics', url: 'https://weworkremotely.com/remote-jobs/search?term=power+bi' }
+    ]
+  },
+  statistics: {
+    trackTitle: 'Statistics for Data Analysts',
+    roles: 'Quantitative Analyst • M&E & Research Data Analyst • Experimentation Analyst',
+    nigeria: [
+      { label: 'LinkedIn Nigeria — M&E, Research & Quantitative Analyst', url: 'https://www.linkedin.com/jobs/search/?keywords=Monitoring%20Evaluation%20Data%20Analyst&location=Nigeria' },
+      { label: 'Jobberman Nigeria — Research & Data Analyst Jobs', url: 'https://www.jobberman.com/jobs?q=research+data+analyst' },
+      { label: 'MyJobMag Nigeria — Research & Data Analysis Hub', url: 'https://www.myjobmag.com/jobs-by-field/data-analysis' }
+    ],
+    global: [
+      { label: 'LinkedIn Worldwide Remote — Quantitative & Research Analyst', url: 'https://www.linkedin.com/jobs/search/?keywords=Quantitative%20Data%20Analyst&f_WT=2' },
+      { label: 'Remotive Global Remote — Data Science & Analytics', url: 'https://remotive.com/remote-jobs/data' },
+      { label: 'We Work Remotely — Global Data Science & Research', url: 'https://weworkremotely.com/remote-jobs/search?term=data+analyst' }
+    ]
+  },
+  python: {
+    trackTitle: 'Python for Beginners',
+    roles: 'Junior Python Data Analyst • Analytics Engineer • Data Automation Specialist',
+    nigeria: [
+      { label: 'LinkedIn Nigeria — Python Data Analyst Jobs', url: 'https://www.linkedin.com/jobs/search/?keywords=Python%20Data%20Analyst&location=Nigeria' },
+      { label: 'Jobberman Nigeria — Python & Data Tech Openings', url: 'https://www.jobberman.com/jobs?q=python+data' },
+      { label: 'MyJobMag Nigeria — Python & Data Analysis Roles', url: 'https://www.myjobmag.com/jobs-by-field/data-analysis' }
+    ],
+    global: [
+      { label: 'LinkedIn Worldwide Remote — Python Data Analyst', url: 'https://www.linkedin.com/jobs/search/?keywords=Python%20Data%20Analyst&f_WT=2' },
+      { label: 'Remotive Global Remote — Python & Data Jobs', url: 'https://remotive.com/remote-jobs/data' },
+      { label: 'We Work Remotely — Global Python & Data Roles', url: 'https://weworkremotely.com/remote-jobs/search?term=python+data' }
+    ]
+  },
+  complete_package: {
+    trackTitle: 'Complete Data Analytics Suite',
+    roles: 'Full-Stack Data Analyst • Business Intelligence Analyst • Analytics Consultant',
+    nigeria: [
+      { label: 'LinkedIn Nigeria — All Data Analyst & BI Openings', url: 'https://www.linkedin.com/jobs/search/?keywords=Data%20Analyst&location=Nigeria' },
+      { label: 'Jobberman Nigeria — Data & Analytics Roles', url: 'https://www.jobberman.com/jobs?q=data+analyst' },
+      { label: 'MyJobMag Nigeria — Data Analyst Jobs Across Nigeria', url: 'https://www.myjobmag.com/jobs-in-nigeria/data-analyst' }
+    ],
+    global: [
+      { label: 'LinkedIn Worldwide Remote — Global Data Analyst Jobs', url: 'https://www.linkedin.com/jobs/search/?keywords=Data%20Analyst&f_WT=2' },
+      { label: 'Remotive Global Remote — Curated Data & Analytics Jobs', url: 'https://remotive.com/remote-jobs/data' },
+      { label: 'We Work Remotely — Worldwide Remote Data Analyst', url: 'https://weworkremotely.com/remote-jobs/search?term=data+analyst' }
+    ]
+  }
+};
+
+function parseCustomJobLinks(rawText) {
+  const out = [];
+  String(rawText || '').split(/\r?\n/).map(s => s.trim()).filter(Boolean).slice(0, 8).forEach(line => {
+    let label = '';
+    let url = '';
+    if (line.includes('|')) {
+      const parts = line.split('|');
+      label = sanitizeText(parts[0], 90);
+      url = String(parts.slice(1).join('|')).trim();
+    } else {
+      url = line;
+      label = 'Featured Opportunity';
+    }
+    if (/^https?:\/\/[^\s]+$/i.test(url)) {
+      out.push({ label: label || url.replace(/^https?:\/\//i, '').slice(0, 50), url });
+    }
+  });
+  return out;
+}
+
+function buildCourseCareerLinksHtml(courseKey, customJobLinksRaw = '') {
+  const key = COURSE_CAREER_HUBS[courseKey] ? courseKey : 'complete_package';
+  const hub = COURSE_CAREER_HUBS[key];
+  const customLinks = parseCustomJobLinks(customJobLinksRaw);
+
+  const renderLinks = (items, color) => items.map(item => `
+    <li style="margin:6px 0;">
+      <a href="${escapeHtml(item.url)}" style="color:${color}; font-weight:700; text-decoration:none;">${escapeHtml(item.label)} &rarr;</a>
+    </li>
+  `).join('');
+
+  return `
+    <div style="background:#f8fafc; border:1.5px solid #cbd5e1; border-top:4px solid #0E9AA7; border-radius:12px; padding:18px 20px; margin:22px 0;">
+      <div style="font-size:11px; font-weight:800; color:#0E9AA7; text-transform:uppercase; letter-spacing:1px;">2027 Career Launchpad &bull; Matched to Your Course</div>
+      <h3 style="margin:5px 0 4px; font-size:16px; color:#0A0A5E;">Live Job &amp; Recruitment Links — ${escapeHtml(hub.trackTitle)}</h3>
+      <p style="margin:0 0 12px; font-size:12.5px; color:#475569;"><strong>Target Roles:</strong> ${escapeHtml(hub.roles)}</p>
+
+      <div style="margin-bottom:12px;">
+        <div style="font-size:12px; font-weight:800; color:#15803d; text-transform:uppercase; margin-bottom:4px;">🇳🇬 Nigeria Recruitment Boards (Live Filtered)</div>
+        <ul style="margin:0; padding-left:18px; font-size:13px; line-height:1.55;">
+          ${renderLinks(hub.nigeria, '#0A0A5E')}
+        </ul>
+      </div>
+
+      <div style="margin-bottom:${customLinks.length ? '12px' : '4px'};">
+        <div style="font-size:12px; font-weight:800; color:#0369a1; text-transform:uppercase; margin-bottom:4px;">🌍 Global &amp; Remote-Worldwide Hiring Boards</div>
+        <ul style="margin:0; padding-left:18px; font-size:13px; line-height:1.55;">
+          ${renderLinks(hub.global, '#0369a1')}
+        </ul>
+      </div>
+
+      ${customLinks.length ? `
+        <div style="margin-top:12px; padding-top:10px; border-top:1px dashed #cbd5e1;">
+          <div style="font-size:12px; font-weight:800; color:#b45309; text-transform:uppercase; margin-bottom:4px;">⭐ Special Handpicked Openings from Your Instructor</div>
+          <ul style="margin:0; padding-left:18px; font-size:13px; line-height:1.55;">
+            ${renderLinks(customLinks, '#b45309')}
+          </ul>
+        </div>
+      ` : ''}
+
+      <p style="margin:10px 0 0; font-size:11.5px; color:#64748b;">
+        <em>Career Tip:</em> Attach your Greach Impact verified certificate link and capstone dashboard screenshots to your LinkedIn &amp; CV to stand out in interviews!
+      </p>
+    </div>
+  `;
+}
 
 function isAllowedOrigin(origin) {
   if (!origin) return true;
@@ -490,6 +673,8 @@ Emmanuel Iheomamere
 Founder & Lead Instructor, Greach Impact Academy`,
   extraEmails: '',
   includeBrevoContacts: true,
+  includeJobLinks: true,
+  customJobLinks: '',
   scheduledAtIso: '2027-01-01T00:00:00+01:00'
 };
 
@@ -522,32 +707,40 @@ async function writeSiteConfigValue(key, value, actor) {
 
 async function getAllStudentRecipientsForBroadcast(extraEmailsRaw = '', includeBrevoContacts = false) {
   const byEmail = new Map();
-  const add = (email, name, source) => {
+  const add = (email, name, source, courseRaw = '') => {
     if (!isRealEmail(email)) return;
     const e = String(email).trim().toLowerCase();
-    if (!byEmail.has(e)) {
+    const cleanCourse = sanitizeText(courseRaw || '', 90);
+    const courseKey = cleanCourse ? normalizeCourseKey(cleanCourse) : '';
+    const existing = byEmail.get(e);
+    if (!existing) {
       byEmail.set(e, {
         email: e,
         name: sanitizeText(name || 'Valued Student', 80) || 'Valued Student',
-        source: source || 'Supabase'
+        source: source || 'Supabase',
+        course: cleanCourse || 'Complete Analytics Suite',
+        courseKey: courseKey || 'complete_package'
       });
+    } else if ((!existing.courseKey || existing.courseKey === 'complete_package') && courseKey) {
+      existing.course = cleanCourse;
+      existing.courseKey = courseKey;
     }
   };
 
   const [stuRes, acRes, ordRes] = await Promise.all([
-    sbFetch('students?select=full_name,registered_email&limit=1000').catch(() => null),
-    sbFetch('access_codes?select=label,student_email&limit=1000').catch(() => null),
-    sbFetch('orders?select=customer_name,student_name,customer_email,student_email&limit=1000').catch(() => null)
+    sbFetch('students?select=full_name,registered_email,enrolled_course&limit=1000').catch(() => null),
+    sbFetch('access_codes?select=label,student_email,course_name&limit=1000').catch(() => null),
+    sbFetch('orders?select=customer_name,student_name,customer_email,student_email,course_name&limit=1000').catch(() => null)
   ]);
 
   if (stuRes && stuRes.ok) {
-    (await stuRes.json().catch(() => [])).forEach(r => add(r.registered_email, r.full_name, 'Supabase Student'));
+    (await stuRes.json().catch(() => [])).forEach(r => add(r.registered_email, r.full_name, 'Supabase Student', r.enrolled_course));
   }
   if (acRes && acRes.ok) {
-    (await acRes.json().catch(() => [])).forEach(r => add(r.student_email, String(r.label || '').replace(/^Pass\s*-\s*/i, ''), 'Access Code'));
+    (await acRes.json().catch(() => [])).forEach(r => add(r.student_email, String(r.label || '').replace(/^Pass\s*-\s*/i, ''), 'Access Code', r.course_name));
   }
   if (ordRes && ordRes.ok) {
-    (await ordRes.json().catch(() => [])).forEach(r => add(r.customer_email || r.student_email, r.customer_name || r.student_name, 'Course Order'));
+    (await ordRes.json().catch(() => [])).forEach(r => add(r.customer_email || r.student_email, r.customer_name || r.student_name, 'Course Order', r.course_name));
   }
 
   // Optional: merge Brevo CRM Contacts (past 2026 signups/students)
@@ -580,12 +773,15 @@ async function getAllStudentRecipientsForBroadcast(extraEmailsRaw = '', includeB
   return Array.from(byEmail.values());
 }
 
-function buildNewYear2027Html(studentName, subject, rawMessage) {
+function buildNewYear2027Html(studentName, subject, rawMessage, options = {}) {
   const safeName = escapeHtml(studentName || 'Valued Student');
   const paragraphs = String(rawMessage || DEFAULT_NEW_YEAR_2027.message)
     .split(/\n{2,}/)
     .map(p => `<p style="font-size:15px; line-height:1.75; color:#1e293b; margin:0 0 14px;">${escapeHtml(p.trim()).replace(/\n/g, '<br/>')}</p>`)
     .join('');
+  const careerHtml = options.includeJobLinks === false
+    ? ''
+    : buildCourseCareerLinksHtml(options.courseKey || 'complete_package', options.customJobLinks || '');
 
   return {
     subject: sanitizeText(subject || DEFAULT_NEW_YEAR_2027.subject, 160),
@@ -602,11 +798,44 @@ function buildNewYear2027Html(studentName, subject, rawMessage) {
           <div style="padding:30px 28px;">
             <p style="font-size:16px; margin:0 0 16px; color:#0A0A5E;">Dear <strong>${safeName}</strong>,</p>
             ${paragraphs}
+            ${careerHtml}
             <div style="background:#f0fdf4; border-left:4px solid #107C41; border-radius:10px; padding:16px 18px; margin:22px 0; font-size:13.5px; color:#1e293b;">
               <strong>Your 2027 Head Start:</strong> Your Lifetime Classroom Access is always open whenever you want to revisit your studios, download datasets, or watch class replays.
             </div>
             <div style="text-align:center; margin:24px 0 10px;">
               <a href="https://greachimpact.com/classroom" style="display:inline-block; background:#0A0A5E; color:#ffffff !important; text-decoration:none; font-weight:800; padding:14px 30px; border-radius:999px; font-size:14px;">Visit Your Classroom Portal &rarr;</a>
+            </div>
+          </div>
+          <div style="background:#f8fafc; padding:14px; text-align:center; font-size:12px; color:#94a3b8; border-top:1px solid #e2e8f0;">
+            Greach Impact Academy &bull; help@greachimpact.com &bull; https://greachimpact.com
+          </div>
+        </div>
+      </body></html>
+    `
+  };
+}
+
+function buildCareerJobsEmailHtml(studentName, courseKey, customJobLinksRaw = '') {
+  const safeName = escapeHtml(studentName || 'Valued Student');
+  const hub = COURSE_CAREER_HUBS[courseKey] || COURSE_CAREER_HUBS.complete_package;
+  return {
+    subject: `Career & Job Opportunities (Nigeria & Global) — ${hub.trackTitle}`,
+    html: `
+      <!DOCTYPE html>
+      <html><body style="font-family:'Segoe UI',Arial,sans-serif; background:#f8fafc; color:#0f172a; margin:0; padding:20px;">
+        <div style="max-width:620px; margin:0 auto; background:#ffffff; border-radius:18px; border:1px solid #e2e8f0; overflow:hidden; box-shadow:0 12px 32px rgba(10,10,94,0.1);">
+          <div style="background:linear-gradient(135deg,#0A0A5E 0%,#0E9AA7 100%); color:#ffffff; padding:30px 26px; text-align:center;">
+            ${GREACH_EMAIL_LOGO_PILL_CENTER}
+            <div style="display:inline-block; background:rgba(255,255,255,0.18); color:#ffffff; padding:4px 12px; border-radius:999px; font-size:11px; font-weight:800; letter-spacing:1.2px; text-transform:uppercase;">Greach Impact Career Desk</div>
+            <h1 style="margin:10px 0 4px; font-size:23px; line-height:1.25;">Live Job &amp; Recruitment Opportunities for Your Track</h1>
+            <p style="margin:0; font-size:13px; color:#dbeafe;">Curated Nigeria &amp; Worldwide Remote Roles &bull; ${escapeHtml(hub.trackTitle)}</p>
+          </div>
+          <div style="padding:26px;">
+            <p style="font-size:15px; margin:0 0 12px; color:#0A0A5E;">Dear <strong>${safeName}</strong>,</p>
+            <p style="font-size:14px; line-height:1.68; color:#334155;">As part of our commitment to your career success at <strong>Greach Impact Academy</strong>, here are direct live recruitment boards filtered specifically for your training track (<strong>${escapeHtml(hub.trackTitle)}</strong>) across both Nigeria and global remote employers:</p>
+            ${buildCourseCareerLinksHtml(courseKey, customJobLinksRaw)}
+            <div style="text-align:center; margin:22px 0 8px;">
+              <a href="https://greachimpact.com/classroom" style="display:inline-block; background:#107C41; color:#ffffff !important; text-decoration:none; font-weight:800; padding:13px 28px; border-radius:999px; font-size:14px;">Refresh Your Skills in Classroom Portal &rarr;</a>
             </div>
           </div>
           <div style="background:#f8fafc; padding:14px; text-align:center; font-size:12px; color:#94a3b8; border-top:1px solid #e2e8f0;">
@@ -629,7 +858,11 @@ async function dispatchNewYear2027Broadcast({ scheduledAt = null, testOnlyEmail 
   };
 
   if (testOnlyEmail) {
-    const mail = buildNewYear2027Html('Emmanuel Iheomamere', '[PREVIEW] ' + cfg.subject, cfg.message);
+    const mail = buildNewYear2027Html('Emmanuel Iheomamere', '[PREVIEW] ' + cfg.subject, cfg.message, {
+      courseKey: 'excel_beginners',
+      includeJobLinks: cfg.includeJobLinks !== false,
+      customJobLinks: cfg.customJobLinks || ''
+    });
     const r = await fetch('https://api.brevo.com/v3/smtp/email', {
       method: 'POST',
       headers: { 'accept': 'application/json', 'api-key': BREVO_API_KEY, 'content-type': 'application/json' },
@@ -679,7 +912,11 @@ async function dispatchNewYear2027Broadcast({ scheduledAt = null, testOnlyEmail 
     const claimRows = claimRes.ok ? await claimRes.json().catch(() => []) : [];
     const notifId = claimRows[0]?.id || null;
 
-    const mail = buildNewYear2027Html(rec.name, cfg.subject, cfg.message);
+    const mail = buildNewYear2027Html(rec.name, cfg.subject, cfg.message, {
+      courseKey: rec.courseKey || 'complete_package',
+      includeJobLinks: cfg.includeJobLinks !== false,
+      customJobLinks: cfg.customJobLinks || ''
+    });
     const payload = {
       sender: senderObj,
       replyTo: { email: 'help@greachimpact.com', name: 'Greach Impact Academy' },
@@ -989,7 +1226,7 @@ export default async function handler(req, res) {
   // =========================================================================
   // 1C. SUPER ADMIN: NEW YEAR 2027 CAMPAIGN + INSTRUCTOR PREP ACTIVITIES CRUD
   // =========================================================================
-  if (['get_campaign_and_activities', 'save_new_year_2027', 'test_new_year_2027', 'schedule_new_year_2027_brevo', 'send_instructor_digest', 'add_activity', 'toggle_activity_done', 'delete_activity'].includes(action)) {
+  if (['get_campaign_and_activities', 'save_new_year_2027', 'test_new_year_2027', 'schedule_new_year_2027_brevo', 'send_career_jobs_blast', 'send_instructor_digest', 'add_activity', 'toggle_activity_done', 'delete_activity'].includes(action)) {
     const actor = await verifyLecturerOrSuperAdmin(req);
     if (!actor || actor.role !== 'super_admin') {
       return res.status(403).json({ success: false, error: 'Verified Super Administrator session required.' });
@@ -1020,6 +1257,8 @@ export default async function handler(req, res) {
         message: String(body.message || DEFAULT_NEW_YEAR_2027.message).trim().slice(0, 4000),
         extraEmails: String(body.extraEmails || '').trim().slice(0, 8000),
         includeBrevoContacts: body.includeBrevoContacts !== false,
+        includeJobLinks: body.includeJobLinks !== false,
+        customJobLinks: String(body.customJobLinks || '').trim().slice(0, 4000),
         scheduledAtIso: '2027-01-01T00:00:00+01:00'
       };
       const saved = await writeSiteConfigValue('new_year_2027_campaign', updated, actor.email);
@@ -1043,6 +1282,54 @@ export default async function handler(req, res) {
         message: result.sent > 0
           ? `Queued ${result.sent} New Year 2027 email(s) ${useScheduled ? 'for exact delivery at 12:00 AM WAT (Jan 1, 2027)' : 'immediately'}!`
           : (result.skipped > 0 ? 'All recipients are already scheduled for New Year 2027 (zero duplicates).' : (result.lastError || 'Could not queue broadcast.'))
+      });
+    }
+
+    if (action === 'send_career_jobs_blast') {
+      if (!BREVO_API_KEY) return res.status(503).json({ success: false, error: 'BREVO_API_KEY is not configured.' });
+      const savedCfg = await readSiteConfigValue('new_year_2027_campaign', {});
+      const cfg = { ...DEFAULT_NEW_YEAR_2027, ...(savedCfg && typeof savedCfg === 'object' ? savedCfg : {}) };
+      const recipients = await getAllStudentRecipientsForBroadcast(cfg.extraEmails, cfg.includeBrevoContacts !== false);
+      const batch = recipients.slice(0, 200);
+      const senderObj = {
+        name: (process.env.BREVO_SENDER_NAME || 'Greach Impact Academy').trim(),
+        email: (process.env.BREVO_SENDER_EMAIL || 'greachimpact@gmail.com').trim()
+      };
+      let sent = 0;
+      let failed = 0;
+      let lastError = null;
+      for (const rec of batch) {
+        const mail = buildCareerJobsEmailHtml(rec.name, rec.courseKey || 'complete_package', cfg.customJobLinks || '');
+        try {
+          const r = await fetch('https://api.brevo.com/v3/smtp/email', {
+            method: 'POST',
+            headers: { 'accept': 'application/json', 'api-key': BREVO_API_KEY, 'content-type': 'application/json' },
+            body: JSON.stringify({
+              sender: senderObj,
+              replyTo: { email: 'help@greachimpact.com', name: 'Greach Impact Career Support' },
+              to: [{ email: rec.email, name: rec.name }],
+              subject: mail.subject,
+              htmlContent: mail.html
+            }),
+            signal: AbortSignal.timeout(9000)
+          });
+          if (r.ok) sent++;
+          else {
+            failed++;
+            const d = await r.json().catch(() => ({}));
+            lastError = d?.message || `HTTP ${r.status}`;
+          }
+        } catch (err) {
+          failed++;
+          lastError = err.message;
+        }
+      }
+      return res.status(sent > 0 || failed === 0 ? 200 : 502).json({
+        success: sent > 0 || failed === 0,
+        totalRecipients: recipients.length,
+        sent,
+        failed,
+        message: sent > 0 ? `Sent course-matched Nigeria & Global job recruitment links to ${sent} student(s)!` : (lastError || 'No emails sent.')
       });
     }
 

@@ -4721,11 +4721,15 @@ help@greachimpact.com`;
         const msg = document.getElementById('ny2027Message');
         const extra = document.getElementById('ny2027ExtraEmails');
         const incB = document.getElementById('ny2027IncludeBrevo');
+        const incJobs = document.getElementById('ny2027IncludeJobLinks');
+        const customJobs = document.getElementById('ny2027CustomJobLinks');
         const cnt = document.getElementById('ny2027RecipientCount');
         if (subj) subj.value = c.subject || '';
         if (msg) msg.value = c.message || '';
         if (extra) extra.value = c.extraEmails || '';
         if (incB) incB.checked = c.includeBrevoContacts !== false;
+        if (incJobs) incJobs.checked = c.includeJobLinks !== false;
+        if (customJobs) customJobs.value = c.customJobLinks || '';
         if (cnt) cnt.textContent = String(data.recipientCount || 0);
         paintNy2027Recipients(data.recipients || []);
         paintInstructorActivitiesList(data.activities || []);
@@ -4744,7 +4748,7 @@ help@greachimpact.com`;
       }
       box.innerHTML = list.map((r, i) => `
         <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding:4px 2px; border-bottom:1px solid rgba(255,255,255,0.08);">
-          <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${i + 1}. <strong>${escapeHtml(r.email)}</strong> <span style="color:#94a3b8;">(${escapeHtml(r.name || 'Student')})</span></span>
+          <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${i + 1}. <strong>${escapeHtml(r.email)}</strong> <span style="color:#94a3b8;">(${escapeHtml(r.name || 'Student')}${r.course ? ' · ' + escapeHtml(r.course) : ''})</span></span>
           <span style="flex-shrink:0; font-size:0.68rem; background:rgba(100,199,212,0.2); color:#7ee8f5; padding:1px 7px; border-radius:999px; font-weight:700;">${escapeHtml(r.source || 'Cloud')}</span>
         </div>
       `).join('');
@@ -4792,7 +4796,9 @@ help@greachimpact.com`;
         subject: document.getElementById('ny2027Subject')?.value || '',
         message: document.getElementById('ny2027Message')?.value || '',
         extraEmails: document.getElementById('ny2027ExtraEmails')?.value || '',
-        includeBrevoContacts: Boolean(document.getElementById('ny2027IncludeBrevo')?.checked)
+        includeBrevoContacts: Boolean(document.getElementById('ny2027IncludeBrevo')?.checked),
+        includeJobLinks: Boolean(document.getElementById('ny2027IncludeJobLinks')?.checked),
+        customJobLinks: document.getElementById('ny2027CustomJobLinks')?.value || ''
       });
       if (btn) btn.disabled = false;
       if (ok && data.success) {
@@ -4828,6 +4834,19 @@ help@greachimpact.com`;
         showToast('Scheduled for 12:00 AM WAT! 🎉', data.message || `Queued ${data.sent || 0} emails for Jan 1, 2027 12:00 AM WAT.`, 'success', 8000);
       } else {
         showToast('Scheduling Failed', data.error || data.lastError || 'Could not schedule New Year broadcast.', 'error', 7000);
+      }
+    }
+
+    async function handleSendCareerJobsBlast(btn) {
+      if (!confirm('Send a standalone Career & Job Recruitment email (Nigeria & Global links matched to each student\'s enrolled course) to all detected students right now?')) return;
+      if (btn) btn.disabled = true;
+      await handleSaveNewYear2027();
+      const { ok, data } = await callClassRemindersApi({ action: 'send_career_jobs_blast' });
+      if (btn) btn.disabled = false;
+      if (ok && data.success) {
+        showToast('Job Links Emailed! ✓', data.message || `Sent job links to ${data.sent || 0} student(s).`, 'success', 7000);
+      } else {
+        showToast('Send Failed', data.error || data.lastError || 'Could not send career job links.', 'error', 7000);
       }
     }
 
