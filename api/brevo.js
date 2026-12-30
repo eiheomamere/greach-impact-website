@@ -6,6 +6,9 @@
 
 import crypto from 'crypto';
 
+const GREACH_LOGO_URL = 'https://greachimpact.com/images/greach-logo.jpg';
+const GREACH_EMAIL_LOGO_LIGHT = `<img src="${GREACH_LOGO_URL}" alt="Greach Impact Academy" width="92" style="display:block; margin:0 auto 10px; width:92px; height:auto; border-radius:10px;" />`;
+
 // Strict Environment-Driven Supabase Configuration (Zero Staging-to-Production Fallback)
 const hasStagingVars = Object.keys(process.env).some(k => k.startsWith('STAGING_'));
 const isExplicitStaging = process.env.APP_ENV === 'staging' || process.env.STAGING === 'true';
@@ -285,7 +288,10 @@ export default async function handler(req, res) {
               .box { background:#f0fdf4; border-left:4px solid #107C41; border-radius:8px; padding:14px 16px; margin:18px 0; font-size:14px; }
             </style></head><body>
               <div class="card">
-                <span class="badge">Free Data Analysis Starter Kit</span>
+                <div style="text-align:center; border-bottom:2px solid #0A0A5E; padding-bottom:16px; margin-bottom:18px;">
+                  ${GREACH_EMAIL_LOGO_LIGHT}
+                  <span class="badge">Free Data Analysis Starter Kit</span>
+                </div>
                 <h2 style="color:#0A0A5E; margin:12px 0 8px;">Your Greach Impact Starter Kit Is Ready!</h2>
                 <p>Hi ${safeGreet},</p>
                 <p>Thank you for connecting with <strong>Greach Impact Academy</strong>! Here are your free downloadable career resources:</p>
@@ -421,7 +427,7 @@ export default async function handler(req, res) {
           needsApproval: false,
           recipient: 'Student Email',
           subject: `Registration Received – ${sampleCourse} (${sampleCohort})`,
-          html: `<div style="font-family:Segoe UI,Arial,sans-serif;max-width:600px;margin:0 auto;background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:24px;color:#1e293b;"><div style="text-align:center;border-bottom:2px solid #0A0A5E;padding-bottom:14px;margin-bottom:18px;"><h2 style="margin:0;color:#0A0A5E;">GREACH IMPACT ACADEMY</h2><p style="margin:4px 0 0;color:#64748b;font-size:13px;">Executive Workplace Excellence</p></div><h3>Dear ${sampleName},</h3><p>Your registration for <strong>${sampleCourse}</strong> has been successfully received and recorded in our admissions database.</p><div style="background:#f0fdf4;border-left:4px solid #16a34a;border-radius:8px;padding:14px;margin:16px 0;"><p style="margin:4px 0;"><strong>Student:</strong> ${sampleName}</p><p style="margin:4px 0;"><strong>Course:</strong> ${sampleCourse}</p><p style="margin:4px 0;"><strong>Cohort:</strong> ${sampleCohort}</p><p style="margin:4px 0;"><strong>Amount Payable:</strong> ${previewCurr} ${sampleAmount.toLocaleString()}</p></div><div style="background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:14px;margin:16px 0;"><h4 style="margin:0 0 8px;color:#92400e;">Next Step: Complete Bank Transfer</h4><div style="background:#fff;border:1px solid #fed7aa;border-radius:8px;padding:12px;line-height:1.6;">${sampleBank}<br>&bull; Reference / Description: <strong>${sampleRef}</strong></div></div><p style="font-size:13px;">After sending your transfer, return to the registration portal to submit your transfer reference and receipt for verification.</p></div>`
+          html: `<div style="font-family:Segoe UI,Arial,sans-serif;max-width:600px;margin:0 auto;background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:24px;color:#1e293b;"><div style="text-align:center;border-bottom:2px solid #0A0A5E;padding-bottom:14px;margin-bottom:18px;">${GREACH_EMAIL_LOGO_LIGHT}<h2 style="margin:0;color:#0A0A5E;">GREACH IMPACT ACADEMY</h2><p style="margin:4px 0 0;color:#64748b;font-size:13px;">Executive Workplace Excellence</p></div><h3>Dear ${sampleName},</h3><p>Your registration for <strong>${sampleCourse}</strong> has been successfully received and recorded in our admissions database.</p><div style="background:#f0fdf4;border-left:4px solid #16a34a;border-radius:8px;padding:14px;margin:16px 0;"><p style="margin:4px 0;"><strong>Student:</strong> ${sampleName}</p><p style="margin:4px 0;"><strong>Course:</strong> ${sampleCourse}</p><p style="margin:4px 0;"><strong>Cohort:</strong> ${sampleCohort}</p><p style="margin:4px 0;"><strong>Amount Payable:</strong> ${previewCurr} ${sampleAmount.toLocaleString()}</p></div><div style="background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:14px;margin:16px 0;"><h4 style="margin:0 0 8px;color:#92400e;">Next Step: Complete Bank Transfer</h4><div style="background:#fff;border:1px solid #fed7aa;border-radius:8px;padding:12px;line-height:1.6;">${sampleBank}<br>&bull; Reference / Description: <strong>${sampleRef}</strong></div></div><p style="font-size:13px;">After sending your transfer, return to the registration portal to submit your transfer reference and receipt for verification.</p></div>`
         },
         {
           type: 'payment_pending',
@@ -430,7 +436,7 @@ export default async function handler(req, res) {
           needsApproval: false,
           recipient: 'Student Email',
           subject: `Payment Instructions – ${sampleCourse} (${previewCurr})`,
-          html: `<div style="font-family:Segoe UI,Arial,sans-serif;max-width:600px;margin:0 auto;background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:24px;color:#1e293b;"><div style="text-align:center;border-bottom:2px solid #0A0A5E;padding-bottom:14px;margin-bottom:18px;"><h2 style="margin:0;color:#0A0A5E;">GREACH IMPACT ACADEMY</h2><p style="margin:4px 0 0;color:#64748b;font-size:13px;">Learn. Practice. Grow.</p></div><h3>Dear ${sampleName},</h3><p>Thank you for registering for <strong>${sampleCourse}</strong> (${sampleCohort}). Please find the official manual bank transfer details below:</p><div style="background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:16px;margin:16px 0;"><div style="font-size:22px;font-weight:800;color:#107C41;margin-bottom:10px;">${previewCurr} ${sampleAmount.toLocaleString()}</div><div style="background:#fff;border:1px solid #fed7aa;border-radius:8px;padding:12px;line-height:1.6;">${sampleBank}<br>&bull; Payment Reference: <strong>${sampleRef}</strong></div></div><p style="font-size:12px;color:#64748b;background:#f1f5f9;padding:10px;border-radius:6px;"><strong>Verification Note:</strong> Your official Classroom Access Code will be dispatched to this email address immediately upon review and confirmation by our admissions team.</p></div>`
+          html: `<div style="font-family:Segoe UI,Arial,sans-serif;max-width:600px;margin:0 auto;background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:24px;color:#1e293b;"><div style="text-align:center;border-bottom:2px solid #0A0A5E;padding-bottom:14px;margin-bottom:18px;">${GREACH_EMAIL_LOGO_LIGHT}<h2 style="margin:0;color:#0A0A5E;">GREACH IMPACT ACADEMY</h2><p style="margin:4px 0 0;color:#64748b;font-size:13px;">Learn. Practice. Grow.</p></div><h3>Dear ${sampleName},</h3><p>Thank you for registering for <strong>${sampleCourse}</strong> (${sampleCohort}). Please find the official manual bank transfer details below:</p><div style="background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:16px;margin:16px 0;"><div style="font-size:22px;font-weight:800;color:#107C41;margin-bottom:10px;">${previewCurr} ${sampleAmount.toLocaleString()}</div><div style="background:#fff;border:1px solid #fed7aa;border-radius:8px;padding:12px;line-height:1.6;">${sampleBank}<br>&bull; Payment Reference: <strong>${sampleRef}</strong></div></div><p style="font-size:12px;color:#64748b;background:#f1f5f9;padding:10px;border-radius:6px;"><strong>Verification Note:</strong> Your official Classroom Access Code will be dispatched to this email address immediately upon review and confirmation by our admissions team.</p></div>`
         },
         {
           type: 'admin_payment_alert',
@@ -439,7 +445,7 @@ export default async function handler(req, res) {
           needsApproval: false,
           recipient: senderObj.email,
           subject: `[Manual Bank Transfer] Verification Required for ${sampleName}`,
-          html: `<div style="font-family:Segoe UI,Arial,sans-serif;max-width:600px;margin:0 auto;background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:24px;color:#1e293b;"><h3>New Manual Bank Transfer Confirmation</h3><p>A student has submitted a manual bank transfer confirmation:</p><ul><li><strong>Student Name:</strong> ${sampleName}</li><li><strong>Email:</strong> student@example.com</li><li><strong>Course:</strong> ${sampleCourse}</li><li><strong>Amount:</strong> ${previewCurr} ${sampleAmount.toLocaleString()}</li><li><strong>Reference:</strong> ${sampleRef}</li></ul><p><a href="${adminPortalUrl}" style="color:#0284c7;font-weight:700;">Open Admin Console to Verify &rarr;</a></p></div>`
+          html: `<div style="font-family:Segoe UI,Arial,sans-serif;max-width:600px;margin:0 auto;background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:24px;color:#1e293b;"><div style="text-align:center;border-bottom:2px solid #0A0A5E;padding-bottom:14px;margin-bottom:18px;">${GREACH_EMAIL_LOGO_LIGHT}<h2 style="margin:0;color:#0A0A5E;">GREACH IMPACT ACADEMY</h2><p style="margin:4px 0 0;color:#64748b;font-size:13px;">Admissions Verification Alert</p></div><h3>New Manual Bank Transfer Confirmation</h3><p>A student has submitted a manual bank transfer confirmation:</p><ul><li><strong>Student Name:</strong> ${sampleName}</li><li><strong>Email:</strong> student@example.com</li><li><strong>Course:</strong> ${sampleCourse}</li><li><strong>Amount:</strong> ${previewCurr} ${sampleAmount.toLocaleString()}</li><li><strong>Reference:</strong> ${sampleRef}</li></ul><p><a href="${adminPortalUrl}" style="color:#0284c7;font-weight:700;">Open Admin Console to Verify &rarr;</a></p></div>`
         },
         {
           type: 'payment_confirmed',
@@ -448,7 +454,7 @@ export default async function handler(req, res) {
           needsApproval: true,
           recipient: 'Student Email',
           subject: `Registration Confirmed – Your ${sampleCourse} Access Code: ${sampleCode}`,
-          html: `<div style="font-family:Segoe UI,Arial,sans-serif;max-width:600px;margin:0 auto;background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:24px;color:#1e293b;"><div style="text-align:center;border-bottom:2px solid #0A0A5E;padding-bottom:14px;margin-bottom:18px;"><h2 style="margin:0;color:#0A0A5E;">GREACH IMPACT ACADEMY</h2><p style="margin:4px 0 0;color:#64748b;font-size:13px;">Executive Workplace Excellence</p></div><h3>Dear ${sampleName},</h3><p>Your registration for <strong>${sampleCourse}</strong> is confirmed and your classroom access is now active!</p><div style="background:#f0fdf4;border-left:4px solid #16a34a;border-radius:8px;padding:16px;margin:16px 0;"><h4 style="margin:0 0 10px;color:#0A0A5E;">Your Unique Classroom Credentials:</h4><p style="margin:4px 0;"><strong>Registered Class:</strong> ${sampleCourse}</p><p style="margin:4px 0;"><strong>Student ID:</strong> STU-2026-0042</p><p style="margin:4px 0;"><strong>Access Code:</strong> <span style="color:#107C41;font-family:monospace;font-size:18px;font-weight:800;">${sampleCode}</span></p><p style="margin:4px 0;"><strong>Access Validity:</strong> Lifetime Access (Studio, Batch Replays &amp; Certificates)</p></div><div style="text-align:center;"><span style="display:inline-block;background:#107C41;color:#fff;font-weight:700;padding:12px 24px;border-radius:30px;">Enter Classroom Portal</span></div></div>`
+          html: `<div style="font-family:Segoe UI,Arial,sans-serif;max-width:600px;margin:0 auto;background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:24px;color:#1e293b;"><div style="text-align:center;border-bottom:2px solid #0A0A5E;padding-bottom:14px;margin-bottom:18px;">${GREACH_EMAIL_LOGO_LIGHT}<h2 style="margin:0;color:#0A0A5E;">GREACH IMPACT ACADEMY</h2><p style="margin:4px 0 0;color:#64748b;font-size:13px;">Executive Workplace Excellence</p></div><h3>Dear ${sampleName},</h3><p>Your registration for <strong>${sampleCourse}</strong> is confirmed and your classroom access is now active!</p><div style="background:#f0fdf4;border-left:4px solid #16a34a;border-radius:8px;padding:16px;margin:16px 0;"><h4 style="margin:0 0 10px;color:#0A0A5E;">Your Unique Classroom Credentials:</h4><p style="margin:4px 0;"><strong>Registered Class:</strong> ${sampleCourse}</p><p style="margin:4px 0;"><strong>Student ID:</strong> STU-2026-0042</p><p style="margin:4px 0;"><strong>Access Code:</strong> <span style="color:#107C41;font-family:monospace;font-size:18px;font-weight:800;">${sampleCode}</span></p><p style="margin:4px 0;"><strong>Access Validity:</strong> Lifetime Access (Studio, Batch Replays &amp; Certificates)</p></div><div style="text-align:center;"><span style="display:inline-block;background:#107C41;color:#fff;font-weight:700;padding:12px 24px;border-radius:30px;">Enter Classroom Portal</span></div></div>`
         },
         {
           type: 'payment_rejected',
@@ -457,7 +463,7 @@ export default async function handler(req, res) {
           needsApproval: true,
           recipient: 'Student Email',
           subject: `Payment Verification Update – ${sampleCourse}`,
-          html: `<div style="font-family:Segoe UI,Arial,sans-serif;max-width:600px;margin:0 auto;background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:24px;color:#1e293b;"><div style="text-align:center;border-bottom:2px solid #dc2626;padding-bottom:14px;margin-bottom:18px;"><h2 style="margin:0;color:#0A0A5E;">GREACH IMPACT ACADEMY</h2><p style="margin:4px 0 0;color:#64748b;font-size:13px;">Admissions &amp; Verification Team</p></div><h3>Dear ${sampleName},</h3><p>We are writing to provide an update regarding your payment submission for <strong>${sampleCourse}</strong>.</p><div style="background:#fef2f2;border-left:4px solid #dc2626;border-radius:8px;padding:14px;margin:16px 0;color:#7f1d1d;"><strong>Payment Verification Notice:</strong><br>The submitted transaction reference could not be matched with our bank statement.</div><p style="font-size:13px;">If you have already been debited, please send your bank payment receipt on WhatsApp or reply to this email so we can manually trace your transfer.</p></div>`
+          html: `<div style="font-family:Segoe UI,Arial,sans-serif;max-width:600px;margin:0 auto;background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:24px;color:#1e293b;"><div style="text-align:center;border-bottom:2px solid #dc2626;padding-bottom:14px;margin-bottom:18px;">${GREACH_EMAIL_LOGO_LIGHT}<h2 style="margin:0;color:#0A0A5E;">GREACH IMPACT ACADEMY</h2><p style="margin:4px 0 0;color:#64748b;font-size:13px;">Admissions &amp; Verification Team</p></div><h3>Dear ${sampleName},</h3><p>We are writing to provide an update regarding your payment submission for <strong>${sampleCourse}</strong>.</p><div style="background:#fef2f2;border-left:4px solid #dc2626;border-radius:8px;padding:14px;margin:16px 0;color:#7f1d1d;"><strong>Payment Verification Notice:</strong><br>The submitted transaction reference could not be matched with our bank statement.</div><p style="font-size:13px;">If you have already been debited, please send your bank payment receipt on WhatsApp or reply to this email so we can manually trace your transfer.</p></div>`
         }
       ];
 
@@ -485,7 +491,7 @@ export default async function handler(req, res) {
           sender: senderObj,
           to: [{ email: testEmail, name: 'Lead Administrator' }],
           subject: 'Greach Impact Academy email service test',
-          htmlContent: '<p>The server-configured email service test completed successfully.</p>'
+          htmlContent: `<div style="font-family:'Segoe UI',Arial,sans-serif;max-width:560px;margin:0 auto;background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:26px;text-align:center;">${GREACH_EMAIL_LOGO_LIGHT}<h2 style="color:#0A0A5E;margin:4px 0 8px;">Greach Impact Academy</h2><p style="color:#334155;font-size:14px;">The server-configured email service test completed successfully.</p></div>`
         })
       });
       const testData = await testResponse.json();
@@ -584,7 +590,7 @@ export default async function handler(req, res) {
               sender: senderObj,
               to: [{ email: item.recipient_email, name: item.recipient_name }],
               subject: `[Notification Retry] Greach Impact Academy Enrollment`,
-              htmlContent: `<p>Dear ${item.recipient_name}, this is a re-sent notification regarding your enrollment (${item.order_reference || 'Academy'}).</p>`
+              htmlContent: `<div style="font-family:'Segoe UI',Arial,sans-serif;max-width:560px;margin:0 auto;background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:26px;">${GREACH_EMAIL_LOGO_LIGHT}<p style="color:#1e293b;font-size:14px;">Dear ${escapeHtml(item.recipient_name)}, this is a re-sent notification regarding your enrollment (${escapeHtml(item.order_reference || 'Academy')}).</p></div>`
             })
           });
           rData = await retryResp.json();
@@ -824,6 +830,7 @@ export default async function handler(req, res) {
         <body>
           <div class="card">
             <div class="header">
+              ${GREACH_EMAIL_LOGO_LIGHT}
               <h2 class="logo-title">GREACH IMPACT ACADEMY</h2>
               <p style="color:#64748b; font-size:14px; margin-top:4px;">Executive Workplace Excellence</p>
             </div>
@@ -889,6 +896,7 @@ export default async function handler(req, res) {
         <body>
           <div class="card">
             <div class="header">
+              ${GREACH_EMAIL_LOGO_LIGHT}
               <h2 class="logo-title">GREACH IMPACT ACADEMY</h2>
               <p style="color:#64748b; font-size:14px; margin-top:4px;">Learn. Practice. Grow.</p>
             </div>
@@ -957,6 +965,7 @@ export default async function handler(req, res) {
         <body>
           <div class="card">
             <div class="header">
+              ${GREACH_EMAIL_LOGO_LIGHT}
               <h2 class="logo-title">GREACH IMPACT ACADEMY</h2>
               <p style="color:#64748b; font-size:14px; margin-top:4px;">Learn. Practice. Grow.</p>
             </div>
@@ -1031,6 +1040,7 @@ export default async function handler(req, res) {
         <body>
           <div class="card">
             <div class="header">
+              ${GREACH_EMAIL_LOGO_LIGHT}
               <h2 class="logo-title">GREACH IMPACT ACADEMY</h2>
               <p style="color:#64748b; font-size:14px; margin-top:4px;">Admissions & Verification Team</p>
             </div>
@@ -1070,16 +1080,26 @@ export default async function handler(req, res) {
       const safeAlertReference = escapeHtml(reference || '');
       finalSubject = `[Manual Bank Transfer] Verification Required for ${sanitizeStr(student?.name || 'Student')}`;
       finalHtml = `
-        <h3>New Manual Bank Transfer Confirmation</h3>
-        <p>A student has submitted a manual bank transfer confirmation:</p>
-        <ul>
-          <li><strong>Student Name:</strong> ${safeAlertName}</li>
-          <li><strong>Email:</strong> ${safeAlertEmail}</li>
-          <li><strong>Course:</strong> ${safeAlertCourse}</li>
-          <li><strong>Amount:</strong> ${curr} ${Number(amount || 0).toLocaleString()}</li>
-          <li><strong>Reference:</strong> ${safeAlertReference}</li>
-        </ul>
-        <p><a href="https://greachimpact.com/admin.html">Open Admin Console to Verify &rarr;</a></p>
+        <!DOCTYPE html>
+        <html><body style="font-family:'Segoe UI',Arial,sans-serif; background:#f8fafc; color:#1e293b; margin:0; padding:20px;">
+          <div style="max-width:600px; margin:0 auto; background:#ffffff; border-radius:16px; border:1px solid #e2e8f0; padding:30px; box-shadow:0 8px 24px rgba(0,0,0,0.06);">
+            <div style="text-align:center; border-bottom:2px solid #0A0A5E; padding-bottom:16px; margin-bottom:20px;">
+              ${GREACH_EMAIL_LOGO_LIGHT}
+              <h2 style="font-size:20px; font-weight:800; color:#0A0A5E; margin:0;">GREACH IMPACT ACADEMY</h2>
+              <p style="color:#64748b; font-size:13px; margin:4px 0 0;">Admissions Verification Alert</p>
+            </div>
+            <h3 style="color:#0A0A5E; margin-top:0;">New Manual Bank Transfer Confirmation</h3>
+            <p>A student has submitted a manual bank transfer confirmation:</p>
+            <ul style="line-height:1.75; color:#334155;">
+              <li><strong>Student Name:</strong> ${safeAlertName}</li>
+              <li><strong>Email:</strong> ${safeAlertEmail}</li>
+              <li><strong>Course:</strong> ${safeAlertCourse}</li>
+              <li><strong>Amount:</strong> ${curr} ${Number(amount || 0).toLocaleString()}</li>
+              <li><strong>Reference:</strong> ${safeAlertReference}</li>
+            </ul>
+            <p style="text-align:center; margin-top:22px;"><a href="https://greachimpact.com/admin.html" style="display:inline-block; background:#0A0A5E; color:#ffffff; text-decoration:none; font-weight:700; padding:12px 24px; border-radius:999px;">Open Admin Console to Verify &rarr;</a></p>
+          </div>
+        </body></html>
       `;
     }
 

@@ -12,6 +12,10 @@
 
 import crypto from 'crypto';
 
+const GREACH_LOGO_URL = 'https://greachimpact.com/images/greach-logo.jpg';
+const GREACH_EMAIL_LOGO_PILL_CENTER = `<div style="display:inline-block; background:#ffffff; border-radius:14px; padding:6px 12px; margin-bottom:12px; box-shadow:0 4px 14px rgba(0,0,0,0.18);"><img src="${GREACH_LOGO_URL}" alt="Greach Impact Academy" width="76" style="display:block; width:76px; height:auto;" /></div><br/>`;
+const GREACH_EMAIL_LOGO_PILL_LEFT = `<div style="display:inline-block; background:#ffffff; border-radius:12px; padding:5px 10px; margin-bottom:10px; box-shadow:0 4px 12px rgba(0,0,0,0.18);"><img src="${GREACH_LOGO_URL}" alt="Greach Impact Academy" width="70" style="display:block; width:70px; height:auto;" /></div>`;
+
 const isExplicitStaging = process.env.APP_ENV === 'staging' || process.env.STAGING === 'true';
 const SUPABASE_URL = (isExplicitStaging ? process.env.STAGING_SUPABASE_URL : process.env.SUPABASE_URL || '').trim();
 const SUPABASE_SERVICE_ROLE_KEY = (isExplicitStaging ? process.env.STAGING_SUPABASE_SERVICE_ROLE_KEY : process.env.SUPABASE_SERVICE_ROLE_KEY || '').trim();
@@ -281,6 +285,7 @@ function buildClassReminderEmail(alertType, courseKey, student, meta = {}) {
     <html><body style="font-family:'Segoe UI',Arial,sans-serif; background:#f8fafc; color:#0f172a; margin:0; padding:20px;">
       <div style="max-width:600px; margin:0 auto; background:#ffffff; border-radius:16px; border:1px solid #e2e8f0; overflow:hidden; box-shadow:0 10px 26px rgba(10,10,94,0.08);">
         <div style="background:${bannerBg}; color:#ffffff; padding:24px 26px; text-align:center;">
+          ${GREACH_EMAIL_LOGO_PILL_CENTER}
           <div style="display:inline-block; background:rgba(255,255,255,0.18); padding:4px 12px; border-radius:999px; font-size:11px; font-weight:800; letter-spacing:1px; text-transform:uppercase;">${badgeText}</div>
           <h2 style="margin:10px 0 4px; font-size:21px;">${headline}</h2>
           <p style="margin:0; font-size:13px; color:#e2e8f0;">Greach Impact Academy &bull; ${escapeHtml(student.cohort || '2026 Masterclass')}</p>
@@ -589,6 +594,7 @@ function buildNewYear2027Html(studentName, subject, rawMessage) {
       <html><body style="font-family:'Segoe UI',Arial,sans-serif; background:#f8fafc; color:#0f172a; margin:0; padding:20px;">
         <div style="max-width:620px; margin:0 auto; background:#ffffff; border-radius:18px; border:1px solid #e2e8f0; overflow:hidden; box-shadow:0 14px 36px rgba(10,10,94,0.12);">
           <div style="background:linear-gradient(135deg,#07073e 0%,#0A0A5E 55%,#0E9AA7 100%); color:#ffffff; padding:34px 28px; text-align:center;">
+            ${GREACH_EMAIL_LOGO_PILL_CENTER}
             <div style="display:inline-block; background:rgba(250,204,21,0.2); border:1px solid rgba(250,204,21,0.55); color:#fde047; padding:5px 14px; border-radius:999px; font-size:11px; font-weight:800; letter-spacing:1.4px; text-transform:uppercase;">Happy New Year 2027</div>
             <h1 style="margin:12px 0 6px; font-size:28px; line-height:1.2;">Thank You for an Incredible 2026!</h1>
             <p style="margin:0; font-size:14px; color:#cbd5e1;">Greach Impact Academy &bull; Wishing You Growth &amp; Breakthroughs in 2027</p>
@@ -817,6 +823,7 @@ async function sendInstructorPrepAndActivitiesDigest(forceSend = false) {
     <html><body style="font-family:'Segoe UI',Arial,sans-serif; background:#f8fafc; color:#0f172a; margin:0; padding:20px;">
       <div style="max-width:660px; margin:0 auto; background:#ffffff; border-radius:16px; border:1px solid #e2e8f0; overflow:hidden; box-shadow:0 10px 28px rgba(10,10,94,0.08);">
         <div style="background:linear-gradient(135deg,#0A0A5E,#0E9AA7); color:#ffffff; padding:24px 28px;">
+          ${GREACH_EMAIL_LOGO_PILL_LEFT}
           <div style="font-size:11px; text-transform:uppercase; letter-spacing:1.2px; color:#7ee8f5; font-weight:800;">Greach Impact Daily Briefing</div>
           <h2 style="margin:6px 0 4px; font-size:22px;">Instructor Class Prep &amp; Activities Reminder</h2>
           <p style="margin:0; font-size:13px; color:#dbeafe;">Good morning Emmanuel &bull; Date: <strong>${todayYmd} (WAT)</strong></p>

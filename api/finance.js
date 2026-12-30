@@ -8,6 +8,9 @@
 
 import crypto from 'crypto';
 
+const GREACH_LOGO_URL = 'https://greachimpact.com/images/greach-logo.jpg';
+const GREACH_EMAIL_LOGO_PILL_LEFT = `<div style="display:inline-block; background:#ffffff; border-radius:12px; padding:5px 10px; margin-bottom:10px; box-shadow:0 4px 12px rgba(0,0,0,0.18);"><img src="${GREACH_LOGO_URL}" alt="Greach Impact Academy" width="70" style="display:block; width:70px; height:auto;" /></div>`;
+
 const isExplicitStaging = process.env.APP_ENV === 'staging' || process.env.STAGING === 'true';
 const SUPABASE_URL = (isExplicitStaging ? process.env.STAGING_SUPABASE_URL : process.env.SUPABASE_URL || '').trim();
 const SUPABASE_SERVICE_ROLE_KEY = (isExplicitStaging ? process.env.STAGING_SUPABASE_SERVICE_ROLE_KEY : process.env.SUPABASE_SERVICE_ROLE_KEY || '').trim();
@@ -445,6 +448,7 @@ function buildExecutiveReportEmailHtml(reportType, summary, state) {
         <html><body style="font-family:'Segoe UI',Arial,sans-serif; background:#f8fafc; color:#0f172a; margin:0; padding:20px;">
           <div style="max-width:640px; margin:0 auto; background:#ffffff; border-radius:16px; border:1px solid #e2e8f0; overflow:hidden; box-shadow:0 10px 28px rgba(10,10,94,0.08);">
             <div style="background:linear-gradient(135deg,#0A0A5E,#0E9AA7); color:#ffffff; padding:26px 28px;">
+              ${GREACH_EMAIL_LOGO_PILL_LEFT}
               <div style="font-size:11px; text-transform:uppercase; letter-spacing:1.2px; color:#7ee8f5; font-weight:800;">Greach Impact Financial Stewardship</div>
               <h2 style="margin:6px 0 4px; font-size:22px;">Tithe &amp; Kingdom Investment Reminder</h2>
               <p style="margin:0; font-size:13px; color:#dbeafe;">Period Covered: ${escapeHtml(summary.periodLabel)} &bull; Total Income: <strong>${fmtNgn(summary.totalIncome)}</strong></p>
@@ -521,6 +525,7 @@ function buildExecutiveReportEmailHtml(reportType, summary, state) {
       <html><body style="font-family:'Segoe UI',Arial,sans-serif; background:#f8fafc; color:#0f172a; margin:0; padding:20px;">
         <div style="max-width:680px; margin:0 auto; background:#ffffff; border-radius:16px; border:1px solid #e2e8f0; overflow:hidden; box-shadow:0 10px 28px rgba(10,10,94,0.08);">
           <div style="background:linear-gradient(135deg,#07073e,#0A0A5E,#103a63); color:#ffffff; padding:28px;">
+            ${GREACH_EMAIL_LOGO_PILL_LEFT}
             <div style="font-size:11px; text-transform:uppercase; letter-spacing:1.2px; color:#64C7D4; font-weight:800;">Greach Impact Academy &bull; Executive CFO Report</div>
             <h2 style="margin:6px 0 4px; font-size:23px;">${periodTitle}</h2>
             <p style="margin:0; font-size:13px; color:#cbd5e1;">Period: <strong>${escapeHtml(summary.periodLabel)}</strong> &bull; Generated: ${new Date().toUTCString()}</p>
