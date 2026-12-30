@@ -618,6 +618,91 @@
         </div>
       </div>
 
+      <!-- NEW YEAR 2027 MIDNIGHT BROADCAST + DAILY INSTRUCTOR PREP & ACTIVITIES REMINDER -->
+      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(330px, 1fr)); gap:1.25rem; margin-bottom:1.8rem;">
+        <!-- Card 1: New Year 2027 Appreciation Broadcast (Jan 1, 2027 · 12:00 AM WAT) -->
+        <div style="background:linear-gradient(180deg,#0A0A5E 0%,#102a63 100%); color:#ffffff; border-radius:14px; padding:1.35rem; border:1.5px solid #38bdf8;">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px; margin-bottom:0.85rem;">
+            <div>
+              <span style="display:inline-block; background:rgba(250,204,21,0.22); color:#fde047; font-size:0.7rem; font-weight:800; padding:3px 10px; border-radius:999px; letter-spacing:0.6px; text-transform:uppercase;">Scheduled · Jan 1, 2027 · 12:00 AM WAT</span>
+              <h3 style="margin:6px 0 2px; font-size:1.08rem; color:#ffffff;"><i class="fas fa-champagne-glasses" style="color:#fde047;"></i> 2027 New Year Student Appreciation</h3>
+              <p style="margin:0; font-size:0.78rem; color:#cbd5e1;">Appreciates all your 2026 students automatically at midnight (<strong id="ny2027RecipientCount">0</strong> recipient(s) detected in Cloud + Brevo).</p>
+            </div>
+          </div>
+
+          <form id="ny2027CampaignForm" onsubmit="handleSaveNewYear2027(event)">
+            <div class="form-group" style="margin-bottom:0.65rem;">
+              <label style="color:#e2e8f0; font-size:0.76rem;">Email Subject:</label>
+              <input type="text" id="ny2027Subject" class="form-control" style="font-size:0.82rem;" required />
+            </div>
+            <div class="form-group" style="margin-bottom:0.65rem;">
+              <label style="color:#e2e8f0; font-size:0.76rem;">Heartfelt 2026 Appreciation Message:</label>
+              <textarea id="ny2027Message" class="form-control" rows="5" style="font-size:0.8rem; line-height:1.5;" required></textarea>
+            </div>
+            <div class="form-group" style="margin-bottom:0.65rem;">
+              <label style="color:#e2e8f0; font-size:0.76rem;">Extra 2026 Student Emails (Optional — comma or line separated):</label>
+              <textarea id="ny2027ExtraEmails" class="form-control" rows="2" placeholder="student1@gmail.com, Ada Obi <ada@yahoo.com>" style="font-size:0.78rem; font-family:monospace;"></textarea>
+            </div>
+            <label style="display:flex; align-items:center; gap:7px; font-size:0.77rem; color:#e2e8f0; margin-bottom:0.65rem; cursor:pointer;">
+              <input type="checkbox" id="ny2027IncludeBrevo" checked style="accent-color:#64C7D4;" />
+              Include all Contacts saved in my Brevo CRM + Supabase Students
+            </label>
+            <div style="margin-bottom:0.85rem;">
+              <button type="button" onclick="toggleNy2027RecipientList()" style="background:rgba(255,255,255,0.12); color:#7ee8f5; border:1px solid rgba(100,199,212,0.45); border-radius:8px; padding:5px 11px; font-size:0.75rem; font-weight:700; cursor:pointer;">
+                <i class="fas fa-users"></i> View Exact Recipient Emails (<span id="ny2027RecipientBtnCount">0</span>)
+              </button>
+              <div id="ny2027RecipientListBox" style="display:none; margin-top:8px; background:rgba(15,23,42,0.75); border:1px solid rgba(100,199,212,0.35); border-radius:10px; padding:8px 10px; max-height:175px; overflow-y:auto; font-size:0.76rem; color:#e2e8f0;">
+                Loading recipient emails...
+              </div>
+            </div>
+            <div style="display:flex; flex-wrap:wrap; gap:6px;">
+              <button type="submit" class="btn-action" style="background:#ffffff; color:#0A0A5E; font-weight:800; font-size:0.78rem; padding:7px 12px;"><i class="fas fa-save"></i> Save Message</button>
+              <button type="button" class="btn-action" style="background:rgba(100,199,212,0.2); color:#7ee8f5; border-color:#64C7D4; font-weight:700; font-size:0.78rem; padding:7px 12px;" onclick="handleTestNewYear2027(this)"><i class="fas fa-envelope"></i> Preview to Me</button>
+              <button type="button" class="btn-primary" style="flex:1; justify-content:center; background:#16a34a; border-color:#16a34a; font-size:0.78rem; padding:7px 12px;" onclick="handleScheduleNewYear2027Exact(this)"><i class="fas fa-clock"></i> Queue Exact 12:00 AM WAT</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Card 2: Daily Instructor Class Prep & Personal Activities Reminder -->
+        <div style="background:#f8fafc; border:1.5px solid #cbd5e1; border-top:4px solid #0E9AA7; border-radius:14px; padding:1.35rem; display:flex; flex-direction:column; justify-content:space-between;">
+          <div>
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px; margin-bottom:0.85rem;">
+              <div>
+                <span style="display:inline-block; background:#ccfbf1; color:#0f766e; font-size:0.7rem; font-weight:800; padding:3px 10px; border-radius:999px; text-transform:uppercase;">Auto-Email Every Morning · 8:00 AM WAT</span>
+                <h3 style="margin:6px 0 2px; font-size:1.08rem; color:var(--navy-900);"><i class="fas fa-clipboard-check" style="color:#0E9AA7;"></i> My Class Prep &amp; Activities Reminders</h3>
+                <p style="margin:0; font-size:0.78rem; color:#64748b;">Emails you every morning with upcoming classes (date &amp; time), pending orders/Q&amp;A/capstones, and your personal tasks below so you never forget.</p>
+              </div>
+            </div>
+
+            <form id="instructorActivityForm" onsubmit="handleAddInstructorActivity(event)" style="background:#ffffff; border:1px solid #e2e8f0; border-radius:10px; padding:0.85rem; margin-bottom:0.85rem;">
+              <div class="form-group" style="margin-bottom:0.5rem;">
+                <input type="text" id="actTitle" class="form-control" placeholder="e.g. Prepare Excel PivotTable dataset for Saturday 10AM class..." required style="font-size:0.82rem;" />
+              </div>
+              <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:6px; margin-bottom:0.55rem;">
+                <select id="actCategory" class="form-control" style="font-size:0.76rem; padding:5px 7px;">
+                  <option value="Class Prep">Class Prep</option>
+                  <option value="Admin / Orders">Admin / Orders</option>
+                  <option value="Finance / Stewardship">Finance</option>
+                  <option value="Marketing / Content">Marketing</option>
+                  <option value="Personal / Follow-up">Follow-up</option>
+                </select>
+                <input type="date" id="actDueDate" class="form-control" style="font-size:0.76rem; padding:5px 7px;" />
+                <input type="text" id="actDueTime" class="form-control" placeholder="e.g. 10:00 AM" style="font-size:0.76rem; padding:5px 7px;" />
+              </div>
+              <button type="submit" class="btn-primary" style="width:100%; justify-content:center; padding:6px 10px; font-size:0.8rem; background:#0E9AA7; border-color:#0E9AA7;"><i class="fas fa-plus-circle"></i> Add Activity Reminder</button>
+            </form>
+
+            <div id="instructorActivitiesList" style="display:flex; flex-direction:column; gap:6px; max-height:210px; overflow-y:auto; margin-bottom:0.85rem;">
+              <div style="font-size:0.8rem; color:#64748b; text-align:center; padding:0.75rem;">Loading your activities...</div>
+            </div>
+          </div>
+
+          <button type="button" class="btn-action" style="width:100%; justify-content:center; background:#0A0A5E; color:#ffffff; border-color:#0A0A5E; font-weight:800; padding:8px 12px; font-size:0.8rem;" onclick="handleSendInstructorDigestNow(this)">
+            <i class="fas fa-paper-plane"></i> Email My Class Prep &amp; Activities Digest Now
+          </button>
+        </div>
+      </div>
+
       <!-- SECTION 1: WHAT WILL BE SENT (INTERACTIVE AUTOMATED TEMPLATE PREVIEWER) -->
       <div style="background:#f8fafc; border:1.5px solid #e2e8f0; border-radius:14px; padding:1.4rem; margin-bottom:1.8rem;">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.8rem; margin-bottom:1rem;">

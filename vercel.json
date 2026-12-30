@@ -73,6 +73,10 @@
     {
       "path": "/api/class-reminders?action=cron_daily",
       "schedule": "0 7 * * *"
+    },
+    {
+      "path": "/api/class-reminders?action=cron_new_year_2027",
+      "schedule": "0 23 31 12 *"
     }
   ]
 }

@@ -4614,10 +4614,197 @@ help@greachimpact.com`;
     async function loadBrevoHub(forceRefresh = false) {
       await Promise.all([
         loadBrevoCloudNotifications(false),
-        loadBrevoTemplatePreviews()
+        loadBrevoTemplatePreviews(),
+        loadNewYearAndActivitiesHub()
       ]);
       if (forceRefresh) {
-        showToast('Brevo Refreshed', 'Loaded latest cloud delivery logs and email templates.', 'info', 2200);
+        showToast('Brevo Refreshed', 'Loaded latest cloud delivery logs, New Year 2027 campaign & activities.', 'info', 2200);
+      }
+    }
+
+    // =========================================================================
+    // NEW YEAR 2027 MIDNIGHT BROADCAST & DAILY INSTRUCTOR PREP ACTIVITIES HUB
+    // =========================================================================
+    async function callClassRemindersApi(body) {
+      const token = (currentAdminSession && currentAdminSession.token)
+        || sessionStorage.getItem('greach_admin_token')
+        || localStorage.getItem('greach_admin_token')
+        || '';
+      const res = await fetch('/api/class-reminders', {
+        method: 'POST',
+        credentials: 'include',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(token ? { 'Authorization': 'Bearer ' + token } : {})
+        },
+        body: JSON.stringify(body)
+      });
+      const data = await res.json().catch(() => ({ success: false, error: 'Invalid server response' }));
+      return { ok: res.ok, data };
+    }
+
+    async function loadNewYearAndActivitiesHub() {
+      try {
+        const { ok, data } = await callClassRemindersApi({ action: 'get_campaign_and_activities' });
+        if (!ok || !data.success) return;
+        const c = data.campaign || {};
+        const subj = document.getElementById('ny2027Subject');
+        const msg = document.getElementById('ny2027Message');
+        const extra = document.getElementById('ny2027ExtraEmails');
+        const incB = document.getElementById('ny2027IncludeBrevo');
+        const cnt = document.getElementById('ny2027RecipientCount');
+        if (subj) subj.value = c.subject || '';
+        if (msg) msg.value = c.message || '';
+        if (extra) extra.value = c.extraEmails || '';
+        if (incB) incB.checked = c.includeBrevoContacts !== false;
+        if (cnt) cnt.textContent = String(data.recipientCount || 0);
+        paintNy2027Recipients(data.recipients || []);
+        paintInstructorActivitiesList(data.activities || []);
+      } catch (_) {}
+    }
+
+    function paintNy2027Recipients(recipients) {
+      const list = Array.isArray(recipients) ? recipients : [];
+      const btnCnt = document.getElementById('ny2027RecipientBtnCount');
+      const box = document.getElementById('ny2027RecipientListBox');
+      if (btnCnt) btnCnt.textContent = String(list.length);
+      if (!box) return;
+      if (!list.length) {
+        box.innerHTML = '<div style="color:#94a3b8;">No recipient emails detected yet. Paste emails in the Extra box above and click Save Message.</div>';
+        return;
+      }
+      box.innerHTML = list.map((r, i) => `
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding:4px 2px; border-bottom:1px solid rgba(255,255,255,0.08);">
+          <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${i + 1}. <strong>${escapeHtml(r.email)}</strong> <span style="color:#94a3b8;">(${escapeHtml(r.name || 'Student')})</span></span>
+          <span style="flex-shrink:0; font-size:0.68rem; background:rgba(100,199,212,0.2); color:#7ee8f5; padding:1px 7px; border-radius:999px; font-weight:700;">${escapeHtml(r.source || 'Cloud')}</span>
+        </div>
+      `).join('');
+    }
+
+    function toggleNy2027RecipientList() {
+      const box = document.getElementById('ny2027RecipientListBox');
+      if (box) box.style.display = box.style.display === 'none' ? 'block' : 'none';
+    }
+
+    function paintInstructorActivitiesList(list) {
+      const box = document.getElementById('instructorActivitiesList');
+      if (!box) return;
+      const items = Array.isArray(list) ? list : [];
+      if (!items.length) {
+        box.innerHTML = '<div style="font-size:0.79rem; color:#64748b; text-align:center; padding:0.9rem; border:1px dashed #cbd5e1; border-radius:8px;">No personal reminders yet. Add class prep or admin tasks above — they will appear in your 8:00 AM daily email until marked Done!</div>';
+        return;
+      }
+      box.innerHTML = items.map(a => `
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; background:${a.done ? '#f0fdf4' : '#ffffff'}; border:1px solid ${a.done ? '#bbf7d0' : '#e2e8f0'}; border-radius:8px; padding:7px 10px;">
+          <div style="min-width:0;">
+            <div style="font-size:0.82rem; font-weight:700; color:#0f172a; ${a.done ? 'text-decoration:line-through; opacity:0.65;' : ''}">${escapeHtml(a.title)}</div>
+            <div style="font-size:0.71rem; color:#64748b;">
+              <span style="font-weight:700; color:#0E9AA7;">${escapeHtml(a.category || 'Class Prep')}</span>
+              ${a.dueDate ? ' &bull; ' + escapeHtml(a.dueDate) : ''}${a.dueTime ? ' at ' + escapeHtml(a.dueTime) : ''}
+            </div>
+          </div>
+          <div style="display:flex; gap:4px; flex-shrink:0;">
+            <button type="button" class="btn-action" style="padding:3px 8px; font-size:0.72rem; ${a.done ? 'background:#16a34a; color:#fff; border-color:#16a34a;' : 'color:#15803d; border-color:#86efac;'}" onclick="handleToggleInstructorActivity('${escapeHtml(a.id)}')">
+              <i class="fas fa-check"></i> ${a.done ? 'Done ✓' : 'Done'}
+            </button>
+            <button type="button" class="btn-action" style="padding:3px 7px; font-size:0.72rem; color:#dc2626;" onclick="handleDeleteInstructorActivity('${escapeHtml(a.id)}')" title="Remove"><i class="fas fa-trash"></i></button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    async function handleSaveNewYear2027(e) {
+      if (e) e.preventDefault();
+      const btn = e?.target?.querySelector('button[type="submit"]');
+      if (btn) btn.disabled = true;
+      const { ok, data } = await callClassRemindersApi({
+        action: 'save_new_year_2027',
+        enabled: true,
+        subject: document.getElementById('ny2027Subject')?.value || '',
+        message: document.getElementById('ny2027Message')?.value || '',
+        extraEmails: document.getElementById('ny2027ExtraEmails')?.value || '',
+        includeBrevoContacts: Boolean(document.getElementById('ny2027IncludeBrevo')?.checked)
+      });
+      if (btn) btn.disabled = false;
+      if (ok && data.success) {
+        const cnt = document.getElementById('ny2027RecipientCount');
+        if (cnt) cnt.textContent = String(data.recipientCount || 0);
+        paintNy2027Recipients(data.recipients || []);
+        showToast('New Year Message Saved!', `Ready for ${data.recipientCount || 0} recipient(s) at 12:00 AM WAT on Jan 1, 2027.`, 'success', 6000);
+      } else {
+        showToast('Save Error', data.error || 'Could not save New Year message.', 'error');
+      }
+    }
+
+    async function handleTestNewYear2027(btn) {
+      if (btn) btn.disabled = true;
+      // Save latest edits before previewing
+      await handleSaveNewYear2027();
+      const { ok, data } = await callClassRemindersApi({ action: 'test_new_year_2027' });
+      if (btn) btn.disabled = false;
+      if (ok && data.success) {
+        showToast('Preview Emailed ✓', `Sent New Year 2027 preview to ${data.testSentTo || 'emmanuel@greachimpact.com'}.`, 'success', 6000);
+      } else {
+        showToast('Preview Failed', data.error || 'Could not send preview email.', 'error');
+      }
+    }
+
+    async function handleScheduleNewYear2027Exact(btn) {
+      if (!confirm('Queue your New Year 2027 Appreciation Email in Brevo right now for EXACT delivery at 12:00 AM WAT on January 1, 2027?\n\n(Zero duplicates — the midnight backup cron will automatically skip anyone already queued!)')) return;
+      if (btn) btn.disabled = true;
+      await handleSaveNewYear2027();
+      const { ok, data } = await callClassRemindersApi({ action: 'schedule_new_year_2027_brevo' });
+      if (btn) btn.disabled = false;
+      if (ok && data.success) {
+        showToast('Scheduled for 12:00 AM WAT! 🎉', data.message || `Queued ${data.sent || 0} emails for Jan 1, 2027 12:00 AM WAT.`, 'success', 8000);
+      } else {
+        showToast('Scheduling Failed', data.error || data.lastError || 'Could not schedule New Year broadcast.', 'error', 7000);
+      }
+    }
+
+    async function handleAddInstructorActivity(e) {
+      if (e) e.preventDefault();
+      const titleEl = document.getElementById('actTitle');
+      const title = (titleEl?.value || '').trim();
+      if (!title) return;
+      const { ok, data } = await callClassRemindersApi({
+        action: 'add_activity',
+        title,
+        category: document.getElementById('actCategory')?.value || 'Class Prep',
+        dueDate: document.getElementById('actDueDate')?.value || '',
+        dueTime: document.getElementById('actDueTime')?.value || ''
+      });
+      if (ok && data.success) {
+        if (titleEl) titleEl.value = '';
+        paintInstructorActivitiesList(data.activities || []);
+        showToast('Activity Added', 'Added to your daily 8:00 AM class prep & activities digest!', 'success');
+      } else {
+        showToast('Error', data.error || 'Could not save activity.', 'error');
+      }
+    }
+
+    async function handleToggleInstructorActivity(id) {
+      const { ok, data } = await callClassRemindersApi({ action: 'toggle_activity_done', id });
+      if (ok && data.success) {
+        paintInstructorActivitiesList(data.activities || []);
+      }
+    }
+
+    async function handleDeleteInstructorActivity(id) {
+      const { ok, data } = await callClassRemindersApi({ action: 'delete_activity', id });
+      if (ok && data.success) {
+        paintInstructorActivitiesList(data.activities || []);
+      }
+    }
+
+    async function handleSendInstructorDigestNow(btn) {
+      if (btn) btn.disabled = true;
+      const { ok, data } = await callClassRemindersApi({ action: 'send_instructor_digest' });
+      if (btn) btn.disabled = false;
+      if (ok && data.success) {
+        showToast('Prep Digest Emailed ✓', `Sent your Class Prep & Activities Digest to ${data.recipient || 'emmanuel@greachimpact.com'}!`, 'success', 6500);
+      } else {
+        showToast('Email Failed', data.error || 'Could not send prep digest.', 'error');
       }
     }
 

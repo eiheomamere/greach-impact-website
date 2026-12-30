@@ -469,6 +469,419 @@ async function loadAllCourseSchedules() {
   return schedules;
 }
 
+const DEFAULT_NEW_YEAR_2027 = {
+  enabled: true,
+  subject: 'Happy New Year 2027! Thank You for Growing With Greach Impact in 2026',
+  message: `As we step into 2027, I want to personally pause and say a huge THANK YOU for trusting Greach Impact Academy with your growth in 2026.
+
+Every formula you debugged, every dashboard you built, every SQL query you wrote, and every late evening you invested in mastering your skills meant the world to us. Watching our students grow in confidence and career impact has been the greatest highlight of 2026.
+
+As 2027 begins, remember that you have Lifetime Access to your course studios, batch replay videos, and certificates anytime you want to refresh or level up. We have even bigger practical projects, live sessions, and career resources coming your way this year.
+
+May 2027 bring you clarity, favour, career breakthroughs, and abundant joy for you and your family. Happy New Year!
+
+Warm regards,
+Emmanuel Iheomamere
+Founder & Lead Instructor, Greach Impact Academy`,
+  extraEmails: '',
+  includeBrevoContacts: true,
+  scheduledAtIso: '2027-01-01T00:00:00+01:00'
+};
+
+async function readSiteConfigValue(key, fallback) {
+  try {
+    const r = await sbFetch(`site_config?config_key=eq.${encodeURIComponent(key)}&select=config_value`);
+    if (r && r.ok) {
+      const rows = await r.json();
+      if (Array.isArray(rows) && rows[0] && rows[0].config_value !== undefined) {
+        return rows[0].config_value;
+      }
+    }
+  } catch (_) {}
+  return fallback;
+}
+
+async function writeSiteConfigValue(key, value, actor) {
+  const r = await sbFetch('site_config', {
+    method: 'POST',
+    headers: { 'Prefer': 'resolution=merge-duplicates' },
+    body: JSON.stringify({
+      config_key: key,
+      config_value: value,
+      updated_by: actor || 'Super Admin',
+      updated_at: new Date().toISOString()
+    })
+  });
+  return Boolean(r && r.ok);
+}
+
+async function getAllStudentRecipientsForBroadcast(extraEmailsRaw = '', includeBrevoContacts = false) {
+  const byEmail = new Map();
+  const add = (email, name, source) => {
+    if (!isRealEmail(email)) return;
+    const e = String(email).trim().toLowerCase();
+    if (!byEmail.has(e)) {
+      byEmail.set(e, {
+        email: e,
+        name: sanitizeText(name || 'Valued Student', 80) || 'Valued Student',
+        source: source || 'Supabase'
+      });
+    }
+  };
+
+  const [stuRes, acRes, ordRes] = await Promise.all([
+    sbFetch('students?select=full_name,registered_email&limit=1000').catch(() => null),
+    sbFetch('access_codes?select=label,student_email&limit=1000').catch(() => null),
+    sbFetch('orders?select=customer_name,student_name,customer_email,student_email&limit=1000').catch(() => null)
+  ]);
+
+  if (stuRes && stuRes.ok) {
+    (await stuRes.json().catch(() => [])).forEach(r => add(r.registered_email, r.full_name, 'Supabase Student'));
+  }
+  if (acRes && acRes.ok) {
+    (await acRes.json().catch(() => [])).forEach(r => add(r.student_email, String(r.label || '').replace(/^Pass\s*-\s*/i, ''), 'Access Code'));
+  }
+  if (ordRes && ordRes.ok) {
+    (await ordRes.json().catch(() => [])).forEach(r => add(r.customer_email || r.student_email, r.customer_name || r.student_name, 'Course Order'));
+  }
+
+  // Optional: merge Brevo CRM Contacts (past 2026 signups/students)
+  if (includeBrevoContacts && BREVO_API_KEY) {
+    try {
+      const cRes = await fetch('https://api.brevo.com/v3/contacts?limit=250', {
+        headers: { 'accept': 'application/json', 'api-key': BREVO_API_KEY },
+        signal: AbortSignal.timeout(7000)
+      });
+      if (cRes.ok) {
+        const cData = await cRes.json().catch(() => ({}));
+        (Array.isArray(cData.contacts) ? cData.contacts : []).forEach(c => {
+          if (c && c.email && !c.emailBlacklisted) {
+            add(c.email, c.attributes?.FIRSTNAME || c.attributes?.NAME || 'Valued Student', 'Brevo CRM');
+          }
+        });
+      }
+    } catch (_) {}
+  }
+
+  // Merge any extra emails pasted by Emmanuel (supports "Name <email>" or plain emails separated by comma/newline)
+  String(extraEmailsRaw || '').split(/[\n,;]+/).map(s => s.trim()).filter(Boolean).forEach(entry => {
+    const m = entry.match(/^(.*?)\s*<([^>]+)>$/);
+    if (m) add(m[2], m[1], 'Extra List');
+    else add(entry, 'Valued Student', 'Extra List');
+  });
+
+  // Always include Emmanuel so he receives his own copy at midnight
+  if (SUPER_ADMIN_EMAIL) add(SUPER_ADMIN_EMAIL, 'Emmanuel Iheomamere', 'Admin Copy');
+  return Array.from(byEmail.values());
+}
+
+function buildNewYear2027Html(studentName, subject, rawMessage) {
+  const safeName = escapeHtml(studentName || 'Valued Student');
+  const paragraphs = String(rawMessage || DEFAULT_NEW_YEAR_2027.message)
+    .split(/\n{2,}/)
+    .map(p => `<p style="font-size:15px; line-height:1.75; color:#1e293b; margin:0 0 14px;">${escapeHtml(p.trim()).replace(/\n/g, '<br/>')}</p>`)
+    .join('');
+
+  return {
+    subject: sanitizeText(subject || DEFAULT_NEW_YEAR_2027.subject, 160),
+    html: `
+      <!DOCTYPE html>
+      <html><body style="font-family:'Segoe UI',Arial,sans-serif; background:#f8fafc; color:#0f172a; margin:0; padding:20px;">
+        <div style="max-width:620px; margin:0 auto; background:#ffffff; border-radius:18px; border:1px solid #e2e8f0; overflow:hidden; box-shadow:0 14px 36px rgba(10,10,94,0.12);">
+          <div style="background:linear-gradient(135deg,#07073e 0%,#0A0A5E 55%,#0E9AA7 100%); color:#ffffff; padding:34px 28px; text-align:center;">
+            <div style="display:inline-block; background:rgba(250,204,21,0.2); border:1px solid rgba(250,204,21,0.55); color:#fde047; padding:5px 14px; border-radius:999px; font-size:11px; font-weight:800; letter-spacing:1.4px; text-transform:uppercase;">Happy New Year 2027</div>
+            <h1 style="margin:12px 0 6px; font-size:28px; line-height:1.2;">Thank You for an Incredible 2026!</h1>
+            <p style="margin:0; font-size:14px; color:#cbd5e1;">Greach Impact Academy &bull; Wishing You Growth &amp; Breakthroughs in 2027</p>
+          </div>
+          <div style="padding:30px 28px;">
+            <p style="font-size:16px; margin:0 0 16px; color:#0A0A5E;">Dear <strong>${safeName}</strong>,</p>
+            ${paragraphs}
+            <div style="background:#f0fdf4; border-left:4px solid #107C41; border-radius:10px; padding:16px 18px; margin:22px 0; font-size:13.5px; color:#1e293b;">
+              <strong>Your 2027 Head Start:</strong> Your Lifetime Classroom Access is always open whenever you want to revisit your studios, download datasets, or watch class replays.
+            </div>
+            <div style="text-align:center; margin:24px 0 10px;">
+              <a href="https://greachimpact.com/classroom" style="display:inline-block; background:#0A0A5E; color:#ffffff !important; text-decoration:none; font-weight:800; padding:14px 30px; border-radius:999px; font-size:14px;">Visit Your Classroom Portal &rarr;</a>
+            </div>
+          </div>
+          <div style="background:#f8fafc; padding:14px; text-align:center; font-size:12px; color:#94a3b8; border-top:1px solid #e2e8f0;">
+            Greach Impact Academy &bull; help@greachimpact.com &bull; https://greachimpact.com
+          </div>
+        </div>
+      </body></html>
+    `
+  };
+}
+
+async function dispatchNewYear2027Broadcast({ scheduledAt = null, testOnlyEmail = null } = {}) {
+  if (!BREVO_API_KEY) return { success: false, error: 'BREVO_API_KEY is not configured.' };
+  const savedCfg = await readSiteConfigValue('new_year_2027_campaign', {});
+  const cfg = { ...DEFAULT_NEW_YEAR_2027, ...(savedCfg && typeof savedCfg === 'object' ? savedCfg : {}) };
+
+  const senderObj = {
+    name: (process.env.BREVO_SENDER_NAME || 'Emmanuel from Greach Impact Academy').trim(),
+    email: (process.env.BREVO_SENDER_EMAIL || 'greachimpact@gmail.com').trim()
+  };
+
+  if (testOnlyEmail) {
+    const mail = buildNewYear2027Html('Emmanuel Iheomamere', '[PREVIEW] ' + cfg.subject, cfg.message);
+    const r = await fetch('https://api.brevo.com/v3/smtp/email', {
+      method: 'POST',
+      headers: { 'accept': 'application/json', 'api-key': BREVO_API_KEY, 'content-type': 'application/json' },
+      body: JSON.stringify({
+        sender: senderObj,
+        replyTo: { email: 'help@greachimpact.com', name: 'Greach Impact Academy' },
+        to: [{ email: testOnlyEmail, name: 'Emmanuel Iheomamere' }],
+        subject: mail.subject,
+        htmlContent: mail.html
+      }),
+      signal: AbortSignal.timeout(10000)
+    });
+    const d = await r.json().catch(() => ({}));
+    return { success: r.ok, testSentTo: testOnlyEmail, messageId: d.messageId || null, error: r.ok ? null : (d.message || `HTTP ${r.status}`) };
+  }
+
+  const recipients = await getAllStudentRecipientsForBroadcast(cfg.extraEmails, cfg.includeBrevoContacts !== false);
+  const batch = recipients.slice(0, 250);
+  let sent = 0;
+  let skipped = 0;
+  let failed = 0;
+  let lastError = null;
+
+  for (const rec of batch) {
+    const idemKey = `ny2027_${rec.email}`;
+    const claimRes = await sbFetch('email_notifications', {
+      method: 'POST',
+      headers: { 'Prefer': 'return=representation' },
+      body: JSON.stringify({
+        id: crypto.randomUUID(),
+        notification_type: scheduledAt ? 'new_year_2027_scheduled' : 'new_year_2027',
+        recipient_email: rec.email,
+        recipient_name: rec.name,
+        status: 'pending',
+        idempotency_key: idemKey,
+        created_at: new Date().toISOString(),
+        updated_at: new Date().toISOString()
+      })
+    });
+    if (!claimRes.ok) {
+      const et = await claimRes.text().catch(() => '');
+      if (et.includes('23505') || et.includes('duplicate')) {
+        skipped++;
+        continue;
+      }
+    }
+    const claimRows = claimRes.ok ? await claimRes.json().catch(() => []) : [];
+    const notifId = claimRows[0]?.id || null;
+
+    const mail = buildNewYear2027Html(rec.name, cfg.subject, cfg.message);
+    const payload = {
+      sender: senderObj,
+      replyTo: { email: 'help@greachimpact.com', name: 'Greach Impact Academy' },
+      to: [{ email: rec.email, name: rec.name }],
+      subject: mail.subject,
+      htmlContent: mail.html
+    };
+    if (scheduledAt) {
+      payload.scheduledAt = scheduledAt;
+    }
+
+    try {
+      const r = await fetch('https://api.brevo.com/v3/smtp/email', {
+        method: 'POST',
+        headers: { 'accept': 'application/json', 'api-key': BREVO_API_KEY, 'content-type': 'application/json' },
+        body: JSON.stringify(payload),
+        signal: AbortSignal.timeout(9000)
+      });
+      const d = await r.json().catch(() => ({}));
+      if (r.ok) {
+        sent++;
+        if (notifId) {
+          await sbFetch(`email_notifications?id=eq.${encodeURIComponent(notifId)}`, {
+            method: 'PATCH',
+            body: JSON.stringify({ status: 'sent', provider_message_id: d.messageId || null, sent_at: new Date().toISOString(), updated_at: new Date().toISOString() })
+          }).catch(() => {});
+        }
+      } else {
+        failed++;
+        lastError = d?.message || `HTTP ${r.status}`;
+        if (notifId) {
+          await sbFetch(`email_notifications?id=eq.${encodeURIComponent(notifId)}`, {
+            method: 'PATCH',
+            body: JSON.stringify({ status: 'failed', error_message: lastError, updated_at: new Date().toISOString() })
+          }).catch(() => {});
+        }
+      }
+    } catch (err) {
+      failed++;
+      lastError = err.message;
+    }
+  }
+
+  return {
+    success: failed === 0 || sent > 0,
+    totalRecipients: recipients.length,
+    sent,
+    skipped,
+    failed,
+    scheduledAt: scheduledAt || 'immediate',
+    ...(lastError ? { lastError } : {})
+  };
+}
+
+async function sendInstructorPrepAndActivitiesDigest(forceSend = false) {
+  if (!BREVO_API_KEY) return { success: false, error: 'BREVO_API_KEY is not configured.' };
+  const targetEmail = SUPER_ADMIN_EMAIL || 'emmanuel@greachimpact.com';
+  const watNow = new Date(Date.now() + 60 * 60 * 1000);
+  const todayYmd = watNow.toISOString().slice(0, 10);
+  const todayMidnight = Date.parse(todayYmd + 'T00:00:00Z');
+
+  const [schedules, rawActivities, ordRes, qaThreads, capRes, finTrkRes] = await Promise.all([
+    loadAllCourseSchedules(),
+    readSiteConfigValue('instructor_activities', []),
+    sbFetch('orders?status=eq.pending_verification&select=order_reference,customer_name,course_name,amount_paid,currency&limit=20').catch(() => null),
+    readSiteConfigValue('lesson_qa_threads', []),
+    sbFetch('project_submissions?select=id,student_name,status&limit=50').catch(() => null),
+    sbFetch('finance_fund_trackers?status=neq.done&select=title,target_amount,funded_amount,due_date&limit=20').catch(() => null)
+  ]);
+
+  // 1. Upcoming Classes to Prepare For (next 14 days, highlighting TODAY & TOMORROW)
+  const upcomingClasses = [];
+  for (const [ck, sch] of Object.entries(schedules)) {
+    if (!COURSE_META[ck]) continue;
+    const startYmd = parseScheduleDateToYmd(sch.startDate);
+    if (!startYmd) continue;
+    const diffDays = Math.round((Date.parse(startYmd + 'T00:00:00Z') - todayMidnight) / 86400000);
+    if (diffDays >= 0 && diffDays <= 14) {
+      upcomingClasses.push({
+        courseKey: ck,
+        label: COURSE_META[ck].label,
+        startDate: sch.startDate,
+        timeSlot: sch.timeSlot || 'Scheduled WAT Session',
+        diffDays,
+        checklist: COURSE_META[ck].checklist
+      });
+    }
+  }
+  upcomingClasses.sort((a, b) => a.diffDays - b.diffDays);
+
+  // 2. Personal Activities / Prep Reminders
+  const activities = (Array.isArray(rawActivities) ? rawActivities : []).filter(a => a && !a.done);
+  activities.sort((a, b) => String(a.dueDate || '9999-12-31').localeCompare(String(b.dueDate || '9999-12-31')));
+
+  // 3. Live Academy Operational Items
+  const pendingOrders = (ordRes && ordRes.ok) ? (await ordRes.json().catch(() => [])) : [];
+  const unansweredQa = (Array.isArray(qaThreads) ? qaThreads : []).filter(q => q && q.status !== 'answered');
+  const allCaps = (capRes && capRes.ok) ? (await capRes.json().catch(() => [])) : [];
+  const pendingCaps = (Array.isArray(allCaps) ? allCaps : []).filter(c => c && !/approved|graded|passed/i.test(String(c.status || '')));
+  const pendingFunds = (finTrkRes && finTrkRes.ok) ? (await finTrkRes.json().catch(() => [])) : [];
+
+  const hasAnything = upcomingClasses.length > 0 || activities.length > 0 || pendingOrders.length > 0 || unansweredQa.length > 0 || pendingCaps.length > 0 || pendingFunds.length > 0;
+  if (!forceSend && !hasAnything) {
+    return { success: true, skipped: true, reason: 'No upcoming classes or pending activities today.' };
+  }
+
+  const classRowsHtml = upcomingClasses.length
+    ? upcomingClasses.map(c => {
+        const badge = c.diffDays === 0
+          ? '<span style="background:#dc2626;color:#fff;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:800;">TODAY</span>'
+          : (c.diffDays === 1
+            ? '<span style="background:#d97706;color:#fff;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:800;">TOMORROW</span>'
+            : `<span style="background:#0284c7;color:#fff;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:800;">IN ${c.diffDays} DAYS</span>`);
+        return `<tr>
+          <td style="padding:10px; border-bottom:1px solid #e2e8f0;"><strong>${escapeHtml(c.label)}</strong><div style="font-size:12px; color:#64748b; margin-top:2px;">Prep: ${escapeHtml(c.checklist)}</div></td>
+          <td style="padding:10px; border-bottom:1px solid #e2e8f0; white-space:nowrap;"><strong>${escapeHtml(c.startDate)}</strong><div style="font-size:12px; color:#475569;">${escapeHtml(c.timeSlot)}</div></td>
+          <td style="padding:10px; border-bottom:1px solid #e2e8f0; text-align:right;">${badge}</td>
+        </tr>`;
+      }).join('')
+    : '<tr><td colspan="3" style="padding:12px; color:#64748b; text-align:center;">No dated cohort launches in the next 14 days. Update your dates anytime in Course Schedules.</td></tr>';
+
+  const activityRowsHtml = activities.length
+    ? activities.slice(0, 15).map(a => {
+        const isOverdue = a.dueDate && a.dueDate < todayYmd;
+        const isToday = a.dueDate === todayYmd;
+        const tagColor = isOverdue ? '#dc2626' : (isToday ? '#d97706' : '#0E9AA7');
+        return `<tr>
+          <td style="padding:9px 10px; border-bottom:1px solid #e2e8f0;"><strong>${escapeHtml(a.title)}</strong>${a.notes ? `<div style="font-size:12px;color:#64748b;">${escapeHtml(a.notes)}</div>` : ''}</td>
+          <td style="padding:9px 10px; border-bottom:1px solid #e2e8f0; font-size:12px; color:#475569;">${escapeHtml(a.category || 'Class Prep')}</td>
+          <td style="padding:9px 10px; border-bottom:1px solid #e2e8f0; text-align:right; white-space:nowrap; font-weight:700; color:${tagColor};">${escapeHtml(a.dueDate || 'Flexible')}${a.dueTime ? ' · ' + escapeHtml(a.dueTime) : ''}${isOverdue ? ' (OVERDUE)' : ''}</td>
+        </tr>`;
+      }).join('')
+    : '<tr><td colspan="3" style="padding:12px; color:#64748b; text-align:center;">No custom personal reminders pending. Add tasks in Admin → Brevo &amp; Emails → My Daily Activities!</td></tr>';
+
+  const subjectPrefix = upcomingClasses.some(c => c.diffDays === 0)
+    ? 'CLASS TODAY + Prep Digest'
+    : (upcomingClasses.some(c => c.diffDays === 1) ? 'Class Tomorrow + Prep Digest' : 'Daily Instructor Prep & Activities Digest');
+
+  const html = `
+    <!DOCTYPE html>
+    <html><body style="font-family:'Segoe UI',Arial,sans-serif; background:#f8fafc; color:#0f172a; margin:0; padding:20px;">
+      <div style="max-width:660px; margin:0 auto; background:#ffffff; border-radius:16px; border:1px solid #e2e8f0; overflow:hidden; box-shadow:0 10px 28px rgba(10,10,94,0.08);">
+        <div style="background:linear-gradient(135deg,#0A0A5E,#0E9AA7); color:#ffffff; padding:24px 28px;">
+          <div style="font-size:11px; text-transform:uppercase; letter-spacing:1.2px; color:#7ee8f5; font-weight:800;">Greach Impact Daily Briefing</div>
+          <h2 style="margin:6px 0 4px; font-size:22px;">Instructor Class Prep &amp; Activities Reminder</h2>
+          <p style="margin:0; font-size:13px; color:#dbeafe;">Good morning Emmanuel &bull; Date: <strong>${todayYmd} (WAT)</strong></p>
+        </div>
+        <div style="padding:24px 28px;">
+          <h3 style="margin:0 0 10px; font-size:15px; color:#0A0A5E; border-bottom:2px solid #0A0A5E; padding-bottom:6px;">1. Upcoming Classes to Prepare For (Date &amp; Time)</h3>
+          <table width="100%" cellpadding="0" cellspacing="0" style="font-size:13px; border-collapse:collapse; margin-bottom:20px;">
+            <thead><tr style="background:#f1f5f9; text-align:left;"><th style="padding:8px 10px;">Course &amp; Prep</th><th style="padding:8px 10px;">Date &amp; Time</th><th style="padding:8px 10px; text-align:right;">Countdown</th></tr></thead>
+            <tbody>${classRowsHtml}</tbody>
+          </table>
+
+          <h3 style="margin:0 0 10px; font-size:15px; color:#0A0A5E; border-bottom:2px solid #0E9AA7; padding-bottom:6px;">2. Your Activities &amp; Tasks Checklist (${activities.length} Open)</h3>
+          <table width="100%" cellpadding="0" cellspacing="0" style="font-size:13px; border-collapse:collapse; margin-bottom:20px;">
+            <thead><tr style="background:#f1f5f9; text-align:left;"><th style="padding:8px 10px;">Activity</th><th style="padding:8px 10px;">Category</th><th style="padding:8px 10px; text-align:right;">Due Date / Time</th></tr></thead>
+            <tbody>${activityRowsHtml}</tbody>
+          </table>
+
+          <h3 style="margin:0 0 10px; font-size:15px; color:#0A0A5E; border-bottom:2px solid #f59e0b; padding-bottom:6px;">3. Live Academy Attention Items</h3>
+          <ul style="font-size:13.5px; line-height:1.75; color:#334155; padding-left:18px; margin:0 0 20px;">
+            <li><strong>Pending Bank Transfers to Verify:</strong> ${pendingOrders.length}</li>
+            <li><strong>Unanswered Student Q&amp;A Threads:</strong> ${unansweredQa.length}</li>
+            <li><strong>Pending Capstone Submissions to Grade:</strong> ${pendingCaps.length}</li>
+            <li><strong>Active Finance Fund / Bill Trackers:</strong> ${pendingFunds.length}</li>
+          </ul>
+
+          <div style="text-align:center; margin:20px 0 8px;">
+            <a href="https://greachimpact.com/admin.html" style="display:inline-block; background:#0A0A5E; color:#ffffff !important; text-decoration:none; font-weight:800; padding:12px 26px; border-radius:999px; font-size:14px; margin-right:8px;">Open Admin Console &rarr;</a>
+            <a href="https://greachimpact.com/classroom/lecturer.html" style="display:inline-block; background:#0E9AA7; color:#ffffff !important; text-decoration:none; font-weight:800; padding:12px 22px; border-radius:999px; font-size:14px;">Open Lecturer Workbench &rarr;</a>
+          </div>
+        </div>
+        <div style="background:#f8fafc; padding:12px; text-align:center; font-size:11px; color:#94a3b8; border-top:1px solid #e2e8f0;">
+          Greach Impact Academy &bull; Automated Daily 8:00 AM WAT Instructor Prep Digest
+        </div>
+      </div>
+    </body></html>
+  `;
+
+  const senderObj = {
+    name: (process.env.BREVO_SENDER_NAME || 'Greach Impact Academy').trim(),
+    email: (process.env.BREVO_SENDER_EMAIL || 'greachimpact@gmail.com').trim()
+  };
+
+  const r = await fetch('https://api.brevo.com/v3/smtp/email', {
+    method: 'POST',
+    headers: { 'accept': 'application/json', 'api-key': BREVO_API_KEY, 'content-type': 'application/json' },
+    body: JSON.stringify({
+      sender: senderObj,
+      replyTo: { email: 'emmanuel@greachimpact.com', name: 'Emmanuel Iheomamere' },
+      to: [{ email: targetEmail, name: 'Emmanuel Iheomamere' }],
+      subject: `${subjectPrefix} — ${todayYmd}`,
+      htmlContent: html
+    }),
+    signal: AbortSignal.timeout(10000)
+  });
+  const d = await r.json().catch(() => ({}));
+  return {
+    success: r.ok,
+    recipient: targetEmail,
+    upcomingClassesCount: upcomingClasses.length,
+    openActivitiesCount: activities.length,
+    messageId: d.messageId || null,
+    error: r.ok ? null : (d.message || `HTTP ${r.status}`)
+  };
+}
+
 export default async function handler(req, res) {
   const origin = req.headers.origin;
   if (origin && isAllowedOrigin(origin)) {
@@ -534,15 +947,140 @@ export default async function handler(req, res) {
         }
       }
 
+      const instructorDigest = await sendInstructorPrepAndActivitiesDigest(false).catch(e => ({ success: false, error: e.message }));
+
       return res.status(200).json({
         success: true,
         todayWat: todayYmd,
         checkedCourses: Object.keys(schedules).length,
-        dispatches: report
+        dispatches: report,
+        instructorDigest
       });
     } catch (err) {
       console.error('[API Class Reminders Cron Error]:', err);
       return res.status(500).json({ success: false, error: err.message || 'Class reminders cron failed.' });
+    }
+  }
+
+  // =========================================================================
+  // 1B. AUTOMATED NEW YEAR 2027 MIDNIGHT CRON (Dec 31 23:00 UTC = Jan 1 00:00 WAT)
+  // =========================================================================
+  if (action === 'cron_new_year_2027') {
+    const isCron = verifyCronRequest(req);
+    const actor = isCron ? { role: 'cron' } : await verifyLecturerOrSuperAdmin(req);
+    if (!isCron && !actor) {
+      return res.status(401).json({ success: false, error: 'Unauthorized New Year cron invocation.' });
+    }
+    const savedCfg = await readSiteConfigValue('new_year_2027_campaign', DEFAULT_NEW_YEAR_2027);
+    if (isCron && savedCfg && savedCfg.enabled === false) {
+      return res.status(200).json({ success: true, skipped: true, reason: 'New Year 2027 campaign disabled in Admin.' });
+    }
+    const result = await dispatchNewYear2027Broadcast({ scheduledAt: null });
+    return res.status(result.success ? 200 : 502).json(result);
+  }
+
+  // =========================================================================
+  // 1C. SUPER ADMIN: NEW YEAR 2027 CAMPAIGN + INSTRUCTOR PREP ACTIVITIES CRUD
+  // =========================================================================
+  if (['get_campaign_and_activities', 'save_new_year_2027', 'test_new_year_2027', 'schedule_new_year_2027_brevo', 'send_instructor_digest', 'add_activity', 'toggle_activity_done', 'delete_activity'].includes(action)) {
+    const actor = await verifyLecturerOrSuperAdmin(req);
+    if (!actor || actor.role !== 'super_admin') {
+      return res.status(403).json({ success: false, error: 'Verified Super Administrator session required.' });
+    }
+    const body = req.body || {};
+
+    if (action === 'get_campaign_and_activities') {
+      const savedCfg = await readSiteConfigValue('new_year_2027_campaign', {});
+      const campaign = { ...DEFAULT_NEW_YEAR_2027, ...(savedCfg && typeof savedCfg === 'object' ? savedCfg : {}) };
+      const activities = await readSiteConfigValue('instructor_activities', []);
+      const recipients = await getAllStudentRecipientsForBroadcast(campaign.extraEmails, campaign.includeBrevoContacts !== false);
+      return res.status(200).json({
+        success: true,
+        campaign,
+        recipientCount: recipients.length,
+        recipients,
+        activities: Array.isArray(activities) ? activities : []
+      });
+    }
+
+    if (action === 'save_new_year_2027') {
+      const existing = await readSiteConfigValue('new_year_2027_campaign', {});
+      const updated = {
+        ...DEFAULT_NEW_YEAR_2027,
+        ...(existing && typeof existing === 'object' ? existing : {}),
+        enabled: body.enabled !== false,
+        subject: sanitizeText(body.subject || DEFAULT_NEW_YEAR_2027.subject, 160),
+        message: String(body.message || DEFAULT_NEW_YEAR_2027.message).trim().slice(0, 4000),
+        extraEmails: String(body.extraEmails || '').trim().slice(0, 8000),
+        includeBrevoContacts: body.includeBrevoContacts !== false,
+        scheduledAtIso: '2027-01-01T00:00:00+01:00'
+      };
+      const saved = await writeSiteConfigValue('new_year_2027_campaign', updated, actor.email);
+      const recipients = await getAllStudentRecipientsForBroadcast(updated.extraEmails, updated.includeBrevoContacts);
+      return res.status(saved ? 200 : 500).json({ success: saved, campaign: updated, recipientCount: recipients.length, recipients });
+    }
+
+    if (action === 'test_new_year_2027') {
+      const result = await dispatchNewYear2027Broadcast({ testOnlyEmail: SUPER_ADMIN_EMAIL || 'emmanuel@greachimpact.com' });
+      return res.status(result.success ? 200 : 502).json(result);
+    }
+
+    if (action === 'schedule_new_year_2027_brevo') {
+      // Exact 12:00 AM WAT on Jan 1, 2027 using Brevo's native scheduledAt (up to 72h ahead)
+      const targetIso = '2027-01-01T00:00:00+01:00';
+      const targetMs = Date.parse(targetIso);
+      const useScheduled = Number.isFinite(targetMs) && (targetMs - Date.now() > 5 * 60 * 1000) && (targetMs - Date.now() <= 71 * 3600 * 1000);
+      const result = await dispatchNewYear2027Broadcast({ scheduledAt: useScheduled ? targetIso : null });
+      return res.status(result.success ? 200 : 502).json({
+        ...result,
+        message: result.sent > 0
+          ? `Queued ${result.sent} New Year 2027 email(s) ${useScheduled ? 'for exact delivery at 12:00 AM WAT (Jan 1, 2027)' : 'immediately'}!`
+          : (result.skipped > 0 ? 'All recipients are already scheduled for New Year 2027 (zero duplicates).' : (result.lastError || 'Could not queue broadcast.'))
+      });
+    }
+
+    if (action === 'send_instructor_digest') {
+      const result = await sendInstructorPrepAndActivitiesDigest(true);
+      return res.status(result.success ? 200 : 502).json(result);
+    }
+
+    if (action === 'add_activity') {
+      const title = sanitizeText(body.title || '', 160);
+      if (!title || title.length < 2) return res.status(400).json({ success: false, error: 'Activity title is required.' });
+      const list = await readSiteConfigValue('instructor_activities', []);
+      const arr = Array.isArray(list) ? list.slice() : [];
+      arr.unshift({
+        id: 'act_' + Date.now() + '_' + crypto.randomBytes(2).toString('hex'),
+        title,
+        category: sanitizeText(body.category || 'Class Prep', 50),
+        dueDate: /^\d{4}-\d{2}-\d{2}$/.test(String(body.dueDate || '')) ? String(body.dueDate) : '',
+        dueTime: sanitizeText(body.dueTime || '', 25),
+        notes: sanitizeText(body.notes || '', 300),
+        done: false,
+        createdAt: new Date().toISOString()
+      });
+      const saved = await writeSiteConfigValue('instructor_activities', arr.slice(0, 150), actor.email);
+      return res.status(saved ? 200 : 500).json({ success: saved, activities: arr.slice(0, 150) });
+    }
+
+    if (action === 'toggle_activity_done') {
+      const id = sanitizeText(body.id || '', 60);
+      const list = await readSiteConfigValue('instructor_activities', []);
+      const arr = (Array.isArray(list) ? list : []).map(a => {
+        if (!a || a.id !== id) return a;
+        const nextDone = !a.done;
+        return { ...a, done: nextDone, completedAt: nextDone ? new Date().toISOString() : null };
+      });
+      const saved = await writeSiteConfigValue('instructor_activities', arr, actor.email);
+      return res.status(saved ? 200 : 500).json({ success: saved, activities: arr });
+    }
+
+    if (action === 'delete_activity') {
+      const id = sanitizeText(body.id || '', 60);
+      const list = await readSiteConfigValue('instructor_activities', []);
+      const arr = (Array.isArray(list) ? list : []).filter(a => a && a.id !== id);
+      const saved = await writeSiteConfigValue('instructor_activities', arr, actor.email);
+      return res.status(saved ? 200 : 500).json({ success: saved, activities: arr });
     }
   }
 
