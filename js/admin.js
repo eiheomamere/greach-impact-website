@@ -1396,12 +1396,6 @@
       // Tab specific server-backed hydration
       if (tabKey === 'classrooms') {
         if (typeof renderClassroomsControlCenter === 'function') renderClassroomsControlCenter();
-      if (isSuper && typeof loadFinanceDashboard === 'function') {
-        loadFinanceDashboard();
-        if (window.location.hash === '#finance') {
-          switchAdminTab('finance');
-        }
-      }
         if (typeof renderStudentActivity === 'function') renderStudentActivity();
       } else if (tabKey === 'session_passes') {
         if (typeof renderSessionPassesTable === 'function') renderSessionPassesTable();
@@ -1459,6 +1453,9 @@
         if (window.location.hash === '#finance') {
           switchAdminTab('finance');
         }
+      }
+      if (isSuper && typeof hydrateCloudStudentsIntoRoster === 'function') {
+        hydrateCloudStudentsIntoRoster();
       }
       if (typeof renderStudentsTable === 'function') renderStudentsTable();
       if (isSuper && typeof loadAndRenderOrders === 'function') loadAndRenderOrders();
@@ -2297,6 +2294,78 @@
         `;
       }).join('');
       tbody.innerHTML = rowsHtml;
+    }
+
+    async function handleSyncAllLocalStudentsToCloud(btn, refreshNewYear) {
+      if (!window.GreachDB || !window.GreachDB.getAllStudents || !window.GreachDB.callAdminApi) return;
+      const students = window.GreachDB.getAllStudents().filter(s => s && s.email && String(s.email).includes('@'));
+      if (!students.length) {
+        showToast('Roster Empty', 'No local students found in this browser to sync.', 'info');
+        return;
+      }
+      setButtonLoading(btn, true, `Syncing ${students.length} students...`);
+      try {
+        const res = await window.GreachDB.callAdminApi('sync_students_bulk', { students });
+        if (res && res.success) {
+          showToast(
+            'All Students Synced to Cloud! ✓',
+            `Synced ${res.syncedStudents} student(s) and ${res.syncedCodes} access code(s) to Production Supabase!`,
+            'success',
+            7000
+          );
+          if (refreshNewYear || typeof loadNewYearAndActivitiesHub === 'function') {
+            await loadNewYearAndActivitiesHub();
+            const listBox = document.getElementById('ny2027RecipientListBox');
+            if (refreshNewYear && listBox) listBox.style.display = 'block';
+          }
+        } else {
+          showToast('Cloud Sync Error', (res && res.error) || 'Could not bulk-sync students.', 'error', 7000);
+        }
+      } finally {
+        setButtonLoading(btn, false);
+      }
+    }
+
+    async function hydrateCloudStudentsIntoRoster() {
+      if (!currentAdminSession || !currentAdminSession.isSuper || !window.GreachDB || !window.GreachDB.callAdminApi) return;
+      try {
+        const res = await window.GreachDB.callAdminApi('list_cloud_students', {});
+        if (!res || !res.success || !Array.isArray(res.students) || !res.students.length) return;
+        const local = window.GreachDB.getAllStudents ? window.GreachDB.getAllStudents() : [];
+        const byKey = new Map();
+        const seenEmails = new Set();
+        local.forEach(s => {
+          if (s && s.id) byKey.set(s.id, s);
+          if (s && s.email) seenEmails.add(String(s.email).trim().toLowerCase());
+        });
+        let added = 0;
+        res.students.forEach(r => {
+          const rEmail = r && r.registered_email ? String(r.registered_email).trim().toLowerCase() : '';
+          if (!r || !r.id || byKey.has(r.id) || (rEmail && seenEmails.has(rEmail))) return;
+          if (rEmail) seenEmails.add(rEmail);
+          byKey.set(r.id, {
+            id: r.id,
+            name: r.full_name || 'Student',
+            email: r.registered_email || '',
+            phone: r.phone || '',
+            password: r.secret_password || '',
+            course: r.enrolled_course || 'Microsoft Excel for Beginners',
+            courseKey: window.GreachDB.normalizeCourseKey ? window.GreachDB.normalizeCourseKey(r.enrolled_course || '') : 'excel_beginners',
+            cohort: r.cohort || 'Batch 2: 2026 Masterclass',
+            classEndDate: r.class_end_date || '2026-06-30',
+            expiresAt: r.expires_at ? String(r.expires_at).slice(0, 10) : null,
+            isLifetime: !r.expires_at,
+            status: r.status || 'Active',
+            registeredAt: r.created_at || new Date().toISOString()
+          });
+          added++;
+        });
+        if (added > 0 && window.GreachDB.saveAllStudents) {
+          window.GreachDB.saveAllStudents(Array.from(byKey.values()));
+          renderStats();
+          renderStudentsTable();
+        }
+      } catch (_) {}
     }
 
     // 4. Quick Actions + Edit Student Modal

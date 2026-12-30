@@ -288,6 +288,7 @@
           </p>
         </div>
         <div style="display:flex; gap:0.6rem; flex-wrap:wrap;">
+          <button class="btn-primary" style="background:#0284c7; border-color:#0284c7; font-weight:700;" onclick="handleSyncAllLocalStudentsToCloud(this)" title="Push all students in this table to Supabase Cloud in 1 click"><i class="fas fa-cloud-upload-alt"></i> Sync All to Cloud</button>
           <button class="btn-primary" style="background:#107C41; border-color:#107C41; font-weight:700;" onclick="openUniversalCodeModal('student_course')"><i class="fas fa-key"></i> + Generate Access Code</button>
           <button class="btn-primary" onclick="openEnrollModal()"><i class="fas fa-user-plus"></i> + Enroll Student Manually</button>
           <button class="btn-gold" onclick="exportStudentCSV()"><i class="fas fa-file-csv"></i> Export Roster</button>
@@ -647,11 +648,14 @@
               <input type="checkbox" id="ny2027IncludeBrevo" checked style="accent-color:#64C7D4;" />
               Include all Contacts saved in my Brevo CRM + Supabase Students
             </label>
-            <div style="margin-bottom:0.85rem;">
+            <div style="margin-bottom:0.85rem; display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
+              <button type="button" onclick="handleSyncAllLocalStudentsToCloud(this, true)" style="background:#0284c7; color:#ffffff; border:1px solid #38bdf8; border-radius:8px; padding:5px 11px; font-size:0.75rem; font-weight:800; cursor:pointer;">
+                <i class="fas fa-cloud-upload-alt"></i> Sync My Roster Students to Cloud First
+              </button>
               <button type="button" onclick="toggleNy2027RecipientList()" style="background:rgba(255,255,255,0.12); color:#7ee8f5; border:1px solid rgba(100,199,212,0.45); border-radius:8px; padding:5px 11px; font-size:0.75rem; font-weight:700; cursor:pointer;">
                 <i class="fas fa-users"></i> View Exact Recipient Emails (<span id="ny2027RecipientBtnCount">0</span>)
               </button>
-              <div id="ny2027RecipientListBox" style="display:none; margin-top:8px; background:rgba(15,23,42,0.75); border:1px solid rgba(100,199,212,0.35); border-radius:10px; padding:8px 10px; max-height:175px; overflow-y:auto; font-size:0.76rem; color:#e2e8f0;">
+              <div id="ny2027RecipientListBox" style="display:none; width:100%; margin-top:6px; background:rgba(15,23,42,0.75); border:1px solid rgba(100,199,212,0.35); border-radius:10px; padding:8px 10px; max-height:175px; overflow-y:auto; font-size:0.76rem; color:#e2e8f0;">
                 Loading recipient emails...
               </div>
             </div>

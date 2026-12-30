@@ -2411,6 +2411,8 @@ export default async function handler(req, res) {
         'update_schedule',
         'create_access_pass',
         'update_student_record',
+        'sync_students_bulk',
+        'list_cloud_students',
         'revoke_access_pass',
         'delete_access_pass',
         'terminate_presence',
@@ -2659,6 +2661,179 @@ export default async function handler(req, res) {
           }
 
           return res.status(200).json({ success: true, id: stuId, code: newCode });
+        }
+
+        // OP 3C: 1-Click Bulk Sync All Browser Roster Students + Access Codes to Cloud DB
+        if (operation === 'sync_students_bulk') {
+          const rawList = Array.isArray(data?.students) ? data.students : [];
+          if (!rawList.length) {
+            return res.status(400).json({ success: false, error: 'No students provided to sync.' });
+          }
+
+          // Fetch existing students so we reuse their canonical IDs and satisfy UNIQUE(registered_email) + FK(student_id)
+          const existingIdByEmail = new Map();
+          try {
+            const exRes = await fetch(`${SUPABASE_URL}/rest/v1/students?select=id,registered_email&limit=1000`, {
+              headers: {
+                'apikey': SUPABASE_SERVICE_ROLE_KEY,
+                'Authorization': `Bearer ${SUPABASE_SERVICE_ROLE_KEY}`
+              }
+            });
+            if (exRes.ok) {
+              const exRows = await exRes.json().catch(() => []);
+              if (Array.isArray(exRows)) {
+                exRows.forEach(r => {
+                  if (r && r.registered_email && r.id) {
+                    existingIdByEmail.set(String(r.registered_email).trim().toLowerCase(), String(r.id));
+                  }
+                });
+              }
+            }
+          } catch (_) {}
+
+          const nowIso = new Date().toISOString();
+          const studentByEmail = new Map();
+          const usedIds = new Set(existingIdByEmail.values());
+          const codeRows = [];
+          const seenCodes = new Set();
+
+          for (const s of rawList.slice(0, 500)) {
+            if (!s || !s.email || !String(s.email).includes('@')) continue;
+            const email = String(s.email).trim().toLowerCase();
+            if (email.endsWith('.local') || email.endsWith('@greach.academy')) continue;
+
+            let resolvedId = existingIdByEmail.get(email);
+            if (!resolvedId) {
+              const candidate = String(s.id || '').trim();
+              resolvedId = (candidate && !usedIds.has(candidate))
+                ? candidate
+                : ('STU-' + Math.random().toString(36).slice(2, 8).toUpperCase());
+              existingIdByEmail.set(email, resolvedId);
+              usedIds.add(resolvedId);
+            }
+
+            const code = String(s.password || s.accessCode || '').trim().toUpperCase();
+            const name = String(s.name || 'Enrolled Student').trim() || 'Enrolled Student';
+            const course = String(s.course || 'Microsoft Excel for Beginners').trim();
+            const cohort = String(s.cohort || 'Batch 2: 2026 Masterclass').trim();
+            const isLife = s.isLifetime === true || !s.expiresAt;
+            let expiresAt = null;
+            if (!isLife && s.expiresAt) {
+              const parsedExp = Date.parse(String(s.expiresAt));
+              if (Number.isFinite(parsedExp)) expiresAt = new Date(parsedExp).toISOString();
+            }
+
+            // Deduplicate public.students by registered_email (UNIQUE constraint)
+            studentByEmail.set(email, {
+              id: resolvedId,
+              full_name: name,
+              registered_email: email,
+              phone: String(s.phone || '').trim(),
+              secret_password: code || ('GRC-STU-' + Math.floor(1000 + Math.random() * 9000)),
+              enrolled_course: course,
+              cohort,
+              class_end_date: s.classEndDate ? String(s.classEndDate).slice(0, 20) : null,
+              expires_at: expiresAt,
+              access_type: isLife ? 'lifetime' : (s.accessType || 'temporary'),
+              status: String(s.status || 'Active'),
+              updated_at: nowIso
+            });
+
+            if (code && code.length >= 4 && !seenCodes.has(code)) {
+              seenCodes.add(code);
+              codeRows.push({
+                code,
+                label: name,
+                course_name: course,
+                cohort,
+                student_id: resolvedId,
+                student_email: email,
+                max_uses: 9999,
+                is_session_pass: false,
+                is_active: String(s.status || 'Active') !== 'Suspended',
+                expires_at: expiresAt
+              });
+            }
+          }
+
+          const studentRows = Array.from(studentByEmail.values());
+          if (!studentRows.length) {
+            return res.status(400).json({ success: false, error: 'No valid student emails found in roster.' });
+          }
+
+          // Step 1: Upsert all students first on registered_email (satisfies UNIQUE + FK)
+          const sRes = await fetch(`${SUPABASE_URL}/rest/v1/students?on_conflict=registered_email`, {
+            method: 'POST',
+            headers: {
+              'apikey': SUPABASE_SERVICE_ROLE_KEY,
+              'Authorization': `Bearer ${SUPABASE_SERVICE_ROLE_KEY}`,
+              'Content-Type': 'application/json',
+              'Prefer': 'resolution=merge-duplicates,return=representation'
+            },
+            body: JSON.stringify(studentRows)
+          });
+          if (!sRes.ok) {
+            const sErr = await sRes.text().catch(() => '');
+            return res.status(sRes.status).json({ success: false, error: `Students bulk sync failed: ${sErr.slice(0, 180)}` });
+          }
+
+          // Refresh canonical student IDs from Supabase return payload before upserting access_codes
+          const savedStudents = await sRes.json().catch(() => []);
+          if (Array.isArray(savedStudents)) {
+            savedStudents.forEach(r => {
+              if (r && r.registered_email && r.id) {
+                existingIdByEmail.set(String(r.registered_email).trim().toLowerCase(), String(r.id));
+              }
+            });
+          }
+
+          // Step 2: Upsert all access codes linked cleanly to canonical student_id
+          let codesSynced = 0;
+          if (codeRows.length) {
+            const normalizedCodes = codeRows.map(c => ({
+              ...c,
+              student_id: existingIdByEmail.get(c.student_email) || c.student_id
+            }));
+            const cRes = await fetch(`${SUPABASE_URL}/rest/v1/access_codes?on_conflict=code`, {
+              method: 'POST',
+              headers: {
+                'apikey': SUPABASE_SERVICE_ROLE_KEY,
+                'Authorization': `Bearer ${SUPABASE_SERVICE_ROLE_KEY}`,
+                'Content-Type': 'application/json',
+                'Prefer': 'resolution=merge-duplicates'
+              },
+              body: JSON.stringify(normalizedCodes)
+            });
+            if (!cRes.ok) {
+              const cErr = await cRes.text().catch(() => '');
+              return res.status(cRes.status).json({
+                success: false,
+                error: `Synced ${studentRows.length} students, but access codes failed: ${cErr.slice(0, 180)}`
+              });
+            }
+            codesSynced = normalizedCodes.length;
+          }
+
+          return res.status(200).json({
+            success: true,
+            syncedStudents: studentRows.length,
+            syncedCodes: codesSynced
+          });
+        }
+
+        // OP 3D: Fetch All Cloud Students (so Roster syncs across devices)
+        if (operation === 'list_cloud_students') {
+          const stRes = await fetch(`${SUPABASE_URL}/rest/v1/students?select=*&order=updated_at.desc&limit=500`, {
+            headers: {
+              'apikey': SUPABASE_SERVICE_ROLE_KEY,
+              'Authorization': `Bearer ${SUPABASE_SERVICE_ROLE_KEY}`
+            }
+          });
+          if (!stRes.ok) {
+            return res.status(stRes.status).json({ success: false, error: 'Could not load cloud students.' });
+          }
+          const rows = await stRes.json().catch(() => []);
+          return res.status(200).json({ success: true, students: Array.isArray(rows) ? rows : [] });
         }
 
         // OP 4: Revoke Access Pass
