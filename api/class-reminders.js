@@ -13,6 +13,7 @@
 import crypto from 'crypto';
 
 const GREACH_LOGO_URL = 'https://greachimpact.com/images/greach-logo.jpg';
+const FOUNDER_PHOTO_URL = 'https://greachimpact.com/images/emmanuel.jpg';
 const GREACH_EMAIL_LOGO_PILL_CENTER = `<div style="display:inline-block; background:#ffffff; border-radius:14px; padding:6px 12px; margin-bottom:12px; box-shadow:0 4px 14px rgba(0,0,0,0.18);"><img src="${GREACH_LOGO_URL}" alt="Greach Impact Academy" width="76" style="display:block; width:76px; height:auto;" /></div><br/>`;
 const GREACH_EMAIL_LOGO_PILL_LEFT = `<div style="display:inline-block; background:#ffffff; border-radius:12px; padding:5px 10px; margin-bottom:10px; box-shadow:0 4px 12px rgba(0,0,0,0.18);"><img src="${GREACH_LOGO_URL}" alt="Greach Impact Academy" width="70" style="display:block; width:70px; height:auto;" /></div>`;
 
@@ -707,11 +708,12 @@ async function writeSiteConfigValue(key, value, actor) {
 
 async function getAllStudentRecipientsForBroadcast(extraEmailsRaw = '', includeBrevoContacts = false) {
   const byEmail = new Map();
-  const add = (email, name, source, courseRaw = '') => {
+  const add = (email, name, source, courseRaw = '', phoneRaw = '') => {
     if (!isRealEmail(email)) return;
     const e = String(email).trim().toLowerCase();
     const cleanCourse = sanitizeText(courseRaw || '', 90);
     const courseKey = cleanCourse ? normalizeCourseKey(cleanCourse) : '';
+    const cleanPhone = sanitizeText(phoneRaw || '', 30);
     const existing = byEmail.get(e);
     if (!existing) {
       byEmail.set(e, {
@@ -719,28 +721,34 @@ async function getAllStudentRecipientsForBroadcast(extraEmailsRaw = '', includeB
         name: sanitizeText(name || 'Valued Student', 80) || 'Valued Student',
         source: source || 'Supabase',
         course: cleanCourse || 'Complete Analytics Suite',
-        courseKey: courseKey || 'complete_package'
+        courseKey: courseKey || 'complete_package',
+        phone: cleanPhone
       });
-    } else if ((!existing.courseKey || existing.courseKey === 'complete_package') && courseKey) {
-      existing.course = cleanCourse;
-      existing.courseKey = courseKey;
+    } else {
+      if ((!existing.courseKey || existing.courseKey === 'complete_package') && courseKey) {
+        existing.course = cleanCourse;
+        existing.courseKey = courseKey;
+      }
+      if (!existing.phone && cleanPhone) {
+        existing.phone = cleanPhone;
+      }
     }
   };
 
   const [stuRes, acRes, ordRes] = await Promise.all([
-    sbFetch('students?select=full_name,registered_email,enrolled_course&limit=1000').catch(() => null),
+    sbFetch('students?select=full_name,registered_email,enrolled_course,phone&limit=1000').catch(() => null),
     sbFetch('access_codes?select=label,student_email,course_name&limit=1000').catch(() => null),
-    sbFetch('orders?select=customer_name,student_name,customer_email,student_email,course_name&limit=1000').catch(() => null)
+    sbFetch('orders?select=customer_name,student_name,customer_email,student_email,course_name,customer_phone,phone&limit=1000').catch(() => null)
   ]);
 
   if (stuRes && stuRes.ok) {
-    (await stuRes.json().catch(() => [])).forEach(r => add(r.registered_email, r.full_name, 'Supabase Student', r.enrolled_course));
+    (await stuRes.json().catch(() => [])).forEach(r => add(r.registered_email, r.full_name, 'Supabase Student', r.enrolled_course, r.phone));
   }
   if (acRes && acRes.ok) {
     (await acRes.json().catch(() => [])).forEach(r => add(r.student_email, String(r.label || '').replace(/^Pass\s*-\s*/i, ''), 'Access Code', r.course_name));
   }
   if (ordRes && ordRes.ok) {
-    (await ordRes.json().catch(() => [])).forEach(r => add(r.customer_email || r.student_email, r.customer_name || r.student_name, 'Course Order', r.course_name));
+    (await ordRes.json().catch(() => [])).forEach(r => add(r.customer_email || r.student_email, r.customer_name || r.student_name, 'Course Order', r.course_name, r.customer_phone || r.phone));
   }
 
   // Optional: merge Brevo CRM Contacts (past 2026 signups/students)
@@ -796,6 +804,19 @@ function buildNewYear2027Html(studentName, subject, rawMessage, options = {}) {
             <p style="margin:0; font-size:14px; color:#cbd5e1;">Greach Impact Academy &bull; Wishing You Growth &amp; Breakthroughs in 2027</p>
           </div>
           <div style="padding:30px 28px;">
+            <table width="100%" cellpadding="0" cellspacing="0" style="background:linear-gradient(135deg,#f8fafc 0%,#ecfeff 100%); border:1.5px solid #cbd5e1; border-left:4px solid #0A0A5E; border-radius:14px; margin:0 0 22px; overflow:hidden;">
+              <tr>
+                <td width="126" valign="middle" style="padding:14px 0 14px 14px;">
+                  <img src="${FOUNDER_PHOTO_URL}" alt="Emmanuel Iheomamere — Founder, Greach Impact Academy" width="110" style="display:block; width:110px; height:auto; border-radius:12px; border:2.5px solid #0E9AA7; box-shadow:0 6px 16px rgba(10,10,94,0.16);" />
+                </td>
+                <td valign="middle" style="padding:14px 16px;">
+                  <div style="font-size:10.5px; font-weight:800; color:#0E9AA7; text-transform:uppercase; letter-spacing:1px; margin-bottom:4px;">Personal Note from Your Founder</div>
+                  <div style="font-size:17px; font-weight:800; color:#0A0A5E; margin-bottom:2px;">Emmanuel Iheomamere</div>
+                  <div style="font-size:12.5px; font-weight:600; color:#475569; margin-bottom:8px;">Founder &amp; Lead Instructor &bull; Greach Impact Academy</div>
+                  <div style="font-size:12.5px; font-style:italic; color:#334155; line-height:1.5;">&ldquo;Thank you for trusting us with your growth in 2026. Here is to an extraordinary, career-defining 2027!&rdquo;</div>
+                </td>
+              </tr>
+            </table>
             <p style="font-size:16px; margin:0 0 16px; color:#0A0A5E;">Dear <strong>${safeName}</strong>,</p>
             ${paragraphs}
             ${careerHtml}

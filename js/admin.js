@@ -4736,22 +4736,128 @@ help@greachimpact.com`;
       } catch (_) {}
     }
 
+    let _latestNy2027Recipients = [];
+
+    function normalizeWhatsAppPhone(raw) {
+      let digits = String(raw || '').replace(/[^\d]/g, '');
+      if (!digits) return '';
+      if (digits.startsWith('0') && digits.length === 11) digits = '234' + digits.slice(1);
+      if (digits.length < 10) return '';
+      return digits;
+    }
+
+    function buildCourseJobLinksTextForWhatsApp(courseRaw) {
+      const c = String(courseRaw || '').toLowerCase();
+      let track = courseRaw || 'Data Analytics';
+      let ngQ = 'Data%20Analyst';
+      let jbQ = 'data+analyst';
+      let glQ = 'Data%20Analyst';
+      if (c.includes('power') || c.includes('pbi')) {
+        ngQ = 'Power%20BI%20Analyst'; jbQ = 'power+bi'; glQ = 'Power%20BI%20Developer';
+      } else if (c.includes('sql')) {
+        ngQ = 'SQL%20Data%20Analyst'; jbQ = 'sql+data+analyst'; glQ = 'SQL%20Data%20Analyst';
+      } else if (c.includes('python')) {
+        ngQ = 'Python%20Data%20Analyst'; jbQ = 'python+data'; glQ = 'Python%20Data%20Analyst';
+      } else if (c.includes('stat')) {
+        ngQ = 'Monitoring%20Evaluation%20Data%20Analyst'; jbQ = 'research+data+analyst'; glQ = 'Quantitative%20Data%20Analyst';
+      } else if (c.includes('dashboard')) {
+        ngQ = 'Reporting%20Analyst%20Dashboard'; jbQ = 'reporting+analyst'; glQ = 'Reporting%20Analyst%20Dashboard';
+      } else if (c.includes('advanced')) {
+        ngQ = 'Financial%20Analyst%20Excel'; jbQ = 'financial+analyst'; glQ = 'Business%20Analyst%20Excel';
+      } else if (c.includes('excel')) {
+        ngQ = 'Excel%20Data%20Analyst'; jbQ = 'excel+data+analyst'; glQ = 'Junior%20Data%20Analyst%20Excel';
+      }
+      let txt = `\n\n💼 *2027 Career & Job Recruitment Links (${track})*\n` +
+        `🇳🇬 *Nigeria Openings:*\n` +
+        `• LinkedIn Nigeria: https://www.linkedin.com/jobs/search/?keywords=${ngQ}&location=Nigeria\n` +
+        `• Jobberman: https://www.jobberman.com/jobs?q=${jbQ}\n` +
+        `• MyJobMag: https://www.myjobmag.com/jobs-in-nigeria/data-analyst\n` +
+        `🌍 *Global / Remote Openings:*\n` +
+        `• LinkedIn Global Remote: https://www.linkedin.com/jobs/search/?keywords=${glQ}&f_WT=2\n` +
+        `• Remotive Data: https://remotive.com/remote-jobs/data\n` +
+        `• We Work Remotely: https://weworkremotely.com/remote-jobs/search?term=${jbQ}`;
+      const customRaw = (document.getElementById('ny2027CustomJobLinks')?.value || '').trim();
+      if (customRaw) {
+        const lines = customRaw.split(/\r?\n/).map(s => s.trim()).filter(Boolean).slice(0, 6);
+        if (lines.length) {
+          txt += `\n⭐ *Handpicked Openings:*\n` + lines.map(l => `• ${l.replace(/\|/g, ':')}`).join('\n');
+        }
+      }
+      return txt;
+    }
+
+    function buildNewYearWhatsAppMessage(studentName, courseRaw) {
+      const subj = (document.getElementById('ny2027Subject')?.value || 'Happy New Year 2027 from Greach Impact Academy!').trim();
+      const body = (document.getElementById('ny2027Message')?.value || '').trim();
+      const incJobs = Boolean(document.getElementById('ny2027IncludeJobLinks')?.checked);
+      const greet = studentName ? `Dear *${studentName}*,` : 'Dear *Greach Impact Family*,';
+      let msg = `🎉 *${subj}*\n\n${greet}\n\n${body}`;
+      if (incJobs) {
+        msg += buildCourseJobLinksTextForWhatsApp(courseRaw || 'Data Analytics');
+      }
+      msg += `\n\n🎓 *Your Lifetime Classroom Portal:*\nhttps://greachimpact.com/classroom\n\n— *Emmanuel Iheomamere*\nFounder & Lead Instructor, Greach Impact Academy`;
+      return msg;
+    }
+
+    function handleShareNewYearWhatsApp(phoneOverride, studentName, courseRaw) {
+      const msg = buildNewYearWhatsAppMessage(studentName || '', courseRaw || '');
+      const cleanPhone = normalizeWhatsAppPhone(phoneOverride || '');
+      const waUrl = cleanPhone
+        ? `https://wa.me/${cleanPhone}?text=${encodeURIComponent(msg)}`
+        : `https://wa.me/?text=${encodeURIComponent(msg)}`;
+      window.open(waUrl, '_blank', 'noopener');
+    }
+
+    function handleCopyNewYearWhatsApp() {
+      const msg = buildNewYearWhatsAppMessage('', '');
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(msg).then(() => {
+          showToast('WhatsApp Message Copied! ✓', 'Paste it into your WhatsApp Broadcast List or Student Group (and attach your photo!).', 'success', 6000);
+        }).catch(() => {
+          prompt('Copy your WhatsApp New Year message below:', msg);
+        });
+      } else {
+        prompt('Copy your WhatsApp New Year message below:', msg);
+      }
+    }
+
     function paintNy2027Recipients(recipients) {
       const list = Array.isArray(recipients) ? recipients : [];
+      // Merge phone numbers from local browser roster if missing in cloud record
+      const localPhones = new Map();
+      if (window.GreachDB && window.GreachDB.getAllStudents) {
+        window.GreachDB.getAllStudents().forEach(s => {
+          if (s && s.email && s.phone) localPhones.set(String(s.email).trim().toLowerCase(), String(s.phone).trim());
+        });
+      }
+      _latestNy2027Recipients = list.map(r => ({
+        ...r,
+        phone: r.phone || localPhones.get(String(r.email || '').trim().toLowerCase()) || ''
+      }));
+
       const btnCnt = document.getElementById('ny2027RecipientBtnCount');
       const box = document.getElementById('ny2027RecipientListBox');
-      if (btnCnt) btnCnt.textContent = String(list.length);
+      if (btnCnt) btnCnt.textContent = String(_latestNy2027Recipients.length);
       if (!box) return;
-      if (!list.length) {
+      if (!_latestNy2027Recipients.length) {
         box.innerHTML = '<div style="color:#94a3b8;">No recipient emails detected yet. Paste emails in the Extra box above and click Save Message.</div>';
         return;
       }
-      box.innerHTML = list.map((r, i) => `
-        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding:4px 2px; border-bottom:1px solid rgba(255,255,255,0.08);">
+      box.innerHTML = _latestNy2027Recipients.map((r, i) => {
+        const waPhone = normalizeWhatsAppPhone(r.phone);
+        const waBtn = waPhone
+          ? `<button type="button" onclick="handleShareNewYearWhatsApp('${escapeHtml(waPhone)}', '${escapeHtml((r.name || 'Student').replace(/'/g, ''))}', '${escapeHtml((r.course || '').replace(/'/g, ''))}')" style="flex-shrink:0; background:#25D366; color:#052e16; border:none; border-radius:999px; padding:2px 8px; font-size:0.67rem; font-weight:800; cursor:pointer;" title="Send personalized New Year WhatsApp to ${escapeHtml(r.name || 'Student')}"><i class="fab fa-whatsapp"></i> Send</button>`
+          : '';
+        return `
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; padding:4px 2px; border-bottom:1px solid rgba(255,255,255,0.08);">
           <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${i + 1}. <strong>${escapeHtml(r.email)}</strong> <span style="color:#94a3b8;">(${escapeHtml(r.name || 'Student')}${r.course ? ' · ' + escapeHtml(r.course) : ''})</span></span>
-          <span style="flex-shrink:0; font-size:0.68rem; background:rgba(100,199,212,0.2); color:#7ee8f5; padding:1px 7px; border-radius:999px; font-weight:700;">${escapeHtml(r.source || 'Cloud')}</span>
+          <span style="display:flex; align-items:center; gap:5px; flex-shrink:0;">
+            ${waBtn}
+            <span style="font-size:0.68rem; background:rgba(100,199,212,0.2); color:#7ee8f5; padding:1px 7px; border-radius:999px; font-weight:700;">${escapeHtml(r.source || 'Cloud')}</span>
+          </span>
         </div>
-      `).join('');
+      `;
+      }).join('');
     }
 
     function toggleNy2027RecipientList() {
