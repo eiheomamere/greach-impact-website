@@ -262,11 +262,30 @@ async function upsertSiteConfig(configKey, configValue, updatedBy) {
   return Boolean(res && res.ok);
 }
 
+function toWatYmd(input) {
+  const ms = input ? new Date(input).getTime() : Date.now();
+  const safeMs = Number.isFinite(ms) ? ms : Date.now();
+  return new Date(safeMs + 60 * 60 * 1000).toISOString().slice(0, 10);
+}
+
+function computeGrowthDelta(todayVal, yesterdayVal) {
+  const t = Number(todayVal) || 0;
+  const y = Number(yesterdayVal) || 0;
+  const diff = t - y;
+  let pct = 0;
+  if (y > 0) pct = Math.round((diff / y) * 100);
+  else if (t > 0) pct = 100;
+  const direction = diff > 0 ? 'up' : (diff < 0 ? 'down' : 'flat');
+  return { today: t, yesterday: y, diff, pct, direction };
+}
+
 function buildAnalyticsSummaryFromEvents(events, days = 7) {
   const pageViews = {};
   const devices = { Desktop: 0, Mobile: 0, Tablet: 0 };
   const sources = {};
   const daily = {};
+  const uniqueByDay = {};
+  const conversionsByDay = {};
   const conversions = { enroll: 0, whatsapp: 0, classroom: 0 };
   const uniqueSet = new Set();
   const recentVisits = [];
@@ -276,13 +295,18 @@ function buildAnalyticsSummaryFromEvents(events, days = 7) {
 
   sorted.forEach(ev => {
     const evType = ev.event_type || 'pageview';
-    const dayKey = (ev.created_at || new Date().toISOString()).slice(0, 10);
-    if (ev.visitor_id) uniqueSet.add(ev.visitor_id);
+    const dayKey = toWatYmd(ev.created_at || Date.now());
+    if (ev.visitor_id) {
+      uniqueSet.add(ev.visitor_id);
+      if (!uniqueByDay[dayKey]) uniqueByDay[dayKey] = new Set();
+      uniqueByDay[dayKey].add(ev.visitor_id);
+    }
 
     if (evType === 'conversion') {
       const k = ev.conversion_kind || 'enroll';
       if (conversions[k] !== undefined) conversions[k]++;
       else conversions[k] = 1;
+      conversionsByDay[dayKey] = (conversionsByDay[dayKey] || 0) + 1;
       return;
     }
 
@@ -307,18 +331,29 @@ function buildAnalyticsSummaryFromEvents(events, days = 7) {
   });
 
   const dailySeries = [];
-  const today = new Date();
+  const nowMs = Date.now();
   for (let i = days - 1; i >= 0; i--) {
-    const d = new Date(today.getTime() - i * 86400000);
-    const key = d.toISOString().slice(0, 10);
+    const dMs = nowMs - i * 86400000;
+    const key = toWatYmd(dMs);
+    const labelDate = new Date(Date.parse(key + 'T12:00:00Z'));
     dailySeries.push({
       date: key,
-      label: d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }),
-      views: daily[key] || 0
+      label: labelDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' }),
+      views: daily[key] || 0,
+      uniqueVisitors: uniqueByDay[key] ? uniqueByDay[key].size : 0,
+      conversions: conversionsByDay[key] || 0
     });
   }
 
-  const todayKey = today.toISOString().slice(0, 10);
+  const todayKey = toWatYmd(nowMs);
+  const yesterdayKey = toWatYmd(nowMs - 86400000);
+  const todayViews = daily[todayKey] || 0;
+  const yesterdayViews = daily[yesterdayKey] || 0;
+  const todayUniqueVisitors = uniqueByDay[todayKey] ? uniqueByDay[todayKey].size : 0;
+  const yesterdayUniqueVisitors = uniqueByDay[yesterdayKey] ? uniqueByDay[yesterdayKey].size : 0;
+  const todayConversions = conversionsByDay[todayKey] || 0;
+  const yesterdayConversions = conversionsByDay[yesterdayKey] || 0;
+
   const topPages = Object.entries(pageViews)
     .map(([page, views]) => ({ page, views }))
     .sort((a, b) => b.views - a.views)
@@ -331,7 +366,19 @@ function buildAnalyticsSummaryFromEvents(events, days = 7) {
   return {
     totalViews,
     uniqueVisitors: uniqueSet.size,
-    todayViews: daily[todayKey] || 0,
+    todayViews,
+    yesterdayViews,
+    todayUniqueVisitors,
+    yesterdayUniqueVisitors,
+    todayConversions,
+    yesterdayConversions,
+    dayComparison: {
+      todayDate: todayKey,
+      yesterdayDate: yesterdayKey,
+      views: computeGrowthDelta(todayViews, yesterdayViews),
+      uniqueVisitors: computeGrowthDelta(todayUniqueVisitors, yesterdayUniqueVisitors),
+      conversions: computeGrowthDelta(todayConversions, yesterdayConversions)
+    },
     topPages,
     dailySeries,
     devices,

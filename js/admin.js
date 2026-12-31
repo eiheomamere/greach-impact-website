@@ -5320,11 +5320,20 @@ help@greachimpact.com`;
         date: d.date,
         label: d.label,
         shortLabel: d.label.split(' ')[0] || d.label,
-        views: Number(d.views) || 0
+        views: Number(d.views) || 0,
+        uniqueVisitors: Number(d.uniqueVisitors) || 0,
+        conversions: Number(d.conversions) || 0
       }));
+      const yViews = Number(s.yesterdayViews ?? (last7Days.length >= 2 ? last7Days[last7Days.length - 2].views : 0)) || 0;
       return {
         totalPageViews: totalViews,
         todayViews: Number(s.todayViews) || 0,
+        yesterdayViews: yViews,
+        todayUniqueVisitors: Number(s.todayUniqueVisitors) || 0,
+        yesterdayUniqueVisitors: Number(s.yesterdayUniqueVisitors) || 0,
+        todayConversions: Number(s.todayConversions) || 0,
+        yesterdayConversions: Number(s.yesterdayConversions) || 0,
+        dayComparison: s.dayComparison || null,
         uniqueVisitors: Number(s.uniqueVisitors) || 0,
         conversions: conv,
         totalConversions: (Number(conv.enroll) || 0) + (Number(conv.whatsapp) || 0) + (Number(conv.classroom) || 0),
@@ -5368,25 +5377,127 @@ help@greachimpact.com`;
       const elTop = document.getElementById('statSiteTopPage');
       const elTopSub = document.getElementById('statSiteTopPageSub');
 
+      const todayViewsNum = Number(summary.todayViews) || 0;
+      const yesterdayViewsNum = Number(
+        summary.yesterdayViews ??
+        (summary.last7Days && summary.last7Days.length >= 2 ? summary.last7Days[summary.last7Days.length - 2].views : 0)
+      ) || 0;
+      const viewsDiff = todayViewsNum - yesterdayViewsNum;
+      const viewsPct = yesterdayViewsNum > 0
+        ? Math.round((viewsDiff / yesterdayViewsNum) * 100)
+        : (todayViewsNum > 0 ? 100 : 0);
+
       if (elViews) elViews.textContent = summary.totalPageViews.toLocaleString();
-      if (elToday) elToday.textContent = `${summary.todayViews.toLocaleString()} views today`;
+      if (elToday) {
+        const arrow = viewsDiff > 0 ? '▲' : (viewsDiff < 0 ? '▼' : '•');
+        const pctStr = viewsDiff > 0 ? `+${viewsPct}%` : `${viewsPct}%`;
+        elToday.style.color = viewsDiff > 0 ? '#059669' : (viewsDiff < 0 ? '#dc2626' : '#475569');
+        elToday.textContent = `${todayViewsNum.toLocaleString()} today vs ${yesterdayViewsNum.toLocaleString()} yesterday (${arrow} ${pctStr})`;
+      }
       if (elUnique) elUnique.textContent = summary.uniqueVisitors.toLocaleString();
       if (elConv) elConv.textContent = summary.totalConversions.toLocaleString();
       if (elConvSub) elConvSub.textContent = `Enroll: ${summary.conversions.enroll} · WhatsApp: ${summary.conversions.whatsapp} · Classroom: ${summary.conversions.classroom}`;
       if (elTop) elTop.textContent = summary.topPage ? summary.topPage.label : 'Homepage';
       if (elTopSub) elTopSub.textContent = `${(summary.topPage ? summary.topPage.views : 0).toLocaleString()} views (${summary.topPage ? summary.topPage.pct : 0}%)`;
 
-      // 2. 7-Day Traffic Bar Chart
+      // 1B. Yesterday vs. Today Daily Growth Comparison Panel
+      const cmpGrid = document.getElementById('siteDayComparisonGrid');
+      const verdictBadge = document.getElementById('siteGrowthVerdictBadge');
+      const verdictText = document.getElementById('siteGrowthVerdictText');
+      if (cmpGrid) {
+        const calcMetric = (todayVal, yestVal) => {
+          const t = Number(todayVal) || 0;
+          const y = Number(yestVal) || 0;
+          const diff = t - y;
+          const pct = y > 0 ? Math.round((diff / y) * 100) : (t > 0 ? 100 : 0);
+          return { today: t, yesterday: y, diff, pct, dir: diff > 0 ? 'up' : (diff < 0 ? 'down' : 'flat') };
+        };
+        const dc = summary.dayComparison || {};
+        const mViews = dc.views || calcMetric(todayViewsNum, yesterdayViewsNum);
+        const mUniq = dc.uniqueVisitors || calcMetric(summary.todayUniqueVisitors || 0, summary.yesterdayUniqueVisitors || 0);
+        const mConv = dc.conversions || calcMetric(summary.todayConversions || 0, summary.yesterdayConversions || 0);
+
+        if (verdictBadge && verdictText) {
+          if (mViews.diff > 0) {
+            verdictBadge.style.background = '#dcfce7';
+            verdictBadge.style.color = '#15803d';
+            verdictBadge.innerHTML = `<i class="fas fa-arrow-up"></i> Growing (+${mViews.pct}% vs Yesterday)`;
+            verdictText.textContent = `Today is ahead of yesterday by +${mViews.diff.toLocaleString()} page view(s) (${mViews.today.toLocaleString()} today vs ${mViews.yesterday.toLocaleString()} yesterday).`;
+          } else if (mViews.diff < 0) {
+            verdictBadge.style.background = '#fee2e2';
+            verdictBadge.style.color = '#b91c1c';
+            verdictBadge.innerHTML = `<i class="fas fa-arrow-down"></i> ${mViews.pct}% vs Yesterday`;
+            verdictText.textContent = `Today currently has ${Math.abs(mViews.diff).toLocaleString()} fewer view(s) than yesterday (${mViews.today.toLocaleString()} today vs ${mViews.yesterday.toLocaleString()} yesterday). Share a quick WhatsApp status or LinkedIn post to lift today's traffic!`;
+          } else {
+            verdictBadge.style.background = '#e0f2fe';
+            verdictBadge.style.color = '#0369a1';
+            verdictBadge.innerHTML = `<i class="fas fa-equals"></i> Steady (Same as Yesterday)`;
+            verdictText.textContent = `Traffic matches yesterday so far (${mViews.today.toLocaleString()} views on both days).`;
+          }
+        }
+
+        const cards = [
+          { title: 'Page Views', icon: 'fa-eye', color: '#4f46e5', m: mViews },
+          { title: 'Unique Visitors', icon: 'fa-users', color: '#0284c7', m: mUniq },
+          { title: 'Conversion Clicks', icon: 'fa-mouse-pointer', color: '#10b981', m: mConv }
+        ];
+        cmpGrid.innerHTML = cards.map(c => {
+          const maxVal = Math.max(c.m.today, c.m.yesterday, 1);
+          const yWidth = Math.max(6, Math.round((c.m.yesterday / maxVal) * 100));
+          const tWidth = Math.max(6, Math.round((c.m.today / maxVal) * 100));
+          const badgeBg = c.m.dir === 'up' ? '#dcfce7' : (c.m.dir === 'down' ? '#fee2e2' : '#f1f5f9');
+          const badgeCol = c.m.dir === 'up' ? '#15803d' : (c.m.dir === 'down' ? '#b91c1c' : '#475569');
+          const arrow = c.m.dir === 'up' ? '▲ +' : (c.m.dir === 'down' ? '▼ ' : '• ');
+          const diffSign = c.m.diff > 0 ? `+${c.m.diff}` : `${c.m.diff}`;
+          return `
+            <div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:12px; padding:0.95rem 1rem;">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:0.6rem;">
+                <span style="font-size:0.78rem; font-weight:800; color:#0A0A5E;"><i class="fas ${c.icon}" style="color:${c.color};"></i> ${c.title}</span>
+                <span style="font-size:0.72rem; font-weight:800; background:${badgeBg}; color:${badgeCol}; padding:2px 8px; border-radius:999px;">${arrow}${c.m.pct}% (${diffSign})</span>
+              </div>
+              <div style="display:flex; flex-direction:column; gap:7px; font-size:0.76rem;">
+                <div>
+                  <div style="display:flex; justify-content:space-between; margin-bottom:3px;">
+                    <span style="color:#64748b; font-weight:600;">Yesterday</span>
+                    <strong style="color:#475569;">${c.m.yesterday.toLocaleString()}</strong>
+                  </div>
+                  <div style="height:8px; background:#f1f5f9; border-radius:999px; overflow:hidden;">
+                    <div style="height:100%; width:${c.m.yesterday > 0 ? yWidth : 0}%; background:#94a3b8; border-radius:999px;"></div>
+                  </div>
+                </div>
+                <div>
+                  <div style="display:flex; justify-content:space-between; margin-bottom:3px;">
+                    <span style="color:#0A0A5E; font-weight:700;">Today (Live)</span>
+                    <strong style="color:${c.color};">${c.m.today.toLocaleString()}</strong>
+                  </div>
+                  <div style="height:8px; background:#f1f5f9; border-radius:999px; overflow:hidden;">
+                    <div style="height:100%; width:${c.m.today > 0 ? tWidth : 0}%; background:${c.color}; border-radius:999px;"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // 2. 7-Day Traffic Bar Chart (Highlighting Yesterday vs Today)
       const chartEl = document.getElementById('siteTraffic7DayChart');
       if (chartEl) {
         const maxDay = Math.max(...summary.last7Days.map(d => d.views), 1);
-        chartEl.innerHTML = summary.last7Days.map(d => {
+        const totalDays = summary.last7Days.length;
+        chartEl.innerHTML = summary.last7Days.map((d, idx) => {
           const pct = Math.max(8, Math.round((d.views / maxDay) * 100));
+          const isTodayBar = idx === totalDays - 1;
+          const isYestBar = idx === totalDays - 2;
+          const barBg = isTodayBar
+            ? 'linear-gradient(180deg, #10b981 0%, #0E9AA7 100%)'
+            : (isYestBar ? 'linear-gradient(180deg, #f59e0b 0%, #d97706 100%)' : 'linear-gradient(180deg, #4f46e5 0%, #6366f1 100%)');
+          const dayTag = isTodayBar ? 'Today' : (isYestBar ? 'Yest.' : d.shortLabel);
           return `
             <div style="flex:1; display:flex; flex-direction:column; align-items:center; height:100%; justify-content:flex-end; gap:6px;" title="${escapeHtml(d.label)}: ${d.views} views">
-              <span style="font-size:0.74rem; font-weight:800; color:#0A0A5E;">${d.views}</span>
-              <div style="width:100%; max-width:38px; height:${pct}%; min-height:8px; border-radius:8px 8px 3px 3px; background:linear-gradient(180deg, #4f46e5 0%, #0E9AA7 100%); transition:height 0.4s ease;"></div>
-              <span style="font-size:0.72rem; font-weight:700; color:#64748b;">${escapeHtml(d.shortLabel)}</span>
+              <span style="font-size:0.74rem; font-weight:800; color:${isTodayBar ? '#059669' : '#0A0A5E'};">${d.views}</span>
+              <div style="width:100%; max-width:38px; height:${pct}%; min-height:8px; border-radius:8px 8px 3px 3px; background:${barBg}; transition:height 0.4s ease;"></div>
+              <span style="font-size:0.72rem; font-weight:${(isTodayBar || isYestBar) ? '800' : '700'}; color:${isTodayBar ? '#059669' : (isYestBar ? '#b45309' : '#64748b')};">${escapeHtml(dayTag)}</span>
             </div>
           `;
         }).join('');

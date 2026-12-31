@@ -3120,8 +3120,10 @@
       const store = this._getRawSiteAnalytics();
       const totalViews = Number(store.totalViews) || 0;
       const uniqueVisitors = store.visitorIds.length;
-      const todayKey = new Date().toISOString().slice(0, 10);
+      const todayKey = new Date(Date.now() + 60 * 60 * 1000).toISOString().slice(0, 10);
+      const yesterdayKey = new Date(Date.now() + 60 * 60 * 1000 - 86400000).toISOString().slice(0, 10);
       const todayViews = Number(store.daily[todayKey]) || 0;
+      const yesterdayViews = Number(store.daily[yesterdayKey]) || 0;
 
       // Last 7 days series
       const last7Days = [];
@@ -3190,6 +3192,11 @@
         totalPageViews: totalViews,
         uniqueVisitors: uniqueVisitors,
         todayViews: todayViews,
+        yesterdayViews: yesterdayViews,
+        todayUniqueVisitors: 0,
+        yesterdayUniqueVisitors: 0,
+        todayConversions: 0,
+        yesterdayConversions: 0,
         totalConversions: totalConversions,
         conversions: conversions,
         topPage: topPages[0] || { page: 'index.html', label: 'Homepage', views: 0, pct: 0 },
