@@ -291,6 +291,34 @@
       let syllabusHref = 'downloads/Greach-Impact-Academy-Syllabus-Brochure.pdf';
       let cheatHref = 'downloads/Greach-Impact-Excel-Formula-Cheat-Sheet.pdf';
 
+      const deviceType = /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent || '') ? 'Mobile' : 'Desktop';
+      const pageUrl = (window.location && window.location.pathname) ? window.location.pathname : '/';
+      const referrer = document.referrer || 'Direct';
+
+      function trackStarterKitClick(assetName) {
+        const clickPayload = JSON.stringify({
+          type: 'starter_kit_click',
+          email: email,
+          asset: assetName,
+          pageUrl: pageUrl,
+          deviceType: deviceType
+        });
+        try {
+          if (navigator.sendBeacon) {
+            navigator.sendBeacon('/api/brevo', new Blob([clickPayload], { type: 'application/json' }));
+            return;
+          }
+        } catch (_) {}
+        try {
+          fetch('/api/brevo', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: clickPayload,
+            keepalive: true
+          }).catch(function () {});
+        } catch (_) {}
+      }
+
       try {
         const res = await fetch('/api/brevo', {
           method: 'POST',
@@ -298,6 +326,9 @@
           body: JSON.stringify({
             type: 'starter_kit_signup',
             email: email,
+            pageUrl: pageUrl,
+            referrer: referrer,
+            deviceType: deviceType,
             website_hp: hpEl ? hpEl.value : ''
           })
         });
@@ -320,9 +351,13 @@
           '<h3 class="gi-sk-title">Your Starter Kit Is Ready!</h3>' +
           '<p class="gi-sk-desc">We also sent a copy to <strong>' + email.replace(/</g, '&lt;').replace(/>/g, '&gt;') + '</strong>. Download both PDFs right now:</p>' +
           '<div class="gi-sk-dl-list">' +
-            '<a class="gi-sk-dl-btn" href="' + syllabusHref + '" download target="_blank" rel="noopener noreferrer"><span><i class="fas fa-file-pdf"></i> 7-Track Data Analyst Syllabus (PDF)</span><i class="fas fa-download"></i></a>' +
-            '<a class="gi-sk-dl-btn teal" href="' + cheatHref + '" download target="_blank" rel="noopener noreferrer"><span><i class="fas fa-table"></i> Excel Formula Cheat Sheet (PDF)</span><i class="fas fa-download"></i></a>' +
+            '<a class="gi-sk-dl-btn" id="giSkDlSyllabus" href="' + syllabusHref + '" download target="_blank" rel="noopener noreferrer"><span><i class="fas fa-file-pdf"></i> 7-Track Data Analyst Syllabus (PDF)</span><i class="fas fa-download"></i></a>' +
+            '<a class="gi-sk-dl-btn teal" id="giSkDlCheat" href="' + cheatHref + '" download target="_blank" rel="noopener noreferrer"><span><i class="fas fa-table"></i> Excel Formula Cheat Sheet (PDF)</span><i class="fas fa-download"></i></a>' +
           '</div>';
+        const dlSyl = document.getElementById('giSkDlSyllabus');
+        const dlCht = document.getElementById('giSkDlCheat');
+        if (dlSyl) dlSyl.addEventListener('click', function () { trackStarterKitClick('syllabus'); });
+        if (dlCht) dlCht.addEventListener('click', function () { trackStarterKitClick('cheatsheet'); });
         const closeDone = document.getElementById('giSkDoneClose');
         if (closeDone) closeDone.addEventListener('click', function () { dismissForever(wrap); });
       }

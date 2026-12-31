@@ -4667,9 +4667,13 @@ help@greachimpact.com`;
     };
 
     async function callBrevoAdminApi(body) {
-      const token = currentAdminSession ? currentAdminSession.token : '';
+      const token = (currentAdminSession && currentAdminSession.token)
+        || sessionStorage.getItem('greach_admin_token')
+        || localStorage.getItem('greach_admin_token')
+        || '';
       const res = await fetch('/api/brevo', {
         method: 'POST',
+        credentials: 'include',
         headers: {
           'Content-Type': 'application/json',
           ...(token ? { 'Authorization': 'Bearer ' + token } : {})
@@ -4684,11 +4688,85 @@ help@greachimpact.com`;
       await Promise.all([
         loadBrevoCloudNotifications(false),
         loadBrevoTemplatePreviews(),
-        loadNewYearAndActivitiesHub()
+        loadNewYearAndActivitiesHub(),
+        loadStarterKitLeads(false)
       ]);
       if (forceRefresh) {
-        showToast('Brevo Refreshed', 'Loaded latest cloud delivery logs, New Year 2027 campaign & activities.', 'info', 2200);
+        showToast('Brevo Refreshed', 'Loaded latest delivery logs, Starter Kit leads, New Year campaign & activities.', 'info', 2200);
       }
+    }
+
+    let cachedStarterKitLeads = [];
+
+    async function loadStarterKitLeads(showFeedback = false) {
+      const tbody = document.getElementById('starterKitLeadsTableBody');
+      if (!tbody) return;
+      try {
+        const { ok, data } = await callBrevoAdminApi({ action: 'list_starter_kit_leads' });
+        if (!ok || !data.success) {
+          tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding:1.2rem; color:#dc2626;">${escapeHtml(data.error || 'Could not load Starter Kit leads.')}</td></tr>`;
+          return;
+        }
+        const sum = data.summary || {};
+        cachedStarterKitLeads = Array.isArray(data.leads) ? data.leads : [];
+        const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = String(v ?? 0); };
+        setTxt('skStatTotalLeads', sum.totalLeads || 0);
+        setTxt('skStatTodayLeads', sum.todayLeads || 0);
+        setTxt('skStatSyllabusClicks', sum.totalSyllabusClicks || 0);
+        setTxt('skStatCheatClicks', sum.totalCheatsheetClicks || 0);
+
+        if (!cachedStarterKitLeads.length) {
+          tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding:1.4rem; color:#64748b;">No Starter Kit signups recorded yet. Every future signup and PDF click on greachimpact.com will appear here in real time!</td></tr>';
+        } else {
+          tbody.innerHTML = cachedStarterKitLeads.map(l => {
+            const when = l.lastActivityAt ? new Date(l.lastActivityAt).toLocaleString() : '—';
+            const pdfBadges = [
+              l.syllabusClicks > 0 ? `<span class="badge-status" style="background:#dbeafe;color:#1d4ed8;">Syllabus (${l.syllabusClicks})</span>` : '',
+              l.cheatsheetClicks > 0 ? `<span class="badge-status" style="background:#ccfbf1;color:#0f766e;">Cheat Sheet (${l.cheatsheetClicks})</span>` : ''
+            ].filter(Boolean).join(' ') || '<span style="color:#94a3b8;font-size:0.76rem;">Signed up only</span>';
+            const deliveryBadge = l.emailSent
+              ? '<span class="badge-status" style="background:#dcfce7;color:#15803d;">Emailed + CRM ✓</span>'
+              : (l.contactSaved ? '<span class="badge-status" style="background:#fef3c7;color:#b45309;">CRM Saved</span>' : '<span class="badge-status" style="background:#f1f5f9;color:#475569;">Logged</span>');
+            let refLabel = l.referrer || 'Direct';
+            try { if (refLabel.startsWith('http')) refLabel = new URL(refLabel).hostname; } catch (_) {}
+            return `
+              <tr>
+                <td style="font-size:0.78rem; color:#64748b; white-space:nowrap;">${escapeHtml(when)}</td>
+                <td><strong style="color:#0A0A5E;">${escapeHtml(l.email)}</strong></td>
+                <td style="font-size:0.78rem; color:#334155;">${escapeHtml(l.locationLabel || 'Unknown')} &bull; <span style="color:#64748b;">${escapeHtml(l.deviceType || 'Desktop')}</span></td>
+                <td style="font-size:0.78rem; color:#475569;"><code>${escapeHtml(l.pageUrl || '/')}</code><div style="font-size:0.7rem;color:#94a3b8;">From: ${escapeHtml(refLabel)}</div></td>
+                <td>${pdfBadges}</td>
+                <td>${deliveryBadge}</td>
+                <td><a href="mailto:${encodeURIComponent(l.email)}?subject=${encodeURIComponent('Welcome to Greach Impact Academy — Ready to Start Your Analytics Journey?')}" class="btn-action" style="padding:3px 9px; font-size:0.74rem; text-decoration:none;"><i class="fas fa-envelope"></i> Follow Up</a></td>
+              </tr>
+            `;
+          }).join('');
+        }
+        if (showFeedback) {
+          showToast('Starter Kit Leads Refreshed', `Loaded ${cachedStarterKitLeads.length} traced lead(s).`, 'info', 2500);
+        }
+      } catch (_) {}
+    }
+
+    function exportStarterKitLeadsCSV() {
+      if (!cachedStarterKitLeads.length) {
+        showToast('No Leads Yet', 'No Starter Kit leads available to export yet.', 'info');
+        return;
+      }
+      const headers = ['Email', 'First Seen', 'Last Activity', 'Location', 'Device', 'Page', 'Referrer', 'Syllabus Clicks', 'Cheat Sheet Clicks', 'Brevo Saved', 'Email Sent'];
+      const esc = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+      const csv = [
+        headers.join(','),
+        ...cachedStarterKitLeads.map(l => [
+          l.email, l.firstSeenAt, l.lastActivityAt, l.locationLabel, l.deviceType,
+          l.pageUrl, l.referrer, l.syllabusClicks, l.cheatsheetClicks, l.contactSaved, l.emailSent
+        ].map(esc).join(','))
+      ].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `Greach-Starter-Kit-Leads-${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
     }
 
     // =========================================================================

@@ -728,6 +728,62 @@
         </div>
       </div>
 
+      <!-- SECTION 0B: FREE STARTER KIT LEADS & CLICK TRACER -->
+      <div style="background:#ffffff; border:1.5px solid #cbd5e1; border-top:4px solid #0E9AA7; border-radius:14px; padding:1.35rem; margin-bottom:1.8rem;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem; margin-bottom:1rem;">
+          <div>
+            <h3 style="color:var(--navy-900); font-size:1.06rem; margin:0; display:flex; align-items:center; gap:0.5rem;">
+              <i class="fas fa-gift" style="color:#0E9AA7;"></i> Free Data Analysis Starter Kit — Lead &amp; Click Tracer
+            </h3>
+            <p style="font-size:0.79rem; color:#64748b; margin:4px 0 0;">
+              Live trace of every visitor who requests your Free Starter Kit, where they came from, their city/device, and which PDFs they clicked to download.
+            </p>
+          </div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button type="button" class="btn-action" style="font-size:0.78rem; padding:6px 12px;" onclick="loadStarterKitLeads(true)"><i class="fas fa-sync-alt"></i> Refresh Leads</button>
+            <button type="button" class="btn-gold" style="font-size:0.78rem; padding:6px 12px;" onclick="exportStarterKitLeadsCSV()"><i class="fas fa-file-csv"></i> Export Leads CSV</button>
+          </div>
+        </div>
+
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:0.75rem; margin-bottom:1rem;">
+          <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:0.75rem 0.9rem;">
+            <div style="font-size:0.7rem; font-weight:800; color:#64748b; text-transform:uppercase;">Total Kit Leads</div>
+            <div id="skStatTotalLeads" style="font-size:1.35rem; font-weight:800; color:#0A0A5E;">0</div>
+          </div>
+          <div style="background:#f0fdf4; border:1px solid #bbf7d0; border-radius:10px; padding:0.75rem 0.9rem;">
+            <div style="font-size:0.7rem; font-weight:800; color:#15803d; text-transform:uppercase;">New Today</div>
+            <div id="skStatTodayLeads" style="font-size:1.35rem; font-weight:800; color:#15803d;">0</div>
+          </div>
+          <div style="background:#eff6ff; border:1px solid #bfdbfe; border-radius:10px; padding:0.75rem 0.9rem;">
+            <div style="font-size:0.7rem; font-weight:800; color:#1d4ed8; text-transform:uppercase;">Syllabus PDF Clicks</div>
+            <div id="skStatSyllabusClicks" style="font-size:1.35rem; font-weight:800; color:#1d4ed8;">0</div>
+          </div>
+          <div style="background:#ecfeff; border:1px solid #a5f3fc; border-radius:10px; padding:0.75rem 0.9rem;">
+            <div style="font-size:0.7rem; font-weight:800; color:#0e7490; text-transform:uppercase;">Cheat Sheet Clicks</div>
+            <div id="skStatCheatClicks" style="font-size:1.35rem; font-weight:800; color:#0e7490;">0</div>
+          </div>
+        </div>
+
+        <div class="table-container" style="max-height:290px; overflow-y:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Last Activity</th>
+                <th>Lead Email</th>
+                <th>Location &amp; Device</th>
+                <th>Page &amp; Referrer</th>
+                <th>PDFs Clicked</th>
+                <th>Delivery</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="starterKitLeadsTableBody">
+              <tr><td colspan="7" style="text-align:center; padding:1.4rem; color:#64748b;">Loading Starter Kit leads...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
       <!-- SECTION 1: WHAT WILL BE SENT (INTERACTIVE AUTOMATED TEMPLATE PREVIEWER) -->
       <div style="background:#f8fafc; border:1.5px solid #e2e8f0; border-radius:14px; padding:1.4rem; margin-bottom:1.8rem;">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.8rem; margin-bottom:1rem;">

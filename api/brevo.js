@@ -264,6 +264,45 @@ export default async function handler(req, res) {
     const { student, type, amount, currency, reference, reason } = req.body || {};
 
     // =========================================================================
+    // PUBLIC LEAD MAGNET: FREE DATA ANALYSIS STARTER KIT CLICK TRACER
+    // =========================================================================
+    if (type === 'starter_kit_click' || req.body?.action === 'starter_kit_click') {
+      const clickEmail = sanitizeStr(req.body?.email || student?.email || '').toLowerCase();
+      const rawAsset = sanitizeStr(req.body?.asset || 'syllabus').toLowerCase();
+      const allowedAssets = new Set(['syllabus', 'cheatsheet', 'preview', 'widget_open']);
+      const asset = allowedAssets.has(rawAsset) ? rawAsset : 'syllabus';
+      const pageUrl = sanitizeStr(req.body?.pageUrl || '/').slice(0, 140) || '/';
+      const deviceType = sanitizeStr(req.body?.deviceType || 'Desktop').slice(0, 30);
+      const ipClean = String(clientIp || '').split(',')[0].trim().slice(0, 64);
+      let city = '';
+      try { city = decodeURIComponent(String(headers['x-vercel-ip-city'] || '')).trim(); } catch (_) {}
+      const country = String(headers['x-vercel-ip-country'] || '').trim();
+      const locationLabel = [city, country].filter(Boolean).join(', ') || 'Unknown';
+
+      try {
+        await callSupabaseDb('audit_logs', {
+          method: 'POST',
+          body: JSON.stringify({
+            action: 'starter_kit_click',
+            performed_by: isValidEmail(clickEmail) ? clickEmail : 'anonymous_visitor',
+            target: asset,
+            ip_address: ipClean,
+            details: {
+              email: isValidEmail(clickEmail) ? clickEmail : '',
+              asset,
+              pageUrl,
+              deviceType,
+              locationLabel
+            },
+            created_at: new Date().toISOString()
+          })
+        });
+      } catch (_) {}
+
+      return res.status(200).json({ success: true, tracked: true, asset });
+    }
+
+    // =========================================================================
     // PUBLIC LEAD MAGNET: FREE DATA ANALYSIS STARTER KIT SIGNUP (Rate-Limited)
     // =========================================================================
     if (type === 'starter_kit_signup' || req.body?.action === 'starter_kit_signup') {
@@ -276,6 +315,14 @@ export default async function handler(req, res) {
       if (!isValidEmail(rawEmail)) {
         return res.status(400).json({ success: false, error: 'Please enter a valid email address.' });
       }
+      const pageUrl = sanitizeStr(req.body?.pageUrl || '/').slice(0, 140) || '/';
+      const referrer = sanitizeStr(req.body?.referrer || 'Direct').slice(0, 180) || 'Direct';
+      const deviceType = sanitizeStr(req.body?.deviceType || 'Desktop').slice(0, 30) || 'Desktop';
+      const ipClean = String(clientIp || '').split(',')[0].trim().slice(0, 64);
+      let city = '';
+      try { city = decodeURIComponent(String(headers['x-vercel-ip-city'] || '')).trim(); } catch (_) {}
+      const country = String(headers['x-vercel-ip-country'] || '').trim();
+      const locationLabel = [city, country].filter(Boolean).join(', ') || 'Unknown';
 
       const brevoKeyPublic = isExplicitStaging
         ? (process.env.STAGING_BREVO_API_KEY || '').trim()
@@ -364,6 +411,30 @@ export default async function handler(req, res) {
         } catch (_) {}
       }
 
+      // 3. Persist traceable lead record in Supabase audit_logs so Super Admin can trace every signup & click
+      try {
+        await callSupabaseDb('audit_logs', {
+          method: 'POST',
+          body: JSON.stringify({
+            action: 'starter_kit_signup',
+            performed_by: rawEmail,
+            target: pageUrl,
+            ip_address: ipClean,
+            details: {
+              email: rawEmail,
+              name: rawName,
+              pageUrl,
+              referrer,
+              deviceType,
+              locationLabel,
+              contactSaved,
+              emailSent
+            },
+            created_at: new Date().toISOString()
+          })
+        });
+      } catch (_) {}
+
       return res.status(200).json({
         success: true,
         subscribed: true,
@@ -373,7 +444,7 @@ export default async function handler(req, res) {
       });
     }
 
-    const maintenanceActions = new Set(['retry_failed', 'reconcile_pending', 'test_connection', 'list_notifications', 'preview_templates']);
+    const maintenanceActions = new Set(['retry_failed', 'reconcile_pending', 'test_connection', 'list_notifications', 'preview_templates', 'list_starter_kit_leads']);
     const emailTypes = new Set([
       'registration_ack',
       'payment_pending',
@@ -407,6 +478,107 @@ export default async function handler(req, res) {
     );
     if (adminOnlyAction && !(await verifySuperAdminSession(req))) {
       return res.status(403).json({ success: false, error: 'Super Admin authorization with verified TOTP MFA is required.' });
+    }
+
+    if (type === 'list_starter_kit_leads' || req.body?.action === 'list_starter_kit_leads') {
+      const logRes = await callSupabaseDb(
+        'audit_logs?action=in.(starter_kit_signup,starter_kit_click)&order=created_at.desc&limit=500&select=id,action,performed_by,target,details,ip_address,created_at'
+      );
+      if (!logRes.ok) {
+        return res.status(503).json({ success: false, error: 'Could not load Starter Kit lead tracking logs.' });
+      }
+      const events = await logRes.json().catch(() => []);
+      const rows = Array.isArray(events) ? events : [];
+      const leadsMap = new Map();
+      let totalSyllabusClicks = 0;
+      let totalCheatsheetClicks = 0;
+      let totalPreviewClicks = 0;
+      let totalWidgetOpens = 0;
+
+      // Process oldest-to-newest so timestamps & counts accumulate cleanly
+      rows.slice().reverse().forEach(ev => {
+        const det = (ev && ev.details && typeof ev.details === 'object') ? ev.details : {};
+        const rawEmail = String(det.email || ev.performed_by || '').trim().toLowerCase();
+        const isNamed = isValidEmail(rawEmail);
+
+        if (ev.action === 'starter_kit_click') {
+          const asset = String(det.asset || ev.target || '').toLowerCase();
+          if (asset === 'syllabus') totalSyllabusClicks++;
+          else if (asset === 'cheatsheet') totalCheatsheetClicks++;
+          else if (asset === 'preview') totalPreviewClicks++;
+          else if (asset === 'widget_open') totalWidgetOpens++;
+
+          if (isNamed) {
+            const cur = leadsMap.get(rawEmail) || {
+              email: rawEmail,
+              name: '',
+              pageUrl: det.pageUrl || '/',
+              referrer: 'Direct',
+              deviceType: det.deviceType || 'Desktop',
+              locationLabel: det.locationLabel || 'Unknown',
+              ipAddress: ev.ip_address || '',
+              syllabusClicks: 0,
+              cheatsheetClicks: 0,
+              previewClicks: 0,
+              contactSaved: false,
+              emailSent: false,
+              firstSeenAt: ev.created_at,
+              lastActivityAt: ev.created_at
+            };
+            if (asset === 'syllabus') cur.syllabusClicks++;
+            else if (asset === 'cheatsheet') cur.cheatsheetClicks++;
+            else if (asset === 'preview') cur.previewClicks++;
+            cur.lastActivityAt = ev.created_at;
+            leadsMap.set(rawEmail, cur);
+          }
+        } else if (ev.action === 'starter_kit_signup' && isNamed) {
+          const cur = leadsMap.get(rawEmail) || {
+            email: rawEmail,
+            name: det.name || '',
+            pageUrl: det.pageUrl || ev.target || '/',
+            referrer: det.referrer || 'Direct',
+            deviceType: det.deviceType || 'Desktop',
+            locationLabel: det.locationLabel || 'Unknown',
+            ipAddress: ev.ip_address || '',
+            syllabusClicks: 0,
+            cheatsheetClicks: 0,
+            previewClicks: 0,
+            contactSaved: Boolean(det.contactSaved),
+            emailSent: Boolean(det.emailSent),
+            firstSeenAt: ev.created_at,
+            lastActivityAt: ev.created_at
+          };
+          cur.name = det.name || cur.name;
+          cur.pageUrl = det.pageUrl || ev.target || cur.pageUrl;
+          cur.referrer = det.referrer || cur.referrer;
+          cur.deviceType = det.deviceType || cur.deviceType;
+          cur.locationLabel = (det.locationLabel && det.locationLabel !== 'Unknown') ? det.locationLabel : cur.locationLabel;
+          cur.ipAddress = ev.ip_address || cur.ipAddress;
+          cur.contactSaved = cur.contactSaved || Boolean(det.contactSaved);
+          cur.emailSent = cur.emailSent || Boolean(det.emailSent);
+          cur.lastActivityAt = ev.created_at;
+          leadsMap.set(rawEmail, cur);
+        }
+      });
+
+      const leads = Array.from(leadsMap.values()).sort((a, b) =>
+        String(b.lastActivityAt || '').localeCompare(String(a.lastActivityAt || ''))
+      );
+      const todayYmd = new Date(Date.now() + 60 * 60 * 1000).toISOString().slice(0, 10);
+      const todayLeads = leads.filter(l => String(l.firstSeenAt || '').slice(0, 10) === todayYmd).length;
+
+      return res.status(200).json({
+        success: true,
+        summary: {
+          totalLeads: leads.length,
+          todayLeads,
+          totalSyllabusClicks,
+          totalCheatsheetClicks,
+          totalPreviewClicks,
+          totalWidgetOpens
+        },
+        leads
+      });
     }
 
     if (type === 'list_notifications' || req.body?.action === 'list_notifications') {
